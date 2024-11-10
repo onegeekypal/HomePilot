@@ -1,10 +1,32 @@
-*.iml
+### General
 .gradle
-.idea
-.DS_Store
-build
-captures
-.externalNativeBuild
-.cxx
 local.properties
-xcuserdata
+build/
+**/build
+**/*.db
+*.kotlin
+gradle
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+*.hprof
+out/
+.fleet/
+
+### iOS Xcode generated ###
+iOSDemoApp/iOSDemoApp.xcodeproj/*
+!iOSDemoApp/iOSDemoApp.xcodeproj/project.pbxproj
+/.build 
+/Packages
+xcuserdata/
+DerivedData/
+.swiftpm/configuration/registries.json
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+.netrc
+Package.resolved
+
+### Mac OS ###
+.DS_Store
