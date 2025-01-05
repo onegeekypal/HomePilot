@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -11,6 +11,17 @@
 		058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */; };
 		2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* iOSApp.swift */; };
 		7555FF83242A565900829871 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7555FF82242A565900829871 /* ContentView.swift */; };
+		950D439E2CE253F100C77D1A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 950D439D2CE253F100C77D1A /* GoogleService-Info.plist */; };
+		952B0CF42CFD079A00251FE5 /* KMPObservableViewModelCore in Frameworks */ = {isa = PBXBuildFile; productRef = 952B0CF32CFD079A00251FE5 /* KMPObservableViewModelCore */; };
+		952B0CF62CFD079A00251FE5 /* KMPObservableViewModelSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 952B0CF52CFD079A00251FE5 /* KMPObservableViewModelSwiftUI */; };
+		9537C0FF2CE14B5C00661C61 /* KMPObservableViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */; };
+		959A8EC12D05C446006CB35C /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959A8EC02D05C442006CB35C /* LoginView.swift */; };
+		959A8EC72D05C96B006CB35C /* UserProfileComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959A8EC62D05C96B006CB35C /* UserProfileComponent.swift */; };
+		959A8EC92D05C99E006CB35C /* TypingAnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959A8EC82D05C99E006CB35C /* TypingAnimationView.swift */; };
+		95D013012D1B7A4500BD23DC /* KMPNativeCoroutinesAsync in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013002D1B7A4500BD23DC /* KMPNativeCoroutinesAsync */; };
+		95D013032D1B7A4500BD23DC /* KMPNativeCoroutinesCombine in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013022D1B7A4500BD23DC /* KMPNativeCoroutinesCombine */; };
+		95D013052D1B7A4500BD23DC /* KMPNativeCoroutinesCore in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013042D1B7A4500BD23DC /* KMPNativeCoroutinesCore */; };
+		95D013072D1B7A4500BD23DC /* KMPNativeCoroutinesRxSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013062D1B7A4500BD23DC /* KMPNativeCoroutinesRxSwift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -33,6 +44,11 @@
 		7555FF7B242A565900829871 /* HomePilotiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HomePilotiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7555FF82242A565900829871 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		7555FF8C242A565B00829871 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		950D439D2CE253F100C77D1A /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KMPObservableViewModel.swift; sourceTree = "<group>"; };
+		959A8EC02D05C442006CB35C /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		959A8EC62D05C96B006CB35C /* UserProfileComponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileComponent.swift; sourceTree = "<group>"; };
+		959A8EC82D05C99E006CB35C /* TypingAnimationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypingAnimationView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -40,6 +56,12 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				952B0CF62CFD079A00251FE5 /* KMPObservableViewModelSwiftUI in Frameworks */,
+				95D013052D1B7A4500BD23DC /* KMPNativeCoroutinesCore in Frameworks */,
+				95D013032D1B7A4500BD23DC /* KMPNativeCoroutinesCombine in Frameworks */,
+				95D013072D1B7A4500BD23DC /* KMPNativeCoroutinesRxSwift in Frameworks */,
+				952B0CF42CFD079A00251FE5 /* KMPObservableViewModelCore in Frameworks */,
+				95D013012D1B7A4500BD23DC /* KMPNativeCoroutinesAsync in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -74,11 +96,16 @@
 		7555FF7D242A565900829871 /* HomePilotiOS */ = {
 			isa = PBXGroup;
 			children = (
+				955B10BE2CE52C4000DA5097 /* Extensions */,
+				955B10BD2CE52C3500DA5097 /* Login */,
 				058557BA273AAA24004C7B11 /* Assets.xcassets */,
+				959A8EC62D05C96B006CB35C /* UserProfileComponent.swift */,
+				959A8EC82D05C99E006CB35C /* TypingAnimationView.swift */,
 				7555FF82242A565900829871 /* ContentView.swift */,
-				7555FF8C242A565B00829871 /* Info.plist */,
 				2152FB032600AC8F00CF470E /* iOSApp.swift */,
+				7555FF8C242A565B00829871 /* Info.plist */,
 				058557D7273AAEEB004C7B11 /* Preview Content */,
+				950D439D2CE253F100C77D1A /* GoogleService-Info.plist */,
 			);
 			path = HomePilotiOS;
 			sourceTree = "<group>";
@@ -88,6 +115,22 @@
 			children = (
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		955B10BD2CE52C3500DA5097 /* Login */ = {
+			isa = PBXGroup;
+			children = (
+				959A8EC02D05C442006CB35C /* LoginView.swift */,
+			);
+			path = Login;
+			sourceTree = "<group>";
+		};
+		955B10BE2CE52C4000DA5097 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */,
+			);
+			path = Extensions;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -119,7 +162,7 @@
 			isa = PBXProject;
 			attributes = {
 				LastSwiftUpdateCheck = 1130;
-				LastUpgradeCheck = 1130;
+				LastUpgradeCheck = 1620;
 				ORGANIZATIONNAME = orgName;
 				TargetAttributes = {
 					7555FF7A242A565900829871 = {
@@ -136,6 +179,10 @@
 				Base,
 			);
 			mainGroup = 7555FF72242A565900829871;
+			packageReferences = (
+				952B0CF22CFD079A00251FE5 /* XCRemoteSwiftPackageReference "KMP-ObservableViewModel" */,
+				95D012FF2D1B7A4500BD23DC /* XCRemoteSwiftPackageReference "KMP-NativeCoroutines" */,
+			);
 			productRefGroup = 7555FF7C242A565900829871 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -152,6 +199,7 @@
 			files = (
 				058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */,
 				058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */,
+				950D439E2CE253F100C77D1A /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -160,6 +208,7 @@
 /* Begin PBXShellScriptBuildPhase section */
 		7555FFB5242A651A00829871 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
@@ -184,6 +233,10 @@
 			files = (
 				2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */,
 				7555FF83242A565900829871 /* ContentView.swift in Sources */,
+				959A8EC12D05C446006CB35C /* LoginView.swift in Sources */,
+				959A8EC72D05C96B006CB35C /* UserProfileComponent.swift in Sources */,
+				959A8EC92D05C99E006CB35C /* TypingAnimationView.swift in Sources */,
+				9537C0FF2CE14B5C00661C61 /* KMPObservableViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -388,6 +441,58 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		952B0CF22CFD079A00251FE5 /* XCRemoteSwiftPackageReference "KMP-ObservableViewModel" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/rickclephas/KMP-ObservableViewModel.git";
+			requirement = {
+				branch = master;
+				kind = branch;
+			};
+		};
+		95D012FF2D1B7A4500BD23DC /* XCRemoteSwiftPackageReference "KMP-NativeCoroutines" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/rickclephas/KMP-NativeCoroutines.git";
+			requirement = {
+				kind = exactVersion;
+				version = "1.0.0-ALPHA-38";
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		952B0CF32CFD079A00251FE5 /* KMPObservableViewModelCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 952B0CF22CFD079A00251FE5 /* XCRemoteSwiftPackageReference "KMP-ObservableViewModel" */;
+			productName = KMPObservableViewModelCore;
+		};
+		952B0CF52CFD079A00251FE5 /* KMPObservableViewModelSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 952B0CF22CFD079A00251FE5 /* XCRemoteSwiftPackageReference "KMP-ObservableViewModel" */;
+			productName = KMPObservableViewModelSwiftUI;
+		};
+		95D013002D1B7A4500BD23DC /* KMPNativeCoroutinesAsync */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 95D012FF2D1B7A4500BD23DC /* XCRemoteSwiftPackageReference "KMP-NativeCoroutines" */;
+			productName = KMPNativeCoroutinesAsync;
+		};
+		95D013022D1B7A4500BD23DC /* KMPNativeCoroutinesCombine */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 95D012FF2D1B7A4500BD23DC /* XCRemoteSwiftPackageReference "KMP-NativeCoroutines" */;
+			productName = KMPNativeCoroutinesCombine;
+		};
+		95D013042D1B7A4500BD23DC /* KMPNativeCoroutinesCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 95D012FF2D1B7A4500BD23DC /* XCRemoteSwiftPackageReference "KMP-NativeCoroutines" */;
+			productName = KMPNativeCoroutinesCore;
+		};
+		95D013062D1B7A4500BD23DC /* KMPNativeCoroutinesRxSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 95D012FF2D1B7A4500BD23DC /* XCRemoteSwiftPackageReference "KMP-NativeCoroutines" */;
+			productName = KMPNativeCoroutinesRxSwift;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 7555FF73242A565900829871 /* Project object */;
 }

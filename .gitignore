@@ -5,7 +5,7 @@ build/
 **/build
 **/*.db
 *.kotlin
-gradle
+gradle/wrapper
 
 ### IntelliJ IDEA ###
 .idea
