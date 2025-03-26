@@ -1,6 +1,6 @@
 import KMPObservableViewModelSwiftUI
-import shared
 import SwiftUI
+import shared
 
 struct LoginView: View {
     @StateViewModel var viewModel: LoginViewModel
@@ -21,9 +21,14 @@ struct LoginView: View {
             // MARK: Welcome message
 
             VStack(alignment: .leading) {
-                TypingAnimationView(textToType: "Welcome to your", onCompletion: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    showTitle = true
-                }})
+                TypingAnimationView(
+                    textToType: "Welcome to your",
+                    onCompletion: {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            showTitle = true
+                        }
+                    }
+                )
                 .font(.largeTitle)
                 .fontWeight(.light)
 
@@ -58,12 +63,19 @@ struct LoginView: View {
                         focusedField = .password
                     }
                     .padding(8)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(.gray).opacity(0.1))
+                    .background(
+                        RoundedRectangle(cornerRadius: 8).fill(.gray).opacity(
+                            0.1
+                        )
+                    )
                     .autocapitalization(.none)
                     .keyboardType(.emailAddress)
                     .overlay(
                         RoundedRectangle(cornerRadius: 4)
-                            .stroke(emailError != nil ? Color.red : Color.clear, lineWidth: 2)
+                            .stroke(
+                                emailError != nil ? Color.red : Color.clear,
+                                lineWidth: 2
+                            )
                             .opacity(0.5)
                     )
 
@@ -80,7 +92,9 @@ struct LoginView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Password")
                     .font(.subheadline)
-                    .foregroundColor(passwordError != nil ? Color.red : Color.blue)
+                    .foregroundColor(
+                        passwordError != nil ? Color.red : Color.blue
+                    )
                     .padding(.leading, 4)
                     .padding(.bottom, 4)
 
@@ -90,10 +104,17 @@ struct LoginView: View {
                     }
                     .focused($focusedField, equals: .password)
                     .padding(8)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(.gray).opacity(0.1))
+                    .background(
+                        RoundedRectangle(cornerRadius: 8).fill(.gray).opacity(
+                            0.1
+                        )
+                    )
                     .overlay(
                         RoundedRectangle(cornerRadius: 4)
-                            .stroke(passwordError != nil ? Color.red : Color.clear, lineWidth: 2)
+                            .stroke(
+                                passwordError != nil ? Color.red : Color.clear,
+                                lineWidth: 2
+                            )
                             .opacity(0.5)
                     )
 

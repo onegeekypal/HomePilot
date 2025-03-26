@@ -7,88 +7,71 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import pl.onegeekypal.homepilot.android.login.LoginView
 import pl.onegeekypal.homepilot.login.LoginViewModel
 import pl.onegeekypal.homepilot.login.State.LoginState
 
 class MainActivity : ComponentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val loginViewModel by viewModels<LoginViewModel>()
 
         setContent {
             MyApplicationTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    MainContent(loginViewModel)
+                val navController = rememberNavController()
+                val loginState by loginViewModel.loginState.collectAsState()
+
+                LaunchedEffect(loginState) {
+                    when (loginState) {
+                        is LoginState.Success -> navController.navigate("home") {
+                            popUpTo("login") { inclusive = true }
+                        }
+
+                        is LoginState.SignedOut -> navController.navigate("login") {
+                            popUpTo("home") { inclusive = true }
+                        }
+
+                        else -> {}
+                    }
                 }
+                Scaffold(
+                ) { innerPaddingValues ->
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(innerPaddingValues)
+                        ) {
+                            AppNavigation(navController, loginViewModel)
+                        }
+
+                    }
+                }
+
             }
         }
     }
 }
 
 @Composable
-fun MainContent(viewModel: LoginViewModel) {
-    val loginState by viewModel.loginState.collectAsState()
-
-    when (loginState) {
-        is LoginState.Idle -> {}
-
-        is LoginState.Loading -> {
-            CircularProgressIndicator(modifier = Modifier.requiredSize(100.dp))
-        }
-
-        is LoginState.Success -> {
-            Column {
-                Text("Success")
-                Button(
-                    onClick = { viewModel.signOut() },
-                    modifier = Modifier
-                        .padding(16.dp)
-                ) {
-                    Text("Sign Out")
-                }
-            }
-        }
-
-        is LoginState.SignedOut -> {
-            LoginView(
-                viewModel = viewModel
-            )
-        }
-
-    }
-    CustomDialog(
-        showDialog = viewModel.showAlert.collectAsState().value,
-        onDismiss = {
-            viewModel.showAlert.value = false
-        },
-        dismissText = "OK",
-        title = "Login Error",
-        content = "Something went wrong"
-    )
-}
-
-
-@Preview
-@Composable
-fun DefaultPreview() {
-    MyApplicationTheme {
-        MainContent(LoginViewModel())
+fun AppNavigation(navController: NavHostController, viewModel: LoginViewModel) {
+    NavHost(navController, startDestination = "login") {
+        composable("login") { LoginView(viewModel) }
+        composable("home") { HomePage(viewModel) }
     }
 }

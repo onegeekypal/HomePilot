@@ -10,14 +10,16 @@ struct TypingAnimationView: View {
             Text(animatedText)
         }
         .onAppear {
-            animatedText = "" // Reset the text
+            animatedText = ""  // Reset the text
             animateText()
         }
     }
 
     func animateText() {
         for (index, character) in textToType.enumerated() {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.1) {
+            DispatchQueue.main.asyncAfter(
+                deadline: .now() + Double(index) * 0.1
+            ) {
                 animatedText.append(character)
                 if animatedText == textToType {
                     onCompletion()

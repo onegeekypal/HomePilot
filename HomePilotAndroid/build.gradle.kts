@@ -2,15 +2,16 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.kotlinAndroid)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.serialization)
 }
 
 android {
     namespace = "pl.onegeekypal.homepilot.android"
-    compileSdk = 34
+    compileSdk = 35
     defaultConfig {
         applicationId = "pl.onegeekypal.homepilot.android"
         minSdk = 30
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
     }
@@ -42,7 +43,9 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.icons.extended)
-
+    implementation(libs.kotlinx.datetime)
     debugImplementation(libs.compose.ui.tooling)
 }

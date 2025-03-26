@@ -1,6 +1,6 @@
 import KMPObservableViewModelSwiftUI
-import shared
 import SwiftUI
+import shared
 
 struct ContentView: View {
     @StateViewModel private var viewModel = LoginViewModel()
@@ -11,33 +11,12 @@ struct ContentView: View {
             case is LoginState.Loading:
                 ProgressView("Logging in...")
             case is LoginState.Success:
-                VStack {
-                    Text("Welcome!")
-                        .font(.title)
-                        .foregroundColor(.green)
-
-                    Button(action: {
-                        viewModel.signOut()
-                    }) {
-                        Text("Logout")
-                            .padding()
-                            .background(Color.red)
-                            .foregroundColor(.white)
-                            .cornerRadius(8)
-                    }
-                    .padding(.top, 20)
-                }
+                MainPageView()
             case is LoginState.SignedOut:
                 LoginView(viewModel: viewModel)
             default:
                 EmptyView()
             }
         }.alert("Login Error", isPresented: $viewModel.showAlert) {}
-    }
-}
-
-struct ContentView_Previews: PreviewProvider {
-    static var previews: some View {
-        ContentView()
     }
 }
