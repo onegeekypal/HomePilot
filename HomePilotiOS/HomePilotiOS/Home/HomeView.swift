@@ -10,9 +10,18 @@ extension DeviceState: @retroactive Identifiable {
 
 struct HomeView: View {
     @StateViewModel var homeViewModel: HomeViewModel
+    @EnvironmentViewModel var loginViewModel: LoginViewModel
 
     var body: some View {
         VStack {
+            Button(action: {
+                loginViewModel.signOut()
+            }) {
+                HStack {
+                    Image(systemName: "lock")
+                    Text("Logout")
+                }
+            }
             switch homeViewModel.connectionState {
             case is ConnectionState.Connected:
                 Text("Connected")
@@ -20,13 +29,7 @@ struct HomeView: View {
                     .foregroundColor(.green)
                 Text("States: \(homeViewModel.deviceStates.count)")
                     .font(.headline)
-                Button(action: {
-                }) {
-                    HStack {
-                        Image(systemName: "lock")
-                        Text("Logout")
-                    }
-                }
+               
                 List {
                     ForEach(homeViewModel.deviceStates.compactMap { $0.value })
                     { (state: DeviceState) in

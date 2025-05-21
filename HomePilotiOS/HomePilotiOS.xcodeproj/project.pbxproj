@@ -19,10 +19,17 @@
 		959A8EC12D05C446006CB35C /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959A8EC02D05C442006CB35C /* LoginView.swift */; };
 		959A8EC72D05C96B006CB35C /* UserProfileComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959A8EC62D05C96B006CB35C /* UserProfileComponent.swift */; };
 		959A8EC92D05C99E006CB35C /* TypingAnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959A8EC82D05C99E006CB35C /* TypingAnimationView.swift */; };
+		959EF0E12D9AA98000DA089B /* AnimatedTitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */; };
+		95CD57472D999EA40006B11D /* SignUpSuccessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95CD57462D999EA40006B11D /* SignUpSuccessView.swift */; };
+		95CD57492D999F570006B11D /* SignUpForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95CD57482D999F570006B11D /* SignUpForm.swift */; };
 		95D013012D1B7A4500BD23DC /* KMPNativeCoroutinesAsync in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013002D1B7A4500BD23DC /* KMPNativeCoroutinesAsync */; };
 		95D013032D1B7A4500BD23DC /* KMPNativeCoroutinesCombine in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013022D1B7A4500BD23DC /* KMPNativeCoroutinesCombine */; };
 		95D013052D1B7A4500BD23DC /* KMPNativeCoroutinesCore in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013042D1B7A4500BD23DC /* KMPNativeCoroutinesCore */; };
 		95D013072D1B7A4500BD23DC /* KMPNativeCoroutinesRxSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013062D1B7A4500BD23DC /* KMPNativeCoroutinesRxSwift */; };
+		95E88B8D2D95D0F400B52F79 /* SignUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95E88B8C2D95D0F400B52F79 /* SignUpView.swift */; };
+		95E88B942D95D9E300B52F79 /* FormTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95E88B932D95D9E300B52F79 /* FormTextField.swift */; };
+		95E88B962D95DC9800B52F79 /* FormFocusableField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95E88B952D95DC9100B52F79 /* FormFocusableField.swift */; };
+		95E88B982D95DECD00B52F79 /* FormSecureField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95E88B972D95DECD00B52F79 /* FormSecureField.swift */; };
 		95EA415F2D6F8ED800A352BE /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95EA415E2D6F8ED800A352BE /* HomeView.swift */; };
 /* End PBXBuildFile section */
 
@@ -52,6 +59,13 @@
 		959A8EC02D05C442006CB35C /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		959A8EC62D05C96B006CB35C /* UserProfileComponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileComponent.swift; sourceTree = "<group>"; };
 		959A8EC82D05C99E006CB35C /* TypingAnimationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypingAnimationView.swift; sourceTree = "<group>"; };
+		959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedTitleView.swift; sourceTree = "<group>"; };
+		95CD57462D999EA40006B11D /* SignUpSuccessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpSuccessView.swift; sourceTree = "<group>"; };
+		95CD57482D999F570006B11D /* SignUpForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpForm.swift; sourceTree = "<group>"; };
+		95E88B8C2D95D0F400B52F79 /* SignUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpView.swift; sourceTree = "<group>"; };
+		95E88B932D95D9E300B52F79 /* FormTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormTextField.swift; sourceTree = "<group>"; };
+		95E88B952D95DC9100B52F79 /* FormFocusableField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormFocusableField.swift; sourceTree = "<group>"; };
+		95E88B972D95DECD00B52F79 /* FormSecureField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormSecureField.swift; sourceTree = "<group>"; };
 		95EA415E2D6F8ED800A352BE /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -105,9 +119,10 @@
 		7555FF7D242A565900829871 /* HomePilotiOS */ = {
 			isa = PBXGroup;
 			children = (
+				95E88B912D95D9C800B52F79 /* Shared */,
+				955B10BD2CE52C3500DA5097 /* Login */,
 				957B6F262D58F6120044B28C /* Home */,
 				955B10BE2CE52C4000DA5097 /* Extensions */,
-				955B10BD2CE52C3500DA5097 /* Login */,
 				058557BA273AAA24004C7B11 /* Assets.xcassets */,
 				957B6F272D58F6210044B28C /* MainPageView.swift */,
 				959A8EC62D05C96B006CB35C /* UserProfileComponent.swift */,
@@ -131,6 +146,7 @@
 		955B10BD2CE52C3500DA5097 /* Login */ = {
 			isa = PBXGroup;
 			children = (
+				95CD574A2D999F7D0006B11D /* SignUp */,
 				959A8EC02D05C442006CB35C /* LoginView.swift */,
 			);
 			path = Login;
@@ -158,6 +174,35 @@
 				9565280B2D7F3F8F0072F4F0 /* commonMain */,
 			);
 			path = Kotlin;
+			sourceTree = "<group>";
+		};
+		95CD574A2D999F7D0006B11D /* SignUp */ = {
+			isa = PBXGroup;
+			children = (
+				95CD57482D999F570006B11D /* SignUpForm.swift */,
+				95E88B8C2D95D0F400B52F79 /* SignUpView.swift */,
+				95CD57462D999EA40006B11D /* SignUpSuccessView.swift */,
+			);
+			path = SignUp;
+			sourceTree = "<group>";
+		};
+		95E88B912D95D9C800B52F79 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				95E88B922D95D9D000B52F79 /* FormComponents */,
+				959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		95E88B922D95D9D000B52F79 /* FormComponents */ = {
+			isa = PBXGroup;
+			children = (
+				95E88B952D95DC9100B52F79 /* FormFocusableField.swift */,
+				95E88B932D95D9E300B52F79 /* FormTextField.swift */,
+				95E88B972D95DECD00B52F79 /* FormSecureField.swift */,
+			);
+			path = FormComponents;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -258,13 +303,20 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				95CD57492D999F570006B11D /* SignUpForm.swift in Sources */,
 				2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */,
+				959EF0E12D9AA98000DA089B /* AnimatedTitleView.swift in Sources */,
+				95CD57472D999EA40006B11D /* SignUpSuccessView.swift in Sources */,
+				95E88B942D95D9E300B52F79 /* FormTextField.swift in Sources */,
 				957B6F282D58F6240044B28C /* MainPageView.swift in Sources */,
+				95E88B982D95DECD00B52F79 /* FormSecureField.swift in Sources */,
 				7555FF83242A565900829871 /* ContentView.swift in Sources */,
 				959A8EC12D05C446006CB35C /* LoginView.swift in Sources */,
 				959A8EC72D05C96B006CB35C /* UserProfileComponent.swift in Sources */,
+				95E88B962D95DC9800B52F79 /* FormFocusableField.swift in Sources */,
 				95EA415F2D6F8ED800A352BE /* HomeView.swift in Sources */,
 				959A8EC92D05C99E006CB35C /* TypingAnimationView.swift in Sources */,
+				95E88B8D2D95D0F400B52F79 /* SignUpView.swift in Sources */,
 				9537C0FF2CE14B5C00661C61 /* KMPObservableViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -485,7 +537,7 @@
 			repositoryURL = "https://github.com/rickclephas/KMP-NativeCoroutines.git";
 			requirement = {
 				kind = exactVersion;
-				version = "1.0.0-ALPHA-39";
+				version = "1.0.0-ALPHA-42";
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

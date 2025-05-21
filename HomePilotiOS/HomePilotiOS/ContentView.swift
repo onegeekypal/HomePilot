@@ -12,8 +12,12 @@ struct ContentView: View {
                 ProgressView("Logging in...")
             case is LoginState.Success:
                 MainPageView()
+                    .environmentViewModel(viewModel)
             case is LoginState.SignedOut:
-                LoginView(viewModel: viewModel)
+                NavigationView {
+                    LoginView(viewModel: viewModel)
+                }
+                .navigationViewStyle(StackNavigationViewStyle())
             default:
                 EmptyView()
             }

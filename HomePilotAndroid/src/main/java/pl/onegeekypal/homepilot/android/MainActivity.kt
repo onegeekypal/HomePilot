@@ -19,10 +19,13 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.FlowPreview
+import pl.onegeekypal.homepilot.android.SignUp.SignUpView
 import pl.onegeekypal.homepilot.android.login.LoginView
-import pl.onegeekypal.homepilot.login.LoginViewModel
-import pl.onegeekypal.homepilot.login.State.LoginState
+import pl.onegeekypal.homepilot.userAuth.login.LoginViewModel
+import pl.onegeekypal.homepilot.userAuth.login.state.LoginState
 
+@FlowPreview
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,12 +38,18 @@ class MainActivity : ComponentActivity() {
 
                 LaunchedEffect(loginState) {
                     when (loginState) {
-                        is LoginState.Success -> navController.navigate("home") {
-                            popUpTo("login") { inclusive = true }
+                        is LoginState.Success -> {
+                            navController.navigate("home") {
+                                popUpTo(0) { inclusive = true }
+                                launchSingleTop = true
+                            }
                         }
 
-                        is LoginState.SignedOut -> navController.navigate("login") {
-                            popUpTo("home") { inclusive = true }
+                        is LoginState.SignedOut -> {
+                            navController.navigate("login") {
+                                popUpTo(0) { inclusive = true }
+                                launchSingleTop = true
+                            }
                         }
 
                         else -> {}
@@ -68,10 +77,12 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@FlowPreview
 @Composable
 fun AppNavigation(navController: NavHostController, viewModel: LoginViewModel) {
     NavHost(navController, startDestination = "login") {
-        composable("login") { LoginView(viewModel) }
+        composable("login") { LoginView(viewModel, navController) }
         composable("home") { HomePage(viewModel) }
+        composable("signup") { SignUpView(viewModel) }
     }
 }

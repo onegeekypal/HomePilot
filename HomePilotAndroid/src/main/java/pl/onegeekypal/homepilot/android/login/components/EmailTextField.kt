@@ -10,17 +10,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
-import pl.onegeekypal.homepilot.login.LoginViewModel
-import pl.onegeekypal.homepilot.login.State.LoginState
+import kotlinx.coroutines.FlowPreview
+import pl.onegeekypal.homepilot.userAuth.login.LoginViewModel
 
+@FlowPreview
 @Composable
-fun EmailTextField(viewModel: LoginViewModel, focusManager: FocusManager) {
-    val loginState = viewModel.loginState.collectAsState()
-    val validationState = (loginState.value as? LoginState.SignedOut)?.validationState
-
+fun EmailTextField(viewModel: LoginViewModel) {
+    val validationState = viewModel.loginValidationState.collectAsState().value
     val email = viewModel.email.collectAsState()
+
+    val focusManager = LocalFocusManager.current
 
     OutlinedTextField(
         value = email.value,
@@ -29,7 +30,7 @@ fun EmailTextField(viewModel: LoginViewModel, focusManager: FocusManager) {
         },
         label = { Text("Email") },
         supportingText = {
-            if (validationState?.emailError != null) {
+            if (validationState.emailError != null) {
                 Text(
                     text = validationState.emailError!!,
                     color = MaterialTheme.colorScheme.error,
@@ -41,7 +42,7 @@ fun EmailTextField(viewModel: LoginViewModel, focusManager: FocusManager) {
             onNext = {
                 focusManager.moveFocus(FocusDirection.Down)
             }),
-        isError = validationState?.emailError != null,
+        isError = validationState.emailError != null,
         singleLine = true,
         modifier = Modifier
             .fillMaxWidth()

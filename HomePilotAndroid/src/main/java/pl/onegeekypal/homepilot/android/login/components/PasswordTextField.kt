@@ -6,35 +6,29 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import pl.onegeekypal.homepilot.login.LoginViewModel
-import pl.onegeekypal.homepilot.login.State.LoginState
+import kotlinx.coroutines.FlowPreview
+import pl.onegeekypal.homepilot.userAuth.login.LoginViewModel
 
+@FlowPreview
 @Composable
 fun PasswordTextField(
     viewModel: LoginViewModel,
-    focusManager: FocusManager,
 ) {
+    val validationState = viewModel.loginValidationState.collectAsState().value
+    val obscurePassword = remember { mutableStateOf(true) }
     val password = viewModel.password.collectAsState()
 
-    val loginState = viewModel.loginState.collectAsState()
-    val validationState = (loginState.value as? LoginState.SignedOut)?.validationState
-
-    val obscurePassword = remember { mutableStateOf(true) }
+    val focusManager = LocalFocusManager.current
 
     OutlinedTextField(
         value = password.value,
@@ -43,7 +37,7 @@ fun PasswordTextField(
         },
         label = { Text("Password") },
         supportingText = {
-            if (validationState?.passwordError != null) {
+            if (validationState.passwordError != null) {
                 Text(
                     text = validationState.passwordError!!,
                     color = MaterialTheme.colorScheme.error,
@@ -53,9 +47,9 @@ fun PasswordTextField(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(
             onDone = {
-                focusManager.moveFocus(FocusDirection.Down)
+                focusManager.clearFocus()
             }),
-        isError = validationState?.passwordError != null,
+        isError = validationState.passwordError != null,
         trailingIcon = {
             if (obscurePassword.value) {
                 IconButton(onClick = { obscurePassword.value = false }) {
@@ -76,13 +70,11 @@ fun PasswordTextField(
             }
         },
         singleLine = true,
-        visualTransformation =
-        if (obscurePassword.value) {
+        visualTransformation = if (obscurePassword.value) {
             PasswordVisualTransformation()
         } else {
             VisualTransformation.None
         },
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = Modifier.fillMaxWidth()
     )
 }
