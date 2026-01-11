@@ -1,3 +1,4 @@
+import KMPNativeCoroutinesAsync
 import KMPObservableViewModelSwiftUI
 import SwiftUI
 import shared
@@ -8,97 +9,72 @@ extension DeviceState: @retroactive Identifiable {
     }
 }
 
+extension DeviceState {
+    var asCardModel: DeviceStateCardModel {
+        DeviceStateCardModel(
+            entityId: entityId,
+            state: state,
+            attributes: getAttributes()
+        )
+    }
+}
+
 struct HomeView: View {
     @StateViewModel var homeViewModel: HomeViewModel
     @EnvironmentViewModel var loginViewModel: LoginViewModel
+    @State private var isPresentingAddDeviceSheet: Bool = false
+    let columns = [GridItem(.flexible()), GridItem(.flexible())]
 
     var body: some View {
+
         VStack {
-            Button(action: {
-                loginViewModel.signOut()
-            }) {
-                HStack {
-                    Image(systemName: "lock")
-                    Text("Logout")
+            HStack {
+                Button(action: {
+                    isPresentingAddDeviceSheet = true
+                }) {
+                    Label("Add Device", systemImage: "plus")
+                }
+                Spacer()
+                Button(action: {
+                    loginViewModel.signOut()
+                }) {
+                    HStack {
+                        Image(systemName: "lock")
+                        Text("Logout")
+                    }
                 }
             }
-            switch homeViewModel.connectionState {
-            case is ConnectionState.Connected:
-                Text("Connected")
-                    .font(.title)
-                    .foregroundColor(.green)
-                Text("States: \(homeViewModel.deviceStates.count)")
-                    .font(.headline)
-               
-                List {
-                    ForEach(homeViewModel.deviceStates.compactMap { $0.value })
-                    { (state: DeviceState) in
-                        let attributes = state.getAttributes()
+            .padding(.horizontal)
 
-                        VStack {
-                            HStack {
-                                Text(attributes["friendly_name"] ?? "Unknown")
-                                Divider()
-                                Text(state.state)
+            if !homeViewModel.favouriteDevices.isEmpty {
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(homeViewModel.favouriteDevices.map {
+                            $0.asCardModel
+                        }, id: \.entityId) { model in
+                            GenericEntityCard(model: model) {
                             }
-                            if let jsonData = try? JSONSerialization.data(
-                                withJSONObject: attributes,
-                                options: .prettyPrinted
-                            ) {
-                                if let jsonString = String(
-                                    data: jsonData,
-                                    encoding: .utf8
-                                ) {
-                                    Text(jsonString)
-                                        .font(.caption)
-                                        .lineLimit(nil)
-
-                                }
-
-                            }
-                            Text(
-                                state.lastChanged?.epochSeconds.formatted()
-                                    ?? "Error"
-                            )
-                            Text(
-                                state.lastUpdated?.epochSeconds.formatted()
-                                    ?? "Error"
-                            )
-
+                            .equatable()
                         }
                     }
+                    .padding()
                 }
-
-            case is ConnectionState.Disconnected, is ConnectionState.Error:
-                VStack(spacing: 10) {
-                    Text("Connection Error")
-                        .font(.title)
-                        .foregroundColor(.red)
-                    Button(action: {
-                        homeViewModel.reconnect()
-                    }) {
-                        HStack {
-                            Image(systemName: "arrow.clockwise")
-                            Text("Retry")
-                        }
-                        .font(.headline)
-                        .foregroundColor(.blue)
+            } else {
+                Text("list is empty")
+            }
+        }
+        .sheet(isPresented: $isPresentingAddDeviceSheet) {
+            AddDashboardDeviceSheet(homeViewModel: homeViewModel)
+        }
+        .onAppear {
+            if homeViewModel.connectionState is ConnectionState.Disconnected {
+                Task {
+                    do {
+                        let _ = try await asyncFunction(for: homeViewModel.startDashboard())
+                    } catch {
+                        print("Failed with error: \(error)")
                     }
-                    .buttonStyle(PlainButtonStyle())
                 }
-
-            case is ConnectionState.Connecting, is ConnectionState.DataLoading:
-                VStack {
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle())
-                    Text("Loading...")
-                        .font(.headline)
-                        .padding(.top, 10)
-                }
-
-            default:
-                Text("Unknown state")
-                    .foregroundColor(.gray)
             }
         }
 
@@ -116,3 +92,4 @@ struct HomeView: View {
 //#Preview ("Loading Preview"){
 //    HomeView(homeAssistantWS: MockHomeAssistantWSViewModel(state: ConnectionState.Connecting()))
 //}
+

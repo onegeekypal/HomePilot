@@ -18,37 +18,38 @@ import pl.onegeekypal.homepilot.userAuth.utils.validatePassword
 
 @FlowPreview
 open class LoginViewModel : ViewModel() {
-    internal val _loginState = MutableStateFlow<LoginState>(viewModelScope, LoginState.Idle)
+    internal val internalLoginState = MutableStateFlow<LoginState>(viewModelScope, LoginState.Idle)
 
     @NativeCoroutinesState
-    val loginState: StateFlow<LoginState> = _loginState.asStateFlow()
+    val loginState: StateFlow<LoginState> = internalLoginState.asStateFlow()
 
     @NativeCoroutinesState
-    val loginValidationState = MutableStateFlow<LoginValidationState>(viewModelScope, LoginValidationState())
+    val loginValidationState: MutableStateFlow<LoginValidationState> =
+        MutableStateFlow(viewModelScope, LoginValidationState())
 
     @NativeCoroutinesState
-    var email = MutableStateFlow(viewModelScope, "")
+    var email: MutableStateFlow<String> = MutableStateFlow(viewModelScope, "")
 
     @NativeCoroutinesState
-    var password = MutableStateFlow(viewModelScope, "")
+    var password: MutableStateFlow<String> = MutableStateFlow(viewModelScope, "")
 
     @NativeCoroutinesState
-    var showAlert = MutableStateFlow(viewModelScope, false)
+    var showAlert: MutableStateFlow<Boolean> = MutableStateFlow(viewModelScope, false)
 
     init {
         viewModelScope.launch {
             supabaseModule.auth.sessionStatus.collect {
                 when (it) {
                     is SessionStatus.Authenticated -> {
-                        _loginState.value = LoginState.Success
+                        internalLoginState.value = LoginState.Success
                     }
 
                     is SessionStatus.NotAuthenticated -> {
-                        _loginState.value = LoginState.SignedOut
+                        internalLoginState.value = LoginState.SignedOut
                     }
 
                     is SessionStatus.Initializing -> {
-                        _loginState.value = LoginState.Loading
+                        internalLoginState.value = LoginState.Loading
                     }
 
                     else -> {}
@@ -89,12 +90,12 @@ open class LoginViewModel : ViewModel() {
 
     open fun signIn() {
         // Prevent multiple submission attempts
-        if (_loginState.value == LoginState.Loading) {
+        if (internalLoginState.value == LoginState.Loading) {
             return
         }
 
         if (validate()) {
-            _loginState.value = LoginState.Loading
+            internalLoginState.value = LoginState.Loading
             viewModelScope.launch {
                 try {
                     supabaseModule.auth.signInWith(Email) {
@@ -105,7 +106,7 @@ open class LoginViewModel : ViewModel() {
                 } catch (e: Exception) {
                     showAlert.value = true
                     password.value = ""
-                    _loginState.value = LoginState.SignedOut
+                    internalLoginState.value = LoginState.SignedOut
 
                     // Log error for debugging
                     println("Login error: ${e.message}")

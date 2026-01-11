@@ -1,3 +1,5 @@
+@file:OptIn(FlowPreview::class)
+
 package pl.onegeekypal.homepilot.android.login
 
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.FlowPreview
 import pl.onegeekypal.homepilot.android.MyApplicationTheme
 import pl.onegeekypal.homepilot.android.login.components.EmailTextField
 import pl.onegeekypal.homepilot.android.login.components.PasswordTextField

@@ -21,8 +21,8 @@ struct SignUpView: View {
                 SignUpForm(viewModel: viewModel)
             }
         }
-        .onChange(of: viewModel.signUpState) { state in
-            if case is SignUpState.Error = state {
+        .onChange(of: viewModel.signUpState) {
+            if case is SignUpState.Error = viewModel.signUpState {
                 showAlert = true
             }
         }.alert(isPresented: $showAlert) {

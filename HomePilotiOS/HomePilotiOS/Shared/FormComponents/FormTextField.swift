@@ -16,40 +16,74 @@ struct FormTextField: View {
     let focused: FocusState<FormFocusableField?>.Binding
     let thisField: FormFocusableField
     let nextField: FormFocusableField?
+    let isSecure: Bool
+
+    init(
+        title: String,
+        text: Binding<String>,
+        error: String?,
+        keyboardType: UIKeyboardType = .default,
+        focused: FocusState<FormFocusableField?>.Binding,
+        thisField: FormFocusableField,
+        nextField: FormFocusableField?,
+        isSecure: Bool = false
+    ) {
+        self.title = title
+        self._text = text
+        self.error = error
+        self.keyboardType = keyboardType
+        self.focused = focused
+        self.thisField = thisField
+        self.nextField = nextField
+        self.isSecure = isSecure
+    }
 
     var body: some View {
+        let hasError = !(error ?? "").isEmpty
+
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.subheadline)
-                .foregroundColor(error != nil ? Color.red : Color.blue)
+                .font(.headline)
+                .foregroundColor(
+                    hasError ? Color.red : Asset.appPrimary.swiftUIColor
+                )
                 .padding(.leading, 4)
+                .animation(.easeInOut(duration: 0.6), value: hasError)
 
-            TextField(title, text: $text)
-                .submitLabel(nextField == nil ? .done : .next)
-                .onSubmit {
-                    focused.wrappedValue = nextField
+            Group {
+                if isSecure {
+                    SecureField(title, text: $text)
+                } else {
+                    TextField(title, text: $text)
                 }
-                .focused(focused, equals: thisField)
-                .padding(8)
-                .keyboardType(keyboardType)
-                .autocapitalization(.none)
-                .background(
-                    RoundedRectangle(cornerRadius: 8).fill(.gray).opacity(0.1)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 4)
-                        .stroke(
-                            error != nil ? Color.red : Color.clear,
-                            lineWidth: 2
-                        )
-                        .opacity(0.5)
-                )
+            }
+            .submitLabel(nextField == nil ? .done : .next)
+            .onSubmit {
+                focused.wrappedValue = nextField
+            }
+            .focused(focused, equals: thisField)
+            .padding(8)
+            .keyboardType(keyboardType)
+            .textInputAutocapitalization(.never)
+            .glassSurfaceBackground(
+                cornerRadius: 8,
+                interactive: true,
+            )
+            .shadow(color: hasError ? .red : .clear, radius: hasError ? 1 : 0)
+            .animation(.easeInOut(duration: 0.6), value: hasError)
 
-            Text(error ?? "")
-                .padding(.leading, 4)
-                .foregroundColor(.red)
-                .font(.caption)
+            if (hasError) {
+                Text(error!)
+                    .padding(.leading, 4)
+                    .foregroundColor(.red)
+                    .font(.subheadline)
+                    .opacity(hasError ? 1 : 0)
+                    .offset(y: hasError ? 0 : -8)
+                    .animation(.easeInOut(duration: 0.6), value: hasError)
+            }
+
         }
+        .animation(.easeInOut(duration: 0.6), value: hasError)
     }
 }
 
@@ -59,15 +93,38 @@ struct FormTextFieldPreviewWrapper: View {
     @FocusState private var focusedField: FormFocusableField?
 
     var body: some View {
-        FormTextField(
-            title: "Email",
-            text: $text,
-            error: "Invalid email address",
-            keyboardType: .emailAddress,
-            focused: $focusedField,
-            thisField: .email,
-            nextField: nil
-        )
+        VStack(spacing: 20) {
+            FormTextField(
+                title: "Email",
+                text: $text,
+                error: nil,
+                keyboardType: .emailAddress,
+                focused: $focusedField,
+                thisField: .email,
+                nextField: nil
+            )
+
+            FormTextField(
+                title: "Email",
+                text: $text,
+                error: "Invalid email address",
+                keyboardType: .emailAddress,
+                focused: $focusedField,
+                thisField: .email,
+                nextField: nil
+            )
+            
+            FormTextField(
+                title: "Password",
+                text: $text,
+                error: nil,
+                keyboardType: .default,
+                focused: $focusedField,
+                thisField: .email,
+                nextField: nil,
+                isSecure: true
+            )
+        }
     }
 }
 
@@ -78,3 +135,4 @@ struct FormTextField_Previews: PreviewProvider {
             .previewLayout(.sizeThatFits)
     }
 }
+

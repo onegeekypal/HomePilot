@@ -20,15 +20,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.FlowPreview
-import pl.onegeekypal.homepilot.android.SignUp.SignUpView
-import pl.onegeekypal.homepilot.android.login.LoginView
+import pl.onegeekypal.homepilot.store.setCacheAndFiles
 import pl.onegeekypal.homepilot.userAuth.login.LoginViewModel
-import pl.onegeekypal.homepilot.userAuth.login.state.LoginState
 
 @FlowPreview
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setCacheAndFiles(context = this)
         val loginViewModel by viewModels<LoginViewModel>()
 
         setContent {
@@ -37,26 +36,12 @@ class MainActivity : ComponentActivity() {
                 val loginState by loginViewModel.loginState.collectAsState()
 
                 LaunchedEffect(loginState) {
-                    when (loginState) {
-                        is LoginState.Success -> {
-                            navController.navigate("home") {
-                                popUpTo(0) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        }
-
-                        is LoginState.SignedOut -> {
-                            navController.navigate("login") {
-                                popUpTo(0) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        }
-
-                        else -> {}
+                    navController.navigate("home") {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
                     }
                 }
-                Scaffold(
-                ) { innerPaddingValues ->
+                Scaffold { innerPaddingValues ->
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
@@ -80,9 +65,7 @@ class MainActivity : ComponentActivity() {
 @FlowPreview
 @Composable
 fun AppNavigation(navController: NavHostController, viewModel: LoginViewModel) {
-    NavHost(navController, startDestination = "login") {
-        composable("login") { LoginView(viewModel, navController) }
+    NavHost(navController, startDestination = "home") {
         composable("home") { HomePage(viewModel) }
-        composable("signup") { SignUpView(viewModel) }
     }
 }

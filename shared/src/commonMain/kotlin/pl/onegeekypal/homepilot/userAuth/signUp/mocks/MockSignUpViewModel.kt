@@ -12,13 +12,13 @@ class ValidMockSignUpViewModel : SignUpViewModel() {
         password.value = "StrongPass123!"
         confirmPassword.value = "StrongPass123!"
         signUpValidationState.value = SignUpValidationState()
-        _signUpState.value = SignUpState.Idle
+        internalSignUpState.value = SignUpState.Idle
     }
 
     override fun validate(): Boolean = true
 
     override fun signUp() {
-        _signUpState.value = SignUpState.Success
+        internalSignUpState.value = SignUpState.Success
     }
 }
 
@@ -36,12 +36,12 @@ class InvalidMockSignUpViewModel : SignUpViewModel() {
             passwordError = "Password too weak",
             confirmPasswordError = "Passwords do not match"
         )
-        _signUpState.value = SignUpState.Idle
+        internalSignUpState.value = SignUpState.Idle
     }
 
     override fun validate(): Boolean = false
 
     override fun signUp() {
-        _signUpState.value = SignUpState.Error("Validation failed")
+        internalSignUpState.value = SignUpState.Error("Validation failed")
     }
 }

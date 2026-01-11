@@ -7,7 +7,6 @@
 
     <!--TODO remove usesClearTextTraffic in future-->
     <application
-        android:allowBackup="false"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">

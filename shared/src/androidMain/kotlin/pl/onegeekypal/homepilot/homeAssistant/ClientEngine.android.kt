@@ -1,7 +1,0 @@
-package pl.onegeekypal.homepilot.homeAssistant
-
-import io.ktor.client.engine.HttpClientEngineConfig
-import io.ktor.client.engine.HttpClientEngineFactory
-import io.ktor.client.engine.okhttp.OkHttp
-
-actual fun provideHttpClientEngine(): HttpClientEngineFactory<HttpClientEngineConfig> = OkHttp

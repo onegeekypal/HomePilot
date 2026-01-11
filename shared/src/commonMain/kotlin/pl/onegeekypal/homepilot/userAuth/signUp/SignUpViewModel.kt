@@ -8,10 +8,7 @@ import com.rickclephas.kmp.observableviewmodel.stateIn
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.*
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import pl.onegeekypal.homepilot.supabaseModule
@@ -25,30 +22,29 @@ import pl.onegeekypal.homepilot.userAuth.utils.validateSignUpPassword
 @OptIn(FlowPreview::class)
 open class SignUpViewModel : ViewModel() {
     @NativeCoroutinesState
-    var email = MutableStateFlow(viewModelScope, "")
+    var email: MutableStateFlow<String> = MutableStateFlow(viewModelScope, "")
 
     @NativeCoroutinesState
-    var firstName = MutableStateFlow(viewModelScope, "")
+    var firstName: MutableStateFlow<String> = MutableStateFlow(viewModelScope, "")
 
     @NativeCoroutinesState
-    var lastName = MutableStateFlow(viewModelScope, "")
+    var lastName: MutableStateFlow<String> = MutableStateFlow(viewModelScope, "")
 
     @NativeCoroutinesState
-    var password = MutableStateFlow(viewModelScope, "")
+    var password: MutableStateFlow<String> = MutableStateFlow(viewModelScope, "")
 
     @NativeCoroutinesState
-    var confirmPassword = MutableStateFlow(viewModelScope, "")
+    var confirmPassword: MutableStateFlow<String> = MutableStateFlow(viewModelScope, "")
 
-
-    // TODO: add debounce to validationState
-    @NativeCoroutinesState
-    val signUpValidationState =
-        MutableStateFlow<SignUpValidationState>(viewModelScope, SignUpValidationState())
-
-    internal val _signUpState = MutableStateFlow<SignUpState>(viewModelScope, SignUpState.Idle)
 
     @NativeCoroutinesState
-    val signUpState = _signUpState.asStateFlow()
+    val signUpValidationState: MutableStateFlow<SignUpValidationState> =
+        MutableStateFlow(viewModelScope, SignUpValidationState())
+
+    internal val internalSignUpState = MutableStateFlow<SignUpState>(viewModelScope, SignUpState.Idle)
+
+    @NativeCoroutinesState
+    val signUpState: StateFlow<SignUpState> = internalSignUpState.asStateFlow()
 
 
     init {
@@ -97,7 +93,7 @@ open class SignUpViewModel : ViewModel() {
 
     open fun signUp() {
         if (validate()) {
-            _signUpState.value = SignUpState.Loading
+            internalSignUpState.value = SignUpState.Loading
             viewModelScope.launch {
                 try {
                     supabaseModule.auth.signUpWith(Email) {
@@ -108,10 +104,10 @@ open class SignUpViewModel : ViewModel() {
                             put("last_name", this@SignUpViewModel.lastName.value)
                         }
                     }
-                    _signUpState.value = SignUpState.Success
+                    internalSignUpState.value = SignUpState.Success
                 } catch (e: Exception) {
                     print(e)
-                    _signUpState.value = SignUpState.Error(e.message ?: "Unknown error")
+                    internalSignUpState.value = SignUpState.Error(e.message ?: "Unknown error")
                 }
 
             }

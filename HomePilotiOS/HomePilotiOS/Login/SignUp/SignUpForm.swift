@@ -22,7 +22,7 @@ struct SignUpForm: View {
             // MARK: First Name Field
             let validationState = viewModel.signUpValidationState
 
-            HStack {
+            HStack (alignment: .top) {
                 FormTextField(
                     title: "First Name",
                     text: $viewModel.firstName,
@@ -31,6 +31,10 @@ struct SignUpForm: View {
                     focused: $focusedField,
                     thisField: .firstName,
                     nextField: .lastName
+                )
+                .animation(
+                    .easeInOut(duration: 0.6),
+                    value: validationState.lastNameError
                 )
 
                 // MARK: Last Name Field
@@ -43,6 +47,10 @@ struct SignUpForm: View {
                     focused: $focusedField,
                     thisField: .lastName,
                     nextField: .email
+                )
+                .animation(
+                    .easeInOut(duration: 0.6),
+                    value: validationState.firstNameError
                 )
             }
 
@@ -60,24 +68,26 @@ struct SignUpForm: View {
 
             // MARK: Password Field
 
-            FormSecureField(
+            FormTextField(
                 title: "Password",
                 text: $viewModel.password,
                 error: validationState.passwordError,
                 focused: $focusedField,
                 thisField: .password,
                 nextField: .confirmPassword,
+                isSecure: true
             )
 
             // MARK: Confirm Password Field
 
-            FormSecureField(
+            FormTextField(
                 title: "Confirm Password",
                 text: $viewModel.confirmPassword,
                 error: validationState.confirmPasswordError,
                 focused: $focusedField,
                 thisField: .confirmPassword,
                 nextField: nil,
+                isSecure: true
             )
 
             // MARK: Sign Up Button
@@ -87,7 +97,7 @@ struct SignUpForm: View {
             }) {
                 Text("Sign Up")
                     .padding(10)
-                    .background(Color.blue)
+                    .background(Asset.appPrimary.swiftUIColor)
                     .foregroundColor(.white)
                     .cornerRadius(8)
             }
@@ -107,3 +117,4 @@ struct SignUpForm: View {
 #Preview("Invalid Data with Errors") {
     SignUpForm(viewModel: InvalidMockSignUpViewModel())
 }
+

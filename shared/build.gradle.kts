@@ -1,10 +1,9 @@
 import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
 import com.codingfeline.buildkonfig.compiler.FieldSpec
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.androidKmpLibrary)
     alias(libs.plugins.konfig)
     alias(libs.plugins.kspDevTools)
     alias(libs.plugins.nativeCoroutines)
@@ -14,21 +13,15 @@ plugins {
 
 
 kotlin {
-    androidTarget {
-        compilations.all {
-            compileTaskProvider.configure {
-                compilerOptions {
-                    jvmTarget.set(JvmTarget.JVM_22)
-                }
-            }
-        }
+    android {
+        namespace = "pl.onegeekypal.homepilot"
+        compileSdk = 36
     }
 
     listOf(
         iosX64(),
         iosArm64(),
         iosSimulatorArm64()
-        //noinspection WrongGradleMethod
     ).forEach {
         it.binaries.framework {
             baseName = "shared"
@@ -41,28 +34,38 @@ kotlin {
             languageSettings.optIn("kotlin.experimental.ExperimentalObjCName")
             languageSettings.optIn("kotlin.experimental.ExperimentalObjCRefinement")
         }
-        //noinspection WrongGradleMethod
         nativeMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }
-        //noinspection WrongGradleMethod
         commonMain.dependencies {
             implementation(libs.auth.kt)
             api(libs.kmp.observableviewmodel.core)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.websockets)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.kstore)
+            implementation(libs.kstore.file)
         }
-        //noinspection WrongGradleMethod
         androidMain.dependencies {
             implementation(libs.ktor.ktor.client.okhttp)
         }
-        //noinspection WrongGradleMethod
         commonTest.dependencies {
             implementation(libs.kotlin.test)
 
         }
     }
 }
+
+tasks.matching { it.name.startsWith("kspKotlin") && it.name.contains("IosSimulatorArm64") }
+    .configureEach {
+        dependsOn(tasks.named("generateBuildKonfig"))
+    }
+
+tasks.matching { it.name.startsWith("kspKotlin") && it.name.contains("kspKotlinIosArm64") }
+    .configureEach {
+        dependsOn(tasks.named("generateBuildKonfig"))
+    }
 
 buildkonfig {
     packageName = "pl.onegeekypal.homepilot"
@@ -81,23 +84,11 @@ buildkonfig {
         }
         val homeAssistantToken: String =
             gradleLocalProperties(rootDir, providers).getProperty("homeAssistantToken")
-        require(supabaseUrl.isNotEmpty()) {
-            "Register your supabase url from developer and place it in local.properties as `supabaseUrl`"
+        require(homeAssistantToken.isNotEmpty()) {
+            "Register your Home Assistant token and place it in local.properties as `homeAssistantToken`"
         }
         buildConfigField(FieldSpec.Type.STRING, "supabaseApiKey", supabaseApiKey)
         buildConfigField(FieldSpec.Type.STRING, "supabaseUrl", supabaseUrl)
         buildConfigField(FieldSpec.Type.STRING, "homeAssistantToken", homeAssistantToken)
-    }
-}
-
-android {
-    namespace = "pl.onegeekypal.homepilot"
-    compileSdk = 35
-    defaultConfig {
-        minSdk = 30
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_22
-        targetCompatibility = JavaVersion.VERSION_22
     }
 }

@@ -1,0 +1,326 @@
+{
+  "fill" : {
+    "automatic-gradient" : "srgb:0.02745,0.53725,0.82353,1.00000"
+  },
+  "groups" : [
+    {
+      "blend-mode-specializations" : [
+        {
+          "appearance" : "tinted",
+          "value" : "hard-light"
+        }
+      ],
+      "blur-material-specializations" : [
+        {
+          "value" : 0.54
+        },
+        {
+          "appearance" : "dark",
+          "value" : null
+        }
+      ],
+      "hidden" : false,
+      "layers" : [
+        {
+          "blend-mode-specializations" : [
+            {
+              "value" : "normal"
+            },
+            {
+              "appearance" : "tinted",
+              "value" : "plus-darker"
+            }
+          ],
+          "fill-specializations" : [
+            {
+              "value" : {
+                "linear-gradient" : [
+                  "srgb:0.02745,0.53725,0.82353,1.00000",
+                  "display-p3:0.39112,0.65312,0.89759,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "linear-gradient" : [
+                  "display-p3:0.24349,0.24160,0.23592,0.68523",
+                  "display-p3:0.39509,0.39328,0.38783,0.68523"
+                ]
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "automatic-gradient" : "srgb:0.00000,0.78342,1.00000,0.68523"
+              }
+            }
+          ],
+          "glass-specializations" : [
+            {
+              "value" : true
+            },
+            {
+              "appearance" : "dark",
+              "value" : true
+            }
+          ],
+          "hidden" : false,
+          "image-name" : "Window.png",
+          "name" : "Window",
+          "position" : {
+            "scale" : 0.28,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "blend-mode-specializations" : [
+            {
+              "value" : "normal"
+            },
+            {
+              "appearance" : "tinted",
+              "value" : "normal"
+            }
+          ],
+          "fill-specializations" : [
+            {
+              "value" : {
+                "automatic-gradient" : "display-p3:0.91193,0.93820,0.95907,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "automatic-gradient" : "srgb:0.97189,0.99526,1.00000,1.00000"
+              }
+            }
+          ],
+          "glass" : true,
+          "hidden" : false,
+          "image-name" : "Tower.svg",
+          "name" : "Tower",
+          "opacity" : 1,
+          "position" : {
+            "scale" : 0.28,
+            "translation-in-points" : [
+              0,
+              281
+            ]
+          }
+        },
+        {
+          "blend-mode" : "normal",
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:0.95042,1.00000,0.92616,1.00000",
+              "display-p3:0.85887,0.90092,0.82939,1.00000"
+            ]
+          },
+          "glass" : true,
+          "hidden" : true,
+          "image-name" : "Antena.svg",
+          "name" : "Antena",
+          "position" : {
+            "scale" : 0.58,
+            "translation-in-points" : [
+              73,
+              -162
+            ]
+          }
+        },
+        {
+          "fill" : {
+            "linear-gradient" : [
+              "display-p3:0.85887,0.90092,0.82939,1.00000",
+              "srgb:0.95042,1.00000,0.92616,1.00000"
+            ]
+          },
+          "glass" : false,
+          "hidden" : true,
+          "image-name" : "Antena.svg",
+          "name" : "Antena",
+          "position" : {
+            "scale" : 0.33,
+            "translation-in-points" : [
+              34,
+              -162
+            ]
+          }
+        },
+        {
+          "blend-mode" : "darken",
+          "fill" : {
+            "solid" : "display-p3:0.97699,0.98678,0.98007,1.00000"
+          },
+          "glass" : true,
+          "hidden" : false,
+          "image-name" : "antena dish.svg",
+          "name" : "antena dish",
+          "position" : {
+            "scale" : 0.24,
+            "translation-in-points" : [
+              -16,
+              -234
+            ]
+          }
+        },
+        {
+          "blend-mode" : "darken",
+          "fill" : {
+            "solid" : "display-p3:0.97761,0.96999,0.98678,1.00000"
+          },
+          "glass" : false,
+          "hidden" : false,
+          "image-name" : "antena legs.svg",
+          "name" : "antena legs",
+          "position" : {
+            "scale" : 0.24,
+            "translation-in-points" : [
+              0,
+              -207
+            ]
+          }
+        }
+      ],
+      "lighting" : "individual",
+      "position" : {
+        "scale" : 1.16,
+        "translation-in-points" : [
+          0,
+          0
+        ]
+      },
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 1
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    },
+    {
+      "blend-mode-specializations" : [
+        {
+          "value" : "screen"
+        },
+        {
+          "appearance" : "dark",
+          "value" : "lighten"
+        },
+        {
+          "appearance" : "tinted",
+          "value" : "multiply"
+        }
+      ],
+      "blur-material" : null,
+      "hidden" : false,
+      "layers" : [
+        {
+          "blend-mode-specializations" : [
+            {
+              "value" : "normal"
+            },
+            {
+              "appearance" : "tinted",
+              "value" : "overlay"
+            }
+          ],
+          "fill-specializations" : [
+            {
+              "value" : {
+                "linear-gradient" : [
+                  "srgb:0.00000,0.40392,0.87059,0.35000",
+                  "display-p3:0.34443,0.55063,0.94942,0.35000"
+                ]
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "automatic-gradient" : "srgb:0.10196,0.40784,0.89020,0.35000"
+              }
+            }
+          ],
+          "glass" : true,
+          "hidden" : false,
+          "image-name" : "Circle 1.svg",
+          "name" : "Circle 1",
+          "opacity" : 1,
+          "position" : {
+            "scale" : 0.26,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "blend-mode-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : "overlay"
+            }
+          ],
+          "fill-specializations" : [
+            {
+              "value" : {
+                "linear-gradient" : [
+                  "srgb:0.00000,0.40392,0.87059,0.35000",
+                  "display-p3:0.34443,0.55063,0.94942,0.35000"
+                ]
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "automatic-gradient" : "srgb:0.10196,0.40784,0.89020,0.35000"
+              }
+            }
+          ],
+          "glass" : true,
+          "hidden" : false,
+          "image-name" : "Circle 2.svg",
+          "name" : "Circle 2",
+          "position" : {
+            "scale" : 0.24,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lighting" : "individual",
+      "opacity-specializations" : [
+        {
+          "value" : 1
+        },
+        {
+          "appearance" : "dark",
+          "value" : 0.5
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.54
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}

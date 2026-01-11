@@ -3,60 +3,84 @@ import SwiftUI
 import shared
 
 struct MainPageView: View {
-    @State private var selectedTab = 0
-    
-    private func tabItems() -> some View {
-        Group {
-            HomeView(homeViewModel: HomeViewModel())
-                .tag(0)
-                .tabItem {
-                    Image(systemName: "house")
-                    Text("Home")
-                }
-
-            Text("Notifications")
-                .font(.largeTitle)
-                .tag(1)
-                .tabItem {
-                    Image(systemName: "bell")
-                    Text("Notifications")
-                }
-
-            Text("Messages")
-                .font(.largeTitle)
-                .tag(2)
-                .tabItem {
-                    Image(systemName: "envelope")
-                    Text("Messages")
-                }
-
-            Text("Profile")
-                .font(.largeTitle)
-                .tag(3)
-                .tabItem {
-                    Image(systemName: "person")
-                    Text("Profile")
-                }
+    enum Tab: Int, CaseIterable, Identifiable {
+        case home, notifications, messages, profile
+        var id: Int { rawValue }
+        var title: LocalizedStringKey {
+            switch self {
+            case .home: return "Home"
+            case .notifications: return "Notifications"
+            case .messages: return "Messages"
+            case .profile: return "Profile"
+            }
+        }
+        var systemImage: String {
+            switch self {
+            case .home: return "house"
+            case .notifications: return "bell"
+            case .messages: return "envelope"
+            case .profile: return "person"
+            }
+        }
+        var accessibilityLabel: String {
+            switch self {
+            case .home: return "Home Tab"
+            case .notifications: return "Notifications Tab"
+            case .messages: return "Messages Tab"
+            case .profile: return "Profile Tab"
+            }
         }
     }
+    @State var selectedTab: Tab
     
-
+    private var tabViews: [Tab: AnyView] {
+        [
+            .home: AnyView(HomeView(homeViewModel: HomeViewModel())),
+            .notifications: AnyView(Text("Notifications").font(.largeTitle)),
+            .messages: AnyView(Text("Messages").font(.largeTitle)),
+            .profile: AnyView(Text("Profile").font(.largeTitle))
+        ]
+    }
+    
 
     var body: some View {
         if #available(iOS 18.0, *) {
             TabView(selection: $selectedTab) {
-               tabItems()
+                ForEach(Tab.allCases) { tab in
+                    tabViews[tab]
+                        .tag(tab)
+                        .tabItem {
+                            Image(systemName: tab.systemImage)
+                            Text(tab.title)
+                        }
+                        .accessibilityLabel(tab.accessibilityLabel)
+                }
             }
             .tabViewStyle(.sidebarAdaptable)
         } else {
             TabView(selection: $selectedTab) {
-                tabItems()
+                ForEach(Tab.allCases) { tab in
+                    tabViews[tab]
+                        .tag(tab)
+                        .tabItem {
+                            Image(systemName: tab.systemImage)
+                            Text(tab.title)
+                        }
+                        .accessibilityLabel(tab.accessibilityLabel)
+                }
             }
             .tabViewStyle(.automatic)
         }
     }
 }
 
-#Preview {
-    MainPageView()
+struct MainPageView_Previews: PreviewProvider {
+    static var previews: some View {
+        Group {
+            MainPageView(selectedTab: .home)
+            MainPageView(selectedTab: .notifications)
+            MainPageView(selectedTab: .messages)
+            MainPageView(selectedTab: .profile)
+        }
+    }
 }
