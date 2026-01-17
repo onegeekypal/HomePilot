@@ -21,26 +21,28 @@ struct AddDashboardDeviceSheet: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             case is ConnectionState.Connected:
                 List {
-                    ForEach(homeViewModel.allDevices, id: \.entityId) { (device: DeviceState) in
+                    ForEach(homeViewModel.devices, id: \.id) { (device: DeviceRegistryEntry) in
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(device.id)
+                                Text(device.nameByUser ?? device.name ?? "Unnamed Device")
                                     .font(.headline)
                                     .lineLimit(1)
 
-                                Text(device.state)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
+                                if let manufacturer = device.manufacturer, let model = device.model {
+                                    Text("\(manufacturer) \(model)")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
                             }
 
                             Spacer()
 
-                            if homeViewModel.favouriteDevices.contains(where: { $0.entityId == device.entityId }) {
+                            if homeViewModel.favouriteDevices.contains(where: { $0.id == device.id }) {
                                 Button("Remove") {
                                     Task {
                                         do {
-                                            let _ = try await asyncFunction(for: homeViewModel.removeFavourite(entityId: device.entityId))
+                                            let _ = try await asyncFunction(for: homeViewModel.removeFavourite(deviceId: device.id))
                                         } catch {
                                             print("Failed with error: \(error)")
                                         }
@@ -52,7 +54,7 @@ struct AddDashboardDeviceSheet: View {
                                 Button("Add") {
                                     Task {
                                         do {
-                                            let _ = try await asyncFunction(for: homeViewModel.addFavourite(entityId: device.entityId))
+                                            let _ = try await asyncFunction(for: homeViewModel.addFavourite(deviceId: device.id))
                                         } catch {
                                             print("Failed with error: \(error)")
                                         }
@@ -71,6 +73,7 @@ struct AddDashboardDeviceSheet: View {
                         Task {
                             do {
                                 let _ = try await asyncFunction(for: homeViewModel.startDashboard())
+                                let _ = try await asyncFunction(for: homeViewModel.fetchRegistries())
                             } catch {
                                 print("Failed with error: \(error)")
                             }
@@ -80,11 +83,12 @@ struct AddDashboardDeviceSheet: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             default:
                 VStack(spacing: 12) {
-                    Text("Load entities for your dashboard")
+                    Text("Load devices for your dashboard")
                     Button("Get Devices") {
                         Task {
                             do {
                                 let _ = try await asyncFunction(for: homeViewModel.startDashboard())
+                                let _ = try await asyncFunction(for: homeViewModel.fetchRegistries())
                             } catch {
                                 print("Failed with error: \(error)")
                             }
@@ -94,6 +98,18 @@ struct AddDashboardDeviceSheet: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             }
 
+        }
+        .onAppear {
+            // Fetch devices and entity registries if not already loaded
+            if homeViewModel.devices.isEmpty {
+                Task {
+                    do {
+                        let _ = try await asyncFunction(for: homeViewModel.fetchRegistries())
+                    } catch {
+                        print("Failed to fetch registries: \(error)")
+                    }
+                }
+            }
         }
     }
 }

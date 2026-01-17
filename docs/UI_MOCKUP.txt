@@ -1,0 +1,124 @@
+╔════════════════════════════════════════════════╗
+║           Home Pilot - Main View               ║
+╠════════════════════════════════════════════════╣
+║                                                ║
+║  Tab Bar (Bottom):                            ║
+║  [🏠 Home] [⊞ Registries] [🔔] [✉] [👤]      ║
+║                                                ║
+╚════════════════════════════════════════════════╝
+
+When "Registries" tab is selected:
+
+╔════════════════════════════════════════════════╗
+║              Registries                    🔄  ║
+╠════════════════════════════════════════════════╣
+║  [Areas] [Devices] [Entities]                 ║
+╠════════════════════════════════════════════════╣
+║                                                ║
+║  AREAS VIEW (Empty State):                    ║
+║                                                ║
+║           ⊞                                    ║
+║        No Areas                                ║
+║  Tap the button below to load areas           ║
+║     from Home Assistant                        ║
+║                                                ║
+║       [Load Areas]                             ║
+║                                                ║
+╚════════════════════════════════════════════════╝
+
+After loading Areas:
+
+╔════════════════════════════════════════════════╗
+║              Areas                         🔄  ║
+╠════════════════════════════════════════════════╣
+║                                                ║
+║  🛋️  Living Room                              ║
+║      Aliases: lounge                           ║
+║      living_room                               ║
+║  ─────────────────────────────────────────     ║
+║  🛏️  Bedroom                                  ║
+║      bedroom                                   ║
+║  ─────────────────────────────────────────     ║
+║  🍽️  Kitchen                                  ║
+║      Aliases: dining                           ║
+║      kitchen                                   ║
+║                                                ║
+╚════════════════════════════════════════════════╝
+
+DEVICES VIEW with Search:
+
+╔════════════════════════════════════════════════╗
+║              Devices                       🔄  ║
+╠════════════════════════════════════════════════╣
+║  🔍 Search devices...                         ║
+╠════════════════════════════════════════════════╣
+║                                                ║
+║  Smart Light                             ⚠️    ║
+║  Phillips · Hue Bulb                          ║
+║  📍 Living Room                               ║
+║  device_id_123                                 ║
+║  ─────────────────────────────────────────     ║
+║  Thermostat                                    ║
+║  Nest · Learning Thermostat                    ║
+║  📍 Bedroom                                    ║
+║  device_id_456                                 ║
+║                                                ║
+╚════════════════════════════════════════════════╝
+
+ENTITIES VIEW with Navigation:
+
+╔════════════════════════════════════════════════╗
+║              Entities                      🔄  ║
+╠════════════════════════════════════════════════╣
+║  🔍 Search entities...                        ║
+╠════════════════════════════════════════════════╣
+║                                                ║
+║  > Living Room Light                           ║
+║    Mqtt                                        ║
+║    📍 Living Room  📱 Smart Light             ║
+║    🔌 mqtt                                    ║
+║    light.living_room                           ║
+║  ─────────────────────────────────────────     ║
+║  > Temperature Sensor                          ║
+║    Zwave                                       ║
+║    📍 Bedroom  📱 Thermostat                  ║
+║    🔌 zwave                                   ║
+║    sensor.bedroom_temp                         ║
+║                                                ║
+╚════════════════════════════════════════════════╝
+
+ENTITY DETAIL VIEW:
+
+╔════════════════════════════════════════════════╗
+║  < Living Room Light                           ║
+╠════════════════════════════════════════════════╣
+║                                                ║
+║  BASIC INFORMATION                             ║
+║  Entity ID:      light.living_room             ║
+║  Unique ID:      unique_123                    ║
+║  Platform:       Mqtt                          ║
+║  Name:           Living Room Light             ║
+║                                                ║
+║  ASSOCIATIONS                                  ║
+║  Area:           Living Room                   ║
+║  Device:         Smart Light                   ║
+║                                                ║
+║  STATUS                                        ║
+║  Disabled:       No                            ║
+║                                                ║
+║  APPEARANCE                                    ║
+║  Icon:           mdi:lightbulb                 ║
+║                                                ║
+╚════════════════════════════════════════════════╝
+
+KEY FEATURES:
+- Native iOS SwiftUI interface
+- Glass morphism effects (from existing design)
+- Search functionality for devices and entities
+- Empty states with action buttons
+- Loading indicators
+- Refresh buttons in toolbar
+- Area/Device lookup for associations
+- Disabled status indicators
+- Navigation to detailed entity views
+- Consistent with existing app styling

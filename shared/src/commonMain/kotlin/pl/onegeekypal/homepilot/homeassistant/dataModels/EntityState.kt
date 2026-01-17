@@ -19,10 +19,11 @@ import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 /**
- * Data class representing a device state as reported by Home Assistant.
+ * Data class representing an entity state as reported by Home Assistant.
+ * An entity is a representation of a device's state (e.g., light.bedroom_light, sensor.temperature).
  */
 @Serializable
-data class DeviceState(
+data class EntityState(
     @SerialName("entity_id") val entityId: String,
     val state: String,
     val attributes: JsonObject = JsonObject(emptyMap()),
@@ -41,7 +42,7 @@ data class DeviceState(
     }
 
     /**
-     * Extracts the area ID from the device attributes.
+     * Extracts the area ID from the entity attributes.
      * Returns "Unassigned" if no area is found.
      */
     fun getArea(): String {

@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0E8F5F51C1764514BD25C327 /* AreaDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 918FB8658076475686C8096D /* AreaDetailView.swift */; };
+		007DF75363DA46EAAA351BF5 /* DeviceDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC31A6A83F2E4C12B3744F35 /* DeviceDetailView.swift */; };
+		C14CEBA87658477ABE48F969 /* AreasListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D09D144E70482D82103106 /* AreasListView.swift */; };
+		B9FC4753C8864203AB0C3687 /* DevicesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0A067C21E547E1838CFEEE /* DevicesListView.swift */; };
+		A64B6E13B9164D0F9339328E /* EntitiesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C0BD79860A4EEF968EE9D9 /* EntitiesListView.swift */; };
+		EC9DD219EDF840FCB0095D99 /* EntityDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */; };
+		55F72DE890E0439AA040D59A /* RegistriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE133482771C4740BF90C93A /* RegistriesView.swift */; };
 		058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557BA273AAA24004C7B11 /* Assets.xcassets */; };
 		058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */; };
 		2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* iOSApp.swift */; };
@@ -54,6 +61,13 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		918FB8658076475686C8096D /* AreaDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaDetailView.swift; sourceTree = "<group>"; };
+		BC31A6A83F2E4C12B3744F35 /* DeviceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDetailView.swift; sourceTree = "<group>"; };
+		B1D09D144E70482D82103106 /* AreasListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreasListView.swift; sourceTree = "<group>"; };
+		1E0A067C21E547E1838CFEEE /* DevicesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesListView.swift; sourceTree = "<group>"; };
+		F7C0BD79860A4EEF968EE9D9 /* EntitiesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitiesListView.swift; sourceTree = "<group>"; };
+		7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntityDetailView.swift; sourceTree = "<group>"; };
+		EE133482771C4740BF90C93A /* RegistriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistriesView.swift; sourceTree = "<group>"; };
 		058557BA273AAA24004C7B11 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		2152FB032600AC8F00CF470E /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
@@ -161,6 +175,7 @@
 				95D136322DF99BB800863161 /* Swiftgen */,
 				95E88B912D95D9C800B52F79 /* Shared */,
 				955B10BD2CE52C3500DA5097 /* Login */,
+				C92C7DF667824CC89E1B6A10 /* Registries */,
 				957B6F262D58F6120044B28C /* Home */,
 				955B10BE2CE52C4000DA5097 /* Extensions */,
 				058557BA273AAA24004C7B11 /* Assets.xcassets */,
@@ -408,6 +423,20 @@
 			path = Home;
 			sourceTree = "<group>";
 		};
+		C92C7DF667824CC89E1B6A10 /* Registries */ = {
+			isa = PBXGroup;
+			children = (
+				B1D09D144E70482D82103106 /* AreasListView.swift */,
+				1E0A067C21E547E1838CFEEE /* DevicesListView.swift */,
+				F7C0BD79860A4EEF968EE9D9 /* EntitiesListView.swift */,
+				7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */,
+				EE133482771C4740BF90C93A /* RegistriesView.swift */,
+				918FB8658076475686C8096D /* AreaDetailView.swift */,
+				BC31A6A83F2E4C12B3744F35 /* DeviceDetailView.swift */,
+			);
+			path = Registries;
+			sourceTree = "<group>";
+		};
 		95B323972EF9F2E9006848AD /* EntitiesCards */ = {
 			isa = PBXGroup;
 			children = (
@@ -605,7 +634,14 @@
 				95B323992EF9F312006848AD /* GenericEntityCard.swift in Sources */,
 				95E88B8D2D95D0F400B52F79 /* SignUpView.swift in Sources */,
 				9537C0FF2CE14B5C00661C61 /* KMPObservableViewModel.swift in Sources */,
-			);
+							C14CEBA87658477ABE48F969 /* AreasListView.swift in Sources */,
+				B9FC4753C8864203AB0C3687 /* DevicesListView.swift in Sources */,
+				A64B6E13B9164D0F9339328E /* EntitiesListView.swift in Sources */,
+				EC9DD219EDF840FCB0095D99 /* EntityDetailView.swift in Sources */,
+				55F72DE890E0439AA040D59A /* RegistriesView.swift in Sources */,
+				0E8F5F51C1764514BD25C327 /* AreaDetailView.swift in Sources */,
+				007DF75363DA46EAAA351BF5 /* DeviceDetailView.swift in Sources */,
+);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */

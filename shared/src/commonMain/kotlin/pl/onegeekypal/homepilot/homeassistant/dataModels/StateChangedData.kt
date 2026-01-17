@@ -11,5 +11,5 @@ data class StateChangedData(
     @SerialName("entity_id")
     val entityId: String,
     @SerialName("new_state")
-    val newState: DeviceState
+    val newState: EntityState
 )

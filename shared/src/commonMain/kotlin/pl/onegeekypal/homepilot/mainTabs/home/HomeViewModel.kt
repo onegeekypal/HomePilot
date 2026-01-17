@@ -9,82 +9,147 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import pl.onegeekypal.homepilot.BuildKonfig
 import pl.onegeekypal.homepilot.homeassistant.HomeAssistantClient
+import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
-import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceState
+import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
+import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
+import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
 
 open class HomeViewModel() : ViewModel() {
     open val homeAssistantClient: HomeAssistantClient = HomeAssistantClient(
-//        "192.168.0.150",
-        "127.0.0.1",
+        "192.168.0.150",
+//        "127.0.0.1",
         8123,
         BuildKonfig.homeAssistantToken,
         viewModelScope
     )
 
-    // All devices are owned by the WebSocket API now; expose a list view for UI.
+    // All entities are owned by the WebSocket API now; expose a list view for UI.
     // Rest api integration
-    private val _allDevices: MutableStateFlow<List<DeviceState>> =
+    private val _allEntities: MutableStateFlow<List<EntityState>> =
         KmpMutableStateFlow(viewModelScope, emptyList())
 
 
     @NativeCoroutinesState
-    open val allDevices: StateFlow<List<DeviceState>> = _allDevices.asStateFlow()
+    open val allEntities: StateFlow<List<EntityState>> = _allEntities.asStateFlow()
 
 
     // WebSocket integration
     @NativeCoroutinesState
     open val connectionState: StateFlow<ConnectionState> = homeAssistantClient.connectionState
 
-    open val favouritesHandler = HomeFavouritesHandler(allDevices, viewModelScope)
+    open val favouritesHandler = HomeFavouritesHandler(homeAssistantClient.ws.devices, viewModelScope)
 
     @NativeCoroutinesState
-    open val favouriteDevices: StateFlow<List<DeviceState>> = favouritesHandler.favouriteDevices
+    open val favouriteDevices: StateFlow<List<DeviceRegistryEntry>> = favouritesHandler.favouriteDevices
+
+    // Expose registry StateFlows from WebSocket API
+    @NativeCoroutinesState
+    open val areas: StateFlow<List<AreaInfo>> = homeAssistantClient.ws.areas
+
+    @NativeCoroutinesState
+    open val devices: StateFlow<List<DeviceRegistryEntry>> = homeAssistantClient.ws.devices
+
+    @NativeCoroutinesState
+    open val entities: StateFlow<List<EntityRegistryEntry>> = homeAssistantClient.ws.entities
+
+    @NativeCoroutines
+    suspend fun fetchRegistries() {
+        homeAssistantClient.ws.fetchAreaRegistry()
+        homeAssistantClient.ws.fetchDeviceRegistry()
+        homeAssistantClient.ws.fetchEntityRegistry()
+    }
 
     @NativeCoroutines
     suspend fun startDashboard() {
         viewModelScope.launch {
-            homeAssistantClient.ws.allDevices.collect { devices ->
-                _allDevices.value = devices
+            homeAssistantClient.ws.allEntities.collect { entities ->
+                _allEntities.value = entities
+            }
+        }
+        
+        viewModelScope.launch {
+            homeAssistantClient.ws.devices.collect { devices ->
+                favouritesHandler.recalculateFavourites()
             }
         }
 
         homeAssistantClient.ws.connectAndSubscribe()
 
         // Notify dependent handlers of the change (they may also listen to websocket directly).
-        homeAssistantClient.ws.deviceStateUpdates.collect { updated ->
-            updated?.let { updatedDevice ->
-                val current = _allDevices.value
-                val idx = current.indexOfFirst { it.entityId == updatedDevice.entityId }
+        homeAssistantClient.ws.entityStateUpdates.collect { updated ->
+            updated?.let { updatedEntity ->
+                val current = _allEntities.value
+                val idx = current.indexOfFirst { it.entityId == updatedEntity.entityId }
                 if (idx >= 0) {
                     val newList = current.toMutableList()
-                    newList[idx] = updatedDevice
-                    _allDevices.value = newList
+                    newList[idx] = updatedEntity
+                    _allEntities.value = newList
                 } else {
                     // If unknown entity, append it.
-                    _allDevices.value = current + updatedDevice
+                    _allEntities.value = current + updatedEntity
                 }
-                favouritesHandler.recalculateFavourites()
             }
         }
 
     }
 
     @NativeCoroutines
-    suspend fun removeFavourite(entityId: String) {
-        favouritesHandler.removeFavourite(entityId)
+    suspend fun removeFavourite(deviceId: String) {
+        favouritesHandler.removeFavourite(deviceId)
     }
 
     @NativeCoroutines
-    suspend fun addFavourite(entityId: String) {
+    suspend fun addFavourite(deviceId: String) {
 
-        favouritesHandler.addFavourite(entityId)
+        favouritesHandler.addFavourite(deviceId)
     }
 
     @NativeCoroutines
     suspend fun getFavourites(): List<String> {
         return favouritesHandler.getFavourites()
+    }
+
+    /**
+     * Gets the area ID for an entity state by looking it up through entity and device registries.
+     * Returns null if no area is found.
+     */
+    fun getAreaForEntityState(entityState: EntityState): String? {
+        // First try to get area from entity state attributes
+        val areaFromAttributes = entityState.getArea()
+        if (areaFromAttributes != "Unassigned") {
+            return areaFromAttributes
+        }
+
+        // Look up the entity in the entity registry
+        val entity = entities.value.find { it.entityId == entityState.entityId }
+
+        // If entity has area_id directly, use that
+        entity?.areaId?.let { return it }
+
+        // Otherwise, look up the device and get its area
+        entity?.deviceId?.let { deviceId ->
+            val device = devices.value.find { it.id == deviceId }
+            return device?.areaId
+        }
+
+        return null
+    }
+
+    /**
+     * Gets all entity states for a given device.
+     * Matches entities in the entity registry by device_id and returns their current states.
+     */
+    fun getEntityStatesForDevice(device: DeviceRegistryEntry): List<EntityState> {
+        // Find all entities that belong to this device
+        val deviceEntities = entities.value.filter { it.deviceId == device.id }
+
+        // Map to entity states
+        return deviceEntities.mapNotNull { registryEntry ->
+            allEntities.value.find { state -> state.entityId == registryEntry.entityId }
+        }
     }
 
 

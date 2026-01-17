@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class AreaInfo(
-    val id: String,
+    @SerialName("area_id") val id: String,
     val name: String,
     val icon: String? = null,
     val picture: String? = null,

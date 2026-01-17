@@ -27,8 +27,11 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import pl.onegeekypal.homepilot.BuildKonfig.homeAssistantToken
+import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
-import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceState
+import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
+import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
+import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAAuthMessage
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventMessage
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventWrapper
@@ -39,8 +42,8 @@ import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableSta
  * Repository responsible for managing the WebSocket connection with Home Assistant,
  * handling authentication, subscriptions, event processing, and disconnecting.
  *
- * This variant emits individual DeviceState updates via a StateFlow instead of
- * producing a map of all states. Consumers can access [deviceStateUpdates] to observe updates;
+ * This variant emits individual EntityState updates via a StateFlow instead of
+ * producing a map of all states. Consumers can access [entityStateUpdates] to observe updates;
  * accessing the property will also start the WebSocket session if it isn't running.
  */
 class HomeAssistantWebSocketApi(
@@ -54,6 +57,10 @@ class HomeAssistantWebSocketApi(
 
     // Use the shared HAJson configuration created in Serialization.kt
     private val json = HAJson
+
+    companion object {
+        private const val REGISTRY_FETCH_TIMEOUT_MS = 15_000L
+    }
 
     // Centralized HttpClient instance for reuse. If none provided, create one with defaults.
     private val httpClient: HttpClient =
@@ -73,21 +80,39 @@ class HomeAssistantWebSocketApi(
     @Volatile
     private var session: DefaultClientWebSocketSession? = null
 
-    // StateFlow that emits individual DeviceState updates (nullable until first event).
-    private val _deviceStateUpdates: MutableStateFlow<DeviceState?> =
-        KmpMutableStateFlow<DeviceState?>(_scope, null)
+    // StateFlow that emits individual EntityState updates (nullable until first event).
+    private val _entityStateUpdates: MutableStateFlow<EntityState?> =
+        KmpMutableStateFlow<EntityState?>(_scope, null)
 
     @NativeCoroutinesState
-    val deviceStateUpdates: StateFlow<DeviceState?> = _deviceStateUpdates.asStateFlow()
+    val entityStateUpdates: StateFlow<EntityState?> = _entityStateUpdates.asStateFlow()
 
-    private val _allDevices: MutableStateFlow<List<DeviceState>> =
+    private val _allEntities: MutableStateFlow<List<EntityState>> =
         KmpMutableStateFlow(_scope, emptyList())
 
     @NativeCoroutinesState
-    val allDevices: StateFlow<List<DeviceState>> = _allDevices.asStateFlow()
+    val allEntities: StateFlow<List<EntityState>> = _allEntities.asStateFlow()
 
+    // StateFlow for Area Registry
+    private val _areas: MutableStateFlow<List<AreaInfo>> =
+        KmpMutableStateFlow(_scope, emptyList())
 
-    // Map of all devices keyed by entityId.
+    @NativeCoroutinesState
+    val areas: StateFlow<List<AreaInfo>> = _areas.asStateFlow()
+
+    // StateFlow for Device Registry
+    private val _devices: MutableStateFlow<List<DeviceRegistryEntry>> =
+        KmpMutableStateFlow(_scope, emptyList())
+
+    @NativeCoroutinesState
+    val devices: StateFlow<List<DeviceRegistryEntry>> = _devices.asStateFlow()
+
+    // StateFlow for Entity Registry
+    private val _entities: MutableStateFlow<List<EntityRegistryEntry>> =
+        KmpMutableStateFlow(_scope, emptyList())
+
+    @NativeCoroutinesState
+    val entities: StateFlow<List<EntityRegistryEntry>> = _entities.asStateFlow()
 
 
     /**
@@ -108,7 +133,8 @@ class HomeAssistantWebSocketApi(
         val authRequiredMessage = try {
             // parse the JSON string into HAAuthMessage
             json.decodeFromString<HAAuthMessage>(firstMessageText)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            println("Failed to decode authentication request message: ${e.message}")
             return false
         }
 
@@ -128,7 +154,8 @@ class HomeAssistantWebSocketApi(
 
         val authResultMessage = try {
             json.decodeFromString<HAAuthMessage>(nextMessageText)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            println("Failed to decode authentication result message: ${e.message}")
             return false
         }
 
@@ -204,8 +231,8 @@ class HomeAssistantWebSocketApi(
             session?.let { ws ->
                 try {
                     ws.close() // Use default close reason; customize if needed.
-                } catch (_: Exception) {
-                    // Optionally log or handle the exception.
+                } catch (e: Exception) {
+                    println("Error closing WebSocket connection: ${e.message}")
                 }
             }
         }
@@ -219,7 +246,8 @@ class HomeAssistantWebSocketApi(
         session?.let { ws ->
             try {
                 ws.close()
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                println("Error closing WebSocket connection in disconnectAndAwait: ${e.message}")
             }
         }
         // Wait until session becomes null or connection state becomes Disconnected
@@ -250,39 +278,40 @@ class HomeAssistantWebSocketApi(
         try {
             val newState = parseHomeAssistantEvent(jsonText)
             if (newState != null) {
-                _deviceStateUpdates.value = newState
+                _entityStateUpdates.value = newState
             }
-        } catch (_: Exception) {
-            // ignore malformed events
+        } catch (e: Exception) {
+            println("Failed to handle incoming JSON event: ${e.message}")
         }
     }
 
     /**
-     * Parses an incoming JSON message and returns a [DeviceState] if it contains a state_changed event.
+     * Parses an incoming JSON message and returns a [EntityState] if it contains a state_changed event.
      *
      * This implementation leverages Kotlinx Serialization’s sealed class polymorphism.
      */
-    private fun parseHomeAssistantEvent(jsonText: String): DeviceState? {
+    private fun parseHomeAssistantEvent(jsonText: String): EntityState? {
         return try {
             val wrapper = json.decodeFromString<HAEventWrapper>(jsonText)
             when (val event = wrapper.event) {
                 is HAEventMessage.StateChanged -> event.data.newState
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            println("Failed to parse Home Assistant event: ${e.message}")
             null
         }
     }
 
     /**
      * Suspends and fetches all entity states once using a short-lived WebSocket session.
-     * This is used to obtain the initial list of all devices without relying on the REST API.
+     * This is used to obtain the initial list of all entities without relying on the REST API.
      *
-     * Additionally, populate the internal `_devices` map using entityId as the key.
+     * Additionally, populate the internal `_allEntities` StateFlow.
      */
 
     private suspend fun fetchAllStatesOnce() {
         val requestId = nextRequestId()
-        val results = mutableListOf<DeviceState>()
+        val results = mutableListOf<EntityState>()
 
         httpClient.ws(host = host, port = port, path = "/api/websocket") {
             // Use the same authentication flow used for the long-lived session.
@@ -305,17 +334,159 @@ class HomeAssistantWebSocketApi(
                     val typeElem = obj["type"]?.jsonPrimitive?.content
                     if (idElem == requestId && typeElem == "result") {
                         val resultElement = obj["result"] ?: break
-                        val decoded: List<DeviceState> = json.decodeFromJsonElement(resultElement)
+                        val decoded: List<EntityState> = json.decodeFromJsonElement(resultElement)
                         results.addAll(decoded)
                         break
                     }
-                } catch (_: Exception) {
-                    // ignore and continue listening
+                } catch (e: Exception) {
+                    println("Failed to parse fetchAllStatesOnce frame: ${e.message}")
                 }
             }
         }
 
-        _allDevices.value = results
+        _allEntities.value = results
+    }
+
+    /**
+     * Fetches the Area Registry from Home Assistant via websocket.
+     * Uses the config/area_registry/list command.
+     */
+    @NativeCoroutines
+    suspend fun fetchAreaRegistry() {
+        val requestId = nextRequestId()
+        val results = mutableListOf<AreaInfo>()
+
+        try {
+            withTimeoutOrNull(REGISTRY_FETCH_TIMEOUT_MS) {
+                httpClient.ws(host = host, port = port, path = "/api/websocket") {
+                    if (!authenticate()) return@ws
+
+                    val requestJson = buildJsonObject {
+                        put("id", requestId)
+                        put("type", "config/area_registry/list")
+                    }
+                    send(Frame.Text(requestJson.toString()))
+
+                    for (frame in incoming) {
+                        val text = (frame as? Frame.Text)?.readText() ?: continue
+                        try {
+                            val element: JsonElement = Json.parseToJsonElement(text)
+                            val obj = element.jsonObject
+                            val idElem = obj["id"]?.jsonPrimitive?.content?.toIntOrNull()
+                            val typeElem = obj["type"]?.jsonPrimitive?.content
+                            if (idElem == requestId && typeElem == "result") {
+                                val resultElement = obj["result"] ?: break
+                                val decoded: List<AreaInfo> = json.decodeFromJsonElement(resultElement)
+                                results.addAll(decoded)
+                                break
+                            }
+                        } catch (e: Exception) {
+                            // Log parsing errors for debugging
+                            println("Failed to parse area registry response: ${e.message}")
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            // Log or handle connection errors
+            println("Failed to fetch area registry: ${e.message}")
+        }
+
+        _areas.value = results
+    }
+
+    /**
+     * Fetches the Device Registry from Home Assistant via websocket.
+     * Uses the config/device_registry/list command.
+     */
+    @NativeCoroutines
+    suspend fun fetchDeviceRegistry() {
+        val requestId = nextRequestId()
+        val results = mutableListOf<DeviceRegistryEntry>()
+
+        try {
+            withTimeoutOrNull(REGISTRY_FETCH_TIMEOUT_MS) {
+                httpClient.ws(host = host, port = port, path = "/api/websocket") {
+                    if (!authenticate()) return@ws
+
+                    val requestJson = buildJsonObject {
+                        put("id", requestId)
+                        put("type", "config/device_registry/list")
+                    }
+                    send(Frame.Text(requestJson.toString()))
+
+                    for (frame in incoming) {
+                        val text = (frame as? Frame.Text)?.readText() ?: continue
+                        try {
+                            val element: JsonElement = Json.parseToJsonElement(text)
+                            val obj = element.jsonObject
+                            val idElem = obj["id"]?.jsonPrimitive?.content?.toIntOrNull()
+                            val typeElem = obj["type"]?.jsonPrimitive?.content
+                            if (idElem == requestId && typeElem == "result") {
+                                val resultElement = obj["result"] ?: break
+                                val decoded: List<DeviceRegistryEntry> = json.decodeFromJsonElement(resultElement)
+                                results.addAll(decoded)
+                                break
+                            }
+                        } catch (e: Exception) {
+                            println("Failed to parse fetchDeviceRegistry frame: ${e.message}")
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            // Log or handle connection errors
+            println("Failed to fetch device registry: ${e.message}")
+        }
+
+        _devices.value = results
+    }
+
+    /**
+     * Fetches the Entity Registry from Home Assistant via websocket.
+     * Uses the config/entity_registry/list command.
+     */
+    @NativeCoroutines
+    suspend fun fetchEntityRegistry() {
+        val requestId = nextRequestId()
+        val results = mutableListOf<EntityRegistryEntry>()
+
+        try {
+            withTimeoutOrNull(REGISTRY_FETCH_TIMEOUT_MS) {
+                httpClient.ws(host = host, port = port, path = "/api/websocket") {
+                    if (!authenticate()) return@ws
+
+                    val requestJson = buildJsonObject {
+                        put("id", requestId)
+                        put("type", "config/entity_registry/list")
+                    }
+                    send(Frame.Text(requestJson.toString()))
+
+                    for (frame in incoming) {
+                        val text = (frame as? Frame.Text)?.readText() ?: continue
+                        try {
+                            val element: JsonElement = Json.parseToJsonElement(text)
+                            val obj = element.jsonObject
+                            val idElem = obj["id"]?.jsonPrimitive?.content?.toIntOrNull()
+                            val typeElem = obj["type"]?.jsonPrimitive?.content
+                            if (idElem == requestId && typeElem == "result") {
+                                val resultElement = obj["result"] ?: break
+                                val decoded: List<EntityRegistryEntry> = json.decodeFromJsonElement(resultElement)
+                                results.addAll(decoded)
+                                break
+                            }
+                        } catch (e: Exception) {
+                            println("Failed to parse fetchEntityRegistry frame: ${e.message}")
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            // Log or handle connection errors
+            println("Failed to fetch entity registry: ${e.message}")
+        }
+
+        _entities.value = results
     }
 
 }

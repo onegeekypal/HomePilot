@@ -9,7 +9,7 @@ import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.serialization.kotlinx.json.json
-import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceState
+import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 
 /**
  * Small REST client for Home Assistant. Accepts an externally provided [HttpClient] so it can share
@@ -30,7 +30,7 @@ class HomeAssistantRestApi(
         ?: "Bearer ${pl.onegeekypal.homepilot.BuildKonfig.homeAssistantToken}"
 
     @NativeCoroutines
-    suspend fun getStates(): List<DeviceState> {
+    suspend fun getStates(): List<EntityState> {
         val url = "$baseUrl/api/states"
         return client.get(url) {
             header("Authorization", authHeader())
@@ -38,7 +38,7 @@ class HomeAssistantRestApi(
     }
 
     @NativeCoroutines
-    suspend fun getState(entityId: String): DeviceState {
+    suspend fun getState(entityId: String): EntityState {
         val url = "$baseUrl/api/states/$entityId"
         return client.get(url) {
             header("Authorization", authHeader())

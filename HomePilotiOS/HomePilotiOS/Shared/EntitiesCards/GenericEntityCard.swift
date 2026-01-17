@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-struct DeviceStateCardModel: Hashable, Identifiable {
+struct EntityStateCardModel: Hashable, Identifiable {
     var id: String { entityId }
     let entityId: String
     let state: String
@@ -27,7 +27,7 @@ struct DeviceStateCardModel: Hashable, Identifiable {
 
 
 struct GenericEntityCard: View, Equatable {
-    let model: DeviceStateCardModel
+    let model: EntityStateCardModel
     var onTap: (() -> Void)?
 
     static func == (lhs: GenericEntityCard, rhs: GenericEntityCard) -> Bool {
@@ -116,17 +116,17 @@ struct GenericEntityCard: View, Equatable {
 
 #Preview("GenericEntityCard Grid") {
     let sample = [
-        DeviceStateCardModel(entityId: "light.kitchen_ceiling", state: "on", attributes: [
+        EntityStateCardModel(entityId: "light.kitchen_ceiling", state: "on", attributes: [
             "friendly_name": "Kitchen Ceiling",
             "icon": "sf:lightbulb",
             "brightness": "75%",
             "color_temp": "3500K"
         ]),
-        DeviceStateCardModel(entityId: "sensor.outdoor_temp", state: "18.4", attributes: [
+        EntityStateCardModel(entityId: "sensor.outdoor_temp", state: "18.4", attributes: [
             "friendly_name": "Outdoor Temp",
             "unit_of_measurement": "°C",
         ]),
-        DeviceStateCardModel(entityId: "switch.garage", state: "off", attributes: [
+        EntityStateCardModel(entityId: "switch.garage", state: "off", attributes: [
             "friendly_name": "Garage",
             "icon": "sf:powerplug"
         ])

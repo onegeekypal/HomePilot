@@ -4,11 +4,12 @@ import shared
 
 struct MainPageView: View {
     enum Tab: Int, CaseIterable, Identifiable {
-        case home, notifications, messages, profile
+        case home, registries, notifications, messages, profile
         var id: Int { rawValue }
         var title: LocalizedStringKey {
             switch self {
             case .home: return "Home"
+            case .registries: return "Registries"
             case .notifications: return "Notifications"
             case .messages: return "Messages"
             case .profile: return "Profile"
@@ -17,6 +18,7 @@ struct MainPageView: View {
         var systemImage: String {
             switch self {
             case .home: return "house"
+            case .registries: return "square.grid.2x2"
             case .notifications: return "bell"
             case .messages: return "envelope"
             case .profile: return "person"
@@ -25,6 +27,7 @@ struct MainPageView: View {
         var accessibilityLabel: String {
             switch self {
             case .home: return "Home Tab"
+            case .registries: return "Registries Tab"
             case .notifications: return "Notifications Tab"
             case .messages: return "Messages Tab"
             case .profile: return "Profile Tab"
@@ -36,6 +39,7 @@ struct MainPageView: View {
     private var tabViews: [Tab: AnyView] {
         [
             .home: AnyView(HomeView(homeViewModel: HomeViewModel())),
+            .registries: AnyView(RegistriesView(homeViewModel: HomeViewModel())),
             .notifications: AnyView(Text("Notifications").font(.largeTitle)),
             .messages: AnyView(Text("Messages").font(.largeTitle)),
             .profile: AnyView(Text("Profile").font(.largeTitle))
@@ -78,6 +82,7 @@ struct MainPageView_Previews: PreviewProvider {
     static var previews: some View {
         Group {
             MainPageView(selectedTab: .home)
+            MainPageView(selectedTab: .registries)
             MainPageView(selectedTab: .notifications)
             MainPageView(selectedTab: .messages)
             MainPageView(selectedTab: .profile)

@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.JsonObject
 import pl.onegeekypal.homepilot.homeassistant.HomeAssistantClient
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
-import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceState
+import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -31,16 +31,16 @@ class MockHomeViewModel : HomeViewModel() {
     }
 
     @OptIn(ExperimentalTime::class)
-    private fun mockDeviceStates(): Map<String, DeviceState> {
+    private fun mockEntityStates(): Map<String, EntityState> {
         return mapOf(
-            "light.living_room" to DeviceState(
+            "light.living_room" to EntityState(
                 entityId = "light.living_room",
                 state = "on",
                 attributes = JsonObject(emptyMap()),
                 lastChanged = Instant.parse("2023-01-01T00:00:00Z"),
                 lastUpdated = Instant.parse("2023-01-01T00:00:00Z")
             ),
-            "sensor.temperature" to DeviceState(
+            "sensor.temperature" to EntityState(
                 entityId = "sensor.temperature",
                 state = "22.5",
                 attributes = JsonObject(emptyMap()),
