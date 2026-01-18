@@ -1,5 +1,5 @@
 [versions]
-agp = "8.13.2"
+agp = "9.0.0"
 kotlinxSerializationJson = "1.9.0"
 ktor = "3.3.3"
 kstore = "1.0.0"
@@ -7,15 +7,14 @@ navigationCompose = "2.9.6"
 supabse = "3.3.0"
 kmpObservableviewmodelCore = "1.0.1"
 kotlin = "2.3.0"
-compose = "1.10.0"
+compose = "1.10.1"
 materialIcons = "1.7.8"
 compose-material3 = "1.4.0"
 androidx-activityCompose = "1.12.2"
-#koin = "3.6.0-Beta4"
-#koin-compose = "1.2.0-Beta4"
 buildKonfig = "0.17.1"
-googleKspDev = "2.2.20-2.0.3"
+googleKspDev = "2.3.2"
 kmpNativeCoroutines = "1.0.0"
+coreKtx = "1.17.0"
 
 [libraries]
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
@@ -29,11 +28,6 @@ compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = 
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "compose" }
 compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "compose-material3" }
 icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIcons" }
-#koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
-#koin-androidx-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koin" }
-#koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
-#koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin-compose" }
-#koin-composeVM = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin-compose" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
@@ -42,11 +36,11 @@ ktor-ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref =
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 kstore = { module = "io.github.xxfast:kstore", version.ref = "kstore" }
 kstore-file = { module = "io.github.xxfast:kstore-file", version.ref = "kstore" }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidKmpLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
-kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
