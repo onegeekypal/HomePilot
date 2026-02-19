@@ -46,12 +46,13 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kstore)
             implementation(libs.kstore.file)
+            implementation(libs.dns.sd.kt)
         }
         androidMain.dependencies {
             implementation(libs.ktor.ktor.client.okhttp)
         }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
+         commonTest.dependencies {
+             implementation(libs.kotlin.test)
 
         }
     }

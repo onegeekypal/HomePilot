@@ -66,6 +66,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppNavigation(navController: NavHostController, viewModel: LoginViewModel) {
     NavHost(navController, startDestination = "home") {
-        composable("home") { HomePage(viewModel) }
+        composable("home") { MainPageView(viewModel) }
     }
 }

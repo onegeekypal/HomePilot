@@ -4,13 +4,13 @@ import shared
 
 struct MainPageView: View {
     enum Tab: Int, CaseIterable, Identifiable {
-        case home, registries, notifications, messages, profile
+        case home, registries, servers, messages, profile
         var id: Int { rawValue }
         var title: LocalizedStringKey {
             switch self {
             case .home: return "Home"
             case .registries: return "Registries"
-            case .notifications: return "Notifications"
+            case .servers: return "Servers"
             case .messages: return "Messages"
             case .profile: return "Profile"
             }
@@ -19,7 +19,7 @@ struct MainPageView: View {
             switch self {
             case .home: return "house"
             case .registries: return "square.grid.2x2"
-            case .notifications: return "bell"
+            case .servers: return "antenna.radiowaves.left.and.right"
             case .messages: return "envelope"
             case .profile: return "person"
             }
@@ -28,7 +28,7 @@ struct MainPageView: View {
             switch self {
             case .home: return "Home Tab"
             case .registries: return "Registries Tab"
-            case .notifications: return "Notifications Tab"
+            case .servers: return "Servers Tab"
             case .messages: return "Messages Tab"
             case .profile: return "Profile Tab"
             }
@@ -40,7 +40,7 @@ struct MainPageView: View {
         [
             .home: AnyView(HomeView(homeViewModel: HomeViewModel())),
             .registries: AnyView(RegistriesView(homeViewModel: HomeViewModel())),
-            .notifications: AnyView(Text("Notifications").font(.largeTitle)),
+            .servers: AnyView(DiscoveryScreen(viewModel: DiscoveryViewModel(repository: DiscoveryRepositoryImpl(service: MdnsDiscoveryServiceImpl()), scanDurationMillis: 12000))),
             .messages: AnyView(Text("Messages").font(.largeTitle)),
             .profile: AnyView(Text("Profile").font(.largeTitle))
         ]
@@ -83,7 +83,7 @@ struct MainPageView_Previews: PreviewProvider {
         Group {
             MainPageView(selectedTab: .home)
             MainPageView(selectedTab: .registries)
-            MainPageView(selectedTab: .notifications)
+            MainPageView(selectedTab: .servers)
             MainPageView(selectedTab: .messages)
             MainPageView(selectedTab: .profile)
         }

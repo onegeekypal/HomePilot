@@ -76,20 +76,26 @@ open class HomeViewModel() : ViewModel() {
             }
         }
 
-        homeAssistantClient.ws.connectAndSubscribe()
+        viewModelScope.launch {
+            // Connect and fetch initial registries once connected
+            homeAssistantClient.ws.connectAndSubscribe()
+            fetchRegistries()
+        }
 
         // Notify dependent handlers of the change (they may also listen to websocket directly).
-        homeAssistantClient.ws.entityStateUpdates.collect { updated ->
-            updated?.let { updatedEntity ->
-                val current = _allEntities.value
-                val idx = current.indexOfFirst { it.entityId == updatedEntity.entityId }
-                if (idx >= 0) {
-                    val newList = current.toMutableList()
-                    newList[idx] = updatedEntity
-                    _allEntities.value = newList
-                } else {
-                    // If unknown entity, append it.
-                    _allEntities.value = current + updatedEntity
+        viewModelScope.launch {
+            homeAssistantClient.ws.entityStateUpdates.collect { updated ->
+                updated?.let { updatedEntity ->
+                    val current = _allEntities.value
+                    val idx = current.indexOfFirst { it.entityId == updatedEntity.entityId }
+                    if (idx >= 0) {
+                        val newList = current.toMutableList()
+                        newList[idx] = updatedEntity
+                        _allEntities.value = newList
+                    } else {
+                        // If unknown entity, append it.
+                        _allEntities.value = current + updatedEntity
+                    }
                 }
             }
         }

@@ -13,27 +13,28 @@ import shared
 
 struct RegistriesView: View {
     @StateViewModel var homeViewModel: HomeViewModel
-    @State private var selectedTab = 0
+    @State private var selectedSegment = 0
     
     var body: some View {
-        TabView(selection: $selectedTab) {
-            AreasListView(homeViewModel: homeViewModel)
-                .tabItem {
-                    Label("Areas", systemImage: "square.grid.2x2")
+        VStack(spacing: 12) {
+            Picker("Registry", selection: $selectedSegment) {
+                Text("Areas").tag(0)
+                Text("Devices").tag(1)
+                Text("Entities").tag(2)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+
+            Group {
+                switch selectedSegment {
+                case 0:
+                    AreasListView(homeViewModel: homeViewModel)
+                case 1:
+                    DevicesListView(homeViewModel: homeViewModel)
+                default:
+                    EntitiesListView(homeViewModel: homeViewModel)
                 }
-                .tag(0)
-            
-            DevicesListView(homeViewModel: homeViewModel)
-                .tabItem {
-                    Label("Devices", systemImage: "app.connected.to.app.below.fill")
-                }
-                .tag(1)
-            
-            EntitiesListView(homeViewModel: homeViewModel)
-                .tabItem {
-                    Label("Entities", systemImage: "list.bullet.rectangle")
-                }
-                .tag(2)
+            }
         }
     }
 }
