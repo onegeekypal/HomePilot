@@ -1,13 +1,7 @@
 package pl.onegeekypal.homepilot.discovery
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.channels.awaitClose
 import com.appstractive.dnssd.DiscoveryEvent
@@ -20,40 +14,41 @@ interface MdnsDiscoveryService {
 }
 
 class MdnsDiscoveryServiceImpl : MdnsDiscoveryService {
-    private var scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val serviceTypes = listOf("_http._tcp", "_home-assistant._tcp")
-    private val stopSignals = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
+    /**
+     * Returns a cold Flow that discovers Home Assistant mDNS services on the local network.
+     *
+     * Only `_home-assistant._tcp` is browsed — this is the service type that Home Assistant
+     * registers on the local network. The previous `_http._tcp` type was incorrect (HA does
+     * not register as generic HTTP) and caused a concurrent `NSNetServiceBrowser` conflict on
+     * iOS (error -72008 / NSNetServicesActivityInProgress) because two `discoverServices()`
+     * calls were launched in parallel while the library serialises browser starts internally.
+     *
+     * The single `discoverServices` call runs as a child coroutine of the channelFlow so that
+     * structured cancellation stops the underlying `NSNetServiceBrowser` / NSD manager when
+     * the scan job is cancelled.
+     */
     override fun discover(): Flow<DiscoveredServer> = channelFlow {
-        val stopJob = launch {
-            stopSignals.collect { close() }
-        }
-        serviceTypes.forEach { type ->
-            scope.launch {
-                discoverServices(type).collectLatest { event ->
-                    when (event) {
-                        is DiscoveryEvent.Discovered -> event.resolve()
-                        is DiscoveryEvent.Resolved -> trySend(event.service.toDiscoveredServer())
-                        else -> {}
-                    }
+        launch {
+            discoverServices("_home-assistant._tcp").collect { event ->
+                when (event) {
+                    is DiscoveryEvent.Discovered -> event.resolve()
+                    is DiscoveryEvent.Resolved -> trySend(event.service.toDiscoveredServer())
+                    else -> {}
                 }
             }
         }
-        awaitClose {
-            stopJob.cancel()
-            stopInternal()
-        }
+        awaitClose { }
     }
 
-    override fun stop() {
-        stopSignals.tryEmit(Unit)
-        stopInternal()
-    }
-
-    private fun stopInternal() {
-        scope.cancel()
-        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    }
+    /**
+     * Signals that discovery should stop.
+     *
+     * The channelFlow collection being cancelled (by the scan job in [DiscoveryViewModel])
+     * is sufficient to stop all browsing via structured concurrency. This method is kept
+     * for API compatibility but is otherwise a no-op.
+     */
+    override fun stop() = Unit
 
     private fun com.appstractive.dnssd.DiscoveredService.toDiscoveredServer(): DiscoveredServer {
         val secure = type.contains("https", ignoreCase = true) || port == 443

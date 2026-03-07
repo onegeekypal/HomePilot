@@ -7,13 +7,12 @@ import shared
 
 struct HomeView: View {
     @StateViewModel var homeViewModel: HomeViewModel
-    @EnvironmentViewModel var loginViewModel: LoginViewModel
     @State private var isPresentingAddDeviceSheet: Bool = false
     @State private var isFetchingRegistries = false
     let columns = [GridItem(.flexible()), GridItem(.flexible())]
-
+    
     @State private var selectedAreaId: String? = nil
-
+    
     // Display devices based on selected area:
     // - If no area selected (nil): show favourite devices
     // - If area selected: show ALL devices in that area (not just favourites)
@@ -23,11 +22,11 @@ struct HomeView: View {
             device.areaId == selectedAreaId
         }
     }
-
+    
     struct AreaChipsView: View {
         let areas: [AreaInfo]
         @Binding var selectedAreaId: String?
-
+        
         var body: some View {
             if !areas.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -48,12 +47,12 @@ struct HomeView: View {
             }
         }
     }
-
+    
     struct ChipView: View {
         let title: String
         let isSelected: Bool
         let action: () -> Void
-
+        
         var body: some View {
             Button(action: action) {
                 Text(title)
@@ -71,10 +70,10 @@ struct HomeView: View {
             .buttonStyle(.plain)
         }
     }
-
-    var body: some View {
-
-        VStack {
+    
+    // Extracted header (buttons + chips) so we can reuse and center it when there are no devices
+    private var headerView: some View {
+        VStack(spacing: 8) {
             HStack {
                 Button(action: {
                     isPresentingAddDeviceSheet = true
@@ -82,22 +81,23 @@ struct HomeView: View {
                     Label("Add Favourite", systemImage: "plus")
                 }
                 Spacer()
-                Button(action: {
-                    loginViewModel.signOut()
-                }) {
-                    HStack {
-                        Image(systemName: "lock")
-                        Text("Logout")
-                    }
-                }
             }
             .padding(.horizontal)
-
-         
-            AreaChipsView(areas: homeViewModel.areas, selectedAreaId: $selectedAreaId)
             
-
-            if !displayedDevices.isEmpty {
+            AreaChipsView(areas: homeViewModel.areas, selectedAreaId: $selectedAreaId)
+        }
+    }
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            headerView
+            
+            if displayedDevices.isEmpty {
+                Text(selectedAreaId == nil ? "No favourites yet" : "No devices in this area")
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 16)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            } else {
                 ScrollView {
                     LazyVStack(spacing: 16) {
                         ForEach(displayedDevices) { device in
@@ -106,10 +106,9 @@ struct HomeView: View {
                     }
                     .padding()
                 }
-            } else {
-                Text("list is empty")
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .sheet(isPresented: $isPresentingAddDeviceSheet) {
             AddDashboardDeviceSheet(homeViewModel: homeViewModel)
         }
@@ -137,7 +136,7 @@ struct HomeView: View {
                 }
             }
         }
-
+        
     }
 }
 
@@ -222,4 +221,3 @@ extension EntityState {
 //#Preview ("Loading Preview"){
 //    HomeView(homeAssistantWS: MockHomeAssistantWSViewModel(state: ConnectionState.Connecting()))
 //}
-

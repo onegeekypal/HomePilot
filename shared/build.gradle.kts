@@ -38,11 +38,11 @@ kotlin {
             implementation(libs.ktor.client.darwin)
         }
         commonMain.dependencies {
-            implementation(libs.auth.kt)
             api(libs.kmp.observableviewmodel.core)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.websockets)
             implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kstore)
             implementation(libs.kstore.file)
@@ -73,23 +73,11 @@ buildkonfig {
 
 
     defaultConfigs {
-        val supabaseApiKey: String =
-            gradleLocalProperties(rootDir, providers).getProperty("supabaseKey")
-        require(supabaseApiKey.isNotEmpty()) {
-            "Register your supabase api key from developer and place it in local.properties as `supabaseKey`"
-        }
-        val supabaseUrl: String =
-            gradleLocalProperties(rootDir, providers).getProperty("supabaseUrl")
-        require(supabaseUrl.isNotEmpty()) {
-            "Register your supabase url from developer and place it in local.properties as `supabaseUrl`"
-        }
         val homeAssistantToken: String =
             gradleLocalProperties(rootDir, providers).getProperty("homeAssistantToken")
         require(homeAssistantToken.isNotEmpty()) {
             "Register your Home Assistant token and place it in local.properties as `homeAssistantToken`"
         }
-        buildConfigField(FieldSpec.Type.STRING, "supabaseApiKey", supabaseApiKey)
-        buildConfigField(FieldSpec.Type.STRING, "supabaseUrl", supabaseUrl)
         buildConfigField(FieldSpec.Type.STRING, "homeAssistantToken", homeAssistantToken)
     }
 }

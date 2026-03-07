@@ -1,10 +1,11 @@
 package pl.onegeekypal.homepilot.discovery
 
+import com.rickclephas.kmp.nativecoroutines.NativeCoroutines
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flow
 
 interface DiscoveryRepository {
+    @NativeCoroutines
     fun startDiscovery(): Flow<DiscoveredServer>
     fun stopDiscovery()
 }

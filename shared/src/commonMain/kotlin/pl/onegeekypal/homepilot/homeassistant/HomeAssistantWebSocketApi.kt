@@ -288,10 +288,15 @@ class HomeAssistantWebSocketApi(
     /**
      * Parses an incoming JSON message and returns a [EntityState] if it contains a state_changed event.
      *
-     * This implementation leverages Kotlinx Serialization’s sealed class polymorphism.
+     * Only messages with `"type": "event"` carry an [HAEventWrapper]; all other message types
+     * (result, pong, auth_ok, etc.) are silently ignored. This avoids noisy serialization
+     * errors when HA sends non-event messages on the same WebSocket connection.
      */
     private fun parseHomeAssistantEvent(jsonText: String): EntityState? {
         return try {
+            val element = Json.parseToJsonElement(jsonText)
+            val type = element.jsonObject["type"]?.jsonPrimitive?.content
+            if (type != "event") return null  // not an event message — ignore silently
             val wrapper = json.decodeFromString<HAEventWrapper>(jsonText)
             when (val event = wrapper.event) {
                 is HAEventMessage.StateChanged -> event.data.newState

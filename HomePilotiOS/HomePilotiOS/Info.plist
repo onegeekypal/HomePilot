@@ -46,5 +46,16 @@
 	<dict/>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>This app requires access to the local network to connect to Home Assistant.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_home-assistant._tcp</string>
+	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+	</dict>
 </dict>
 </plist>

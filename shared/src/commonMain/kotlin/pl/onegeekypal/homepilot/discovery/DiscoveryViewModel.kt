@@ -9,19 +9,30 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.withTimeout
+import kotlin.random.Random
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
 data class DiscoveryUiState(
     val isScanning: Boolean = false,
     val servers: List<DiscoveredServer> = emptyList(),
     val error: String? = null,
+    val pendingAuthServer: DiscoveredServer? = null,
+    val authToken: HAOAuthToken? = null,
+    val authenticatedServer: DiscoveredServer? = null,
 )
 
 class DiscoveryViewModel(
     private val repository: DiscoveryRepository = DiscoveryRepositoryImpl(MdnsDiscoveryServiceImpl()),
-    private val scanDurationMillis: Long = 12_000L
+    private val scanDurationMillis: Long = 12_000L,
+    private val oAuthRepository: HAOAuthRepository = HAOAuthRepository(),
 ) : ViewModel() {
 
+    // No-arg secondary constructor for callers that need to instantiate without providing dependencies.
+    constructor() : this(
+        DiscoveryRepositoryImpl(MdnsDiscoveryServiceImpl()),
+        12_000L,
+        HAOAuthRepository()
+    )
 
     private val _uiState = KmpMutableStateFlow(viewModelScope, DiscoveryUiState())
 
@@ -29,6 +40,53 @@ class DiscoveryViewModel(
     val uiState: StateFlow<DiscoveryUiState> = _uiState.asStateFlow()
 
     private var scanJob: Job? = null
+    private var _pendingOAuthState: String? = null
+
+    val oAuthRedirectUri: String get() = oAuthRepository.redirectUri
+
+    fun buildAuthorizationUrl(server: DiscoveredServer): String {
+        val state = Random.nextBytes(16).joinToString("") { byte ->
+            val v = byte.toInt() and 0xff
+            if (v < 16) "0${v.toString(16)}" else v.toString(16)
+        }
+        _pendingOAuthState = state
+        _uiState.value = _uiState.value.copy(pendingAuthServer = server, authToken = null, error = null)
+        return oAuthRepository.buildAuthorizationUrl(server, state)
+    }
+
+    fun onOAuthCodeReceived(code: String, state: String) {
+        if (state != _pendingOAuthState) {
+            _uiState.value = _uiState.value.copy(
+                error = "OAuth state mismatch. Possible CSRF attack.",
+                pendingAuthServer = null,
+            )
+            _pendingOAuthState = null
+            return
+        }
+        _pendingOAuthState = null
+        val server = _uiState.value.pendingAuthServer ?: return
+        viewModelScope.launch {
+            try {
+                val token = oAuthRepository.exchangeCodeForToken(server, code)
+                _uiState.value = _uiState.value.copy(
+                    authToken = token,
+                    authenticatedServer = server,
+                    pendingAuthServer = null,
+                    error = null,
+                )
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    error = e.message ?: "Authentication failed. Please try again.",
+                    pendingAuthServer = null,
+                )
+            }
+        }
+    }
+
+    fun cancelOAuth() {
+        _pendingOAuthState = null
+        _uiState.value = _uiState.value.copy(pendingAuthServer = null)
+    }
 
     fun startScan() {
         scanJob?.cancel()

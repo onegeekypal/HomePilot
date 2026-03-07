@@ -40,7 +40,11 @@ struct MainPageView: View {
         [
             .home: AnyView(HomeView(homeViewModel: HomeViewModel())),
             .registries: AnyView(RegistriesView(homeViewModel: HomeViewModel())),
-            .servers: AnyView(DiscoveryScreen(viewModel: DiscoveryViewModel(repository: DiscoveryRepositoryImpl(service: MdnsDiscoveryServiceImpl()), scanDurationMillis: 12000))),
+            .servers: AnyView(
+                DiscoveryScreen(
+                    viewModel: DiscoveryViewModel()
+                )
+            ),
             .messages: AnyView(Text("Messages").font(.largeTitle)),
             .profile: AnyView(Text("Profile").font(.largeTitle))
         ]

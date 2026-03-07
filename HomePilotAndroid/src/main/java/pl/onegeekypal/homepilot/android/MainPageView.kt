@@ -29,11 +29,10 @@ import kotlinx.coroutines.FlowPreview
 import pl.onegeekypal.homepilot.android.viewmodel.AndroidSharedViewModels
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
 import pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel
-import pl.onegeekypal.homepilot.userAuth.login.LoginViewModel
 
 @FlowPreview
 @Composable
-fun MainPageView(loginViewModel: LoginViewModel) {
+fun MainPageView() {
     val sharedViewModels: AndroidSharedViewModels = viewModel()
     val homeViewModel: HomeViewModel = sharedViewModels.homeViewModel
     val discoveryViewModel: DiscoveryViewModel = sharedViewModels.discoveryViewModel
@@ -102,7 +101,6 @@ fun MainPageView(loginViewModel: LoginViewModel) {
                     favouriteDevices = favouriteDevices,
                     devices = devices,
                     homeViewModel = homeViewModel,
-                    loginViewModel = loginViewModel,
                     showAddDeviceSheet = showAddDeviceSheet,
                     onShowAddDeviceSheetChange = { showAddDeviceSheet = it }
                 )

@@ -22,7 +22,6 @@ import kotlinx.coroutines.launch
 import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
 import pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel
-import pl.onegeekypal.homepilot.userAuth.login.LoginViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,7 +32,6 @@ fun HomeContent(
     favouriteDevices: List<DeviceRegistryEntry>,
     devices: List<DeviceRegistryEntry>,
     homeViewModel: HomeViewModel,
-    loginViewModel: LoginViewModel,
     showAddDeviceSheet: Boolean,
     onShowAddDeviceSheetChange: (Boolean) -> Unit,
 ) {
@@ -45,10 +43,6 @@ fun HomeContent(
         // Top actions
         Button(onClick = { onShowAddDeviceSheetChange(true) }, modifier = Modifier.padding(16.dp)) {
             Text("Add Favourite")
-        }
-
-        Button(onClick = { loginViewModel.signOut() }, modifier = Modifier.padding(horizontal = 16.dp)) {
-            Text("Logout")
         }
 
         // Area chips
