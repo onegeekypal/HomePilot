@@ -35,16 +35,14 @@ struct MainPageView: View {
         }
     }
     @State var selectedTab: Tab
-    
+    @StateViewModel var homeViewModel: HomeViewModel
+    @StateViewModel var discoveryViewModel: DiscoveryViewModel
+
     private var tabViews: [Tab: AnyView] {
         [
-            .home: AnyView(HomeView(homeViewModel: HomeViewModel())),
-            .registries: AnyView(RegistriesView(homeViewModel: HomeViewModel())),
-            .servers: AnyView(
-                DiscoveryScreen(
-                    viewModel: DiscoveryViewModel()
-                )
-            ),
+            .home: AnyView(HomeView(homeViewModel: homeViewModel)),
+            .registries: AnyView(RegistriesView(homeViewModel: homeViewModel)),
+            .servers: AnyView(DiscoveryScreen(viewModel: discoveryViewModel)),
             .messages: AnyView(Text("Messages").font(.largeTitle)),
             .profile: AnyView(Text("Profile").font(.largeTitle))
         ]
@@ -85,11 +83,11 @@ struct MainPageView: View {
 struct MainPageView_Previews: PreviewProvider {
     static var previews: some View {
         Group {
-            MainPageView(selectedTab: .home)
-            MainPageView(selectedTab: .registries)
-            MainPageView(selectedTab: .servers)
-            MainPageView(selectedTab: .messages)
-            MainPageView(selectedTab: .profile)
+            MainPageView(selectedTab: .home, homeViewModel: MockHomeViewModel(), discoveryViewModel: MockDiscoveryViewModel())
+            MainPageView(selectedTab: .registries, homeViewModel: MockHomeViewModel(), discoveryViewModel: MockDiscoveryViewModel())
+            MainPageView(selectedTab: .servers, homeViewModel: MockHomeViewModel(), discoveryViewModel: MockDiscoveryViewModel())
+            MainPageView(selectedTab: .messages, homeViewModel: MockHomeViewModel(), discoveryViewModel: MockDiscoveryViewModel())
+            MainPageView(selectedTab: .profile, homeViewModel: MockHomeViewModel(), discoveryViewModel: MockDiscoveryViewModel())
         }
     }
 }

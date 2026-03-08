@@ -119,6 +119,10 @@ struct DiscoveryScreen: View {
     }
 }
 
+#Preview {
+    DiscoveryScreen(viewModel: MockDiscoveryViewModel())
+}
+
 // MARK: - Auth info debug view
 
 private struct AuthInfoView: View {

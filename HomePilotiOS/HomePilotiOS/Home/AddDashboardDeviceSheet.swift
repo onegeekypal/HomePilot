@@ -114,6 +114,7 @@ struct AddDashboardDeviceSheet: View {
     }
 }
 
-//#Preview {
-//    AddDashboardDeviceSheet()
-//}
+
+#Preview {
+    AddDashboardDeviceSheet(homeViewModel: MockHomeViewModel())
+}

@@ -104,3 +104,12 @@ struct EntityDetailView: View {
         return deviceId
     }
 }
+
+#Preview {
+    NavigationStack {
+        EntityDetailView(
+            entity: MockPreviewData.shared.sampleEntity,
+            homeViewModel: MockHomeViewModel()
+        )
+    }
+}

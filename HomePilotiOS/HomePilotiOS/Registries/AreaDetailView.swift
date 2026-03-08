@@ -96,3 +96,12 @@ struct AreaDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 }
+
+#Preview {
+    NavigationStack {
+        AreaDetailView(
+            area: MockPreviewData.shared.sampleArea,
+            homeViewModel: MockHomeViewModel()
+        )
+    }
+}

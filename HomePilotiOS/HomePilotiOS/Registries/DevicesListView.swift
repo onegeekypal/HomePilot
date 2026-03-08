@@ -166,5 +166,5 @@ struct DevicesListView: View {
 }
 
 #Preview {
-    DevicesListView(homeViewModel: HomeViewModel())
+    DevicesListView(homeViewModel: MockHomeViewModel())
 }

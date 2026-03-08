@@ -40,5 +40,5 @@ struct RegistriesView: View {
 }
 
 #Preview {
-    RegistriesView(homeViewModel: HomeViewModel())
+    RegistriesView(homeViewModel: MockHomeViewModel())
 }

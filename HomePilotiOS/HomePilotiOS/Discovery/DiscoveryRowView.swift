@@ -18,3 +18,17 @@ struct DiscoveryRowView: View {
         .padding(.vertical, 6)
     }
 }
+
+#Preview {
+    DiscoveryRowView(
+        server: DiscoveredServer(
+            id: "preview_server",
+            name: "Home Assistant",
+            host: "192.168.1.100",
+            port: 8123,
+            addresses: ["192.168.1.100"],
+            isSecure: false
+        )
+    )
+    .padding()
+}

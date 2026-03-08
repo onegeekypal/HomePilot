@@ -131,3 +131,12 @@ struct DeviceDetailView: View {
         homeViewModel.areas.first(where: { $0.id == areaId })?.name ?? areaId
     }
 }
+
+#Preview {
+    NavigationStack {
+        DeviceDetailView(
+            device: MockPreviewData.shared.sampleDevice,
+            homeViewModel: MockHomeViewModel()
+        )
+    }
+}

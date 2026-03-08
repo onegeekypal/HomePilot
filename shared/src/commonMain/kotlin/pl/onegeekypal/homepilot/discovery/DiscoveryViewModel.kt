@@ -21,7 +21,7 @@ data class DiscoveryUiState(
     val authenticatedServer: DiscoveredServer? = null,
 )
 
-class DiscoveryViewModel(
+open class DiscoveryViewModel(
     private val repository: DiscoveryRepository = DiscoveryRepositoryImpl(MdnsDiscoveryServiceImpl()),
     private val scanDurationMillis: Long = 12_000L,
     private val oAuthRepository: HAOAuthRepository = HAOAuthRepository(),
@@ -37,7 +37,7 @@ class DiscoveryViewModel(
     private val _uiState = KmpMutableStateFlow(viewModelScope, DiscoveryUiState())
 
     @NativeCoroutinesState
-    val uiState: StateFlow<DiscoveryUiState> = _uiState.asStateFlow()
+    open val uiState: StateFlow<DiscoveryUiState> = _uiState.asStateFlow()
 
     private var scanJob: Job? = null
     private var _pendingOAuthState: String? = null

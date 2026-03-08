@@ -164,5 +164,5 @@ struct AreasListView: View {
 }
 
 #Preview {
-    AreasListView(homeViewModel: HomeViewModel())
+    AreasListView(homeViewModel: MockHomeViewModel())
 }

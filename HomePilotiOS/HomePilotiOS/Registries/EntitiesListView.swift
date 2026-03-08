@@ -188,5 +188,5 @@ struct EntitiesListView: View {
 }
 
 #Preview {
-    EntitiesListView(homeViewModel: HomeViewModel())
+    EntitiesListView(homeViewModel: MockHomeViewModel())
 }
