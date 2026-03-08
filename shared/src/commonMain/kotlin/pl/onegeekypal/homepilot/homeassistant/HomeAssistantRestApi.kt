@@ -1,6 +1,5 @@
 package pl.onegeekypal.homepilot.homeassistant
 
-import com.rickclephas.kmp.nativecoroutines.NativeCoroutines
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -15,7 +14,7 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
  * Small REST client for Home Assistant. Accepts an externally provided [HttpClient] so it can share
  * one client with the WebSocket repository.
  */
-class HomeAssistantRestApi(
+internal class HomeAssistantRestApi(
     private val baseUrl: String,
     private val token: String? = null,
     clientProvided: HttpClient? = null
@@ -29,7 +28,6 @@ class HomeAssistantRestApi(
     private fun authHeader() = token?.let { "Bearer $it" }
         ?: "Bearer ${pl.onegeekypal.homepilot.BuildKonfig.homeAssistantToken}"
 
-    @NativeCoroutines
     suspend fun getStates(): List<EntityState> {
         val url = "$baseUrl/api/states"
         return client.get(url) {
@@ -37,7 +35,6 @@ class HomeAssistantRestApi(
         }.body()
     }
 
-    @NativeCoroutines
     suspend fun getState(entityId: String): EntityState {
         val url = "$baseUrl/api/states/$entityId"
         return client.get(url) {
@@ -45,7 +42,6 @@ class HomeAssistantRestApi(
         }.body()
     }
 
-    @NativeCoroutines
     suspend fun callService(domain: String, service: String, payload: Any) {
         val url = "$baseUrl/api/services/$domain/$service"
         client.post(url) {

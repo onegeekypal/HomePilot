@@ -5,15 +5,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.JsonObject
-import pl.onegeekypal.homepilot.homeassistant.HomeAssistantClient
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 class MockHomeViewModel : HomeViewModel() {
-    override val homeAssistantClient: HomeAssistantClient
-        get() = TODO("Not yet implemented")
 
     private val _connectionState: MutableStateFlow<ConnectionState> =
         com.rickclephas.kmp.observableviewmodel.MutableStateFlow(

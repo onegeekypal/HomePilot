@@ -3,6 +3,7 @@ package pl.onegeekypal.homepilot.mainTabs.home
 import com.rickclephas.kmp.nativecoroutines.NativeCoroutines
 import com.rickclephas.kmp.nativecoroutines.NativeCoroutinesState
 import com.rickclephas.kmp.observableviewmodel.ViewModel
+import com.rickclephas.kmp.observableviewmodel.coroutineScope
 import com.rickclephas.kmp.observableviewmodel.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,14 +18,19 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
 
-open class HomeViewModel() : ViewModel() {
-    open val homeAssistantClient: HomeAssistantClient = HomeAssistantClient(
-        "192.168.0.150",
-//        "127.0.0.1",
-        8123,
-        BuildKonfig.homeAssistantToken,
-        viewModelScope
+open class HomeViewModel private constructor(
+    client: HomeAssistantClient? = null,
+) : ViewModel() {
+
+    constructor() : this(client = null)
+
+    private val homeAssistantClient: HomeAssistantClient = client ?: HomeAssistantClient(
+        host = "192.168.0.150",
+        port = 8123,
+        token = BuildKonfig.homeAssistantToken,
+        scope = viewModelScope.coroutineScope,
     )
+
 
     // All entities are owned by the WebSocket API now; expose a list view for UI.
     // Rest api integration
@@ -69,7 +75,7 @@ open class HomeViewModel() : ViewModel() {
                 _allEntities.value = entities
             }
         }
-        
+
         viewModelScope.launch {
             homeAssistantClient.ws.devices.collect { devices ->
                 favouritesHandler.recalculateFavourites()

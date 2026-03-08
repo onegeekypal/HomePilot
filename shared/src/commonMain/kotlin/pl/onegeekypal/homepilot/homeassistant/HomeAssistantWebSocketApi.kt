@@ -1,9 +1,5 @@
 package pl.onegeekypal.homepilot.homeassistant
 
-import com.rickclephas.kmp.nativecoroutines.NativeCoroutines
-import com.rickclephas.kmp.nativecoroutines.NativeCoroutinesState
-import com.rickclephas.kmp.observableviewmodel.ViewModelScope
-import com.rickclephas.kmp.observableviewmodel.coroutineScope
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
@@ -13,6 +9,7 @@ import io.ktor.serialization.kotlinx.json.json
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
 import io.ktor.websocket.readText
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,13 +27,12 @@ import pl.onegeekypal.homepilot.BuildKonfig.homeAssistantToken
 import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
-import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
+import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAAuthMessage
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventMessage
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventWrapper
 import kotlin.concurrent.Volatile
-import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
 /**
  * Repository responsible for managing the WebSocket connection with Home Assistant,
@@ -46,8 +42,8 @@ import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableSta
  * producing a map of all states. Consumers can access [entityStateUpdates] to observe updates;
  * accessing the property will also start the WebSocket session if it isn't running.
  */
-class HomeAssistantWebSocketApi(
-    private val _scope: ViewModelScope,
+internal class HomeAssistantWebSocketApi(
+    private val _scope: CoroutineScope,
     private val host: String,
     private val port: Int,
     private val _connectionState: MutableStateFlow<ConnectionState>?,
@@ -81,37 +77,22 @@ class HomeAssistantWebSocketApi(
     private var session: DefaultClientWebSocketSession? = null
 
     // StateFlow that emits individual EntityState updates (nullable until first event).
-    private val _entityStateUpdates: MutableStateFlow<EntityState?> =
-        KmpMutableStateFlow<EntityState?>(_scope, null)
-
-    @NativeCoroutinesState
+    private val _entityStateUpdates: MutableStateFlow<EntityState?> = MutableStateFlow(null)
     val entityStateUpdates: StateFlow<EntityState?> = _entityStateUpdates.asStateFlow()
 
-    private val _allEntities: MutableStateFlow<List<EntityState>> =
-        KmpMutableStateFlow(_scope, emptyList())
-
-    @NativeCoroutinesState
+    private val _allEntities: MutableStateFlow<List<EntityState>> = MutableStateFlow(emptyList())
     val allEntities: StateFlow<List<EntityState>> = _allEntities.asStateFlow()
 
     // StateFlow for Area Registry
-    private val _areas: MutableStateFlow<List<AreaInfo>> =
-        KmpMutableStateFlow(_scope, emptyList())
-
-    @NativeCoroutinesState
+    private val _areas: MutableStateFlow<List<AreaInfo>> = MutableStateFlow(emptyList())
     val areas: StateFlow<List<AreaInfo>> = _areas.asStateFlow()
 
     // StateFlow for Device Registry
-    private val _devices: MutableStateFlow<List<DeviceRegistryEntry>> =
-        KmpMutableStateFlow(_scope, emptyList())
-
-    @NativeCoroutinesState
+    private val _devices: MutableStateFlow<List<DeviceRegistryEntry>> = MutableStateFlow(emptyList())
     val devices: StateFlow<List<DeviceRegistryEntry>> = _devices.asStateFlow()
 
     // StateFlow for Entity Registry
-    private val _entities: MutableStateFlow<List<EntityRegistryEntry>> =
-        KmpMutableStateFlow(_scope, emptyList())
-
-    @NativeCoroutinesState
+    private val _entities: MutableStateFlow<List<EntityRegistryEntry>> = MutableStateFlow(emptyList())
     val entities: StateFlow<List<EntityRegistryEntry>> = _entities.asStateFlow()
 
 
@@ -126,8 +107,7 @@ class HomeAssistantWebSocketApi(
     /**
      * Authenticates the WebSocket connection with Home Assistant.
      */
-    @NativeCoroutines
-    suspend fun DefaultClientWebSocketSession.authenticate(): Boolean {
+    private suspend fun DefaultClientWebSocketSession.authenticate(): Boolean {
         val firstMessageText = receiveTextFrame() ?: return false
 
         val authRequiredMessage = try {
@@ -209,7 +189,7 @@ class HomeAssistantWebSocketApi(
      * Non-blocking helper: launches the connection logic in the provided scope.
      */
     fun connectAndSubscribe() {
-        _scope.coroutineScope.launch {
+        _scope.launch {
             openWebSocketSession()
         }
     }
@@ -217,7 +197,6 @@ class HomeAssistantWebSocketApi(
     /**
      * Suspends until the WebSocket session is opened, authenticated and subscribed.
      */
-    @NativeCoroutines
     suspend fun connectAndSubscribeSuspend() {
         openWebSocketSession()
     }
@@ -227,7 +206,7 @@ class HomeAssistantWebSocketApi(
      * This does not wait for the session teardown; use [disconnectAndAwait] to wait.
      */
     fun disconnect() {
-        _scope.coroutineScope.launch {
+        _scope.launch {
             session?.let { ws ->
                 try {
                     ws.close() // Use default close reason; customize if needed.
@@ -241,7 +220,6 @@ class HomeAssistantWebSocketApi(
     /**
      * Close the active session and suspend until the repository reports disconnected (or timeout).
      */
-    @NativeCoroutines
     suspend fun disconnectAndAwait(timeoutMs: Long = 5_000L) {
         session?.let { ws ->
             try {
@@ -356,7 +334,6 @@ class HomeAssistantWebSocketApi(
      * Fetches the Area Registry from Home Assistant via websocket.
      * Uses the config/area_registry/list command.
      */
-    @NativeCoroutines
     suspend fun fetchAreaRegistry() {
         val requestId = nextRequestId()
         val results = mutableListOf<AreaInfo>()
@@ -404,7 +381,6 @@ class HomeAssistantWebSocketApi(
      * Fetches the Device Registry from Home Assistant via websocket.
      * Uses the config/device_registry/list command.
      */
-    @NativeCoroutines
     suspend fun fetchDeviceRegistry() {
         val requestId = nextRequestId()
         val results = mutableListOf<DeviceRegistryEntry>()
@@ -451,7 +427,6 @@ class HomeAssistantWebSocketApi(
      * Fetches the Entity Registry from Home Assistant via websocket.
      * Uses the config/entity_registry/list command.
      */
-    @NativeCoroutines
     suspend fun fetchEntityRegistry() {
         val requestId = nextRequestId()
         val results = mutableListOf<EntityRegistryEntry>()
