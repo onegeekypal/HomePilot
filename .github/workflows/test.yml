@@ -1,0 +1,110 @@
+name: CI - Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_shared_tests:
+        description: Run shared metadata compile and shared tests
+        required: true
+        default: true
+        type: boolean
+      run_android_tests:
+        description: Run Android unit tests
+        required: true
+        default: true
+        type: boolean
+      run_ios_tests:
+        description: Run iOS simulator tests
+        required: true
+        default: true
+        type: boolean
+  pull_request:
+    branches: [ main ]
+    types: [ opened, synchronize, reopened ]
+
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '23'
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Create local.properties for BuildKonfig
+        run: |
+          echo "homeAssistantToken=${{ secrets.HOME_ASSISTANT_TOKEN || 'ci_placeholder_token' }}" > local.properties
+
+      - name: Compile shared metadata
+        if: github.event_name != 'workflow_dispatch' || inputs.run_shared_tests
+        run: ./gradlew :shared:compileKotlinMetadata -PallowPlaceholderHomeAssistantToken=true --no-daemon
+
+      - name: Run shared tests
+        if: github.event_name != 'workflow_dispatch' || inputs.run_shared_tests
+        run: ./gradlew :shared:check -PallowPlaceholderHomeAssistantToken=true --no-daemon
+
+      - name: Run Android unit tests
+        if: github.event_name != 'workflow_dispatch' || inputs.run_android_tests
+        run: ./gradlew :HomePilotAndroid:testDebugUnitTest -PallowPlaceholderHomeAssistantToken=true --no-daemon
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-test-reports
+          path: |
+            **/build/reports/tests/**
+            **/build/test-results/**
+
+  ios-tests:
+    if: github.event_name != 'workflow_dispatch' || inputs.run_ios_tests
+    runs-on: macos-latest
+    needs: validate-and-test
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '23'
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Create local.properties for BuildKonfig
+        run: |
+          echo "homeAssistantToken=${{ secrets.HOME_ASSISTANT_TOKEN || 'ci_placeholder_token' }}" > local.properties
+
+      - name: Run shared tests (iOS simulator)
+        run: ./gradlew :shared:iosSimulatorArm64Test -PallowPlaceholderHomeAssistantToken=true --no-daemon
+
+      - name: Upload iOS test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-reports
+          path: |
+            **/build/reports/**
+            **/build/test-results/**

@@ -1,14 +1,16 @@
 package pl.onegeekypal.homepilot.discovery
 
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.channels.awaitClose
 import com.appstractive.dnssd.DiscoveryEvent
 import com.appstractive.dnssd.discoverServices
 import com.appstractive.dnssd.key
+import com.rickclephas.kmp.nativecoroutines.NativeCoroutines
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.launch
 
 interface MdnsDiscoveryService {
+    @NativeCoroutines
     fun discover(): Flow<DiscoveredServer>
     fun stop()
 }

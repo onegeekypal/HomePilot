@@ -18,10 +18,9 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
 
-open class HomeViewModel private constructor(
+open class HomeViewModel internal constructor(
     client: HomeAssistantClient? = null,
 ) : ViewModel() {
-
     constructor() : this(client = null)
 
     private val homeAssistantClient: HomeAssistantClient = client ?: HomeAssistantClient(

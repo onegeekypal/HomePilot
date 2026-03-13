@@ -80,6 +80,7 @@ struct HomeView: View {
                 }) {
                     Label("Add Favourite", systemImage: "plus")
                 }
+                .accessibilityIdentifier("addFavouriteButton")
                 Spacer()
             }
             .padding(.horizontal)

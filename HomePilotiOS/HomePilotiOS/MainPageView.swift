@@ -59,7 +59,6 @@ struct MainPageView: View {
                             Image(systemName: tab.systemImage)
                             Text(tab.title)
                         }
-                        .accessibilityLabel(tab.accessibilityLabel)
                 }
             }
             .tabViewStyle(.sidebarAdaptable)
@@ -72,7 +71,6 @@ struct MainPageView: View {
                             Image(systemName: tab.systemImage)
                             Text(tab.title)
                         }
-                        .accessibilityLabel(tab.accessibilityLabel)
                 }
             }
             .tabViewStyle(.automatic)

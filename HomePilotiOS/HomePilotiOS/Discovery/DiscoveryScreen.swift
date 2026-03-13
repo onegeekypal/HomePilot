@@ -38,6 +38,7 @@ struct DiscoveryScreen: View {
                         viewModel.startScan()
                     }
                     .disabled(viewModel.uiState.isScanning)
+                    .accessibilityIdentifier("discoverButton")
                 }
             }
             .overlay {
@@ -68,7 +69,7 @@ struct DiscoveryScreen: View {
             } message: { error in
                 Text(error)
             }
-            .onChange(of: viewModel.uiState.error) { newValue in
+            .onChange(of: viewModel.uiState.error) { _, newValue in
                 showError = newValue != nil
             }
             // Auth sheet — WKWebView login
@@ -103,7 +104,7 @@ struct DiscoveryScreen: View {
                 }
             }
             // Auto-open info sheet after successful login
-            .onChange(of: viewModel.uiState.authToken) { token in
+            .onChange(of: viewModel.uiState.authToken) { _, token in
                 if token != nil {
                     showAuthInfoSheet = true
                 }

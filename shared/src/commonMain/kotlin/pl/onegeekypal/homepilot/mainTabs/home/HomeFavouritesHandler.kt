@@ -29,13 +29,13 @@ class HomeFavouritesHandler(
     val favouriteDevices: StateFlow<List<DeviceRegistryEntry>> = _favouriteDevices.asStateFlow()
 
 
-    private val favouriteLayoutStore: KStore<List<String>> = files?.let {
+    private val favouriteLayoutStore: KStore<List<String>>? = files?.let {
         listStoreOf(file = Path("$it/favourite_devices.json"))
-    } ?: error("files path must not be null")
+    }
 
     @NativeCoroutines
     suspend fun recalculateFavourites() {
-        val favouriteDevicesList = favouriteLayoutStore.get() ?: emptyList()
+        val favouriteDevicesList = favouriteLayoutStore?.get() ?: emptyList()
         val filteredDevices = allDevicesFlow.value.filter { device ->
             favouriteDevicesList.contains(device.id)
         }
@@ -44,18 +44,18 @@ class HomeFavouritesHandler(
 
     @NativeCoroutines
     suspend fun addFavourite(deviceId: String) {
-        favouriteLayoutStore.plus(deviceId)
+        favouriteLayoutStore?.plus(deviceId)
         recalculateFavourites()
     }
 
     @NativeCoroutines
     suspend fun removeFavourite(deviceId: String) {
-        favouriteLayoutStore.minus(deviceId)
+        favouriteLayoutStore?.minus(deviceId)
         recalculateFavourites()
     }
 
     @NativeCoroutines
     suspend fun getFavourites(): List<String> {
-        return favouriteLayoutStore.getOrEmpty()
+        return favouriteLayoutStore?.getOrEmpty() ?: emptyList()
     }
 }

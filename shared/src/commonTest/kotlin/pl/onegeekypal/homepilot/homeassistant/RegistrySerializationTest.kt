@@ -1,14 +1,11 @@
 package pl.onegeekypal.homepilot.homeassistant
 
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.decodeFromString
 import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 
 class RegistrySerializationTest {
 
@@ -18,7 +15,7 @@ class RegistrySerializationTest {
     fun testAreaInfoSerialization() {
         val areaJson = """
             {
-                "id": "living_room",
+                "area_id": "living_room",
                 "name": "Living Room",
                 "icon": "mdi:sofa",
                 "aliases": ["lounge"]
@@ -26,7 +23,7 @@ class RegistrySerializationTest {
         """.trimIndent()
 
         val area = json.decodeFromString<AreaInfo>(areaJson)
-        
+
         assertEquals("living_room", area.id)
         assertEquals("Living Room", area.name)
         assertEquals("mdi:sofa", area.icon)
@@ -50,7 +47,7 @@ class RegistrySerializationTest {
         """.trimIndent()
 
         val device = json.decodeFromString<DeviceRegistryEntry>(deviceJson)
-        
+
         assertEquals("device123", device.id)
         assertEquals("living_room", device.areaId)
         assertEquals("TestManufacturer", device.manufacturer)
@@ -72,7 +69,7 @@ class RegistrySerializationTest {
         """.trimIndent()
 
         val entity = json.decodeFromString<EntityRegistryEntry>(entityJson)
-        
+
         assertEquals("light.living_room", entity.entityId)
         assertEquals("unique123", entity.uniqueId)
         assertEquals("mqtt", entity.platform)
@@ -93,7 +90,7 @@ class RegistrySerializationTest {
         """.trimIndent()
 
         val device = json.decodeFromString<DeviceRegistryEntry>(deviceJson)
-        
+
         assertEquals("device456", device.id)
         // areaId is nullable and should be null when not provided
         assertEquals(null, device.areaId)
@@ -110,7 +107,7 @@ class RegistrySerializationTest {
         """.trimIndent()
 
         val entity = json.decodeFromString<EntityRegistryEntry>(entityJson)
-        
+
         assertEquals("sensor.test", entity.entityId)
         assertEquals("unique456", entity.uniqueId)
         assertEquals("test_platform", entity.platform)

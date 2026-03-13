@@ -46,6 +46,10 @@
 		EC9DD219EDF840FCB0095D99 /* EntityDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXBuildFile section (UITests) */
+		UITEST03000000000000000003 /* HomePilotiOSUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UITEST02000000000000000002 /* HomePilotiOSUITests.swift */; };
+/* End PBXBuildFile section (UITests) */
+
 /* Begin PBXCopyFilesBuildPhase section */
 		7555FFB4242A642300829871 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
@@ -71,8 +75,6 @@
 		918FB8658076475686C8096D /* AreaDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaDetailView.swift; sourceTree = "<group>"; };
 		9500C8552EA69F03003C0EC6 /* GlassButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassButton.swift; sourceTree = "<group>"; };
 		950D439D2CE253F100C77D1A /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
-		953400012EFACB33006B8255 /* Greeting.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Greeting.kt; sourceTree = "<group>"; };
-		953400022EFACB33006B8255 /* Platform.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Platform.kt; sourceTree = "<group>"; };
 		9534FFDC2EFACB33006B8255 /* ConnectionState.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ConnectionState.kt; sourceTree = "<group>"; };
 		9534FFDD2EFACB33006B8255 /* DeviceState.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = DeviceState.kt; sourceTree = "<group>"; };
 		9534FFDE2EFACB33006B8255 /* HAAuthMessage.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HAAuthMessage.kt; sourceTree = "<group>"; };
@@ -90,7 +92,6 @@
 		9534FFEE2EFACB33006B8255 /* LocalStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LocalStore.kt; sourceTree = "<group>"; };
 		9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KMPObservableViewModel.swift; sourceTree = "<group>"; };
 		953837832EE5E4B40087ABFF /* LocalStoreIos.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LocalStoreIos.kt; sourceTree = "<group>"; };
-		953837852EE5E4B40087ABFF /* Platform.ios.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Platform.ios.kt; sourceTree = "<group>"; };
 		95635DA32E942BAD008C4738 /* GlassSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassSurface.swift; sourceTree = "<group>"; };
 		957B6F272D58F6210044B28C /* MainPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainPageView.swift; sourceTree = "<group>"; };
 		957D1AB42E08374F00ECB5B9 /* Home Pilot.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = "Home Pilot.icon"; sourceTree = "<group>"; };
@@ -112,6 +113,8 @@
 		BC31A6A83F2E4C12B3744F35 /* DeviceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDetailView.swift; sourceTree = "<group>"; };
 		EE133482771C4740BF90C93A /* RegistriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistriesView.swift; sourceTree = "<group>"; };
 		F7C0BD79860A4EEF968EE9D9 /* EntitiesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitiesListView.swift; sourceTree = "<group>"; };
+		UITEST02000000000000000002 /* HomePilotiOSUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomePilotiOSUITests.swift; sourceTree = "<group>"; };
+		UITEST06000000000000000006 /* HomePilotiOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HomePilotiOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -144,6 +147,7 @@
 			children = (
 				953837552EE5E3C80087ABFF /* KotlinDebug */,
 				7555FF7D242A565900829871 /* HomePilotiOS */,
+				UITEST01000000000000000001 /* HomePilotiOSUITests */,
 				7555FF7C242A565900829871 /* Products */,
 				7555FFB0242A642200829871 /* Frameworks */,
 			);
@@ -153,6 +157,7 @@
 			isa = PBXGroup;
 			children = (
 				7555FF7B242A565900829871 /* Home Pilot.app */,
+				UITEST06000000000000000006 /* HomePilotiOSUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -192,8 +197,6 @@
 				9534FFE82EFACB33006B8255 /* homeassistant */,
 				9534FFED2EFACB33006B8255 /* mainTabs */,
 				9534FFEF2EFACB33006B8255 /* store */,
-				953400012EFACB33006B8255 /* Greeting.kt */,
-				953400022EFACB33006B8255 /* Platform.kt */,
 			);
 			name = homepilot;
 			path = ../shared/src/commonMain/kotlin/pl/onegeekypal/homepilot;
@@ -272,7 +275,6 @@
 			isa = PBXGroup;
 			children = (
 				953837842EE5E4B40087ABFF /* store */,
-				953837852EE5E4B40087ABFF /* Platform.ios.kt */,
 			);
 			path = homepilot;
 			sourceTree = "<group>";
@@ -399,7 +401,25 @@
 			path = Registries;
 			sourceTree = "<group>";
 		};
+		UITEST01000000000000000001 /* HomePilotiOSUITests */ = {
+			isa = PBXGroup;
+			children = (
+				UITEST02000000000000000002 /* HomePilotiOSUITests.swift */,
+			);
+			path = HomePilotiOSUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
+
+/* Begin PBXContainerItemProxy section */
+		UITEST0A000000000000000010 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7555FF73242A565900829871 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7555FF7A242A565900829871;
+			remoteInfo = "Home Pilot";
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXNativeTarget section */
 		7555FF7A242A565900829871 /* Home Pilot */ = {
@@ -422,6 +442,22 @@
 			productReference = 7555FF7B242A565900829871 /* Home Pilot.app */;
 			productType = "com.apple.product-type.application";
 		};
+		UITEST05000000000000000005 /* HomePilotiOSUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = UITEST08000000000000000008 /* Build configuration list for PBXNativeTarget "HomePilotiOSUITests" */;
+			buildPhases = (
+				UITEST04000000000000000004 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				UITEST07000000000000000007 /* PBXTargetDependency */,
+			);
+			name = HomePilotiOSUITests;
+			productName = HomePilotiOSUITests;
+			productReference = UITEST06000000000000000006 /* HomePilotiOSUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -434,6 +470,10 @@
 				TargetAttributes = {
 					7555FF7A242A565900829871 = {
 						CreatedOnToolsVersion = 11.3.1;
+					};
+					UITEST05000000000000000005 = {
+						CreatedOnToolsVersion = 11.3.1;
+						TestTargetID = 7555FF7A242A565900829871;
 					};
 				};
 			};
@@ -455,6 +495,7 @@
 			projectRoot = "";
 			targets = (
 				7555FF7A242A565900829871 /* Home Pilot */,
+				UITEST05000000000000000005 /* HomePilotiOSUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -549,6 +590,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section (UITests) */
+		UITEST04000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				UITEST03000000000000000003 /* HomePilotiOSUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section (UITests) */
+
+/* Begin PBXTargetDependency section */
+		UITEST07000000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7555FF7A242A565900829871 /* Home Pilot */;
+			targetProxy = UITEST0A000000000000000010 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		7555FFA3242A565B00829871 /* Debug */ = {
@@ -745,6 +805,41 @@
 		};
 /* End XCBuildConfiguration section */
 
+/* Begin XCBuildConfiguration section (UITests) */
+		UITEST09000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				PRODUCT_BUNDLE_IDENTIFIER = orgIdentifier.HomePilotiOSUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Home Pilot";
+			};
+			name = Debug;
+		};
+		UITEST0B00000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				PRODUCT_BUNDLE_IDENTIFIER = orgIdentifier.HomePilotiOSUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Home Pilot";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section (UITests) */
+
 /* Begin XCConfigurationList section */
 		7555FF76242A565900829871 /* Build configuration list for PBXProject "HomePilotiOS" */ = {
 			isa = XCConfigurationList;
@@ -760,6 +855,15 @@
 			buildConfigurations = (
 				7555FFA6242A565B00829871 /* Debug */,
 				7555FFA7242A565B00829871 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		UITEST08000000000000000008 /* Build configuration list for PBXNativeTarget "HomePilotiOSUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				UITEST09000000000000000009 /* Debug */,
+				UITEST0B00000000000000000B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

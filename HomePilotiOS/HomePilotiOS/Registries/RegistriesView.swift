@@ -24,6 +24,7 @@ struct RegistriesView: View {
             }
             .pickerStyle(.segmented)
             .padding(.horizontal)
+            .accessibilityIdentifier("registriesPicker")
 
             Group {
                 switch selectedSegment {

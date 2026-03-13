@@ -53,7 +53,8 @@ kotlin {
         }
          commonTest.dependencies {
              implementation(libs.kotlin.test)
-
+             implementation(libs.kotlinx.coroutines.test)
+             implementation(libs.ktor.client.mock)
         }
     }
 }
@@ -73,11 +74,19 @@ buildkonfig {
 
 
     defaultConfigs {
+        val allowPlaceholderHomeAssistantToken =
+            providers.gradleProperty("allowPlaceholderHomeAssistantToken")
+                .orNull
+                ?.toBooleanStrictOrNull()
+                ?: false
         val homeAssistantToken: String =
             gradleLocalProperties(rootDir, providers).getProperty("homeAssistantToken")
-        require(homeAssistantToken.isNotEmpty()) {
-            "Register your Home Assistant token and place it in local.properties as `homeAssistantToken`"
-        }
+                ?.takeIf { it.isNotBlank() }
+                ?: if (allowPlaceholderHomeAssistantToken) {
+                    "test-token"
+                } else {
+                    error("Register your Home Assistant token and place it in local.properties as `homeAssistantToken`")
+                }
         buildConfigField(FieldSpec.Type.STRING, "homeAssistantToken", homeAssistantToken)
     }
 }
