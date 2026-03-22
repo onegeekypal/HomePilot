@@ -6,3 +6,13 @@ plugins {
     alias(libs.plugins.kspDevTools).apply(false)
 }
 
+// Make the default test task run all tests including shared module tests
+tasks.register("test") {
+    group = "verification"
+    description = "Runs all tests (Android + shared KMM tests)"
+    dependsOn(":shared:allTests")
+    // Also include Android tests if they exist
+    if (project.findProject(":HomePilotAndroid") != null) {
+        dependsOn(":HomePilotAndroid:test")
+    }
+}

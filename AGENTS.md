@@ -1,50 +1,117 @@
-These instructions apply to the entire repository unless a deeper `AGENTS.md` overrides them.
-- `HomePilot` is a Kotlin Multiplatform Mobile project for Home Assistant integration.
-- Shared business logic lives in `shared/`.
-- Android UI and platform-specific code live in `HomePilotAndroid/`.
-- iOS code and Xcode project live in `HomePilotiOS/`.
-- Keep changes focused and minimal; avoid cross-module refactors unless required.
-- Prefer putting reusable business logic, networking, models, and state handling in `shared/`.
-- Keep Android-specific UI and platform integrations inside `HomePilotAndroid/`.
-- Keep iOS-specific UI and platform integrations inside `HomePilotiOS/`.
-- Do not commit secrets or sample credentials into source-controlled files.
-- Treat `local.properties` as local-only configuration.
-- Shared ViewModels must work on both Android and SwiftUI.
-- Use `com.rickclephas.kmp.observableviewmodel.ViewModel` for shared ViewModels.
-- Do not use `androidx.lifecycle.ViewModel` in shared code.
-- Use `com.rickclephas.kmp.observableviewmodel.MutableStateFlow(viewModelScope, ...)` for observable shared state.
-- Use the `com.rickclephas.kmp.observableviewmodel.stateIn` extension when converting flows in shared ViewModels.
-- Use `viewModelScope` for ViewModel coroutines; do not create custom scopes in ViewModels.
-- Expose a single immutable UI state model from each shared ViewModel when practical.
-- Annotate Swift-facing `StateFlow` with `@NativeCoroutinesState`.
-- Annotate Swift-facing `Flow` and `suspend` APIs with `@NativeCoroutines`.
-- Use `@NativeCoroutinesRefinedState` for child ViewModels exposed to Swift.
-- Keep shared code platform-agnostic and free of platform UI code.
-- `com.rickclephas.kmp:kmp-observableviewmodel-core` supports shared ViewModels observed by SwiftUI.
-- `com.rickclephas.kmp.nativecoroutines` generates Swift-friendly async and flow APIs.
-- `io.ktor` is used for multiplatform networking, including Darwin, OkHttp, WebSockets, content negotiation, and JSON serialization.
-- `org.jetbrains.kotlinx:kotlinx-serialization-json` is used for shared JSON models and payloads.
-- `io.github.xxfast:kstore` provides multiplatform persistence.
-- `com.appstractive:dns-sd-kt` is available for service discovery.
-- Do not use `GlobalScope.launch`.
-- Do not use `runBlocking`.
-- Do not use `LiveData` in shared code.
-- Do not expose mutable flows publicly.
-- Do not prefer callback-based APIs in shared code when coroutine APIs are appropriate.
-- Do not place platform-specific UI code in `shared/`.
-- Do not inject a custom `CoroutineScope` into shared ViewModel constructors unless there is a very strong reason.
-- Prefer Gradle from the repo root using `./gradlew`.
-- `local.properties` is required for commands that resolve real app configuration or secrets.
-- Common validation commands:
-  - Default secrets-free check: `./gradlew :shared:compileKotlinMetadata`
-  - Requires configured `local.properties`: `./gradlew build`
-  - Requires configured `local.properties`: `./gradlew :shared:build`
-  - Requires configured `local.properties`: `./gradlew :HomePilotAndroid:assembleDebug`
-- iOS validation is typically done from `HomePilotiOS/HomePilotiOS.xcodeproj` in Xcode.
-- When changing shared code, consider impact on both Android and iOS consumers.
-- Follow existing Kotlin style and keep naming consistent with current modules.
-- Avoid introducing new dependencies unless necessary.
-- Update `README.md` when setup, build, or runtime behavior changes.
-- Preserve the current project structure and Gradle module names.
-- Required local configuration is documented in `README.md`.
-- The default Home Assistant endpoint is currently documented in `README.md`; keep docs and code aligned if this changes.
+# AGENTS.md for HomePilot (KMM + Home Assistant)
+
+This file provides guidance to AI coding assistants working on **HomePilot**.
+
+HomePilot is a Kotlin Multiplatform Mobile (KMM) app integrating with Home Assistant. It shares ViewModels between Android and SwiftUI using KMP-ObservableViewModel and NativeCoroutines. The project uses Ktor for networking, kotlinx-serialization for JSON, and KStore for persistence.
+
+---
+
+## Project Overview
+
+- **Purpose:** Control and monitor Home Assistant devices
+- **Tech Stack:** Kotlin Multiplatform, Ktor, kotlinx-serialization, KStore
+- **UI:** Jetpack Compose (Android), SwiftUI (iOS)
+- **Architecture:** Shared-first KMM with platform-specific UI
+
+---
+
+## Repository Structure
+
+- `shared/` – shared business logic (KMM module)
+    - `commonMain/` – core logic, models, ViewModels
+    - `androidMain/`, `iosMain/` – platform-specific implementations
+- `HomePilotAndroid/` – Android UI and platform code
+- `HomePilotiOS/` – iOS UI and platform code
+
+- **Shared-first rule:** Always prefer implementing business logic, networking, models, and state handling in `shared/`. Only use platform modules when strictly required.
+
+---
+
+## Key Commands
+
+- **Build all:** `./gradlew build`
+- **Android build:** `./gradlew :HomePilotAndroid:assembleDebug`
+- **Shared compile check (no secrets required):** `./gradlew :shared:compileKotlinMetadata`
+- **iOS build:** `xcodebuild -project HomePilotiOS/HomePilotiOS.xcodeproj -scheme HomePilotiOS -configuration Debug -sdk iphonesimulator`
+- **iOS run (via Xcode):** Open `HomePilotiOS/HomePilotiOS.xcodeproj` in Xcode
+- **Tests:** `./gradlew test`
+- **Clean build:** `./gradlew clean build`
+
+---
+
+## Code Guidelines
+
+- Use MVVM with shared ViewModels
+- Use Kotlin coroutines for async work
+- Use Ktor for networking
+- Use `kotlinx-serialization` for JSON models
+- Use KStore for persistence
+- Keep shared code platform-agnostic
+- Use `expect/actual` for platform APIs
+- Follow existing Kotlin style and naming conventions
+
+---
+
+## Critical KMM Rules (Must Follow)
+
+### Shared ViewModels
+
+- Use `com.rickclephas.kmp.observableviewmodel.ViewModel`
+- Do NOT use `androidx.lifecycle.ViewModel` in shared code
+- Use `MutableStateFlow(viewModelScope, ...)` for observable state
+- Use `stateIn(viewModelScope, ...)` when converting flows
+- Use `viewModelScope` for coroutines (no custom scopes)
+- Expose a single immutable UI state model when practical
+
+### Swift Interop (Required)
+
+- Annotate `StateFlow` with `@NativeCoroutinesState`
+- Annotate `Flow` and suspend APIs with `@NativeCoroutines`
+- Use `@NativeCoroutinesRefinedState` for child ViewModels
+
+### Strict Prohibitions
+
+- Do NOT use `GlobalScope.launch`
+- Do NOT use `runBlocking`
+- Do NOT use `LiveData` in shared code
+- Do NOT expose mutable flows publicly
+- Do NOT use callback-based APIs when coroutines are appropriate
+- Do NOT place platform-specific UI code in `shared/`
+
+---
+
+## Constraints / Guardrails
+
+- Keep changes minimal and focused
+- Do not refactor across modules unless required
+- Do not modify Android code when working on iOS (and vice versa)
+- Do not introduce new dependencies unless necessary
+- Do not commit secrets or credentials
+- Treat `local.properties` as local-only
+
+---
+
+## Testing and CI
+
+- Shared tests: `shared/commonTest`
+- Run with: `./gradlew test`
+- CI should run:
+    - build
+    - tests
+
+---
+
+## Workflow Expectations
+
+- Ensure build and tests pass
+- Follow conventional commits (e.g. `feat(shared): add device state mapper`)
+- Ask or propose a plan if unsure instead of guessing
+
+---
+
+## Notes
+
+- Prefer shared implementations over platform-specific ones
+- Always consider impact on both Android and iOS when changing shared code
+- Keep APIs Swift-friendly via NativeCoroutines
+- Preserve current project structure and Gradle modules  

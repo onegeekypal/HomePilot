@@ -14,8 +14,13 @@ on:
         default: true
         type: boolean
       run_ios_tests:
-        description: Run iOS simulator tests
-        required: true
+        description: 'Run iOS tests'
+        required: false
+        default: true
+        type: boolean
+      run_ios_ui_tests:
+        description: 'Run iOS SwiftUI/XCTest tests'
+        required: false
         default: true
         type: boolean
   pull_request:
@@ -25,6 +30,8 @@ on:
 
 permissions:
   contents: read
+  checks: write
+  pull-requests: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -32,23 +39,50 @@ concurrency:
 
 jobs:
   validate-and-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: macos-15  # Latest stable macOS runner with Xcode 26+
+    timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Validate Gradle wrapper
-        uses: gradle/actions/wrapper-validation@v4
+        uses: gradle/actions/wrapper-validation@v5
 
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: zulu
           java-version: '23'
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Select Xcode 26.3
+        run: |
+          echo "Current Xcode version before selection:"
+          xcodebuild -version
+          echo ""
+          sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
+          echo "Xcode version after selection:"
+          xcodebuild -version
+          echo ""
+          echo "✅ Xcode 26.3 is now active"
+
+      - name: List available iOS simulators
+        run: |
+          echo "Available iOS Simulators:"
+          xcrun simctl list runtimes ios
+          echo ""
+          echo "Available iPhone devices:"
+          xcrun simctl list devices available | grep iPhone || true
+          echo ""
+          echo "Checking for iOS 26 support:"
+          if xcrun simctl list runtimes ios | grep -q "iOS 26"; then
+            echo "✅ iOS 26 runtime is available"
+          else
+            echo "⚠️ iOS 26 runtime not found. Available versions:"
+            xcrun simctl list runtimes ios | grep -i ios | awk '{print $1, $2}'
+          fi
 
       - name: Create local.properties for BuildKonfig
         run: |
@@ -66,45 +100,50 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.run_android_tests
         run: ./gradlew :HomePilotAndroid:testDebugUnitTest -PallowPlaceholderHomeAssistantToken=true --no-daemon
 
-      - name: Upload test reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gradle-test-reports
-          path: |
-            **/build/reports/tests/**
-            **/build/test-results/**
-
-  ios-tests:
-    if: github.event_name != 'workflow_dispatch' || inputs.run_ios_tests
-    runs-on: macos-latest
-    needs: validate-and-test
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: zulu
-          java-version: '23'
-
-      - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Create local.properties for BuildKonfig
-        run: |
-          echo "homeAssistantToken=${{ secrets.HOME_ASSISTANT_TOKEN || 'ci_placeholder_token' }}" > local.properties
-
-      - name: Run shared tests (iOS simulator)
+      - name: Run iOS simulator tests (Kotlin shared)
+        if: github.event_name != 'workflow_dispatch' || inputs.run_ios_tests
         run: ./gradlew :shared:iosSimulatorArm64Test -PallowPlaceholderHomeAssistantToken=true --no-daemon
 
-      - name: Upload iOS test reports
+      - name: Run iOS SwiftUI tests
+        if: github.event_name != 'workflow_dispatch' || inputs.run_ios_ui_tests
+        run: |
+          xcodebuild test \
+            -project HomePilotiOS/HomePilotiOS.xcodeproj \
+            -scheme HomePilotiOS \
+            -sdk iphonesimulator \
+            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            -resultBundlePath ./build/ios-test-results.xcresult \
+            -quiet
+
+      - name: Convert iOS test results to JUnit XML
+        if: (github.event_name != 'workflow_dispatch' || inputs.run_ios_ui_tests) && always()
+        run: |
+          if [ -d "./build/ios-test-results.xcresult" ]; then
+            brew install a7ex/homebrew-formulae/xcresultparser
+            mkdir -p ./build/ios-test-results
+            xcresultparser --output-format junit ./build/ios-test-results.xcresult > ./build/ios-test-results/results.xml
+            echo "✅ Converted iOS test results to JUnit XML"
+          else
+            echo "⚠️ No iOS test results found to convert"
+          fi
+
+      - name: Publish test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: EnricoMi/publish-unit-test-result-action/macos@v2
         with:
-          name: ios-test-reports
+          check_name: Test Results
+          files: |
+            **/build/test-results/**/*.xml
+            **/build/ios-test-results/**/*.xml
+          comment_mode: off
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-reports
           path: |
-            **/build/reports/**
-            **/build/test-results/**
+            **/build/reports/tests/**
+            **/build/ios-test-results/**
+            **/build/ios-test-results.xcresult/**
+          if-no-files-found: warn

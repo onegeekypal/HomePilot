@@ -53,7 +53,7 @@ struct AnimatedTitleView: View {
             Text(subtitle)
                 .font(.largeTitle)
                 .fontWeight(.bold)
-                .foregroundStyle(Asset.appPrimary.swiftUIColor)
+                .foregroundStyle(Color.appPrimary)
                 .opacity(subtitleOpacity)
                 .offset(y: subtitleOffsetY)
         }

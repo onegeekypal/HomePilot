@@ -22,7 +22,6 @@
 		95635DA42E942BAD008C4738 /* GlassSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95635DA32E942BAD008C4738 /* GlassSurface.swift */; };
 		957B6F282D58F6240044B28C /* MainPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 957B6F272D58F6210044B28C /* MainPageView.swift */; };
 		957D1AB52E08374F00ECB5B9 /* Home Pilot.icon in Resources */ = {isa = PBXBuildFile; fileRef = 957D1AB42E08374F00ECB5B9 /* Home Pilot.icon */; };
-		957D1AB82E085ECA00ECB5B9 /* Theme.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 957D1AB72E085ECA00ECB5B9 /* Theme.generated.swift */; };
 		959AE1E12EE5C66C009B553C /* AddDashboardDeviceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959AE1E02EE5C66C009B553C /* AddDashboardDeviceSheet.swift */; };
 		959EF0E12D9AA98000DA089B /* AnimatedTitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */; };
 		95B323992EF9F312006848AD /* GenericEntityCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95B323982EF9F312006848AD /* GenericEntityCard.swift */; };
@@ -31,7 +30,6 @@
 		95D013052D1B7A4500BD23DC /* KMPNativeCoroutinesCore in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013042D1B7A4500BD23DC /* KMPNativeCoroutinesCore */; };
 		95D013072D1B7A4500BD23DC /* KMPNativeCoroutinesRxSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013062D1B7A4500BD23DC /* KMPNativeCoroutinesRxSwift */; };
 		95D136302DF9982D00863161 /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 95D1362F2DF9982D00863161 /* Colors.xcassets */; };
-		95D136342DF99C0900863161 /* swiftgen.yml in Resources */ = {isa = PBXBuildFile; fileRef = 95D136332DF99C0900863161 /* swiftgen.yml */; };
 		95D191EC2E7734700020FBE5 /* Date.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95D191EB2E77346F0020FBE5 /* Date.swift */; };
 		95DE918E2E8996A9000442CF /* GlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95DE918D2E8996A9000442CF /* GlassCard.swift */; };
 		95E88B942D95D9E300B52F79 /* FormTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95E88B932D95D9E300B52F79 /* FormTextField.swift */; };
@@ -44,11 +42,18 @@
 		B9FC4753C8864203AB0C3687 /* DevicesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0A067C21E547E1838CFEEE /* DevicesListView.swift */; };
 		C14CEBA87658477ABE48F969 /* AreasListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D09D144E70482D82103106 /* AreasListView.swift */; };
 		EC9DD219EDF840FCB0095D99 /* EntityDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */; };
+		UITEST03000000000000000003 /* HomePilotiOSUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UITEST02000000000000000002 /* HomePilotiOSUITests.swift */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXBuildFile section (UITests) */
-		UITEST03000000000000000003 /* HomePilotiOSUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UITEST02000000000000000002 /* HomePilotiOSUITests.swift */; };
-/* End PBXBuildFile section (UITests) */
+/* Begin PBXContainerItemProxy section */
+		UITEST0A000000000000000010 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7555FF73242A565900829871 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7555FF7A242A565900829871;
+			remoteInfo = "Home Pilot";
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		7555FFB4242A642300829871 /* Embed Frameworks */ = {
@@ -95,12 +100,10 @@
 		95635DA32E942BAD008C4738 /* GlassSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassSurface.swift; sourceTree = "<group>"; };
 		957B6F272D58F6210044B28C /* MainPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainPageView.swift; sourceTree = "<group>"; };
 		957D1AB42E08374F00ECB5B9 /* Home Pilot.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = "Home Pilot.icon"; sourceTree = "<group>"; };
-		957D1AB72E085ECA00ECB5B9 /* Theme.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.generated.swift; sourceTree = "<group>"; };
 		959AE1E02EE5C66C009B553C /* AddDashboardDeviceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddDashboardDeviceSheet.swift; sourceTree = "<group>"; };
 		959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedTitleView.swift; sourceTree = "<group>"; };
 		95B323982EF9F312006848AD /* GenericEntityCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenericEntityCard.swift; sourceTree = "<group>"; };
 		95D1362F2DF9982D00863161 /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
-		95D136332DF99C0900863161 /* swiftgen.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = swiftgen.yml; sourceTree = "<group>"; };
 		95D191EB2E77346F0020FBE5 /* Date.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Date.swift; sourceTree = "<group>"; };
 		95DE918D2E8996A9000442CF /* GlassCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCard.swift; sourceTree = "<group>"; };
 		95E88B932D95D9E300B52F79 /* FormTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormTextField.swift; sourceTree = "<group>"; };
@@ -165,7 +168,6 @@
 		7555FF7D242A565900829871 /* HomePilotiOS */ = {
 			isa = PBXGroup;
 			children = (
-				95D136322DF99BB800863161 /* Swiftgen */,
 				95E88B912D95D9C800B52F79 /* Shared */,
 				C92C7DF667824CC89E1B6A10 /* Registries */,
 				AA0007 /* Discovery */,
@@ -338,15 +340,6 @@
 			path = EntitiesCards;
 			sourceTree = "<group>";
 		};
-		95D136322DF99BB800863161 /* Swiftgen */ = {
-			isa = PBXGroup;
-			children = (
-				95D136332DF99C0900863161 /* swiftgen.yml */,
-				957D1AB72E085ECA00ECB5B9 /* Theme.generated.swift */,
-			);
-			path = Swiftgen;
-			sourceTree = "<group>";
-		};
 		95DE918C2E89968C000442CF /* Containers */ = {
 			isa = PBXGroup;
 			children = (
@@ -411,22 +404,11 @@
 		};
 /* End PBXGroup section */
 
-/* Begin PBXContainerItemProxy section */
-		UITEST0A000000000000000010 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 7555FF73242A565900829871 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 7555FF7A242A565900829871;
-			remoteInfo = "Home Pilot";
-		};
-/* End PBXContainerItemProxy section */
-
 /* Begin PBXNativeTarget section */
 		7555FF7A242A565900829871 /* Home Pilot */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7555FFA5242A565B00829871 /* Build configuration list for PBXNativeTarget "Home Pilot" */;
 			buildPhases = (
-				95D136352DF9A26D00863161 /* Swift Gen */,
 				7555FFB5242A651A00829871 /* ShellScript */,
 				7555FF77242A565900829871 /* Sources */,
 				7555FF78242A565900829871 /* Frameworks */,
@@ -507,7 +489,6 @@
 			files = (
 				058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */,
 				957D1AB52E08374F00ECB5B9 /* Home Pilot.icon in Resources */,
-				95D136342DF99C0900863161 /* swiftgen.yml in Resources */,
 				95D136302DF9982D00863161 /* Colors.xcassets in Resources */,
 				058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */,
 				950D439E2CE253F100C77D1A /* GoogleService-Info.plist in Resources */,
@@ -535,25 +516,6 @@
 			shellPath = /bin/sh;
 			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
 		};
-		95D136352DF9A26D00863161 /* Swift Gen */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Swift Gen";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "export PATH=\"$PATH:/opt/homebrew/bin\"\nswiftgen config run --config \"${PROJECT_DIR}/HomePilotiOS/Swiftgen/swiftgen.yml\"\n";
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -567,7 +529,6 @@
 				95E88B942D95D9E300B52F79 /* FormTextField.swift in Sources */,
 				957B6F282D58F6240044B28C /* MainPageView.swift in Sources */,
 				95635DA42E942BAD008C4738 /* GlassSurface.swift in Sources */,
-				957D1AB82E085ECA00ECB5B9 /* Theme.generated.swift in Sources */,
 				7555FF83242A565900829871 /* ContentView.swift in Sources */,
 				959AE1E12EE5C66C009B553C /* AddDashboardDeviceSheet.swift in Sources */,
 				9500C8562EA69F03003C0EC6 /* GlassButton.swift in Sources */,
@@ -589,9 +550,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-/* End PBXSourcesBuildPhase section */
-
-/* Begin PBXSourcesBuildPhase section (UITests) */
 		UITEST04000000000000000004 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -600,7 +558,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-/* End PBXSourcesBuildPhase section (UITests) */
+/* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
 		UITEST07000000000000000007 /* PBXTargetDependency */ = {
@@ -803,9 +761,6 @@
 			};
 			name = Release;
 		};
-/* End XCBuildConfiguration section */
-
-/* Begin XCBuildConfiguration section (UITests) */
 		UITEST09000000000000000009 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -838,7 +793,7 @@
 			};
 			name = Release;
 		};
-/* End XCBuildConfiguration section (UITests) */
+/* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
 		7555FF76242A565900829871 /* Build configuration list for PBXProject "HomePilotiOS" */ = {

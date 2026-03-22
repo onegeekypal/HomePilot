@@ -45,7 +45,7 @@ struct FormTextField: View {
             Text(title)
                 .font(.headline)
                 .foregroundColor(
-                    hasError ? Color.red : Asset.appPrimary.swiftUIColor
+                    hasError ? Color.red : Color.appPrimary
                 )
                 .padding(.leading, 4)
                 .animation(.easeInOut(duration: 0.6), value: hasError)
