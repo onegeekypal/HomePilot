@@ -47,9 +47,11 @@ kotlin {
             implementation(libs.kstore)
             implementation(libs.kstore.file)
             implementation(libs.dns.sd.kt)
+            implementation(libs.kvault)
         }
         androidMain.dependencies {
             implementation(libs.ktor.ktor.client.okhttp)
+            implementation(libs.androidx.core.ktx)
         }
          commonTest.dependencies {
              implementation(libs.kotlin.test)

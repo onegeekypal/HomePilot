@@ -115,3 +115,38 @@ HomePilot is a Kotlin Multiplatform Mobile (KMM) app integrating with Home Assis
 - Always consider impact on both Android and iOS when changing shared code
 - Keep APIs Swift-friendly via NativeCoroutines
 - Preserve current project structure and Gradle modules  
+- **After adding any new Swift file to `HomePilotiOS/`, always update `project.pbxproj`** (see iOS Project Structure section below)
+
+---
+
+## iOS Project Structure
+
+The Xcode project file (`HomePilotiOS/HomePilotiOS.xcodeproj/project.pbxproj`) must be **manually updated** whenever new Swift source files are added to the iOS app. Xcode does not automatically pick up files placed on disk.
+
+When adding a new Swift file (e.g., `NewScreen.swift` inside a new `NewFeature/` folder), make four edits to `project.pbxproj`:
+
+1. **PBXBuildFile section** — add a build-file entry:
+   ```
+   AA00XX /* NewScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00YY /* NewScreen.swift */; };
+   ```
+2. **PBXFileReference section** — add a file-reference entry:
+   ```
+   AA00YY /* NewScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewScreen.swift; sourceTree = "<group>"; };
+   ```
+3. **PBXGroup section** — add a group for the new folder and list the file inside it, then reference the new group from its parent group's `children` array:
+   ```
+   AA00ZZ /* NewFeature */ = {
+       isa = PBXGroup;
+       children = (
+           AA00YY /* NewScreen.swift */,
+       );
+       path = NewFeature;
+       sourceTree = "<group>";
+   };
+   ```
+4. **PBXSourcesBuildPhase section** — add the build-file reference inside the `files` array of the main target's Sources phase:
+   ```
+   AA00XX /* NewScreen.swift in Sources */,
+   ```
+
+Use sequential short IDs in the `AA00XX` style (current highest is `AA0012`). Always verify the four-way consistency: build file ↔ file reference ↔ group member ↔ sources phase.
