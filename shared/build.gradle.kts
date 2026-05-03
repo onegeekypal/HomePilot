@@ -16,6 +16,9 @@ kotlin {
     android {
         namespace = "pl.onegeekypal.homepilot"
         compileSdk = 36
+        // Enable Android host instrumentation tests (androidHost tests) so the
+        // existing `commonTest` sources can be executed on the Android host.
+        withHostTest {}
     }
 
     listOf(
@@ -53,10 +56,10 @@ kotlin {
             implementation(libs.ktor.ktor.client.okhttp)
             implementation(libs.androidx.core.ktx)
         }
-         commonTest.dependencies {
-             implementation(libs.kotlin.test)
-             implementation(libs.kotlinx.coroutines.test)
-             implementation(libs.ktor.client.mock)
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
     }
 }

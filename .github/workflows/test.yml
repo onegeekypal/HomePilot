@@ -23,9 +23,6 @@ on:
         required: false
         default: true
         type: boolean
-  pull_request:
-    branches: [ main ]
-    types: [ opened, synchronize, reopened ]
 
 
 permissions:
