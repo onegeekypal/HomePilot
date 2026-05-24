@@ -4,6 +4,8 @@ import shared
 
 struct DiscoveryScreen: View {
     @StateViewModel var viewModel: DiscoveryViewModel
+    var showsAuthInfoSheet: Bool = true
+    var onAuthenticated: ((DiscoveredServer, HAOAuthToken) -> Void)? = nil
     @State private var showError = false
     @State private var oauthAuthURL: URL? = nil
     @State private var showOAuthSheet = false
@@ -48,7 +50,7 @@ struct DiscoveryScreen: View {
             }
             // Tappable banner shown when auth succeeds
             .safeAreaInset(edge: .bottom) {
-                if viewModel.uiState.authToken != nil {
+                if showsAuthInfoSheet, viewModel.uiState.authToken != nil {
                     Button {
                         showAuthInfoSheet = true
                     } label: {
@@ -96,7 +98,7 @@ struct DiscoveryScreen: View {
             }
             // Auth info debug sheet
             .sheet(isPresented: $showAuthInfoSheet) {
-                if let token = viewModel.uiState.authToken {
+                if showsAuthInfoSheet, let token = viewModel.uiState.authToken {
                     AuthInfoView(
                         token: token,
                         server: viewModel.uiState.authenticatedServer
@@ -105,7 +107,10 @@ struct DiscoveryScreen: View {
             }
             // Auto-open info sheet after successful login
             .onChange(of: viewModel.uiState.authToken) { _, token in
-                if token != nil {
+                if let token, let server = viewModel.uiState.authenticatedServer {
+                    onAuthenticated?(server, token)
+                }
+                if showsAuthInfoSheet, token != nil {
                     showAuthInfoSheet = true
                 }
             }

@@ -1,4 +1,4 @@
-package pl.onegeekypal.homepilot.discovery
+package pl.onegeekypal.homepilot.auth
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.decodeFromString

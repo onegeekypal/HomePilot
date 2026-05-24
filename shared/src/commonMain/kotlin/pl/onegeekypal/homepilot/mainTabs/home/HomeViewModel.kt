@@ -3,13 +3,16 @@ package pl.onegeekypal.homepilot.mainTabs.home
 import com.rickclephas.kmp.nativecoroutines.NativeCoroutines
 import com.rickclephas.kmp.nativecoroutines.NativeCoroutinesState
 import com.rickclephas.kmp.observableviewmodel.ViewModel
-import com.rickclephas.kmp.observableviewmodel.coroutineScope
+import com.rickclephas.kmp.observableviewmodel.ViewModelScope
 import com.rickclephas.kmp.observableviewmodel.launch
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import pl.onegeekypal.homepilot.BuildKonfig
-import pl.onegeekypal.homepilot.homeassistant.HomeAssistantClient
+import org.koin.core.parameter.parametersOf
+import org.koin.mp.KoinPlatform
+import pl.onegeekypal.homepilot.homeassistant.HomeAssistantRepository
 import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
@@ -17,95 +20,120 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
-
+/**
+ * Shared ViewModel for the Home screen.
+ *
+ * Delegates all session management, client lifecycle, and data flows to
+ * [HomeAssistantRepository], which is provided as a Koin singleton and therefore
+ * shared across all ViewModels — ensuring a single WebSocket connection.
+ *
+ * @param repository              Injected by Koin in production; supply a custom instance in tests.
+ * @param favouritesHandlerFactory  Factory lambda used to create [HomeFavouritesHandler].
+ *                                In production the no-arg constructor resolves it via Koin;
+ *                                in the mock/test constructor the default creates it directly,
+ *                                so Koin is never required for previews or unit tests.
+ */
 open class HomeViewModel internal constructor(
-    client: HomeAssistantClient? = null,
+    private val repository: HomeAssistantRepository,
+    private val favouritesHandlerFactory: (StateFlow<List<DeviceRegistryEntry>>, ViewModelScope) -> HomeFavouritesHandler =
+        { flow, scope -> HomeFavouritesHandler(flow, scope) },
 ) : ViewModel() {
-    constructor() : this(client = null)
 
-    private val homeAssistantClient: HomeAssistantClient = client ?: HomeAssistantClient(
-        host = "192.168.0.150",
-        port = 8123,
-        token = BuildKonfig.homeAssistantToken,
-        scope = viewModelScope.coroutineScope,
+    /**
+     * No-arg constructor for platform callers (iOS SwiftUI, Android `viewModel()`).
+     * Resolves [HomeAssistantRepository] and [HomeFavouritesHandler] from the Koin context,
+     * which must be started before the first ViewModel is created.
+     */
+    constructor() : this(
+        repository = KoinPlatform.getKoin().get(),
+        favouritesHandlerFactory = { flow, scope ->
+            KoinPlatform.getKoin().get { parametersOf(flow, scope) }
+        },
     )
 
+    /**
+     * Backward-compat constructor used by [MockHomeViewModel].
+     * Creates an isolated, non-restoring repository backed by a standalone scope.
+     * Disables persisted-session storage so Koin is not required for previews or tests.
+     *
+     * NOTE: The [CoroutineScope] created here has no owner and is never explicitly cancelled.
+     * This is intentional and acceptable for the preview/test use-case: the scope is
+     * short-lived and the process (or the preview session) terminates before any meaningful
+     * leak occurs. Do not use this constructor in production code.
+     */
+    internal constructor(skipSessionRestore: Boolean) : this(
+        repository = HomeAssistantRepository(
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            skipSessionRestore = skipSessionRestore,
+        )
+    )
 
-    // All entities are owned by the WebSocket API now; expose a list view for UI.
-    // Rest api integration
-    private val _allEntities: MutableStateFlow<List<EntityState>> =
-        KmpMutableStateFlow(viewModelScope, emptyList())
+    // ── Internal KMP state flows (observable from SwiftUI) ───────────────────
 
+    private val _isConfigured = KmpMutableStateFlow<Boolean>(viewModelScope, false)
+    private val _connectionState = KmpMutableStateFlow<ConnectionState>(
+        viewModelScope, ConnectionState.Disconnected
+    )
+    private val _areas = KmpMutableStateFlow<List<AreaInfo>>(viewModelScope, emptyList())
+    private val _devices = KmpMutableStateFlow<List<DeviceRegistryEntry>>(viewModelScope, emptyList())
+    private val _entities = KmpMutableStateFlow<List<EntityRegistryEntry>>(viewModelScope, emptyList())
+    private val _allEntities = KmpMutableStateFlow<List<EntityState>>(viewModelScope, emptyList())
+
+    // ── Public state ─────────────────────────────────────────────────────────
+
+    @NativeCoroutinesState
+    open val isConfigured: StateFlow<Boolean> = _isConfigured.asStateFlow()
+
+    @NativeCoroutinesState
+    open val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
 
     @NativeCoroutinesState
     open val allEntities: StateFlow<List<EntityState>> = _allEntities.asStateFlow()
 
-
-    // WebSocket integration
     @NativeCoroutinesState
-    open val connectionState: StateFlow<ConnectionState> = homeAssistantClient.connectionState
+    open val areas: StateFlow<List<AreaInfo>> = _areas.asStateFlow()
 
-    open val favouritesHandler = HomeFavouritesHandler(homeAssistantClient.ws.devices, viewModelScope)
+    @NativeCoroutinesState
+    open val devices: StateFlow<List<DeviceRegistryEntry>> = _devices.asStateFlow()
+
+    @NativeCoroutinesState
+    open val entities: StateFlow<List<EntityRegistryEntry>> = _entities.asStateFlow()
+
+    open val favouritesHandler: HomeFavouritesHandler = favouritesHandlerFactory(_devices, viewModelScope)
 
     @NativeCoroutinesState
     open val favouriteDevices: StateFlow<List<DeviceRegistryEntry>> = favouritesHandler.favouriteDevices
 
-    // Expose registry StateFlows from WebSocket API
-    @NativeCoroutinesState
-    open val areas: StateFlow<List<AreaInfo>> = homeAssistantClient.ws.areas
+    // ── Collect repository flows into ViewModel-scoped flows ─────────────────
 
-    @NativeCoroutinesState
-    open val devices: StateFlow<List<DeviceRegistryEntry>> = homeAssistantClient.ws.devices
-
-    @NativeCoroutinesState
-    open val entities: StateFlow<List<EntityRegistryEntry>> = homeAssistantClient.ws.entities
-
-    @NativeCoroutines
-    suspend fun fetchRegistries() {
-        homeAssistantClient.ws.fetchAreaRegistry()
-        homeAssistantClient.ws.fetchDeviceRegistry()
-        homeAssistantClient.ws.fetchEntityRegistry()
-    }
-
-    @NativeCoroutines
-    suspend fun startDashboard() {
+    init {
+        viewModelScope.launch { repository.isConfigured.collect { _isConfigured.value = it } }
+        viewModelScope.launch { repository.connectionState.collect { _connectionState.value = it } }
+        viewModelScope.launch { repository.areas.collect { _areas.value = it } }
         viewModelScope.launch {
-            homeAssistantClient.ws.allEntities.collect { entities ->
-                _allEntities.value = entities
-            }
-        }
-
-        viewModelScope.launch {
-            homeAssistantClient.ws.devices.collect { devices ->
+            repository.devices.collect { devices ->
+                _devices.value = devices
                 favouritesHandler.recalculateFavourites()
             }
         }
-
-        viewModelScope.launch {
-            // Connect and fetch initial registries once connected
-            homeAssistantClient.ws.connectAndSubscribe()
-            fetchRegistries()
-        }
-
-        // Notify dependent handlers of the change (they may also listen to websocket directly).
-        viewModelScope.launch {
-            homeAssistantClient.ws.entityStateUpdates.collect { updated ->
-                updated?.let { updatedEntity ->
-                    val current = _allEntities.value
-                    val idx = current.indexOfFirst { it.entityId == updatedEntity.entityId }
-                    if (idx >= 0) {
-                        val newList = current.toMutableList()
-                        newList[idx] = updatedEntity
-                        _allEntities.value = newList
-                    } else {
-                        // If unknown entity, append it.
-                        _allEntities.value = current + updatedEntity
-                    }
-                }
-            }
-        }
-
+        viewModelScope.launch { repository.entities.collect { _entities.value = it } }
+        viewModelScope.launch { repository.allEntities.collect { _allEntities.value = it } }
     }
+
+    // ── Dashboard / registry helpers ──────────────────────────────────────────
+
+    @NativeCoroutines
+    suspend fun startDashboard() {
+        repository.reconnect()
+        repository.fetchRegistries()
+    }
+
+    @NativeCoroutines
+    suspend fun fetchRegistries() {
+        repository.fetchRegistries()
+    }
+
+    // ── Favourites ───────────────────────────────────────────────────────────
 
     @NativeCoroutines
     suspend fun removeFavourite(deviceId: String) {
@@ -114,7 +142,6 @@ open class HomeViewModel internal constructor(
 
     @NativeCoroutines
     suspend fun addFavourite(deviceId: String) {
-
         favouritesHandler.addFavourite(deviceId)
     }
 
@@ -123,48 +150,34 @@ open class HomeViewModel internal constructor(
         return favouritesHandler.getFavourites()
     }
 
-    /**
-     * Gets the area ID for an entity state by looking it up through entity and device registries.
-     * Returns null if no area is found.
-     */
+    // ── Registry helpers ──────────────────────────────────────────────────────
+
     fun getAreaForEntityState(entityState: EntityState): String? {
-        // First try to get area from entity state attributes
         val areaFromAttributes = entityState.getArea()
-        if (areaFromAttributes != "Unassigned") {
-            return areaFromAttributes
-        }
+        if (areaFromAttributes != "Unassigned") return areaFromAttributes
 
-        // Look up the entity in the entity registry
         val entity = entities.value.find { it.entityId == entityState.entityId }
-
-        // If entity has area_id directly, use that
         entity?.areaId?.let { return it }
-
-        // Otherwise, look up the device and get its area
         entity?.deviceId?.let { deviceId ->
-            val device = devices.value.find { it.id == deviceId }
-            return device?.areaId
+            return devices.value.find { it.id == deviceId }?.areaId
         }
-
         return null
     }
 
-    /**
-     * Gets all entity states for a given device.
-     * Matches entities in the entity registry by device_id and returns their current states.
-     */
     fun getEntityStatesForDevice(device: DeviceRegistryEntry): List<EntityState> {
-        // Find all entities that belong to this device
         val deviceEntities = entities.value.filter { it.deviceId == device.id }
-
-        // Map to entity states
         return deviceEntities.mapNotNull { registryEntry ->
             allEntities.value.find { state -> state.entityId == registryEntry.entityId }
         }
     }
 
+    // ── Connection ────────────────────────────────────────────────────────────
+
+    open fun restartSession() {
+        repository.restartSession()
+    }
 
     open fun reconnect() {
-        homeAssistantClient.ws.connectAndSubscribe()
+        repository.reconnect()
     }
 }

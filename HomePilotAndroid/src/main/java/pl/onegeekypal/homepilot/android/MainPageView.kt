@@ -9,11 +9,14 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Textsms
 import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -26,28 +29,72 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.FlowPreview
+import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.android.viewmodel.AndroidSharedViewModels
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
+import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 import pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel
 
 @FlowPreview
 @Composable
 fun MainPageView() {
     val sharedViewModels: AndroidSharedViewModels = viewModel()
+    val appViewModel: AuthViewModel = sharedViewModels.appViewModel
     val homeViewModel: HomeViewModel = sharedViewModels.homeViewModel
     val discoveryViewModel: DiscoveryViewModel = sharedViewModels.discoveryViewModel
     val connectionState by homeViewModel.connectionState.collectAsState()
+    val isConfigured by homeViewModel.isConfigured.collectAsState()
+    val reauthRequired by appViewModel.reauthRequired.collectAsState()
     var selectedTab by remember { mutableIntStateOf(0) }
     var selectedAreaId by remember { mutableStateOf<String?>(null) }
     var showAddDeviceSheet by remember { mutableStateOf(false) }
+    var showReauthDiscovery by remember { mutableStateOf(false) }
     val areas by homeViewModel.areas.collectAsState()
     val favouriteDevices by homeViewModel.favouriteDevices.collectAsState()
     val devices by homeViewModel.devices.collectAsState()
 
     LaunchedEffect(connectionState) {
-        if (connectionState is pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState.Disconnected) {
+        if (connectionState is ConnectionState.Disconnected) {
             homeViewModel.startDashboard()
         }
+    }
+
+    // ── Session-expired dialog ─────────────────────────────────────────────
+    // Shown whenever the stored refresh token is invalid/revoked/expired and
+    // the repository cannot silently obtain a new access token.
+    if (reauthRequired) {
+        AlertDialog(
+            onDismissRequest = { appViewModel.clearReauthRequired() },
+            title = { Text("Session Expired") },
+            text = {
+                Text(
+                    "Your session has expired or was revoked. " +
+                        "Please log in again to continue controlling your home."
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    appViewModel.clearReauthRequired()
+                    showReauthDiscovery = true
+                }) {
+                    Text("Log In Again")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { appViewModel.clearReauthRequired() }) {
+                    Text("Dismiss")
+                }
+            },
+        )
+    }
+
+    // ── Re-auth discovery sheet ────────────────────────────────────────────
+    if (showReauthDiscovery) {
+        DiscoveryBottomSheet(
+            discoveryViewModel = discoveryViewModel,
+            appViewModel = appViewModel,
+            onDismiss = { showReauthDiscovery = false },
+        )
     }
 
     Scaffold(
@@ -94,7 +141,7 @@ fun MainPageView() {
             verticalArrangement = Arrangement.Center
         ) {
             when (selectedTab) {
-                0 -> HomeContent(
+                0 -> if (isConfigured) HomeContent(
                     areas = areas,
                     selectedAreaId = selectedAreaId,
                     onSelectArea = { selectedAreaId = it },
@@ -103,12 +150,17 @@ fun MainPageView() {
                     homeViewModel = homeViewModel,
                     showAddDeviceSheet = showAddDeviceSheet,
                     onShowAddDeviceSheetChange = { showAddDeviceSheet = it }
-                )
+                ) else NotConfiguredContent()
 
                 1 -> RegistriesPlaceholder()
-                2 -> ServersView(discoveryViewModel = discoveryViewModel)
+                2 -> if (isConfigured) ServersView(discoveryViewModel = discoveryViewModel)
+                     else NotConfiguredContent()
                 3 -> MessagesPlaceholder()
-                4 -> ProfilePlaceholder()
+                4 -> HAProfileView(
+                    homeViewModel = homeViewModel,
+                    discoveryViewModel = discoveryViewModel,
+                    appViewModel = appViewModel,
+                )
                 else -> {}
             }
         }

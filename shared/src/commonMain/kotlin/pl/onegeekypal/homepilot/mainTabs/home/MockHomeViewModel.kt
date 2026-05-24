@@ -13,7 +13,7 @@ import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
-class MockHomeViewModel : HomeViewModel() {
+class MockHomeViewModel : HomeViewModel(skipSessionRestore = true) {
 
     private val mockAreasList = listOf(
         AreaInfo(id = "living_room", name = "Living Room", icon = "mdi:sofa"),
@@ -100,6 +100,10 @@ class MockHomeViewModel : HomeViewModel() {
     )
 
     private val _connectionState = KmpMutableStateFlow<ConnectionState>(viewModelScope, ConnectionState.Connected)
+
+    @NativeCoroutinesState
+    override val isConfigured: StateFlow<Boolean> =
+        KmpMutableStateFlow<Boolean>(viewModelScope, true).asStateFlow()
 
     @NativeCoroutinesState
     override val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()

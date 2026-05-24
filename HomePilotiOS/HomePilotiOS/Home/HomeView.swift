@@ -1,18 +1,17 @@
+import KMPNativeCoroutinesAsync
 // Area chips subview: displays horizontal chips with all areas and filters devices by selected area.
 import KMPObservableViewModelSwiftUI
-import KMPNativeCoroutinesAsync
 import SwiftUI
 import shared
-
 
 struct HomeView: View {
     @StateViewModel var homeViewModel: HomeViewModel
     @State private var isPresentingAddDeviceSheet: Bool = false
     @State private var isFetchingRegistries = false
     let columns = [GridItem(.flexible()), GridItem(.flexible())]
-    
+
     @State private var selectedAreaId: String? = nil
-    
+
     // Display devices based on selected area:
     // - If no area selected (nil): show favourite devices
     // - If area selected: show ALL devices in that area (not just favourites)
@@ -22,11 +21,11 @@ struct HomeView: View {
             device.areaId == selectedAreaId
         }
     }
-    
+
     struct AreaChipsView: View {
         let areas: [AreaInfo]
         @Binding var selectedAreaId: String?
-        
+
         var body: some View {
             if !areas.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -47,12 +46,12 @@ struct HomeView: View {
             }
         }
     }
-    
+
     struct ChipView: View {
         let title: String
         let isSelected: Bool
         let action: () -> Void
-        
+
         var body: some View {
             Button(action: action) {
                 Text(title)
@@ -70,7 +69,7 @@ struct HomeView: View {
             .buttonStyle(.plain)
         }
     }
-    
+
     // Extracted header (buttons + chips) so we can reuse and center it when there are no devices
     private var headerView: some View {
         VStack(spacing: 8) {
@@ -84,15 +83,23 @@ struct HomeView: View {
                 Spacer()
             }
             .padding(.horizontal)
-            
+
             AreaChipsView(areas: homeViewModel.areas, selectedAreaId: $selectedAreaId)
         }
     }
-    
+
     var body: some View {
+        if homeViewModel.isConfigured {
+            configuredBody
+        } else {
+            NotConfiguredView()
+        }
+    }
+
+    private var configuredBody: some View {
         VStack(alignment: .leading, spacing: 0) {
             headerView
-            
+
             if displayedDevices.isEmpty {
                 Text(selectedAreaId == nil ? "No favourites yet" : "No devices in this area")
                     .foregroundStyle(.secondary)
@@ -123,7 +130,7 @@ struct HomeView: View {
                     }
                 }
             }
-            
+
             // Fetch areas for the chips filter if not already loaded
             if homeViewModel.areas.isEmpty && !isFetchingRegistries {
                 isFetchingRegistries = true
@@ -137,7 +144,7 @@ struct HomeView: View {
                 }
             }
         }
-        
+
     }
 }
 
@@ -145,15 +152,15 @@ struct DeviceCard: View {
     let device: DeviceRegistryEntry
     @StateViewModel var homeViewModel: HomeViewModel
     let columns = [GridItem(.flexible()), GridItem(.flexible())]
-    
+
     private var deviceName: String {
         device.nameByUser ?? device.name ?? "Unnamed Device"
     }
-    
+
     private var deviceEntities: [EntityState] {
         homeViewModel.getEntityStatesForDevice(device: device)
     }
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // Device header
@@ -173,7 +180,7 @@ struct DeviceCard: View {
                         .foregroundStyle(.orange)
                 }
             }
-            
+
             // Entities grid
             if !deviceEntities.isEmpty {
                 LazyVGrid(columns: columns, spacing: 8) {

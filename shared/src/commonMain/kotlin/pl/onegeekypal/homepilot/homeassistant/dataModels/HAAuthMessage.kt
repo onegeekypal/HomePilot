@@ -10,5 +10,5 @@ import kotlinx.serialization.Serializable
 data class HAAuthMessage(
     val type: String,
     @SerialName("ha_version")
-    val haVersion: String,
+    val haVersion: String? = null,
 )

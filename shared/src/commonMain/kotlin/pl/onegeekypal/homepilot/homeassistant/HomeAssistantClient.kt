@@ -9,10 +9,22 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 
+/**
+ * Owns the shared [HttpClient] and wires the REST and WebSocket APIs.
+ *
+ * @param tokenProvider  Lambda that always returns the current (possibly just-refreshed) Bearer
+ *                       access token. Evaluated lazily so both APIs pick up fresh tokens after
+ *                       a silent token refresh without needing a new client instance.
+ * @param onUnauthorized Called by [HomeAssistantRestApi] when a REST response returns 401.
+ *                       Should perform a silent token refresh and return `true` on success.
+ *                       The same callback is forwarded to [HomeAssistantWebSocketApi] as
+ *                       `onAuthInvalid` to handle WebSocket auth failures.
+ */
 internal open class HomeAssistantClient(
     private val host: String,
     private val port: Int,
-    private val token: String? = null,
+    private val tokenProvider: () -> String?,
+    private val onUnauthorized: suspend () -> Boolean,
     private val scope: CoroutineScope,
 ) {
     private val httpClient: HttpClient = HttpClient(provideHttpClientEngine()) {
@@ -30,8 +42,9 @@ internal open class HomeAssistantClient(
     val rest: HomeAssistantRestApi =
         HomeAssistantRestApi(
             baseUrl = "http://$host:$port",
-            token = token,
-            clientProvided = httpClient
+            tokenProvider = tokenProvider,
+            onUnauthorized = onUnauthorized,
+            clientProvided = httpClient,
         )
 
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
@@ -44,7 +57,8 @@ internal open class HomeAssistantClient(
         port = port,
         _connectionState = _connectionState,
         httpClientProvided = httpClient,
-        token = token
+        tokenProvider = tokenProvider,
+        onAuthInvalid = onUnauthorized,
     )
 
     fun shutdown() {

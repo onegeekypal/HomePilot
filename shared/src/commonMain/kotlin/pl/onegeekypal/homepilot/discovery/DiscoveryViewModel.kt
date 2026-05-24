@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.withTimeout
+import org.koin.mp.KoinPlatform
+import pl.onegeekypal.homepilot.auth.HAOAuthRepository
+import pl.onegeekypal.homepilot.auth.HAOAuthToken
 import kotlin.random.Random
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
@@ -21,17 +24,20 @@ data class DiscoveryUiState(
     val authenticatedServer: DiscoveredServer? = null,
 )
 
-open class DiscoveryViewModel(
-    private val repository: DiscoveryRepository = DiscoveryRepositoryImpl(MdnsDiscoveryServiceImpl()),
+open class DiscoveryViewModel internal constructor(
+    private val repository: DiscoveryRepository,
     private val scanDurationMillis: Long = 12_000L,
-    private val oAuthRepository: HAOAuthRepository = HAOAuthRepository(),
+    private val oAuthRepository: HAOAuthRepository,
 ) : ViewModel() {
 
-    // No-arg secondary constructor for callers that need to instantiate without providing dependencies.
+    /**
+     * No-arg constructor for platform callers (iOS SwiftUI, Android `viewModel()`).
+     * Resolves [DiscoveryRepository] and [HAOAuthRepository] from the Koin context,
+     * which must be started before the first ViewModel is created.
+     */
     constructor() : this(
-        DiscoveryRepositoryImpl(MdnsDiscoveryServiceImpl()),
-        12_000L,
-        HAOAuthRepository()
+        repository = KoinPlatform.getKoin().get(),
+        oAuthRepository = KoinPlatform.getKoin().get(),
     )
 
     private val _uiState = KmpMutableStateFlow(viewModelScope, DiscoveryUiState())

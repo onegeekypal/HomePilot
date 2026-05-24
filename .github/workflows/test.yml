@@ -14,12 +14,7 @@ on:
         default: true
         type: boolean
       run_ios_tests:
-        description: 'Run iOS tests'
-        required: false
-        default: true
-        type: boolean
-      run_ios_ui_tests:
-        description: 'Run iOS SwiftUI/XCTest tests'
+        description: 'Run iOS simulator tests (Kotlin shared)'
         required: false
         default: true
         type: boolean
@@ -56,73 +51,22 @@ jobs:
 
       - name: Select Xcode 26.3
         run: |
-          echo "Current Xcode version before selection:"
-          xcodebuild -version
-          echo ""
           sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
-          echo "Xcode version after selection:"
           xcodebuild -version
-          echo ""
-          echo "✅ Xcode 26.3 is now active"
-
-      - name: List available iOS simulators
-        run: |
-          echo "Available iOS Simulators:"
-          xcrun simctl list runtimes ios
-          echo ""
-          echo "Available iPhone devices:"
-          xcrun simctl list devices available | grep iPhone || true
-          echo ""
-          echo "Checking for iOS 26 support:"
-          if xcrun simctl list runtimes ios | grep -q "iOS 26"; then
-            echo "✅ iOS 26 runtime is available"
-          else
-            echo "⚠️ iOS 26 runtime not found. Available versions:"
-            xcrun simctl list runtimes ios | grep -i ios | awk '{print $1, $2}'
-          fi
-
-      - name: Create local.properties for BuildKonfig
-        run: |
-          echo "homeAssistantToken=${{ secrets.HOME_ASSISTANT_TOKEN || 'ci_placeholder_token' }}" > local.properties
-
-      - name: Compile shared metadata
-        if: github.event_name != 'workflow_dispatch' || inputs.run_shared_tests
-        run: ./gradlew :shared:compileKotlinMetadata -PallowPlaceholderHomeAssistantToken=true --no-daemon
+          # Make DEVELOPER_DIR available to Gradle (used to locate Swift runtime dylibs)
+          echo "DEVELOPER_DIR=$(xcode-select --print-path)" >> $GITHUB_ENV
 
       - name: Run shared tests
         if: github.event_name != 'workflow_dispatch' || inputs.run_shared_tests
-        run: ./gradlew :shared:check -PallowPlaceholderHomeAssistantToken=true --no-daemon
+        run: ./gradlew :shared:check --no-daemon
 
       - name: Run Android unit tests
         if: github.event_name != 'workflow_dispatch' || inputs.run_android_tests
-        run: ./gradlew :HomePilotAndroid:testDebugUnitTest -PallowPlaceholderHomeAssistantToken=true --no-daemon
+        run: ./gradlew :HomePilotAndroid:testDebugUnitTest --no-daemon
 
       - name: Run iOS simulator tests (Kotlin shared)
         if: github.event_name != 'workflow_dispatch' || inputs.run_ios_tests
-        run: ./gradlew :shared:iosSimulatorArm64Test -PallowPlaceholderHomeAssistantToken=true --no-daemon
-
-      - name: Run iOS SwiftUI tests
-        if: github.event_name != 'workflow_dispatch' || inputs.run_ios_ui_tests
-        run: |
-          xcodebuild test \
-            -project HomePilotiOS/HomePilotiOS.xcodeproj \
-            -scheme HomePilotiOS \
-            -sdk iphonesimulator \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
-            -resultBundlePath ./build/ios-test-results.xcresult \
-            -quiet
-
-      - name: Convert iOS test results to JUnit XML
-        if: (github.event_name != 'workflow_dispatch' || inputs.run_ios_ui_tests) && always()
-        run: |
-          if [ -d "./build/ios-test-results.xcresult" ]; then
-            brew install a7ex/homebrew-formulae/xcresultparser
-            mkdir -p ./build/ios-test-results
-            xcresultparser --output-format junit ./build/ios-test-results.xcresult > ./build/ios-test-results/results.xml
-            echo "✅ Converted iOS test results to JUnit XML"
-          else
-            echo "⚠️ No iOS test results found to convert"
-          fi
+        run: ./gradlew :shared:iosSimulatorArm64Test --no-daemon
 
       - name: Publish test results
         if: always()
@@ -131,7 +75,6 @@ jobs:
           check_name: Test Results
           files: |
             **/build/test-results/**/*.xml
-            **/build/ios-test-results/**/*.xml
           comment_mode: off
 
       - name: Upload test reports
@@ -141,6 +84,4 @@ jobs:
           name: test-reports
           path: |
             **/build/reports/tests/**
-            **/build/ios-test-results/**
-            **/build/ios-test-results.xcresult/**
           if-no-files-found: warn

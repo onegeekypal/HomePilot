@@ -23,12 +23,12 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import pl.onegeekypal.homepilot.BuildKonfig.homeAssistantToken
 import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
+import pl.onegeekypal.homepilot.Logger
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAAuthMessage
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventMessage
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventWrapper
@@ -48,7 +48,20 @@ internal class HomeAssistantWebSocketApi(
     private val port: Int,
     private val _connectionState: MutableStateFlow<ConnectionState>?,
     httpClientProvided: HttpClient? = null,
-    private val token: String? = null,
+    /**
+     * Returns the current Bearer access token. Called each time a WebSocket session authenticates,
+     * so a freshly-refreshed token is always used on reconnect.
+     */
+    private val tokenProvider: () -> String? = { null },
+    /**
+     * Called when Home Assistant responds with `auth_invalid`. Should attempt a silent token
+     * refresh and return `true` if a new access token was obtained (triggering a reconnect),
+     * or `false` if the refresh failed (in which case reauthentication is required).
+     *
+     * Only used for the long-lived main WebSocket session; short-lived registry / state fetch
+     * sessions do not participate in the refresh flow.
+     */
+    private val onAuthInvalid: (suspend () -> Boolean)? = null,
 ) {
 
     // Use the shared HAJson configuration created in Serialization.kt
@@ -75,6 +88,14 @@ internal class HomeAssistantWebSocketApi(
     // Hold a reference to the active WebSocket session.
     @Volatile
     private var session: DefaultClientWebSocketSession? = null
+
+    /**
+     * Set to `true` by [authenticate] when `auth_invalid` was received AND a token refresh
+     * succeeded. The [openWebSocketSession] finally-block uses this flag to kick off one
+     * reconnect attempt with the freshly refreshed token.
+     */
+    @Volatile
+    private var shouldReconnectAfterTokenRefresh = false
 
     // StateFlow that emits individual EntityState updates (nullable until first event).
     private val _entityStateUpdates: MutableStateFlow<EntityState?> = MutableStateFlow(null)
@@ -106,15 +127,20 @@ internal class HomeAssistantWebSocketApi(
 
     /**
      * Authenticates the WebSocket connection with Home Assistant.
+     *
+     * @param onAuthInvalid Optional callback invoked when HA returns `auth_invalid`.
+     *   Returns `true` if a fresh token was obtained (caller should reconnect), `false` otherwise.
      */
-    private suspend fun DefaultClientWebSocketSession.authenticate(): Boolean {
+    private suspend fun DefaultClientWebSocketSession.authenticate(
+        onAuthInvalid: (suspend () -> Boolean)? = null,
+    ): Boolean {
         val firstMessageText = receiveTextFrame() ?: return false
 
         val authRequiredMessage = try {
             // parse the JSON string into HAAuthMessage
             json.decodeFromString<HAAuthMessage>(firstMessageText)
         } catch (e: Exception) {
-            println("Failed to decode authentication request message: ${e.message}")
+            Logger.e("HomeAssistantWebSocketApi", "Failed to decode authentication request message: ${e.message}")
             return false
         }
 
@@ -122,7 +148,7 @@ internal class HomeAssistantWebSocketApi(
             // Send authentication JSON.
             val authJson = buildJsonObject {
                 put("type", "auth")
-                put("access_token", token ?: homeAssistantToken)
+                put("access_token", requireNotNull(tokenProvider()) { "HomeAssistant token is required. Configure the client via the discovery flow." })
             }
             send(Frame.Text(authJson.toString()))
         } else {
@@ -135,13 +161,22 @@ internal class HomeAssistantWebSocketApi(
         val authResultMessage = try {
             json.decodeFromString<HAAuthMessage>(nextMessageText)
         } catch (e: Exception) {
-            println("Failed to decode authentication result message: ${e.message}")
+            Logger.e("HomeAssistantWebSocketApi", "Failed to decode authentication result message: ${e.message}")
             return false
         }
 
         return when (authResultMessage.type) {
             "auth_ok" -> true
-            "auth_invalid" -> false
+            "auth_invalid" -> {
+                // HA closes the connection after auth_invalid, so we cannot retry within this
+                // session. Instead we trigger a token refresh and let the finally-block in
+                // openWebSocketSession() schedule a new connection attempt.
+                if (onAuthInvalid != null) {
+                    val refreshed = onAuthInvalid.invoke()
+                    if (refreshed) shouldReconnectAfterTokenRefresh = true
+                }
+                false
+            }
             else -> false
         }
     }
@@ -149,16 +184,21 @@ internal class HomeAssistantWebSocketApi(
     /**
      * Core, suspending implementation that opens a WebSocket and processes messages until closed.
      * This is extracted so callers can either launch it (non-blocking) or call it directly (suspending).
+     *
+     * When `auth_invalid` is received AND a token refresh succeeds, the session exits cleanly and
+     * [shouldReconnectAfterTokenRefresh] is set to `true`. The `finally` block then recurses once
+     * (with [onAuthInvalid] cleared) to reconnect using the fresh token.
      */
     private suspend fun openWebSocketSession() {
+        shouldReconnectAfterTokenRefresh = false
         _connectionState?.value = ConnectionState.Connecting
-        print("connecting")
         try {
             httpClient.ws(host = host, port = port, path = "/api/websocket") {
                 session = this
 
-                // Authenticate with Home Assistant.
-                if (!authenticate()) {
+                // Authenticate with Home Assistant — pass the auth_invalid callback so a failed
+                // auth triggers a token refresh and a subsequent reconnect.
+                if (!authenticate(onAuthInvalid = this@HomeAssistantWebSocketApi.onAuthInvalid)) {
                     _connectionState?.value =
                         ConnectionState.Error(IllegalStateException("Authentication failed"))
                     return@ws
@@ -169,9 +209,57 @@ internal class HomeAssistantWebSocketApi(
                 // Subscribe to "state_changed" events.
                 subscribeToEvent("state_changed")
                 _connectionState?.value = ConnectionState.Connected
-                print("Connected")
 
                 // Process incoming WebSocket messages.
+                for (frame in incoming) {
+                    val text = (frame as? Frame.Text)?.readText() ?: continue
+                    handleIncomingJson(text)
+                }
+            }
+        } catch (ex: Exception) {
+            _connectionState?.value = ConnectionState.Error(ex)
+        } finally {
+            session = null
+            _connectionState?.value = ConnectionState.Disconnected
+            // If auth_invalid triggered a successful token refresh, reconnect once with the new
+            // token. The recursive call does NOT pass onAuthInvalid, preventing retry loops.
+            if (shouldReconnectAfterTokenRefresh) {
+                shouldReconnectAfterTokenRefresh = false
+                openWebSocketSessionNoAuthRetry()
+            }
+        }
+    }
+
+    /**
+     * Reconnect attempt used after a successful token refresh. Does NOT propagate the
+     * [onAuthInvalid] callback to [authenticate], so a second consecutive `auth_invalid` does
+     * not schedule another reconnect. However, [onAuthInvalid] is still invoked directly (with
+     * the result ignored) so the repository can signal `reauthRequired` to the user.
+     */
+    private suspend fun openWebSocketSessionNoAuthRetry() {
+        _connectionState?.value = ConnectionState.Connecting
+        try {
+            httpClient.ws(host = host, port = port, path = "/api/websocket") {
+                session = this
+                if (!authenticate()) {
+                    // Second consecutive auth_invalid — the fresh token is also rejected.
+                    // Notify the repository so it can surface the reauth dialog, but do NOT
+                    // set shouldReconnectAfterTokenRefresh (that would create an infinite loop).
+                    onAuthInvalid?.invoke()
+                    _connectionState?.value =
+                        ConnectionState.Error(IllegalStateException("Authentication failed after token refresh"))
+                    return@ws
+                }
+                _connectionState?.value = ConnectionState.DataLoading
+                fetchAllStatesOnce()
+                subscribeToEvent("state_changed")
+                _connectionState?.value = ConnectionState.Connected
+
+                // Re-fetch registries — same as the primary session path in bindToClient().
+                _scope.launch { fetchAreaRegistry() }
+                _scope.launch { fetchDeviceRegistry() }
+                _scope.launch { fetchEntityRegistry() }
+
                 for (frame in incoming) {
                     val text = (frame as? Frame.Text)?.readText() ?: continue
                     handleIncomingJson(text)
@@ -211,7 +299,7 @@ internal class HomeAssistantWebSocketApi(
                 try {
                     ws.close() // Use default close reason; customize if needed.
                 } catch (e: Exception) {
-                    println("Error closing WebSocket connection: ${e.message}")
+                    Logger.e("HomeAssistantWebSocketApi", "Error closing WebSocket connection: ${e.message}")
                 }
             }
         }
@@ -225,7 +313,7 @@ internal class HomeAssistantWebSocketApi(
             try {
                 ws.close()
             } catch (e: Exception) {
-                println("Error closing WebSocket connection in disconnectAndAwait: ${e.message}")
+                Logger.e("HomeAssistantWebSocketApi", "Error closing WebSocket connection in disconnectAndAwait: ${e.message}")
             }
         }
         // Wait until session becomes null or connection state becomes Disconnected
@@ -259,7 +347,7 @@ internal class HomeAssistantWebSocketApi(
                 _entityStateUpdates.value = newState
             }
         } catch (e: Exception) {
-            println("Failed to handle incoming JSON event: ${e.message}")
+            Logger.e("HomeAssistantWebSocketApi", "Failed to handle incoming JSON event: ${e.message}")
         }
     }
 
@@ -280,7 +368,7 @@ internal class HomeAssistantWebSocketApi(
                 is HAEventMessage.StateChanged -> event.data.newState
             }
         } catch (e: Exception) {
-            println("Failed to parse Home Assistant event: ${e.message}")
+            Logger.e("HomeAssistantWebSocketApi", "Failed to parse Home Assistant event: ${e.message}")
             null
         }
     }
@@ -297,7 +385,7 @@ internal class HomeAssistantWebSocketApi(
         val results = mutableListOf<EntityState>()
 
         httpClient.ws(host = host, port = port, path = "/api/websocket") {
-            // Use the same authentication flow used for the long-lived session.
+            // Short-lived session — no auth_invalid callback; just returns false on failure.
             if (!authenticate()) return@ws
 
             // Send the get_states request.
@@ -322,7 +410,7 @@ internal class HomeAssistantWebSocketApi(
                         break
                     }
                 } catch (e: Exception) {
-                    println("Failed to parse fetchAllStatesOnce frame: ${e.message}")
+                    Logger.e("HomeAssistantWebSocketApi", "Failed to parse fetchAllStatesOnce frame: ${e.message}")
                 }
             }
         }
@@ -364,14 +452,14 @@ internal class HomeAssistantWebSocketApi(
                             }
                         } catch (e: Exception) {
                             // Log parsing errors for debugging
-                            println("Failed to parse area registry response: ${e.message}")
+                            Logger.e("HomeAssistantWebSocketApi", "Failed to parse area registry response: ${e.message}")
                         }
                     }
                 }
             }
         } catch (e: Exception) {
             // Log or handle connection errors
-            println("Failed to fetch area registry: ${e.message}")
+            Logger.e("HomeAssistantWebSocketApi", "Failed to fetch area registry: ${e.message}")
         }
 
         _areas.value = results
@@ -410,14 +498,14 @@ internal class HomeAssistantWebSocketApi(
                                 break
                             }
                         } catch (e: Exception) {
-                            println("Failed to parse fetchDeviceRegistry frame: ${e.message}")
+                            Logger.e("HomeAssistantWebSocketApi", "Failed to parse fetchDeviceRegistry frame: ${e.message}")
                         }
                     }
                 }
             }
         } catch (e: Exception) {
             // Log or handle connection errors
-            println("Failed to fetch device registry: ${e.message}")
+            Logger.e("HomeAssistantWebSocketApi", "Failed to fetch device registry: ${e.message}")
         }
 
         _devices.value = results
@@ -456,14 +544,14 @@ internal class HomeAssistantWebSocketApi(
                                 break
                             }
                         } catch (e: Exception) {
-                            println("Failed to parse fetchEntityRegistry frame: ${e.message}")
+                            Logger.e("HomeAssistantWebSocketApi", "Failed to parse fetchEntityRegistry frame: ${e.message}")
                         }
                     }
                 }
             }
         } catch (e: Exception) {
             // Log or handle connection errors
-            println("Failed to fetch entity registry: ${e.message}")
+            Logger.e("HomeAssistantWebSocketApi", "Failed to fetch entity registry: ${e.message}")
         }
 
         _entities.value = results

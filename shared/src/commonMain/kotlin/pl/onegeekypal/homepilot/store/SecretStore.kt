@@ -2,7 +2,7 @@ package pl.onegeekypal.homepilot.store
 
 import com.liftric.kvault.KVault
 
-expect val secretStore: SecretStore
+internal expect fun createSecretStore(): SecretStore
 
 class SecretStore internal constructor(
     private val vault: KVault,

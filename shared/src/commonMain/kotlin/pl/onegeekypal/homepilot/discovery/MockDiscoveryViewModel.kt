@@ -2,6 +2,7 @@ package pl.onegeekypal.homepilot.discovery
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import pl.onegeekypal.homepilot.auth.HAOAuthRepository
 
 private val mockServers = listOf(
     DiscoveredServer(
@@ -31,4 +32,5 @@ class MockDiscoveryViewModel : DiscoveryViewModel(
         override fun stopDiscovery() {}
     },
     scanDurationMillis = 0L,
+    oAuthRepository = HAOAuthRepository(),
 )

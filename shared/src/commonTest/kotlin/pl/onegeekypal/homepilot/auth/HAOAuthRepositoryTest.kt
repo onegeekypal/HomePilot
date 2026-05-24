@@ -1,7 +1,8 @@
 @file:OptIn(ExperimentalNativeApi::class)
 
-package pl.onegeekypal.homepilot.discovery
+package pl.onegeekypal.homepilot.auth
 
+import pl.onegeekypal.homepilot.discovery.DiscoveredServer
 import kotlin.experimental.ExperimentalNativeApi
 import kotlin.test.Test
 import kotlin.test.assertContains

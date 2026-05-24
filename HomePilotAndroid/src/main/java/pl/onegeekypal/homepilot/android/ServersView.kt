@@ -38,7 +38,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import pl.onegeekypal.homepilot.discovery.DiscoveredServer
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
-import pl.onegeekypal.homepilot.discovery.HAOAuthToken
+import pl.onegeekypal.homepilot.auth.HAOAuthToken
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
