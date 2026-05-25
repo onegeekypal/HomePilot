@@ -12,12 +12,16 @@ import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableSta
  * Does not require Koin to be initialised.
  */
 class MockAuthViewModel : AuthViewModel(skipSessionRestore = true) {
-
     @NativeCoroutinesState
     override val reauthRequired: StateFlow<Boolean> =
         KmpMutableStateFlow<Boolean>(viewModelScope, false).asStateFlow()
 
-    override fun configure(server: DiscoveredServer, token: HAOAuthToken) = Unit
+    override fun configure(
+        server: DiscoveredServer,
+        token: HAOAuthToken,
+    ) = Unit
+
     override fun logout() = Unit
+
     override fun clearReauthRequired() = Unit
 }

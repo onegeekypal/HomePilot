@@ -8,17 +8,17 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 
 class HAOAuthRepositoryTest {
-
     private val repository = HAOAuthRepository()
 
-    private val testServer = DiscoveredServer(
-        id = "test",
-        name = "Test HA",
-        host = "homeassistant.local",
-        port = 8123,
-        addresses = listOf("192.168.1.100"),
-        isSecure = false,
-    )
+    private val testServer =
+        DiscoveredServer(
+            id = "test",
+            name = "Test HA",
+            host = "homeassistant.local",
+            port = 8123,
+            addresses = listOf("192.168.1.100"),
+            isSecure = false,
+        )
 
     @Test
     fun testBuildAuthorizationUrlContainsResponseTypeCode() {

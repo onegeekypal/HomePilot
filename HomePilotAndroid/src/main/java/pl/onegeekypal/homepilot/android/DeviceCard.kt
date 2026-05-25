@@ -16,18 +16,16 @@ import androidx.compose.ui.unit.dp
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
 
 @Composable
-fun DeviceCard(
-    device: DeviceRegistryEntry,
-) {
+fun DeviceCard(device: DeviceRegistryEntry) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(12.dp),
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 device.name ?: "Unknown Device",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
             )
             device.areaId?.let { areaId ->
                 Text("Area: $areaId", style = MaterialTheme.typography.bodySmall)

@@ -8,19 +8,19 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class RegistrySerializationTest {
-
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
     fun testAreaInfoSerialization() {
-        val areaJson = """
+        val areaJson =
+            """
             {
                 "area_id": "living_room",
                 "name": "Living Room",
                 "icon": "mdi:sofa",
                 "aliases": ["lounge"]
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val area = json.decodeFromString<AreaInfo>(areaJson)
 
@@ -33,7 +33,8 @@ class RegistrySerializationTest {
 
     @Test
     fun testDeviceRegistryEntrySerialization() {
-        val deviceJson = """
+        val deviceJson =
+            """
             {
                 "id": "device123",
                 "area_id": "living_room",
@@ -44,7 +45,7 @@ class RegistrySerializationTest {
                 "model": "TestModel",
                 "name": "Test Device"
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val device = json.decodeFromString<DeviceRegistryEntry>(deviceJson)
 
@@ -57,7 +58,8 @@ class RegistrySerializationTest {
 
     @Test
     fun testEntityRegistryEntrySerialization() {
-        val entityJson = """
+        val entityJson =
+            """
             {
                 "entity_id": "light.living_room",
                 "unique_id": "unique123",
@@ -66,7 +68,7 @@ class RegistrySerializationTest {
                 "device_id": "device123",
                 "name": "Living Room Light"
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val entity = json.decodeFromString<EntityRegistryEntry>(entityJson)
 
@@ -80,14 +82,15 @@ class RegistrySerializationTest {
 
     @Test
     fun testDeviceRegistryEntryWithMinimalData() {
-        val deviceJson = """
+        val deviceJson =
+            """
             {
                 "id": "device456",
                 "config_entries": [],
                 "connections": [],
                 "identifiers": []
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val device = json.decodeFromString<DeviceRegistryEntry>(deviceJson)
 
@@ -98,13 +101,14 @@ class RegistrySerializationTest {
 
     @Test
     fun testEntityRegistryEntryWithMinimalData() {
-        val entityJson = """
+        val entityJson =
+            """
             {
                 "entity_id": "sensor.test",
                 "unique_id": "unique456",
                 "platform": "test_platform"
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val entity = json.decodeFromString<EntityRegistryEntry>(entityJson)
 

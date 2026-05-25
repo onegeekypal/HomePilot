@@ -36,10 +36,10 @@ data class CachedProfile(
  * and [clear] on logout so stale data is never shown to a subsequent user.
  */
 class ProfileCache {
-
-    private val store: KStore<CachedProfile>? = files?.let {
-        storeOf(file = Path("$it/profile_cache.json"))
-    }
+    private val store: KStore<CachedProfile>? =
+        files?.let {
+            storeOf(file = Path("$it/profile_cache.json"))
+        }
 
     /** Returns the cached profile if one exists on disk, regardless of freshness. */
     internal suspend fun load(): CachedProfile? = store?.get()
@@ -61,13 +61,16 @@ class ProfileCache {
     }
 
     /** Persists a fresh profile snapshot stamped with the current time. */
-    internal suspend fun save(currentUser: CurrentUser, personState: PersonState?) {
+    internal suspend fun save(
+        currentUser: CurrentUser,
+        personState: PersonState?,
+    ) {
         store?.set(
             CachedProfile(
                 currentUser = currentUser,
                 personState = personState,
                 cachedAtEpochMs = currentEpochMs(),
-            )
+            ),
         )
     }
 

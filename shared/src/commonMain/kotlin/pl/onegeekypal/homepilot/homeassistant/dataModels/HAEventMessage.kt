@@ -13,7 +13,9 @@ import kotlinx.serialization.Serializable
 sealed class HAEventMessage {
     @Serializable
     @SerialName("state_changed")
-    data class StateChanged(val data: StateChangedData) : HAEventMessage()
+    data class StateChanged(
+        val data: StateChangedData,
+    ) : HAEventMessage()
 }
 
 /**
@@ -24,5 +26,5 @@ sealed class HAEventMessage {
  */
 @Serializable
 data class HAEventWrapper(
-    val event: HAEventMessage
+    val event: HAEventMessage,
 )

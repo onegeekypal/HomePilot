@@ -19,6 +19,7 @@ coreKtx = "1.18.0"
 dnsSdKt = "1.1.0"
 kvault = "1.12.0"
 coil = "2.7.0"
+ktlint = "14.2.0"
 
 [libraries]
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
@@ -59,3 +60,4 @@ serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref 
 konfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildKonfig" }
 kspDevTools = { id = "com.google.devtools.ksp", version.ref = "googleKspDev" }
 nativeCoroutines = { id = "com.rickclephas.kmp.nativecoroutines", version.ref = "kmpNativeCoroutines" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }

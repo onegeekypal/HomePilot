@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.serialization)
+    alias(libs.plugins.ktlint)
 }
 
 project.extensions.configure<ApplicationExtension>("android") {
@@ -40,6 +41,15 @@ project.extensions.configure<ApplicationExtension>("android") {
         sourceCompatibility = JavaVersion.VERSION_23
         targetCompatibility = JavaVersion.VERSION_23
     }
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+        xmlReport = true
+        htmlReport = true
+        xmlOutput = file("build/reports/lint/lint-results.xml")
+        htmlOutput = file("build/reports/lint/lint-results.html")
+    }
 }
 
 dependencies {
@@ -59,4 +69,13 @@ dependencies {
 
 tasks.withType<KotlinCompile>().configureEach {
     compilerOptions.jvmTarget.set(JvmTarget.JVM_23)
+}
+
+ktlint {
+    version.set("1.6.0")
+    android.set(true)
+    outputToConsole.set(true)
+    reporters {
+        reporter(org.jlleitschuh.gradle.ktlint.reporter.ReporterType.CHECKSTYLE)
+    }
 }

@@ -15,7 +15,6 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelHelpersTest {
-
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @BeforeTest
@@ -41,7 +40,10 @@ class HomeViewModelHelpersTest {
     @Test
     fun getEntityStatesForDevice_unknownDevice_returnsEmptyList() {
         val vm = MockHomeViewModel()
-        val unknownDevice = vm.devices.value.first().copy(id = "device_unknown")
+        val unknownDevice =
+            vm.devices.value
+                .first()
+                .copy(id = "device_unknown")
         val states = vm.getEntityStatesForDevice(unknownDevice)
         assertEquals(emptyList(), states)
     }

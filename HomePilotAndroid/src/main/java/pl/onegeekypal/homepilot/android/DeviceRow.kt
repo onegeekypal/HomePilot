@@ -22,12 +22,13 @@ fun DeviceRow(
     onToggleFavourite: (Boolean) -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onToggleFavourite(!isFavourite) }
-            .padding(vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onToggleFavourite(!isFavourite) }
+                .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(device.name ?: "Unknown Device", style = MaterialTheme.typography.titleMedium)
@@ -37,7 +38,7 @@ fun DeviceRow(
         }
         Checkbox(
             checked = isFavourite,
-            onCheckedChange = { onToggleFavourite(it) }
+            onCheckedChange = { onToggleFavourite(it) },
         )
     }
 }

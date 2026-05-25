@@ -26,7 +26,6 @@ open class AuthViewModel internal constructor(
     private val repository: HomeAssistantRepository,
     private val profileCache: ProfileCache,
 ) : ViewModel() {
-
     /**
      * Production no-arg constructor for platform callers (iOS SwiftUI, Android `viewModel()`).
      * Resolves [HomeAssistantRepository] from the Koin context, which must be started before
@@ -74,7 +73,10 @@ open class AuthViewModel internal constructor(
 
     // ── Session management ────────────────────────────────────────────────────
 
-    open fun configure(server: DiscoveredServer, token: HAOAuthToken) {
+    open fun configure(
+        server: DiscoveredServer,
+        token: HAOAuthToken,
+    ) {
         repository.configure(server, token)
     }
 

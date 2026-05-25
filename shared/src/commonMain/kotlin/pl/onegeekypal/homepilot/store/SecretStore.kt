@@ -7,8 +7,10 @@ internal expect fun createSecretStore(): SecretStore
 class SecretStore internal constructor(
     private val vault: KVault,
 ) {
-    fun putString(key: String, value: String): Boolean =
-        vault.set(key = key, stringValue = value)
+    fun putString(
+        key: String,
+        value: String,
+    ): Boolean = vault.set(key = key, stringValue = value)
 
     fun getString(key: String): String? = vault.string(forKey = key)
 

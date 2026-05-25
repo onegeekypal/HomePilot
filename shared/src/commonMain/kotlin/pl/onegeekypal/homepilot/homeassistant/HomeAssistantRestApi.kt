@@ -31,14 +31,17 @@ internal class HomeAssistantRestApi(
     private val onUnauthorized: (suspend () -> Boolean)? = null,
     clientProvided: HttpClient? = null,
 ) {
-    private val client: HttpClient = clientProvided ?: HttpClient(provideHttpClientEngine()) {
-        install(ContentNegotiation) {
-            json(HAJson)
+    private val client: HttpClient =
+        clientProvided ?: HttpClient(provideHttpClientEngine()) {
+            install(ContentNegotiation) {
+                json(HAJson)
+            }
         }
-    }
 
     private fun authHeader(): String =
-        "Bearer ${requireNotNull(tokenProvider()) { "HomeAssistant token is required. Configure the client via the discovery flow." }}"
+        "Bearer ${requireNotNull(
+            tokenProvider(),
+        ) { "HomeAssistant token is required. Configure the client via the discovery flow." }}"
 
     // ── Public API ─────────────────────────────────────────────────────────
 
@@ -50,7 +53,11 @@ internal class HomeAssistantRestApi(
         retryOn401 { client.get("$baseUrl/api/states/$entityId") { header("Authorization", authHeader()) } }
             .body()
 
-    suspend fun callService(domain: String, service: String, payload: Any) {
+    suspend fun callService(
+        domain: String,
+        service: String,
+        payload: Any,
+    ) {
         retryOn401 {
             client.post("$baseUrl/api/services/$domain/$service") {
                 header("Authorization", authHeader())

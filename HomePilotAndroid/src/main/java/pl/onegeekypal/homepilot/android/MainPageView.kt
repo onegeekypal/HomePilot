@@ -2,9 +2,7 @@ package pl.onegeekypal.homepilot.android
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Textsms
@@ -33,8 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.FlowPreview
-import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.android.viewmodel.AndroidSharedViewModels
+import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 import pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel
@@ -88,7 +86,7 @@ fun MainPageView() {
             text = {
                 Text(
                     "Your session has expired or was revoked. " +
-                        "Please log in again to continue controlling your home."
+                        "Please log in again to continue controlling your home.",
                 )
             },
             confirmButton = {
@@ -135,7 +133,7 @@ fun MainPageView() {
                             size = 32.dp,
                         )
                     }
-                }
+                },
             )
         },
         bottomBar = {
@@ -144,51 +142,62 @@ fun MainPageView() {
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
                     icon = { androidx.compose.material3.Icon(Icons.Default.ViewModule, contentDescription = null) },
-                    label = { Text("Home") }
+                    label = { Text("Home") },
                 )
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
                     icon = { androidx.compose.material3.Icon(Icons.Default.ViewModule, contentDescription = null) },
-                    label = { Text("Registries") }
+                    label = { Text("Registries") },
                 )
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
                     icon = { androidx.compose.material3.Icon(Icons.Default.Warning, contentDescription = null) },
-                    label = { Text("Servers") }
+                    label = { Text("Servers") },
                 )
                 NavigationBarItem(
                     selected = selectedTab == 3,
                     onClick = { selectedTab = 3 },
                     icon = { androidx.compose.material3.Icon(Icons.Default.Textsms, contentDescription = null) },
-                    label = { Text("Messages") }
+                    label = { Text("Messages") },
                 )
             }
-        }
+        },
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
         ) {
             when (selectedTab) {
-                0 -> if (isConfigured) HomeContent(
-                    areas = areas,
-                    selectedAreaId = selectedAreaId,
-                    onSelectArea = { selectedAreaId = it },
-                    favouriteDevices = favouriteDevices,
-                    devices = devices,
-                    homeViewModel = homeViewModel,
-                    showAddDeviceSheet = showAddDeviceSheet,
-                    onShowAddDeviceSheetChange = { showAddDeviceSheet = it }
-                ) else NotConfiguredContent()
+                0 ->
+                    if (isConfigured) {
+                        HomeContent(
+                            areas = areas,
+                            selectedAreaId = selectedAreaId,
+                            onSelectArea = { selectedAreaId = it },
+                            favouriteDevices = favouriteDevices,
+                            devices = devices,
+                            homeViewModel = homeViewModel,
+                            showAddDeviceSheet = showAddDeviceSheet,
+                            onShowAddDeviceSheetChange = { showAddDeviceSheet = it },
+                        )
+                    } else {
+                        NotConfiguredContent()
+                    }
 
                 1 -> RegistriesPlaceholder()
-                2 -> if (isConfigured) ServersView(discoveryViewModel = discoveryViewModel)
-                     else NotConfiguredContent()
+                2 ->
+                    if (isConfigured) {
+                        ServersView(discoveryViewModel = discoveryViewModel)
+                    } else {
+                        NotConfiguredContent()
+                    }
+
                 3 -> MessagesPlaceholder()
                 else -> {}
             }
@@ -201,7 +210,7 @@ fun RegistriesPlaceholder() {
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(text = "Registries")
     }

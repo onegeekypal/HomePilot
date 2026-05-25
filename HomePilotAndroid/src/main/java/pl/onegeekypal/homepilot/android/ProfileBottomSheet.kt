@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,16 +56,23 @@ import pl.onegeekypal.homepilot.profile.ProfileViewModel
 // ── Avatar helpers ────────────────────────────────────────────────────────────
 
 @Composable
-private fun InitialsOrIcon(initials: String, size: Dp) {
+private fun InitialsOrIcon(
+    initials: String,
+    size: Dp,
+) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(size)
-            .background(
-                if (initials.isEmpty()) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.primary,
-                CircleShape,
-            ),
+        modifier =
+            Modifier
+                .size(size)
+                .background(
+                    if (initials.isEmpty()) {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                    CircleShape,
+                ),
     ) {
         if (initials.isEmpty()) {
             Icon(
@@ -102,27 +107,33 @@ fun UserAvatarView(
     size: Dp = 44.dp,
     modifier: Modifier = Modifier,
 ) {
-    val initials = remember(name) {
-        if (name.isNullOrBlank()) return@remember ""
-        val parts = name.trim().split(" ")
-        if (parts.size >= 2) "${parts[0].first()}${parts[1].first()}".uppercase()
-        else name.take(2).uppercase()
-    }
+    val initials =
+        remember(name) {
+            if (name.isNullOrBlank()) return@remember ""
+            val parts = name.trim().split(" ")
+            if (parts.size >= 2) {
+                "${parts[0].first()}${parts[1].first()}".uppercase()
+            } else {
+                name.take(2).uppercase()
+            }
+        }
 
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(size)
-            .clip(CircleShape),
+        modifier =
+            modifier
+                .size(size)
+                .clip(CircleShape),
     ) {
         if (imageUrl != null) {
             SubcomposeAsyncImage(
                 model = imageUrl,
                 contentDescription = name,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(size)
-                    .clip(CircleShape),
+                modifier =
+                    Modifier
+                        .size(size)
+                        .clip(CircleShape),
                 loading = { InitialsOrIcon(initials, size) },
                 error = { InitialsOrIcon(initials, size) },
             )
@@ -162,16 +173,17 @@ fun ProfileBottomSheet(
                 Text("This will disconnect from Home Assistant and delete all saved credentials.")
             },
             confirmButton = {
-                    TextButton(
-                        onClick = {
-                            profileViewModel.clearProfile()
-                            appViewModel.logout()
-                            showLogoutDialog = false
-                            onDismiss()
-                        },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    )
+                TextButton(
+                    onClick = {
+                        profileViewModel.clearProfile()
+                        appViewModel.logout()
+                        showLogoutDialog = false
+                        onDismiss()
+                    },
+                    colors =
+                        ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
                 ) { Text("Remove") }
             },
             dismissButton = {
@@ -195,10 +207,11 @@ fun ProfileBottomSheet(
         sheetState = sheetState,
     ) {
         LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 32.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
@@ -244,13 +257,18 @@ fun ProfileBottomSheet(
 
                             // Presence
                             personState?.let { ps ->
-                                val label = when (ps.presenceState) {
-                                    "home"     -> "● Home"
-                                    "not_home" -> "○ Away"
-                                    else       -> "○ ${ps.presenceState.replace('_', ' ')}"
-                                }
-                                val color = if (ps.presenceState == "home")
-                                    Color(0xFF34A853) else MaterialTheme.colorScheme.outline
+                                val label =
+                                    when (ps.presenceState) {
+                                        "home" -> "● Home"
+                                        "not_home" -> "○ Away"
+                                        else -> "○ ${ps.presenceState.replace('_', ' ')}"
+                                    }
+                                val color =
+                                    if (ps.presenceState == "home") {
+                                        Color(0xFF34A853)
+                                    } else {
+                                        MaterialTheme.colorScheme.outline
+                                    }
                                 Text(
                                     text = label,
                                     style = MaterialTheme.typography.bodySmall,
@@ -261,9 +279,10 @@ fun ProfileBottomSheet(
                             // Auth provider
                             user.credentials.firstOrNull()?.let { cred ->
                                 Text(
-                                    text = cred.authProviderType
-                                        .replace('_', ' ')
-                                        .replaceFirstChar { it.uppercaseChar() },
+                                    text =
+                                        cred.authProviderType
+                                            .replace('_', ' ')
+                                            .replaceFirstChar { it.uppercaseChar() },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -312,13 +331,14 @@ fun ProfileBottomSheet(
                 }
 
                 item {
-                    val statusText = when (connectionState) {
-                        is ConnectionState.Connected    -> "Connected"
-                        is ConnectionState.Connecting   -> "Connecting…"
-                        is ConnectionState.DataLoading  -> "Loading data…"
-                        is ConnectionState.Error        -> "Connection error"
-                        else                            -> "Disconnected"
-                    }
+                    val statusText =
+                        when (connectionState) {
+                            is ConnectionState.Connected -> "Connected"
+                            is ConnectionState.Connecting -> "Connecting…"
+                            is ConnectionState.DataLoading -> "Loading data…"
+                            is ConnectionState.Error -> "Connection error"
+                            else -> "Disconnected"
+                        }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -350,10 +370,11 @@ fun ProfileBottomSheet(
                     Button(
                         onClick = { showLogoutDialog = true },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        ),
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            ),
                     ) { Text("Remove Integration") }
                 }
             } else {
@@ -391,12 +412,16 @@ fun ProfileBottomSheet(
 // ── Badge composable ──────────────────────────────────────────────────────────
 
 @Composable
-private fun SmallBadge(label: String, color: Color) {
+private fun SmallBadge(
+    label: String,
+    color: Color,
+) {
     Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(color.copy(alpha = 0.12f))
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(50))
+                .background(color.copy(alpha = 0.12f))
+                .padding(horizontal = 8.dp, vertical = 3.dp),
     ) {
         Text(
             text = label,

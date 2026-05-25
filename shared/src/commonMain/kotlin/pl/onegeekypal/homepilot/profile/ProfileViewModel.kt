@@ -4,18 +4,17 @@ import com.rickclephas.kmp.nativecoroutines.NativeCoroutines
 import com.rickclephas.kmp.nativecoroutines.NativeCoroutinesState
 import com.rickclephas.kmp.observableviewmodel.ViewModel
 import com.rickclephas.kmp.observableviewmodel.launch
-import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import org.koin.mp.KoinPlatform
 import pl.onegeekypal.homepilot.homeassistant.HomeAssistantRepository
 import pl.onegeekypal.homepilot.homeassistant.dataModels.CurrentUser
 import pl.onegeekypal.homepilot.homeassistant.dataModels.PersonState
+import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
 /**
  * Shared ViewModel for the user profile sheet.
@@ -40,7 +39,6 @@ open class ProfileViewModel internal constructor(
     private val repository: HomeAssistantRepository,
     private val profileCache: ProfileCache,
 ) : ViewModel() {
-
     /**
      * No-arg constructor for platform callers (iOS SwiftUI, Android viewModel()).
      */
@@ -54,10 +52,11 @@ open class ProfileViewModel internal constructor(
      * that does not restore any persisted session.
      */
     internal constructor(skipSessionRestore: Boolean) : this(
-        repository = HomeAssistantRepository(
-            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-            skipSessionRestore = skipSessionRestore,
-        ),
+        repository =
+            HomeAssistantRepository(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                skipSessionRestore = skipSessionRestore,
+            ),
         profileCache = ProfileCache(),
     )
 

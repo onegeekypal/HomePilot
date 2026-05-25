@@ -4,9 +4,8 @@ plugins {
     alias(libs.plugins.kspDevTools)
     alias(libs.plugins.nativeCoroutines)
     alias(libs.plugins.serialization)
+    alias(libs.plugins.ktlint)
 }
-
-
 
 kotlin {
     android {
@@ -20,7 +19,7 @@ kotlin {
     listOf(
         iosX64(),
         iosArm64(),
-        iosSimulatorArm64()
+        iosSimulatorArm64(),
     ).forEach { target ->
         target.binaries.framework {
             baseName = "shared"
@@ -34,12 +33,12 @@ kotlin {
             linkerOpts += "/usr/lib/swift"
         }
     }
+
     sourceSets {
         all {
             languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
             languageSettings.optIn("kotlin.experimental.ExperimentalObjCName")
             languageSettings.optIn("kotlin.experimental.ExperimentalObjCRefinement")
-            languageSettings.enableLanguageFeature("ExpectActualClasses")
         }
         nativeMain.dependencies {
             implementation(libs.ktor.client.darwin)
@@ -69,3 +68,11 @@ kotlin {
     }
 }
 
+ktlint {
+    version.set("1.8.0")
+    android.set(false)
+    outputToConsole.set(true)
+    reporters {
+        reporter(org.jlleitschuh.gradle.ktlint.reporter.ReporterType.CHECKSTYLE)
+    }
+}

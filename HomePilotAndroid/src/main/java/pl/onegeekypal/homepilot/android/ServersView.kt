@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -36,9 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import pl.onegeekypal.homepilot.auth.HAOAuthToken
 import pl.onegeekypal.homepilot.discovery.DiscoveredServer
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
-import pl.onegeekypal.homepilot.auth.HAOAuthToken
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,9 +76,10 @@ fun ServersView(discoveryViewModel: DiscoveryViewModel) {
                     discoveryViewModel.cancelOAuth()
                     oauthUrl = null
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.92f),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.92f),
             )
         }
     }
@@ -94,9 +94,10 @@ fun ServersView(discoveryViewModel: DiscoveryViewModel) {
                 AuthInfoSheet(
                     token = token,
                     server = uiState.authenticatedServer,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 32.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 32.dp),
                 )
             }
         }
@@ -104,19 +105,20 @@ fun ServersView(discoveryViewModel: DiscoveryViewModel) {
 
     // ── Main content ─────────────────────────────────────────────────────────
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Button(
                 onClick = { discoveryViewModel.startScan() },
-                enabled = !uiState.isScanning
+                enabled = !uiState.isScanning,
             ) {
                 Text("Discover")
             }
@@ -128,7 +130,7 @@ fun ServersView(discoveryViewModel: DiscoveryViewModel) {
         if (uiState.isScanning) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.Center,
             ) {
                 CircularProgressIndicator()
             }
@@ -139,10 +141,11 @@ fun ServersView(discoveryViewModel: DiscoveryViewModel) {
             Button(
                 onClick = { showAuthInfoSheet = true },
                 modifier = Modifier.fillMaxWidth(),
-                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
+                colors =
+                    androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
             ) {
                 Text("✅ Authenticated — tap to view details")
             }
@@ -152,29 +155,30 @@ fun ServersView(discoveryViewModel: DiscoveryViewModel) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.Center,
             ) {
                 Text("No servers found", style = MaterialTheme.typography.bodyLarge)
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(uiState.servers) { server ->
                     Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                oauthUrl = discoveryViewModel.buildAuthorizationUrl(server)
-                            },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    oauthUrl = discoveryViewModel.buildAuthorizationUrl(server)
+                                },
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(
                                 text = server.name ?: "Unknown Server",
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
                             )
                             Text(server.host, style = MaterialTheme.typography.bodyMedium)
                             Text("Port ${server.port}", style = MaterialTheme.typography.bodySmall)
@@ -187,7 +191,7 @@ fun ServersView(discoveryViewModel: DiscoveryViewModel) {
         uiState.error?.let { error ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.Center,
             ) {
                 Text(error, color = MaterialTheme.colorScheme.error)
             }
@@ -205,7 +209,7 @@ private fun AuthInfoSheet(
 ) {
     Column(
         modifier = modifier.padding(horizontal = 24.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
             text = "Auth Info",
@@ -215,8 +219,11 @@ private fun AuthInfoSheet(
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
         if (server != null) {
-            Text("Connected Server", style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.secondary)
+            Text(
+                "Connected Server",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.secondary,
+            )
             InfoRow(label = "Name", value = server.name ?: "Unknown")
             InfoRow(label = "Host", value = server.host)
             InfoRow(label = "Port", value = "${server.port}")
@@ -224,8 +231,11 @@ private fun AuthInfoSheet(
             Spacer(modifier = Modifier.height(8.dp))
         }
 
-        Text("Token", style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.secondary)
+        Text(
+            "Token",
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.secondary,
+        )
         InfoRow(label = "Type", value = token.tokenType)
         token.expiresIn?.let { InfoRow(label = "Expires in", value = "$it s") }
         token.haAuthProviderType?.let { InfoRow(label = "Provider type", value = it) }
@@ -245,7 +255,10 @@ private fun AuthInfoSheet(
 }
 
 @Composable
-private fun InfoRow(label: String, value: String) {
+private fun InfoRow(
+    label: String,
+    value: String,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,

@@ -24,12 +24,13 @@ class MainActivity : ComponentActivity() {
                 Scaffold { innerPaddingValues ->
                     Surface(
                         modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.background
+                        color = MaterialTheme.colorScheme.background,
                     ) {
                         Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(innerPaddingValues)
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .padding(innerPaddingValues),
                         ) {
                             MainPageView()
                         }

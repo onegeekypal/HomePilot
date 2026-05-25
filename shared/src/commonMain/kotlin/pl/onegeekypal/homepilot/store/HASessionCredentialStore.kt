@@ -46,7 +46,10 @@ class HASessionCredentialStore(
      * persistent credential. The access token is stored separately as a convenience;
      * it will be silently refreshed if expired (via a 401 or explicit pre-check).
      */
-    fun save(server: DiscoveredServer, token: HAOAuthToken) {
+    fun save(
+        server: DiscoveredServer,
+        token: HAOAuthToken,
+    ) {
         secretStore.putString(KEY_HOST, server.host)
         secretStore.putString(KEY_PORT, server.port.toString())
         secretStore.putString(KEY_IS_SECURE, server.isSecure.toString())
@@ -93,22 +96,24 @@ class HASessionCredentialStore(
         val authProviderType = secretStore.getString(KEY_AUTH_PROVIDER_TYPE)
         val authProviderId = secretStore.getString(KEY_AUTH_PROVIDER_ID)
 
-        val server = DiscoveredServer(
-            id = id,
-            name = name,
-            host = host,
-            port = port,
-            addresses = addresses,
-            isSecure = isSecure,
-        )
-        val token = HAOAuthToken(
-            accessToken = accessToken,
-            tokenType = tokenType,
-            expiresIn = expiresIn,
-            refreshToken = refreshToken,
-            haAuthProviderType = authProviderType,
-            haAuthProviderId = authProviderId,
-        )
+        val server =
+            DiscoveredServer(
+                id = id,
+                name = name,
+                host = host,
+                port = port,
+                addresses = addresses,
+                isSecure = isSecure,
+            )
+        val token =
+            HAOAuthToken(
+                accessToken = accessToken,
+                tokenType = tokenType,
+                expiresIn = expiresIn,
+                refreshToken = refreshToken,
+                haAuthProviderType = authProviderType,
+                haAuthProviderId = authProviderId,
+            )
         return server to token
     }
 
@@ -125,8 +130,12 @@ class HASessionCredentialStore(
         val addressesRaw = secretStore.getString(KEY_SERVER_ADDRESSES) ?: ""
         val addresses = if (addressesRaw.isBlank()) emptyList() else addressesRaw.split(ADDR_SEP)
         return DiscoveredServer(
-            id = id, name = name, host = host, port = port,
-            addresses = addresses, isSecure = isSecure,
+            id = id,
+            name = name,
+            host = host,
+            port = port,
+            addresses = addresses,
+            isSecure = isSecure,
         )
     }
 
@@ -138,7 +147,10 @@ class HASessionCredentialStore(
      * The refresh token and server details are left unchanged.
      * If a new [newRefreshToken] is provided (rare for HA), it replaces the stored one.
      */
-    fun updateAccessToken(newAccessToken: String, newRefreshToken: String? = null) {
+    fun updateAccessToken(
+        newAccessToken: String,
+        newRefreshToken: String? = null,
+    ) {
         secretStore.putString(KEY_ACCESS_TOKEN, newAccessToken)
         newRefreshToken?.let { secretStore.putString(KEY_REFRESH_TOKEN, it) }
     }
@@ -161,9 +173,18 @@ class HASessionCredentialStore(
     /** Remove all stored session keys. Call this on logout or when refresh fails. */
     fun clear() {
         listOf(
-            KEY_HOST, KEY_PORT, KEY_IS_SECURE, KEY_SERVER_ID, KEY_SERVER_NAME,
-            KEY_SERVER_ADDRESSES, KEY_ACCESS_TOKEN, KEY_REFRESH_TOKEN, KEY_TOKEN_TYPE,
-            KEY_EXPIRES_IN, KEY_AUTH_PROVIDER_TYPE, KEY_AUTH_PROVIDER_ID,
+            KEY_HOST,
+            KEY_PORT,
+            KEY_IS_SECURE,
+            KEY_SERVER_ID,
+            KEY_SERVER_NAME,
+            KEY_SERVER_ADDRESSES,
+            KEY_ACCESS_TOKEN,
+            KEY_REFRESH_TOKEN,
+            KEY_TOKEN_TYPE,
+            KEY_EXPIRES_IN,
+            KEY_AUTH_PROVIDER_TYPE,
+            KEY_AUTH_PROVIDER_ID,
         ).forEach { secretStore.remove(it) }
     }
 }

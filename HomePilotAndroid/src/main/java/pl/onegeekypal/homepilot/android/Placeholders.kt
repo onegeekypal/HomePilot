@@ -22,7 +22,7 @@ fun MessagesPlaceholder() {
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("Messages coming soon", textAlign = TextAlign.Center)
     }
@@ -33,7 +33,7 @@ fun ProfilePlaceholder() {
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("Profile coming soon", textAlign = TextAlign.Center)
     }
@@ -43,9 +43,10 @@ fun ProfilePlaceholder() {
 @Composable
 fun NotConfiguredContent() {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(horizontal = 32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -70,5 +71,3 @@ fun NotConfiguredContent() {
         )
     }
 }
-
-

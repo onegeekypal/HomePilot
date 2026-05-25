@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import pl.onegeekypal.homepilot.Logger
 import pl.onegeekypal.homepilot.auth.HAOAuthRepository
 import pl.onegeekypal.homepilot.auth.HAOAuthToken
@@ -21,8 +23,6 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 import pl.onegeekypal.homepilot.homeassistant.dataModels.PersonState
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 import pl.onegeekypal.homepilot.store.HASessionCredentialStore
 
 /**
@@ -57,7 +57,6 @@ internal class HomeAssistantRepository(
     private val oAuthRepository: HAOAuthRepository? = null,
     internal val skipSessionRestore: Boolean = false,
 ) {
-
     private var currentClient: HomeAssistantClient? = null
     private var clientBindingScope: CoroutineScope? = null
 
@@ -105,10 +104,11 @@ internal class HomeAssistantRepository(
      * Format: `http(s)://host:port`
      */
     val serverBaseUrl: String?
-        get() = currentServer?.let { s ->
-            val scheme = if (s.isSecure) "https" else "http"
-            "$scheme://${s.host}:${s.port}"
-        }
+        get() =
+            currentServer?.let { s ->
+                val scheme = if (s.isSecure) "https" else "http"
+                "$scheme://${s.host}:${s.port}"
+            }
 
     /**
      * Emits `true` when a refresh attempt fails and the user must log in again.
@@ -140,7 +140,10 @@ internal class HomeAssistantRepository(
      * Tears down any existing client and establishes a fresh connection.
      * Credentials are persisted automatically so the session survives app restarts.
      */
-    fun configure(server: DiscoveredServer, token: HAOAuthToken) {
+    fun configure(
+        server: DiscoveredServer,
+        token: HAOAuthToken,
+    ) {
         scope.launch {
             sessionMutex.withLock {
                 sessionCredentialStore?.save(server, token)
@@ -229,8 +232,7 @@ internal class HomeAssistantRepository(
      * Fetches the currently authenticated Home Assistant user.
      * Returns `null` when no client is configured or the request fails.
      */
-    suspend fun fetchCurrentUser(): CurrentUser? =
-        currentClient?.ws?.fetchCurrentUser()
+    suspend fun fetchCurrentUser(): CurrentUser? = currentClient?.ws?.fetchCurrentUser()
 
     /**
      * Looks up the `person.*` entity whose `user_id` attribute matches [userId] and
@@ -240,13 +242,15 @@ internal class HomeAssistantRepository(
      * the entity list has already been loaded; falls back to a REST fetch otherwise.
      */
     suspend fun fetchPersonForUser(userId: String): PersonState? {
-        val entities = _allEntities.value.ifEmpty {
-            currentClient?.rest?.getStates() ?: return null
-        }
-        val person = entities.firstOrNull { entity ->
-            entity.entityId.startsWith("person.") &&
-                entity.attributes["user_id"]?.jsonPrimitive?.contentOrNull == userId
-        } ?: return null
+        val entities =
+            _allEntities.value.ifEmpty {
+                currentClient?.rest?.getStates() ?: return null
+            }
+        val person =
+            entities.firstOrNull { entity ->
+                entity.entityId.startsWith("person.") &&
+                    entity.attributes["user_id"]?.jsonPrimitive?.contentOrNull == userId
+            } ?: return null
 
         val pictureUrl = person.attributes["entity_picture"]?.jsonPrimitive?.contentOrNull
         return PersonState(
@@ -282,9 +286,10 @@ internal class HomeAssistantRepository(
      * @return `true` if a fresh access token was obtained; `false` if the session must be
      *         fully re-established by the user.
      */
-    private suspend fun onUnauthorized(): Boolean = refreshMutex.withLock {
-        tryRefreshToken()
-    }
+    private suspend fun onUnauthorized(): Boolean =
+        refreshMutex.withLock {
+            tryRefreshToken()
+        }
 
     /**
      * Attempts a silent token refresh using the stored refresh token.
@@ -296,15 +301,30 @@ internal class HomeAssistantRepository(
      */
     private suspend fun tryRefreshToken(): Boolean {
         // Snapshot fields under sessionMutex before making any network call.
-        val (server, credStore) = sessionMutex.withLock {
-            val s = currentServer ?: run { signalReauthRequiredLocked(); return false }
-            val c = sessionCredentialStore ?: run { signalReauthRequiredLocked(); return false }
-            s to c
-        }
-        val repo = oAuthRepository ?: run { signalReauthRequired(); return false }
-        val storedRefreshToken = credStore.loadRefreshToken() ?: run {
-            signalReauthRequired(); return false
-        }
+        val (server, credStore) =
+            sessionMutex.withLock {
+                val s =
+                    currentServer ?: run {
+                        signalReauthRequiredLocked()
+                        return false
+                    }
+                val c =
+                    sessionCredentialStore ?: run {
+                        signalReauthRequiredLocked()
+                        return false
+                    }
+                s to c
+            }
+        val repo =
+            oAuthRepository ?: run {
+                signalReauthRequired()
+                return false
+            }
+        val storedRefreshToken =
+            credStore.loadRefreshToken() ?: run {
+                signalReauthRequired()
+                return false
+            }
 
         return try {
             val newToken = repo.refreshToken(server, storedRefreshToken)
@@ -372,9 +392,10 @@ internal class HomeAssistantRepository(
      * Runs on the app-level [scope] so it outlives any individual ViewModel.
      */
     private fun bindToClient(client: HomeAssistantClient) {
-        val bindingScope = CoroutineScope(
-            scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job])
-        )
+        val bindingScope =
+            CoroutineScope(
+                scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]),
+            )
         clientBindingScope = bindingScope
 
         bindingScope.launch { client.connectionState.collect { _connectionState.value = it } }

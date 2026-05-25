@@ -48,23 +48,24 @@ fun HomeContent(
         // Area chips
         if (areas.isNotEmpty()) {
             LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item {
                     FilterChip(
                         selected = selectedAreaId == null,
                         onClick = { onSelectArea(null) },
-                        label = { Text("Favourites") }
+                        label = { Text("Favourites") },
                     )
                 }
                 items(areas) { area ->
                     FilterChip(
                         selected = selectedAreaId == area.id,
                         onClick = { onSelectArea(area.id) },
-                        label = { Text(area.name) }
+                        label = { Text(area.name) },
                     )
                 }
             }
@@ -73,10 +74,11 @@ fun HomeContent(
         // Devices list
         if (displayedDevices.isNotEmpty()) {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 items(displayedDevices) { device ->
                     DeviceCard(device = device)
@@ -86,21 +88,26 @@ fun HomeContent(
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    text = if (selectedAreaId != null) {
-                        "No devices in this area"
-                    } else {
-                        "No favourite devices"
-                    }
+                    text =
+                        if (selectedAreaId != null) {
+                            "No devices in this area"
+                        } else {
+                            "No favourite devices"
+                        },
                 )
             }
         }
 
         if (showAddDeviceSheet) {
             ModalBottomSheet(onDismissRequest = { onShowAddDeviceSheetChange(false) }) {
-                LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
+                LazyColumn(
+                    contentPadding =
+                        androidx.compose.foundation.layout
+                            .PaddingValues(16.dp),
+                ) {
                     items(devices) { device ->
                         val isFavourite = favouriteDevices.any { it.id == device.id }
                         DeviceRow(
@@ -114,7 +121,7 @@ fun HomeContent(
                                         homeViewModel.removeFavourite(device.id)
                                     }
                                 }
-                            }
+                            },
                         )
                     }
                 }

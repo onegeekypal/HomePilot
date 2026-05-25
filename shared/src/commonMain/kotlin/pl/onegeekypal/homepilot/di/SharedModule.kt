@@ -32,46 +32,47 @@ import pl.onegeekypal.homepilot.store.createSecretStore
  * Any future ViewModel that needs the shared HA client simply requests
  * [HomeAssistantRepository] from Koin — no manual wiring required.
  */
-val sharedModule = module {
-    // App-lifetime coroutine scope — not tied to any ViewModel or UI lifecycle.
-    single<CoroutineScope> { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
+val sharedModule =
+    module {
+        // App-lifetime coroutine scope — not tied to any ViewModel or UI lifecycle.
+        single<CoroutineScope> { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
 
-    // One platform-backed secret store per app session.
-    single { createSecretStore() }
+        // One platform-backed secret store per app session.
+        single { createSecretStore() }
 
-    // Shared credential persistence backed by the platform secret store.
-    single { HASessionCredentialStore(get()) }
+        // Shared credential persistence backed by the platform secret store.
+        single { HASessionCredentialStore(get()) }
 
-    // Singleton repository; all ViewModels share the same instance and therefore
-    // the same WebSocket connection, state flows, and session credentials.
-    // HAOAuthRepository is injected so the repository can silently refresh access tokens.
-    single { HomeAssistantRepository(scope = get(), sessionCredentialStore = get(), oAuthRepository = get()) }
+        // Singleton repository; all ViewModels share the same instance and therefore
+        // the same WebSocket connection, state flows, and session credentials.
+        // HAOAuthRepository is injected so the repository can silently refresh access tokens.
+        single { HomeAssistantRepository(scope = get(), sessionCredentialStore = get(), oAuthRepository = get()) }
 
-    // ── Discovery ─────────────────────────────────────────────────────────────
+        // ── Discovery ─────────────────────────────────────────────────────────────
 
-    // One shared mDNS browser instance per app session.
-    single<MdnsDiscoveryService> { MdnsDiscoveryServiceImpl() }
+        // One shared mDNS browser instance per app session.
+        single<MdnsDiscoveryService> { MdnsDiscoveryServiceImpl() }
 
-    // Singleton repository backed by the shared mDNS service.
-    single<DiscoveryRepository> { DiscoveryRepositoryImpl(get()) }
+        // Singleton repository backed by the shared mDNS service.
+        single<DiscoveryRepository> { DiscoveryRepositoryImpl(get()) }
 
-    // OAuth repository — holds a shared HttpClient for Home Assistant token exchange.
-    single { HAOAuthRepository() }
+        // OAuth repository — holds a shared HttpClient for Home Assistant token exchange.
+        single { HAOAuthRepository() }
 
-    // ── Favourites ────────────────────────────────────────────────────────────
+        // ── Favourites ────────────────────────────────────────────────────────────
 
-    // Parametrized factory: one new instance per ViewModel, created with runtime
-    // parameters (device state flow + coroutine scope) supplied via parametersOf().
-    factory { (allDevicesFlow: StateFlow<List<DeviceRegistryEntry>>, scope: ViewModelScope) ->
-        HomeFavouritesHandler(allDevicesFlow, scope)
+        // Parametrized factory: one new instance per ViewModel, created with runtime
+        // parameters (device state flow + coroutine scope) supplied via parametersOf().
+        factory { (allDevicesFlow: StateFlow<List<DeviceRegistryEntry>>, scope: ViewModelScope) ->
+            HomeFavouritesHandler(allDevicesFlow, scope)
+        }
+
+        // ── Profile cache ─────────────────────────────────────────────────────────
+
+        // Singleton so ProfileViewModel and AuthViewModel always operate on the same
+        // backing store and a logout clear is immediately visible to both.
+        single { ProfileCache() }
     }
-
-    // ── Profile cache ─────────────────────────────────────────────────────────
-
-    // Singleton so ProfileViewModel and AuthViewModel always operate on the same
-    // backing store and a logout clear is immediately visible to both.
-    single { ProfileCache() }
-}
 
 /**
  * Starts Koin with the shared module.

@@ -16,22 +16,24 @@ import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DiscoveryViewModelTest {
-
     private val testDispatcher = UnconfinedTestDispatcher()
 
-    private val fakeServer = DiscoveredServer(
-        id = "test_id",
-        name = "Test Server",
-        host = "192.168.1.1",
-        port = 8123,
-        addresses = listOf("192.168.1.1"),
-        isSecure = false,
-    )
+    private val fakeServer =
+        DiscoveredServer(
+            id = "test_id",
+            name = "Test Server",
+            host = "192.168.1.1",
+            port = 8123,
+            addresses = listOf("192.168.1.1"),
+            isSecure = false,
+        )
 
-    private val fakeRepository = object : DiscoveryRepository {
-        override fun startDiscovery() = flow { emit(fakeServer) }
-        override fun stopDiscovery() {}
-    }
+    private val fakeRepository =
+        object : DiscoveryRepository {
+            override fun startDiscovery() = flow { emit(fakeServer) }
+
+            override fun stopDiscovery() {}
+        }
 
     @BeforeTest
     fun setUp() {
@@ -56,10 +58,19 @@ class DiscoveryViewModelTest {
         // With UnconfinedTestDispatcher the launched coroutine runs eagerly.
         // The fake repository emits one server then completes, so withTimeout exits
         // normally and isScanning is reset to false in the finally block.
-        val vm = DiscoveryViewModel(repository = fakeRepository, scanDurationMillis = 5_000L, oAuthRepository = HAOAuthRepository())
+        val vm =
+            DiscoveryViewModel(
+                repository = fakeRepository,
+                scanDurationMillis = 5_000L,
+                oAuthRepository = HAOAuthRepository(),
+            )
         vm.startScan()
         assertEquals(1, vm.uiState.value.servers.size)
-        assertEquals(fakeServer, vm.uiState.value.servers.first())
+        assertEquals(
+            fakeServer,
+            vm.uiState.value.servers
+                .first(),
+        )
         assertEquals(false, vm.uiState.value.isScanning)
     }
 

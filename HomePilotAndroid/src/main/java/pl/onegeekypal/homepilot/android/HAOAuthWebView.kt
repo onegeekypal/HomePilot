@@ -31,29 +31,31 @@ fun HAOAuthWebView(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                webViewClient = object : WebViewClient() {
-                    override fun shouldOverrideUrlLoading(
-                        view: WebView,
-                        request: WebResourceRequest,
-                    ): Boolean {
-                        val requestUri = request.url
-                        // Compare scheme and host individually to prevent prefix-matching
-                        // false positives (e.g. https://homepilot.app.evil.com/ would match
-                        // https://homepilot.app/ with a naive startsWith check).
-                        if (requestUri.scheme == redirectUri.scheme &&
-                            requestUri.host == redirectUri.host) {
-                            val code = requestUri.getQueryParameter("code")
-                            val state = requestUri.getQueryParameter("state")
-                            if (code != null && state != null) {
-                                onCode(code, state)
-                            } else {
-                                onDismiss()
+                webViewClient =
+                    object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(
+                            view: WebView,
+                            request: WebResourceRequest,
+                        ): Boolean {
+                            val requestUri = request.url
+                            // Compare scheme and host individually to prevent prefix-matching
+                            // false positives (e.g. https://homepilot.app.evil.com/ would match
+                            // https://homepilot.app/ with a naive startsWith check).
+                            if (requestUri.scheme == redirectUri.scheme &&
+                                requestUri.host == redirectUri.host
+                            ) {
+                                val code = requestUri.getQueryParameter("code")
+                                val state = requestUri.getQueryParameter("state")
+                                if (code != null && state != null) {
+                                    onCode(code, state)
+                                } else {
+                                    onDismiss()
+                                }
+                                return true
                             }
-                            return true
+                            return false
                         }
-                        return false
                     }
-                }
                 loadUrl(url)
             }
         },

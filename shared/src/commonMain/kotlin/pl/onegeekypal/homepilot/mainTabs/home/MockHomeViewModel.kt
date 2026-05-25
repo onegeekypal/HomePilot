@@ -14,90 +14,93 @@ import kotlin.time.Instant
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
 class MockHomeViewModel : HomeViewModel(skipSessionRestore = true) {
+    private val mockAreasList =
+        listOf(
+            AreaInfo(id = "living_room", name = "Living Room", icon = "mdi:sofa"),
+            AreaInfo(id = "bedroom", name = "Bedroom", icon = "mdi:bed"),
+            AreaInfo(id = "kitchen", name = "Kitchen", icon = "mdi:silverware-fork-knife"),
+        )
 
-    private val mockAreasList = listOf(
-        AreaInfo(id = "living_room", name = "Living Room", icon = "mdi:sofa"),
-        AreaInfo(id = "bedroom", name = "Bedroom", icon = "mdi:bed"),
-        AreaInfo(id = "kitchen", name = "Kitchen", icon = "mdi:silverware-fork-knife"),
-    )
+    private val mockDevicesList =
+        listOf(
+            DeviceRegistryEntry(
+                id = "device_hue_bridge",
+                name = "Hue Bridge",
+                manufacturer = "Philips",
+                model = "Hue Bridge v2",
+                areaId = "living_room",
+                swVersion = "1.60.1",
+            ),
+            DeviceRegistryEntry(
+                id = "device_nest_thermostat",
+                name = "Thermostat",
+                manufacturer = "Google",
+                model = "Nest Learning Thermostat",
+                areaId = "bedroom",
+            ),
+            DeviceRegistryEntry(
+                id = "device_ikea_dimmer",
+                name = "IKEA Dimmer",
+                manufacturer = "IKEA",
+                model = "TRADFRI on/off switch",
+                areaId = "kitchen",
+            ),
+        )
 
-    private val mockDevicesList = listOf(
-        DeviceRegistryEntry(
-            id = "device_hue_bridge",
-            name = "Hue Bridge",
-            manufacturer = "Philips",
-            model = "Hue Bridge v2",
-            areaId = "living_room",
-            swVersion = "1.60.1",
-        ),
-        DeviceRegistryEntry(
-            id = "device_nest_thermostat",
-            name = "Thermostat",
-            manufacturer = "Google",
-            model = "Nest Learning Thermostat",
-            areaId = "bedroom",
-        ),
-        DeviceRegistryEntry(
-            id = "device_ikea_dimmer",
-            name = "IKEA Dimmer",
-            manufacturer = "IKEA",
-            model = "TRADFRI on/off switch",
-            areaId = "kitchen",
-        ),
-    )
-
-    private val mockEntitiesList = listOf(
-        EntityRegistryEntry(
-            entityId = "light.living_room",
-            uniqueId = "preview_light_1",
-            platform = "hue",
-            deviceId = "device_hue_bridge",
-            areaId = "living_room",
-            name = "Living Room Light",
-            originalName = "Hue Bulb 1",
-        ),
-        EntityRegistryEntry(
-            entityId = "climate.bedroom",
-            uniqueId = "preview_climate_1",
-            platform = "nest",
-            deviceId = "device_nest_thermostat",
-            areaId = "bedroom",
-            name = "Bedroom Thermostat",
-        ),
-        EntityRegistryEntry(
-            entityId = "sensor.temperature",
-            uniqueId = "preview_sensor_1",
-            platform = "nest",
-            deviceId = "device_nest_thermostat",
-            areaId = "bedroom",
-            name = "Temperature",
-        ),
-    )
+    private val mockEntitiesList =
+        listOf(
+            EntityRegistryEntry(
+                entityId = "light.living_room",
+                uniqueId = "preview_light_1",
+                platform = "hue",
+                deviceId = "device_hue_bridge",
+                areaId = "living_room",
+                name = "Living Room Light",
+                originalName = "Hue Bulb 1",
+            ),
+            EntityRegistryEntry(
+                entityId = "climate.bedroom",
+                uniqueId = "preview_climate_1",
+                platform = "nest",
+                deviceId = "device_nest_thermostat",
+                areaId = "bedroom",
+                name = "Bedroom Thermostat",
+            ),
+            EntityRegistryEntry(
+                entityId = "sensor.temperature",
+                uniqueId = "preview_sensor_1",
+                platform = "nest",
+                deviceId = "device_nest_thermostat",
+                areaId = "bedroom",
+                name = "Temperature",
+            ),
+        )
 
     @OptIn(ExperimentalTime::class)
-    private val mockAllEntitiesList = listOf(
-        EntityState(
-            entityId = "light.living_room",
-            state = "on",
-            attributes = JsonObject(emptyMap()),
-            lastChanged = Instant.parse("2023-01-01T00:00:00Z"),
-            lastUpdated = Instant.parse("2023-01-01T00:00:00Z"),
-        ),
-        EntityState(
-            entityId = "sensor.temperature",
-            state = "22.5",
-            attributes = JsonObject(emptyMap()),
-            lastChanged = Instant.parse("2023-01-01T00:00:00Z"),
-            lastUpdated = Instant.parse("2023-01-01T00:00:00Z"),
-        ),
-        EntityState(
-            entityId = "climate.bedroom",
-            state = "heat",
-            attributes = JsonObject(emptyMap()),
-            lastChanged = Instant.parse("2023-01-01T00:00:00Z"),
-            lastUpdated = Instant.parse("2023-01-01T00:00:00Z"),
-        ),
-    )
+    private val mockAllEntitiesList =
+        listOf(
+            EntityState(
+                entityId = "light.living_room",
+                state = "on",
+                attributes = JsonObject(emptyMap()),
+                lastChanged = Instant.parse("2023-01-01T00:00:00Z"),
+                lastUpdated = Instant.parse("2023-01-01T00:00:00Z"),
+            ),
+            EntityState(
+                entityId = "sensor.temperature",
+                state = "22.5",
+                attributes = JsonObject(emptyMap()),
+                lastChanged = Instant.parse("2023-01-01T00:00:00Z"),
+                lastUpdated = Instant.parse("2023-01-01T00:00:00Z"),
+            ),
+            EntityState(
+                entityId = "climate.bedroom",
+                state = "heat",
+                attributes = JsonObject(emptyMap()),
+                lastChanged = Instant.parse("2023-01-01T00:00:00Z"),
+                lastUpdated = Instant.parse("2023-01-01T00:00:00Z"),
+            ),
+        )
 
     private val _connectionState = KmpMutableStateFlow<ConnectionState>(viewModelScope, ConnectionState.Connected)
 

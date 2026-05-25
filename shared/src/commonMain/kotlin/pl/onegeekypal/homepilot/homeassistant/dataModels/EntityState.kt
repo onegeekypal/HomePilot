@@ -28,10 +28,10 @@ data class EntityState(
     val state: String,
     val attributes: JsonObject = JsonObject(emptyMap()),
     @SerialName("last_changed") val lastChanged: Instant? = null,
-    @SerialName("last_updated") val lastUpdated: Instant? = null
+    @SerialName("last_updated") val lastUpdated: Instant? = null,
 ) {
-    fun getAttributes(): Map<String, String> {
-        return attributes.mapValues { entry ->
+    fun getAttributes(): Map<String, String> =
+        attributes.mapValues { entry ->
             val value = entry.value
             if (value is JsonObject) {
                 value.jsonPrimitive.contentOrNull ?: ""
@@ -39,19 +39,17 @@ data class EntityState(
                 value.toString()
             }
         }
-    }
 
     /**
      * Extracts the area ID from the entity attributes.
      * Returns "Unassigned" if no area is found.
      */
-    fun getArea(): String {
-        return try {
+    fun getArea(): String =
+        try {
             attributes["area_id"]?.jsonPrimitive?.contentOrNull ?: "Unassigned"
         } catch (_: Exception) {
             "Unassigned"
         }
-    }
 }
 
 /**
@@ -61,11 +59,12 @@ object InstantIso8601Serializer : KSerializer<Instant> {
     override val descriptor: SerialDescriptor =
         PrimitiveSerialDescriptor("pl.onegeekypal.homepilot.InstantIso8601", PrimitiveKind.STRING)
 
-    override fun serialize(encoder: Encoder, value: Instant) {
+    override fun serialize(
+        encoder: Encoder,
+        value: Instant,
+    ) {
         encoder.encodeString(value.toString())
     }
 
-    override fun deserialize(decoder: Decoder): Instant {
-        return Instant.parse(decoder.decodeString())
-    }
+    override fun deserialize(decoder: Decoder): Instant = Instant.parse(decoder.decodeString())
 }

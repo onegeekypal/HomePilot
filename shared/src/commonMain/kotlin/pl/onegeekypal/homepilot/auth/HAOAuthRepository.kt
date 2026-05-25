@@ -22,34 +22,44 @@ class HAOAuthRepository(
     // The in-app WKWebView (iOS) / WebView (Android) intercepts the redirect
     // before it is loaded, extracting code and state from the query params.
     internal val redirectUri: String = "https://homepilot.app/",
-    private val client: HttpClient = HttpClient(provideHttpClientEngine()) {
-        install(ContentNegotiation) { json(HAJson) }
-    },
+    private val client: HttpClient =
+        HttpClient(provideHttpClientEngine()) {
+            install(ContentNegotiation) { json(HAJson) }
+        },
 ) {
-    fun buildAuthorizationUrl(server: DiscoveredServer, state: String): String =
-        URLBuilder().apply {
-            protocol = if (server.isSecure) URLProtocol.HTTPS else URLProtocol.HTTP
-            host = server.host
-            port = server.port
-            pathSegments = listOf("auth", "authorize")
-            parameters.append("response_type", "code")
-            parameters.append("client_id", clientId)
-            parameters.append("redirect_uri", redirectUri)
-            parameters.append("state", state)
-        }.buildString()
+    fun buildAuthorizationUrl(
+        server: DiscoveredServer,
+        state: String,
+    ): String =
+        URLBuilder()
+            .apply {
+                protocol = if (server.isSecure) URLProtocol.HTTPS else URLProtocol.HTTP
+                host = server.host
+                port = server.port
+                pathSegments = listOf("auth", "authorize")
+                parameters.append("response_type", "code")
+                parameters.append("client_id", clientId)
+                parameters.append("redirect_uri", redirectUri)
+                parameters.append("state", state)
+            }.buildString()
 
     @NativeCoroutines
-    suspend fun exchangeCodeForToken(server: DiscoveredServer, code: String): HAOAuthToken {
+    suspend fun exchangeCodeForToken(
+        server: DiscoveredServer,
+        code: String,
+    ): HAOAuthToken {
         val tokenUrl = buildTokenUrl(server)
-        return client.submitForm(
-            url = tokenUrl,
-            formParameters = Parameters.build {
-                append("grant_type", "authorization_code")
-                append("code", code)
-                append("client_id", clientId)
-                append("redirect_uri", redirectUri)
-            },
-        ).body()
+        return client
+            .submitForm(
+                url = tokenUrl,
+                formParameters =
+                    Parameters.build {
+                        append("grant_type", "authorization_code")
+                        append("code", code)
+                        append("client_id", clientId)
+                        append("redirect_uri", redirectUri)
+                    },
+            ).body()
     }
 
     /**
@@ -60,23 +70,29 @@ class HAOAuthRepository(
      * token remains valid until it is revoked or expires after 90 days of inactivity.
      */
     @NativeCoroutines
-    suspend fun refreshToken(server: DiscoveredServer, refreshToken: String): HAOAuthToken {
+    suspend fun refreshToken(
+        server: DiscoveredServer,
+        refreshToken: String,
+    ): HAOAuthToken {
         val tokenUrl = buildTokenUrl(server)
-        return client.submitForm(
-            url = tokenUrl,
-            formParameters = Parameters.build {
-                append("grant_type", "refresh_token")
-                append("refresh_token", refreshToken)
-                append("client_id", clientId)
-            },
-        ).body()
+        return client
+            .submitForm(
+                url = tokenUrl,
+                formParameters =
+                    Parameters.build {
+                        append("grant_type", "refresh_token")
+                        append("refresh_token", refreshToken)
+                        append("client_id", clientId)
+                    },
+            ).body()
     }
 
     private fun buildTokenUrl(server: DiscoveredServer): String =
-        URLBuilder().apply {
-            protocol = if (server.isSecure) URLProtocol.HTTPS else URLProtocol.HTTP
-            host = server.host
-            port = server.port
-            pathSegments = listOf("auth", "token")
-        }.buildString()
+        URLBuilder()
+            .apply {
+                protocol = if (server.isSecure) URLProtocol.HTTPS else URLProtocol.HTTP
+                host = server.host
+                port = server.port
+                pathSegments = listOf("auth", "token")
+            }.buildString()
 }

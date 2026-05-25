@@ -3,7 +3,6 @@ package pl.onegeekypal.homepilot.homeassistant.dataModels
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
 
 /**
  * Data class representing a Device Registry entry in Home Assistant.
@@ -26,5 +25,5 @@ data class DeviceRegistryEntry(
     @SerialName("entry_type") val entryType: String? = null,
     val disabled: Boolean = false,
     @SerialName("disabled_by") val disabledBy: String? = null,
-    @SerialName("configuration_url") val configurationUrl: String? = null
+    @SerialName("configuration_url") val configurationUrl: String? = null,
 )

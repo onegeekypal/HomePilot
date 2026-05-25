@@ -59,9 +59,10 @@ fun HAProfileView(
                         appViewModel.logout()
                         showLogoutDialog = false
                     },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    )
+                    colors =
+                        ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
                 ) {
                     Text("Remove")
                 }
@@ -75,9 +76,10 @@ fun HAProfileView(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 24.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text("Profile", style = MaterialTheme.typography.headlineMedium)
@@ -108,13 +110,14 @@ fun HAProfileView(
                 )
             }
 
-            val statusText = when (connectionState) {
-                is ConnectionState.Connected    -> "Connected"
-                is ConnectionState.Connecting   -> "Connecting…"
-                is ConnectionState.DataLoading  -> "Loading data…"
-                is ConnectionState.Error        -> "Connection error"
-                else                            -> "Disconnected"
-            }
+            val statusText =
+                when (connectionState) {
+                    is ConnectionState.Connected -> "Connected"
+                    is ConnectionState.Connecting -> "Connecting…"
+                    is ConnectionState.DataLoading -> "Loading data…"
+                    is ConnectionState.Error -> "Connection error"
+                    else -> "Disconnected"
+                }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -147,10 +150,11 @@ fun HAProfileView(
             Button(
                 onClick = { showLogoutDialog = true },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                ),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
             ) {
                 Text("Remove Integration")
             }
@@ -190,4 +194,3 @@ fun HAProfileView(
         )
     }
 }
-

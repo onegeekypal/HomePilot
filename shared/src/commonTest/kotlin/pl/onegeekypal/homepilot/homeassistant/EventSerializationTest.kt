@@ -1,8 +1,8 @@
 package pl.onegeekypal.homepilot.homeassistant
 
 import kotlinx.serialization.decodeFromString
-import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventWrapper
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventMessage
+import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventWrapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -18,13 +18,13 @@ import kotlin.test.assertNull
  * StateChangedData.newState was declared as non-nullable.
  */
 class EventSerializationTest {
-
     // Use the shared HAJson instance (classDiscriminator = "event_type")
     private val json = HAJson
 
     @Test
     fun testStateChangedEvent_withFullNewState_decodesCorrectly() {
-        val eventJson = """
+        val eventJson =
+            """
             {
                 "id": 18,
                 "type": "event",
@@ -48,7 +48,7 @@ class EventSerializationTest {
                     "context": {"id": "abc", "parent_id": null, "user_id": null}
                 }
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val wrapper = json.decodeFromString<HAEventWrapper>(eventJson)
         val event = wrapper.event
@@ -66,7 +66,8 @@ class EventSerializationTest {
      */
     @Test
     fun testStateChangedEvent_withNullNewState_decodesWithoutException() {
-        val eventJson = """
+        val eventJson =
+            """
             {
                 "id": 19,
                 "type": "event",
@@ -86,7 +87,7 @@ class EventSerializationTest {
                     "context": {"id": "def", "parent_id": null, "user_id": null}
                 }
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val wrapper = json.decodeFromString<HAEventWrapper>(eventJson)
         val event = wrapper.event

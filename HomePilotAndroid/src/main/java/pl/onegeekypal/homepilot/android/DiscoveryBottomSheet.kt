@@ -48,9 +48,10 @@ fun DiscoveryBottomSheet(
                     discoveryViewModel.cancelOAuth()
                     oauthUrl = null
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.92f),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.92f),
             )
         }
     }
@@ -68,4 +69,3 @@ fun DiscoveryBottomSheet(
         )
     }
 }
-

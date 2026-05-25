@@ -35,10 +35,12 @@ import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableSta
  */
 open class HomeViewModel internal constructor(
     private val repository: HomeAssistantRepository,
-    private val favouritesHandlerFactory: (StateFlow<List<DeviceRegistryEntry>>, ViewModelScope) -> HomeFavouritesHandler =
+    private val favouritesHandlerFactory: (
+        StateFlow<List<DeviceRegistryEntry>>,
+        ViewModelScope,
+    ) -> HomeFavouritesHandler =
         { flow, scope -> HomeFavouritesHandler(flow, scope) },
 ) : ViewModel() {
-
     /**
      * No-arg constructor for platform callers (iOS SwiftUI, Android `viewModel()`).
      * Resolves [HomeAssistantRepository] and [HomeFavouritesHandler] from the Koin context,
@@ -62,18 +64,21 @@ open class HomeViewModel internal constructor(
      * leak occurs. Do not use this constructor in production code.
      */
     internal constructor(skipSessionRestore: Boolean) : this(
-        repository = HomeAssistantRepository(
-            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-            skipSessionRestore = skipSessionRestore,
-        )
+        repository =
+            HomeAssistantRepository(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                skipSessionRestore = skipSessionRestore,
+            ),
     )
 
     // ── Internal KMP state flows (observable from SwiftUI) ───────────────────
 
     private val _isConfigured = KmpMutableStateFlow<Boolean>(viewModelScope, false)
-    private val _connectionState = KmpMutableStateFlow<ConnectionState>(
-        viewModelScope, ConnectionState.Disconnected
-    )
+    private val _connectionState =
+        KmpMutableStateFlow<ConnectionState>(
+            viewModelScope,
+            ConnectionState.Disconnected,
+        )
     private val _areas = KmpMutableStateFlow<List<AreaInfo>>(viewModelScope, emptyList())
     private val _devices = KmpMutableStateFlow<List<DeviceRegistryEntry>>(viewModelScope, emptyList())
     private val _entities = KmpMutableStateFlow<List<EntityRegistryEntry>>(viewModelScope, emptyList())
@@ -146,9 +151,7 @@ open class HomeViewModel internal constructor(
     }
 
     @NativeCoroutines
-    suspend fun getFavourites(): List<String> {
-        return favouritesHandler.getFavourites()
-    }
+    suspend fun getFavourites(): List<String> = favouritesHandler.getFavourites()
 
     // ── Registry helpers ──────────────────────────────────────────────────────
 

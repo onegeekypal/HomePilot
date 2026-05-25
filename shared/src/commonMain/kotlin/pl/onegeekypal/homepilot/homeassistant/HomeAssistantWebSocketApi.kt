@@ -23,13 +23,13 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import pl.onegeekypal.homepilot.Logger
 import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 import pl.onegeekypal.homepilot.homeassistant.dataModels.CurrentUser
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
-import pl.onegeekypal.homepilot.Logger
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAAuthMessage
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventMessage
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventWrapper
@@ -64,7 +64,6 @@ internal class HomeAssistantWebSocketApi(
      */
     private val onAuthInvalid: (suspend () -> Boolean)? = null,
 ) {
-
     // Use the shared HAJson configuration created in Serialization.kt
     private val json = HAJson
 
@@ -84,6 +83,7 @@ internal class HomeAssistantWebSocketApi(
 
     // Request ID generator.
     private var currentRequestId = 1
+
     private fun nextRequestId(): Int = currentRequestId++ // Consider AtomicInteger if needed.
 
     // Hold a reference to the active WebSocket session.
@@ -121,7 +121,6 @@ internal class HomeAssistantWebSocketApi(
     private val _entities: MutableStateFlow<List<EntityRegistryEntry>> = MutableStateFlow(emptyList())
     val entities: StateFlow<List<EntityRegistryEntry>> = _entities.asStateFlow()
 
-
     /**
      * Extension function to receive a text frame from the WebSocket.
      */
@@ -141,20 +140,27 @@ internal class HomeAssistantWebSocketApi(
     ): Boolean {
         val firstMessageText = receiveTextFrame() ?: return false
 
-        val authRequiredMessage = try {
-            // parse the JSON string into HAAuthMessage
-            json.decodeFromString<HAAuthMessage>(firstMessageText)
-        } catch (e: Exception) {
-            Logger.e("HomeAssistantWebSocketApi", "Failed to decode authentication request message: ${e.message}")
-            return false
-        }
+        val authRequiredMessage =
+            try {
+                // parse the JSON string into HAAuthMessage
+                json.decodeFromString<HAAuthMessage>(firstMessageText)
+            } catch (e: Exception) {
+                Logger.e("HomeAssistantWebSocketApi", "Failed to decode authentication request message: ${e.message}")
+                return false
+            }
 
         if (authRequiredMessage.type == "auth_required") {
             // Send authentication JSON.
-            val authJson = buildJsonObject {
-                put("type", "auth")
-                put("access_token", requireNotNull(tokenProvider()) { "HomeAssistant token is required. Configure the client via the discovery flow." })
-            }
+            val authJson =
+                buildJsonObject {
+                    put("type", "auth")
+                    put(
+                        "access_token",
+                        requireNotNull(tokenProvider()) {
+                            "HomeAssistant token is required. Configure the client via the discovery flow."
+                        },
+                    )
+                }
             send(Frame.Text(authJson.toString()))
         } else {
             return false
@@ -163,15 +169,19 @@ internal class HomeAssistantWebSocketApi(
         // Wait for the post-authentication message.
         val nextMessageText = receiveTextFrame() ?: return false
 
-        val authResultMessage = try {
-            json.decodeFromString<HAAuthMessage>(nextMessageText)
-        } catch (e: Exception) {
-            Logger.e("HomeAssistantWebSocketApi", "Failed to decode authentication result message: ${e.message}")
-            return false
-        }
+        val authResultMessage =
+            try {
+                json.decodeFromString<HAAuthMessage>(nextMessageText)
+            } catch (e: Exception) {
+                Logger.e("HomeAssistantWebSocketApi", "Failed to decode authentication result message: ${e.message}")
+                return false
+            }
 
         return when (authResultMessage.type) {
-            "auth_ok" -> true
+            "auth_ok" -> {
+                true
+            }
+
             "auth_invalid" -> {
                 // HA closes the connection after auth_invalid, so we cannot retry within this
                 // session. Instead we trigger a token refresh and let the finally-block in
@@ -182,7 +192,10 @@ internal class HomeAssistantWebSocketApi(
                 }
                 false
             }
-            else -> false
+
+            else -> {
+                false
+            }
         }
     }
 
@@ -208,10 +221,15 @@ internal class HomeAssistantWebSocketApi(
                         onAuthInvalid?.invoke()
                     }
                     _connectionState?.value =
-                        ConnectionState.Error(IllegalStateException(
-                            if (propagateAuthInvalid) "Authentication failed"
-                            else "Authentication failed after token refresh"
-                        ))
+                        ConnectionState.Error(
+                            IllegalStateException(
+                                if (propagateAuthInvalid) {
+                                    "Authentication failed"
+                                } else {
+                                    "Authentication failed after token refresh"
+                                },
+                            ),
+                        )
                     return@ws
                 }
 
@@ -293,7 +311,10 @@ internal class HomeAssistantWebSocketApi(
             try {
                 ws.close()
             } catch (e: Exception) {
-                Logger.e("HomeAssistantWebSocketApi", "Error closing WebSocket connection in disconnectAndAwait: ${e.message}")
+                Logger.e(
+                    "HomeAssistantWebSocketApi",
+                    "Error closing WebSocket connection in disconnectAndAwait: ${e.message}",
+                )
             }
         }
         // Wait until session becomes null or connection state becomes Disconnected
@@ -309,11 +330,12 @@ internal class HomeAssistantWebSocketApi(
      * Subscribes to a given event type on the WebSocket connection.
      */
     private suspend fun DefaultClientWebSocketSession.subscribeToEvent(eventType: String) {
-        val subscribeJson = buildJsonObject {
-            put("id", nextRequestId())
-            put("type", "subscribe_events")
-            put("event_type", eventType)
-        }
+        val subscribeJson =
+            buildJsonObject {
+                put("id", nextRequestId())
+                put("type", "subscribe_events")
+                put("event_type", eventType)
+            }
         send(Frame.Text(subscribeJson.toString()))
     }
 
@@ -342,7 +364,7 @@ internal class HomeAssistantWebSocketApi(
         return try {
             val element = Json.parseToJsonElement(jsonText)
             val type = element.jsonObject["type"]?.jsonPrimitive?.content
-            if (type != "event") return null  // not an event message — ignore silently
+            if (type != "event") return null // not an event message — ignore silently
             val wrapper = json.decodeFromString<HAEventWrapper>(jsonText)
             when (val event = wrapper.event) {
                 is HAEventMessage.StateChanged -> event.data.newState
@@ -369,10 +391,11 @@ internal class HomeAssistantWebSocketApi(
             if (!authenticate()) return@ws
 
             // Send the get_states request.
-            val requestJson = buildJsonObject {
-                put("id", requestId)
-                put("type", "get_states")
-            }
+            val requestJson =
+                buildJsonObject {
+                    put("id", requestId)
+                    put("type", "get_states")
+                }
             send(Frame.Text(requestJson.toString()))
 
             // Listen until we receive the result for our request id.
@@ -411,10 +434,11 @@ internal class HomeAssistantWebSocketApi(
                 httpClient.ws(host = host, port = port, path = "/api/websocket") {
                     if (!authenticate()) return@ws
 
-                    val requestJson = buildJsonObject {
-                        put("id", requestId)
-                        put("type", "config/area_registry/list")
-                    }
+                    val requestJson =
+                        buildJsonObject {
+                            put("id", requestId)
+                            put("type", "config/area_registry/list")
+                        }
                     send(Frame.Text(requestJson.toString()))
 
                     for (frame in incoming) {
@@ -432,7 +456,10 @@ internal class HomeAssistantWebSocketApi(
                             }
                         } catch (e: Exception) {
                             // Log parsing errors for debugging
-                            Logger.e("HomeAssistantWebSocketApi", "Failed to parse area registry response: ${e.message}")
+                            Logger.e(
+                                "HomeAssistantWebSocketApi",
+                                "Failed to parse area registry response: ${e.message}",
+                            )
                         }
                     }
                 }
@@ -458,10 +485,11 @@ internal class HomeAssistantWebSocketApi(
                 httpClient.ws(host = host, port = port, path = "/api/websocket") {
                     if (!authenticate()) return@ws
 
-                    val requestJson = buildJsonObject {
-                        put("id", requestId)
-                        put("type", "config/device_registry/list")
-                    }
+                    val requestJson =
+                        buildJsonObject {
+                            put("id", requestId)
+                            put("type", "config/device_registry/list")
+                        }
                     send(Frame.Text(requestJson.toString()))
 
                     for (frame in incoming) {
@@ -478,7 +506,10 @@ internal class HomeAssistantWebSocketApi(
                                 break
                             }
                         } catch (e: Exception) {
-                            Logger.e("HomeAssistantWebSocketApi", "Failed to parse fetchDeviceRegistry frame: ${e.message}")
+                            Logger.e(
+                                "HomeAssistantWebSocketApi",
+                                "Failed to parse fetchDeviceRegistry frame: ${e.message}",
+                            )
                         }
                     }
                 }
@@ -504,10 +535,11 @@ internal class HomeAssistantWebSocketApi(
                 httpClient.ws(host = host, port = port, path = "/api/websocket") {
                     if (!authenticate()) return@ws
 
-                    val requestJson = buildJsonObject {
-                        put("id", requestId)
-                        put("type", "config/entity_registry/list")
-                    }
+                    val requestJson =
+                        buildJsonObject {
+                            put("id", requestId)
+                            put("type", "config/entity_registry/list")
+                        }
                     send(Frame.Text(requestJson.toString()))
 
                     for (frame in incoming) {
@@ -524,7 +556,10 @@ internal class HomeAssistantWebSocketApi(
                                 break
                             }
                         } catch (e: Exception) {
-                            Logger.e("HomeAssistantWebSocketApi", "Failed to parse fetchEntityRegistry frame: ${e.message}")
+                            Logger.e(
+                                "HomeAssistantWebSocketApi",
+                                "Failed to parse fetchEntityRegistry frame: ${e.message}",
+                            )
                         }
                     }
                 }
@@ -552,10 +587,11 @@ internal class HomeAssistantWebSocketApi(
                 httpClient.ws(host = host, port = port, path = "/api/websocket") {
                     if (!authenticate()) return@ws
 
-                    val requestJson = buildJsonObject {
-                        put("id", requestId)
-                        put("type", "auth/current_user")
-                    }
+                    val requestJson =
+                        buildJsonObject {
+                            put("id", requestId)
+                            put("type", "auth/current_user")
+                        }
                     send(Frame.Text(requestJson.toString()))
 
                     for (frame in incoming) {
@@ -571,7 +607,10 @@ internal class HomeAssistantWebSocketApi(
                                 break
                             }
                         } catch (e: Exception) {
-                            Logger.e("HomeAssistantWebSocketApi", "Failed to parse fetchCurrentUser frame: ${e.message}")
+                            Logger.e(
+                                "HomeAssistantWebSocketApi",
+                                "Failed to parse fetchCurrentUser frame: ${e.message}",
+                            )
                         }
                     }
                 }
@@ -582,5 +621,4 @@ internal class HomeAssistantWebSocketApi(
 
         return result
     }
-
 }

@@ -14,6 +14,5 @@ data class AreaInfo(
     val icon: String? = null,
     val picture: String? = null,
     @SerialName("aliases")
-    val aliases: List<String> = emptyList()
+    val aliases: List<String> = emptyList(),
 )
-

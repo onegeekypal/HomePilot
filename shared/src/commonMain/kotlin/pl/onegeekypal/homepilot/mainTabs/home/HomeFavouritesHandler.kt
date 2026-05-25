@@ -20,25 +20,24 @@ class HomeFavouritesHandler(
     private val allDevicesFlow: StateFlow<List<DeviceRegistryEntry>>,
     private val scope: ViewModelScope,
 ) {
-
-
     private val _favouriteDevices: MutableStateFlow<List<DeviceRegistryEntry>> =
         KmpMutableStateFlow(scope, emptyList())
 
     @NativeCoroutinesState
     val favouriteDevices: StateFlow<List<DeviceRegistryEntry>> = _favouriteDevices.asStateFlow()
 
-
-    private val favouriteLayoutStore: KStore<List<String>>? = files?.let {
-        listStoreOf(file = Path("$it/favourite_devices.json"))
-    }
+    private val favouriteLayoutStore: KStore<List<String>>? =
+        files?.let {
+            listStoreOf(file = Path("$it/favourite_devices.json"))
+        }
 
     @NativeCoroutines
     suspend fun recalculateFavourites() {
         val favouriteDevicesList = favouriteLayoutStore?.get() ?: emptyList()
-        val filteredDevices = allDevicesFlow.value.filter { device ->
-            favouriteDevicesList.contains(device.id)
-        }
+        val filteredDevices =
+            allDevicesFlow.value.filter { device ->
+                favouriteDevicesList.contains(device.id)
+            }
         _favouriteDevices.value = filteredDevices
     }
 
@@ -55,7 +54,5 @@ class HomeFavouritesHandler(
     }
 
     @NativeCoroutines
-    suspend fun getFavourites(): List<String> {
-        return favouriteLayoutStore?.getOrEmpty() ?: emptyList()
-    }
+    suspend fun getFavourites(): List<String> = favouriteLayoutStore?.getOrEmpty() ?: emptyList()
 }

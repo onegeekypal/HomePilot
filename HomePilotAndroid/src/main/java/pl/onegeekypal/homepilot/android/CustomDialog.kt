@@ -34,7 +34,7 @@ fun CustomDialog(
             Card(modifier = Modifier.padding(16.dp)) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(title, style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(8.dp))
@@ -42,7 +42,7 @@ fun CustomDialog(
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center
+                        horizontalArrangement = Arrangement.Center,
                     ) {
                         if (dismissText != null) {
                             Button(onClick = onDismiss) {
@@ -72,6 +72,6 @@ fun CustomDialogPreview() {
         dismissText = "Dismiss",
         confirmText = "Confirm",
         content = "Content",
-        onConfirm = {}
+        onConfirm = {},
     )
 }

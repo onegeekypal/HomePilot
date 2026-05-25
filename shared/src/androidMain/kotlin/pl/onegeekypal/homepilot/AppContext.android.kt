@@ -12,9 +12,9 @@ actual object AppContext {
     }
 
     fun get(): Context {
-        if (!::application.isInitialized)
+        if (!::application.isInitialized) {
             throw IllegalStateException("AppContext not initialized")
+        }
         return application.applicationContext
     }
 }
-

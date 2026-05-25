@@ -61,10 +61,11 @@ fun DiscoverySheetContent(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 32.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Discover Home Assistant", style = MaterialTheme.typography.titleLarge)
@@ -107,10 +108,11 @@ fun DiscoverySheetContent(
             Button(
                 onClick = {},
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
             ) {
                 Text("✅ Authenticated — connecting…")
             }
@@ -128,12 +130,13 @@ fun DiscoverySheetContent(
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(uiState.servers) { server ->
                     Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                val url = discoveryViewModel.buildAuthorizationUrl(server)
-                                onOAuthStarted(url)
-                            },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    val url = discoveryViewModel.buildAuthorizationUrl(server)
+                                    onOAuthStarted(url)
+                                },
                         shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     ) {
@@ -151,4 +154,3 @@ fun DiscoverySheetContent(
         }
     }
 }
-

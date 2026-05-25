@@ -1,18 +1,18 @@
 package pl.onegeekypal.homepilot.auth
 
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class HAOAuthTokenTest {
-
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
     fun testHAOAuthTokenDeserialization() {
-        val tokenJson = """
+        val tokenJson =
+            """
             {
                 "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
                 "token_type": "Bearer",
@@ -20,7 +20,7 @@ class HAOAuthTokenTest {
                 "ha_auth_provider_type": "homeassistant",
                 "ha_auth_provider_id": "homeassistant"
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val token = json.decodeFromString<HAOAuthToken>(tokenJson)
 
@@ -33,12 +33,13 @@ class HAOAuthTokenTest {
 
     @Test
     fun testHAOAuthTokenDeserializationMinimal() {
-        val tokenJson = """
+        val tokenJson =
+            """
             {
                 "access_token": "sometoken",
                 "token_type": "Bearer"
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val token = json.decodeFromString<HAOAuthToken>(tokenJson)
 

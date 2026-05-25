@@ -3,7 +3,6 @@ package pl.onegeekypal.homepilot.store
 import android.content.Context
 import kotlinx.io.files.Path
 
-
 actual var cache: Path? = null
 actual var files: Path? = null
 
@@ -13,4 +12,3 @@ fun setCacheAndFiles(context: Context) {
 }
 
 actual fun currentEpochMs(): Long = System.currentTimeMillis()
-

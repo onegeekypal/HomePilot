@@ -26,5 +26,5 @@ data class EntityRegistryEntry(
     @SerialName("entity_category") val entityCategory: String? = null,
     @SerialName("has_entity_name") val hasEntityName: Boolean = false,
     val options: JsonObject = JsonObject(emptyMap()),
-    val capabilities: JsonObject = JsonObject(emptyMap())
+    val capabilities: JsonObject = JsonObject(emptyMap()),
 )

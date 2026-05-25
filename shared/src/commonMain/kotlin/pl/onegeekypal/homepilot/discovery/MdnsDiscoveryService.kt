@@ -12,11 +12,11 @@ import kotlinx.coroutines.launch
 interface MdnsDiscoveryService {
     @NativeCoroutines
     fun discover(): Flow<DiscoveredServer>
+
     fun stop()
 }
 
 class MdnsDiscoveryServiceImpl : MdnsDiscoveryService {
-
     /**
      * Returns a cold Flow that discovers Home Assistant mDNS services on the local network.
      *
@@ -30,18 +30,25 @@ class MdnsDiscoveryServiceImpl : MdnsDiscoveryService {
      * structured cancellation stops the underlying `NSNetServiceBrowser` / NSD manager when
      * the scan job is cancelled.
      */
-    override fun discover(): Flow<DiscoveredServer> = channelFlow {
-        launch {
-            discoverServices("_home-assistant._tcp").collect { event ->
-                when (event) {
-                    is DiscoveryEvent.Discovered -> event.resolve()
-                    is DiscoveryEvent.Resolved -> trySend(event.service.toDiscoveredServer())
-                    else -> {}
+    override fun discover(): Flow<DiscoveredServer> =
+        channelFlow {
+            launch {
+                discoverServices("_home-assistant._tcp").collect { event ->
+                    when (event) {
+                        is DiscoveryEvent.Discovered -> {
+                            event.resolve()
+                        }
+
+                        is DiscoveryEvent.Resolved -> {
+                            trySend(event.service.toDiscoveredServer())
+                        }
+
+                        else -> {}
+                    }
                 }
             }
+            awaitClose { }
         }
-        awaitClose { }
-    }
 
     /**
      * Signals that discovery should stop.

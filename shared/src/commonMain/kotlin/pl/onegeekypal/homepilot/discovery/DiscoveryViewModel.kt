@@ -29,7 +29,6 @@ open class DiscoveryViewModel internal constructor(
     private val scanDurationMillis: Long = 12_000L,
     private val oAuthRepository: HAOAuthRepository,
 ) : ViewModel() {
-
     /**
      * No-arg constructor for platform callers (iOS SwiftUI, Android `viewModel()`).
      * Resolves [DiscoveryRepository] and [HAOAuthRepository] from the Koin context,
@@ -46,51 +45,58 @@ open class DiscoveryViewModel internal constructor(
     open val uiState: StateFlow<DiscoveryUiState> = _uiState.asStateFlow()
 
     private var scanJob: Job? = null
-    private var _pendingOAuthState: String? = null
+    private var pendingOAuthState: String? = null
 
     val oAuthRedirectUri: String get() = oAuthRepository.redirectUri
 
     fun buildAuthorizationUrl(server: DiscoveredServer): String {
-        val state = Random.nextBytes(16).joinToString("") { byte ->
-            val v = byte.toInt() and 0xff
-            if (v < 16) "0${v.toString(16)}" else v.toString(16)
-        }
-        _pendingOAuthState = state
+        val state =
+            Random.nextBytes(16).joinToString("") { byte ->
+                val v = byte.toInt() and 0xff
+                if (v < 16) "0${v.toString(16)}" else v.toString(16)
+            }
+        pendingOAuthState = state
         _uiState.value = _uiState.value.copy(pendingAuthServer = server, authToken = null, error = null)
         return oAuthRepository.buildAuthorizationUrl(server, state)
     }
 
-    fun onOAuthCodeReceived(code: String, state: String) {
-        if (state != _pendingOAuthState) {
-            _uiState.value = _uiState.value.copy(
-                error = "OAuth state mismatch. Possible CSRF attack.",
-                pendingAuthServer = null,
-            )
-            _pendingOAuthState = null
+    fun onOAuthCodeReceived(
+        code: String,
+        state: String,
+    ) {
+        if (state != pendingOAuthState) {
+            _uiState.value =
+                _uiState.value.copy(
+                    error = "OAuth state mismatch. Possible CSRF attack.",
+                    pendingAuthServer = null,
+                )
+            pendingOAuthState = null
             return
         }
-        _pendingOAuthState = null
+        pendingOAuthState = null
         val server = _uiState.value.pendingAuthServer ?: return
         viewModelScope.launch {
             try {
                 val token = oAuthRepository.exchangeCodeForToken(server, code)
-                _uiState.value = _uiState.value.copy(
-                    authToken = token,
-                    authenticatedServer = server,
-                    pendingAuthServer = null,
-                    error = null,
-                )
+                _uiState.value =
+                    _uiState.value.copy(
+                        authToken = token,
+                        authenticatedServer = server,
+                        pendingAuthServer = null,
+                        error = null,
+                    )
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    error = e.message ?: "Authentication failed. Please try again.",
-                    pendingAuthServer = null,
-                )
+                _uiState.value =
+                    _uiState.value.copy(
+                        error = e.message ?: "Authentication failed. Please try again.",
+                        pendingAuthServer = null,
+                    )
             }
         }
     }
 
     fun cancelOAuth() {
-        _pendingOAuthState = null
+        pendingOAuthState = null
         _uiState.value = _uiState.value.copy(pendingAuthServer = null)
     }
 
@@ -98,26 +104,31 @@ open class DiscoveryViewModel internal constructor(
         scanJob?.cancel()
         _uiState.value = _uiState.value.copy(isScanning = true, error = null)
 
-        scanJob = viewModelScope.launch {
-            try {
-                withTimeout(scanDurationMillis) {
-                    repository.startDiscovery()
-                        .catch { throwable ->
-                            _uiState.value =
-                                _uiState.value.copy(error = throwable.message, isScanning = false)
-                        }
-                        .collect { server ->
-                            _uiState.value = _uiState.value.copy(
-                                servers = (_uiState.value.servers + server).distinctBy { "${it.host}:${it.port}" }
-                            )
-                        }
+        scanJob =
+            viewModelScope.launch {
+                try {
+                    withTimeout(scanDurationMillis) {
+                        repository
+                            .startDiscovery()
+                            .catch { throwable ->
+                                _uiState.value =
+                                    _uiState.value.copy(error = throwable.message, isScanning = false)
+                            }.collect { server ->
+                                _uiState.value =
+                                    _uiState.value.copy(
+                                        servers =
+                                            (_uiState.value.servers + server).distinctBy {
+                                                "${it.host}:${it.port}"
+                                            },
+                                    )
+                            }
+                    }
+                } catch (_: TimeoutCancellationException) {
+                } finally {
+                    repository.stopDiscovery()
+                    _uiState.value = _uiState.value.copy(isScanning = false)
                 }
-            } catch (_: TimeoutCancellationException) {
-            } finally {
-                repository.stopDiscovery()
-                _uiState.value = _uiState.value.copy(isScanning = false)
             }
-        }
     }
 
     fun stopScan() {

@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform).apply(false)
     alias(libs.plugins.compose.compiler).apply(false)
     alias(libs.plugins.kspDevTools).apply(false)
+    alias(libs.plugins.ktlint).apply(false)
 }
 
 // Make the default test task run all tests including shared module tests
