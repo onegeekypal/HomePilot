@@ -21,10 +21,17 @@ kotlin {
         iosX64(),
         iosArm64(),
         iosSimulatorArm64()
-    ).forEach {
-        it.binaries.framework {
+    ).forEach { target ->
+        target.binaries.framework {
             baseName = "shared"
             isStatic = true
+        }
+        // iOS 26 moved libswift_Concurrency.dylib from /usr/lib/ to /usr/lib/swift/.
+        // Adding /usr/lib/swift to the rpath ensures the dylib is found when the
+        // test binary is spawned inside the iOS 26+ simulator runtime.
+        target.binaries.all {
+            linkerOpts += "-rpath"
+            linkerOpts += "/usr/lib/swift"
         }
     }
     sourceSets {

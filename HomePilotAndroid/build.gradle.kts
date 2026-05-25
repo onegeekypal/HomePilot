@@ -53,6 +53,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.icons.extended)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.coil.compose)
     debugImplementation(libs.compose.ui.tooling)
 }
 

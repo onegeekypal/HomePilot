@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.koin.mp.KoinPlatform
 import pl.onegeekypal.homepilot.discovery.DiscoveredServer
 import pl.onegeekypal.homepilot.homeassistant.HomeAssistantRepository
+import pl.onegeekypal.homepilot.profile.ProfileCache
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
 /**
@@ -23,6 +24,7 @@ import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableSta
  */
 open class AuthViewModel internal constructor(
     private val repository: HomeAssistantRepository,
+    private val profileCache: ProfileCache,
 ) : ViewModel() {
 
     /**
@@ -30,7 +32,10 @@ open class AuthViewModel internal constructor(
      * Resolves [HomeAssistantRepository] from the Koin context, which must be started before
      * the first ViewModel is created.
      */
-    constructor() : this(repository = KoinPlatform.getKoin().get())
+    constructor() : this(
+        repository = KoinPlatform.getKoin().get(),
+        profileCache = KoinPlatform.getKoin().get(),
+    )
 
     /**
      * Constructor used by [MockAuthViewModel].
@@ -46,7 +51,8 @@ open class AuthViewModel internal constructor(
         HomeAssistantRepository(
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             skipSessionRestore = skipSessionRestore,
-        )
+        ),
+        profileCache = ProfileCache(),
     )
 
     // ── Re-authentication state ───────────────────────────────────────────────
@@ -74,6 +80,10 @@ open class AuthViewModel internal constructor(
 
     open fun logout() {
         repository.logout()
+        // Invalidate the profile cache so stale data is never shown after re-login.
+        viewModelScope.launch {
+            profileCache.clear()
+        }
     }
 
     /**

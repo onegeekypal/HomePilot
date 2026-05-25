@@ -40,6 +40,10 @@
 		AA0002 /* DiscoveryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0005 /* DiscoveryScreen.swift */; };
 		AA0009 /* HAOAuthWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0008 /* HAOAuthWebView.swift */; };
 		AA0010 /* NotConfiguredView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0011 /* NotConfiguredView.swift */; };
+		AA0012 /* UserProfileSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0013 /* UserProfileSheet.swift */; };
+		AA0018 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = AA0016 /* Nuke */; };
+		AA0019 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = AA0017 /* NukeUI */; };
+		AA001A /* ImagePipelineConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001B /* ImagePipelineConfig.swift */; };
 		B9FC4753C8864203AB0C3687 /* DevicesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0A067C21E547E1838CFEEE /* DevicesListView.swift */; };
 		C14CEBA87658477ABE48F969 /* AreasListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D09D144E70482D82103106 /* AreasListView.swift */; };
 		EC9DD219EDF840FCB0095D99 /* EntityDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */; };
@@ -113,6 +117,8 @@
 		AA0005 /* DiscoveryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryScreen.swift; sourceTree = "<group>"; };
 		AA0008 /* HAOAuthWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HAOAuthWebView.swift; sourceTree = "<group>"; };
 		AA0011 /* NotConfiguredView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotConfiguredView.swift; sourceTree = "<group>"; };
+		AA0013 /* UserProfileSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileSheet.swift; sourceTree = "<group>"; };
+		AA001B /* ImagePipelineConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePipelineConfig.swift; sourceTree = "<group>"; };
 		B1D09D144E70482D82103106 /* AreasListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreasListView.swift; sourceTree = "<group>"; };
 		BC31A6A83F2E4C12B3744F35 /* DeviceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDetailView.swift; sourceTree = "<group>"; };
 		EE133482771C4740BF90C93A /* RegistriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistriesView.swift; sourceTree = "<group>"; };
@@ -131,6 +137,8 @@
 				95D013072D1B7A4500BD23DC /* KMPNativeCoroutinesRxSwift in Frameworks */,
 				952B0CF42CFD079A00251FE5 /* KMPObservableViewModelCore in Frameworks */,
 				95D013012D1B7A4500BD23DC /* KMPNativeCoroutinesAsync in Frameworks */,
+				AA0018 /* Nuke in Frameworks */,
+				AA0019 /* NukeUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -171,6 +179,7 @@
 				C92C7DF667824CC89E1B6A10 /* Registries */,
 				AA0007 /* Discovery */,
 				957B6F262D58F6120044B28C /* Home */,
+				AA0014 /* Profile */,
 				955B10BE2CE52C4000DA5097 /* Extensions */,
 				058557BA273AAA24004C7B11 /* Assets.xcassets */,
 				95D1362F2DF9982D00863161 /* Colors.xcassets */,
@@ -380,6 +389,15 @@
 			path = Discovery;
 			sourceTree = "<group>";
 		};
+		AA0014 /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				AA0013 /* UserProfileSheet.swift */,
+				AA001B /* ImagePipelineConfig.swift */,
+			);
+			path = Profile;
+			sourceTree = "<group>";
+		};
 		C92C7DF667824CC89E1B6A10 /* Registries */ = {
 			isa = PBXGroup;
 			children = (
@@ -463,6 +481,7 @@
 			packageReferences = (
 				952B0CF22CFD079A00251FE5 /* XCRemoteSwiftPackageReference "KMP-ObservableViewModel" */,
 				95D012FF2D1B7A4500BD23DC /* XCRemoteSwiftPackageReference "KMP-NativeCoroutines" */,
+				AA0015 /* XCRemoteSwiftPackageReference "Nuke" */,
 			);
 			productRefGroup = 7555FF7C242A565900829871 /* Products */;
 			projectDirPath = "";
@@ -540,6 +559,8 @@
 				AA0001 /* DiscoveryRowView.swift in Sources */,
 				AA0002 /* DiscoveryScreen.swift in Sources */,
 				AA0009 /* HAOAuthWebView.swift in Sources */,
+				AA0012 /* UserProfileSheet.swift in Sources */,
+				AA001A /* ImagePipelineConfig.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -830,8 +851,16 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/rickclephas/KMP-NativeCoroutines.git";
 			requirement = {
-				kind = exactVersion;
-				version = 1.0.3;
+			kind = exactVersion;
+			version = 1.0.3;
+			};
+		};
+		AA0015 /* XCRemoteSwiftPackageReference "Nuke" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/kean/Nuke.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.0.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -866,6 +895,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 95D012FF2D1B7A4500BD23DC /* XCRemoteSwiftPackageReference "KMP-NativeCoroutines" */;
 			productName = KMPNativeCoroutinesRxSwift;
+		};
+		AA0016 /* Nuke */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA0015 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = Nuke;
+		};
+		AA0017 /* NukeUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA0015 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = NukeUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

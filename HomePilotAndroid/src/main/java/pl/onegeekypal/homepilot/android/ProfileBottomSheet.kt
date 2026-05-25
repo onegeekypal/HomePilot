@@ -1,0 +1,407 @@
+package pl.onegeekypal.homepilot.android
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.SubcomposeAsyncImage
+import pl.onegeekypal.homepilot.auth.AuthViewModel
+import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
+import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
+import pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel
+import pl.onegeekypal.homepilot.profile.ProfileViewModel
+
+// ── Avatar helpers ────────────────────────────────────────────────────────────
+
+@Composable
+private fun InitialsOrIcon(initials: String, size: Dp) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(size)
+            .background(
+                if (initials.isEmpty()) MaterialTheme.colorScheme.surfaceVariant
+                else MaterialTheme.colorScheme.primary,
+                CircleShape,
+            ),
+    ) {
+        if (initials.isEmpty()) {
+            Icon(
+                imageVector = Icons.Default.Person,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(size * 0.55f),
+            )
+        } else {
+            Text(
+                text = initials,
+                color = MaterialTheme.colorScheme.onPrimary,
+                fontSize = (size.value * 0.36f).sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+// ── Avatar ────────────────────────────────────────────────────────────────────
+
+/**
+ * Circular avatar composable. Loads [imageUrl] via Coil when provided; falls back to
+ * initials derived from [name] on a filled circle, or a generic person icon when no
+ * name is available.
+ */
+@Composable
+fun UserAvatarView(
+    name: String?,
+    imageUrl: String? = null,
+    size: Dp = 44.dp,
+    modifier: Modifier = Modifier,
+) {
+    val initials = remember(name) {
+        if (name.isNullOrBlank()) return@remember ""
+        val parts = name.trim().split(" ")
+        if (parts.size >= 2) "${parts[0].first()}${parts[1].first()}".uppercase()
+        else name.take(2).uppercase()
+    }
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape),
+    ) {
+        if (imageUrl != null) {
+            SubcomposeAsyncImage(
+                model = imageUrl,
+                contentDescription = name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(size)
+                    .clip(CircleShape),
+                loading = { InitialsOrIcon(initials, size) },
+                error = { InitialsOrIcon(initials, size) },
+            )
+        } else {
+            InitialsOrIcon(initials, size)
+        }
+    }
+}
+
+// ── Profile bottom sheet ──────────────────────────────────────────────────────
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ProfileBottomSheet(
+    profileViewModel: ProfileViewModel,
+    homeViewModel: HomeViewModel,
+    discoveryViewModel: DiscoveryViewModel,
+    appViewModel: AuthViewModel,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val currentUser by profileViewModel.currentUser.collectAsState()
+    val personState by profileViewModel.personState.collectAsState()
+    val isLoading by profileViewModel.isLoading.collectAsState()
+    val isConfigured by homeViewModel.isConfigured.collectAsState()
+    val connectionState by homeViewModel.connectionState.collectAsState()
+
+    var showLogoutDialog by remember { mutableStateOf(false) }
+    var showDiscovery by remember { mutableStateOf(false) }
+
+    // ── Logout confirmation ────────────────────────────────────────────────
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text("Remove Integration?") },
+            text = {
+                Text("This will disconnect from Home Assistant and delete all saved credentials.")
+            },
+            confirmButton = {
+                    TextButton(
+                        onClick = {
+                            profileViewModel.clearProfile()
+                            appViewModel.logout()
+                            showLogoutDialog = false
+                            onDismiss()
+                        },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    )
+                ) { Text("Remove") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) { Text("Cancel") }
+            },
+        )
+    }
+
+    // ── Discovery sheet ────────────────────────────────────────────────────
+    if (showDiscovery) {
+        DiscoveryBottomSheet(
+            discoveryViewModel = discoveryViewModel,
+            appViewModel = appViewModel,
+            onDismiss = { showDiscovery = false },
+        )
+    }
+
+    // ── Main sheet ─────────────────────────────────────────────────────────
+    ModalBottomSheet(
+        onDismissRequest = { onDismiss() },
+        sheetState = sheetState,
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            item {
+                // ── User identity ────────────────────────────────────────
+                if (isLoading && currentUser == null) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(44.dp))
+                        Text(
+                            "Loading profile…",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else if (currentUser != null) {
+                    val user = currentUser!!
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        UserAvatarView(name = user.name, imageUrl = profileViewModel.avatarUrl, size = 64.dp)
+
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = user.name,
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+
+                            // Role / MFA badges
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (user.isOwner) {
+                                    SmallBadge("Owner", MaterialTheme.colorScheme.tertiary)
+                                }
+                                if (user.isAdmin) {
+                                    SmallBadge("Admin", MaterialTheme.colorScheme.primary)
+                                }
+                                if (user.mfaModules.any { it.enabled }) {
+                                    SmallBadge("2FA", Color(0xFF34A853))
+                                }
+                            }
+
+                            // Presence
+                            personState?.let { ps ->
+                                val label = when (ps.presenceState) {
+                                    "home"     -> "● Home"
+                                    "not_home" -> "○ Away"
+                                    else       -> "○ ${ps.presenceState.replace('_', ' ')}"
+                                }
+                                val color = if (ps.presenceState == "home")
+                                    Color(0xFF34A853) else MaterialTheme.colorScheme.outline
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = color,
+                                )
+                            }
+
+                            // Auth provider
+                            user.credentials.firstOrNull()?.let { cred ->
+                                Text(
+                                    text = cred.authProviderType
+                                        .replace('_', ' ')
+                                        .replaceFirstChar { it.uppercaseChar() },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        UserAvatarView(name = null, size = 44.dp)
+                        Text(
+                            "Not signed in",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            item { HorizontalDivider() }
+
+            item {
+                // ── Home Assistant connection ────────────────────────────
+                Text(
+                    text = "HOME ASSISTANT",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+
+            if (isConfigured) {
+                item {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Text("Integration connected", style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+
+                item {
+                    val statusText = when (connectionState) {
+                        is ConnectionState.Connected    -> "Connected"
+                        is ConnectionState.Connecting   -> "Connecting…"
+                        is ConnectionState.DataLoading  -> "Loading data…"
+                        is ConnectionState.Error        -> "Connection error"
+                        else                            -> "Disconnected"
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            "Status",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(statusText, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+
+                item {
+                    OutlinedButton(
+                        onClick = { homeViewModel.restartSession() },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Reconnect") }
+                }
+
+                item {
+                    OutlinedButton(
+                        onClick = { showDiscovery = true },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Reconfigure") }
+                }
+
+                item {
+                    Button(
+                        onClick = { showLogoutDialog = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ),
+                    ) { Text("Remove Integration") }
+                }
+            } else {
+                item {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            "Not configured",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                item {
+                    Button(
+                        onClick = { showDiscovery = true },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Set Up Home Assistant") }
+                }
+            }
+
+            item { Spacer(Modifier.height(8.dp)) }
+        }
+    }
+}
+
+// ── Badge composable ──────────────────────────────────────────────────────────
+
+@Composable
+private fun SmallBadge(label: String, color: Color) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(color.copy(alpha = 0.12f))
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+            color = color,
+        )
+    }
+}

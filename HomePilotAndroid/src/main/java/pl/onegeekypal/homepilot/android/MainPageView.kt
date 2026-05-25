@@ -2,21 +2,24 @@ package pl.onegeekypal.homepilot.android
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Textsms
 import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -27,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.FlowPreview
 import pl.onegeekypal.homepilot.auth.AuthViewModel
@@ -34,21 +38,29 @@ import pl.onegeekypal.homepilot.android.viewmodel.AndroidSharedViewModels
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 import pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel
+import pl.onegeekypal.homepilot.profile.ProfileViewModel
 
 @FlowPreview
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainPageView() {
     val sharedViewModels: AndroidSharedViewModels = viewModel()
     val appViewModel: AuthViewModel = sharedViewModels.appViewModel
     val homeViewModel: HomeViewModel = sharedViewModels.homeViewModel
     val discoveryViewModel: DiscoveryViewModel = sharedViewModels.discoveryViewModel
+    val profileViewModel: ProfileViewModel = sharedViewModels.profileViewModel
+
     val connectionState by homeViewModel.connectionState.collectAsState()
     val isConfigured by homeViewModel.isConfigured.collectAsState()
     val reauthRequired by appViewModel.reauthRequired.collectAsState()
+    val currentUser by profileViewModel.currentUser.collectAsState()
+
     var selectedTab by remember { mutableIntStateOf(0) }
     var selectedAreaId by remember { mutableStateOf<String?>(null) }
     var showAddDeviceSheet by remember { mutableStateOf(false) }
     var showReauthDiscovery by remember { mutableStateOf(false) }
+    var showProfileSheet by remember { mutableStateOf(false) }
+
     val areas by homeViewModel.areas.collectAsState()
     val favouriteDevices by homeViewModel.favouriteDevices.collectAsState()
     val devices by homeViewModel.devices.collectAsState()
@@ -59,9 +71,16 @@ fun MainPageView() {
         }
     }
 
+    // Load profile once the WebSocket session is connected so that
+    // fetchCurrentUser() has a live client. The TTL cache prevents redundant
+    // network calls on subsequent reconnects within the 15-minute window.
+    LaunchedEffect(connectionState) {
+        if (connectionState is ConnectionState.Connected) {
+            profileViewModel.loadProfile()
+        }
+    }
+
     // ── Session-expired dialog ─────────────────────────────────────────────
-    // Shown whenever the stored refresh token is invalid/revoked/expired and
-    // the repository cannot silently obtain a new access token.
     if (reauthRequired) {
         AlertDialog(
             onDismissRequest = { appViewModel.clearReauthRequired() },
@@ -76,14 +95,10 @@ fun MainPageView() {
                 Button(onClick = {
                     appViewModel.clearReauthRequired()
                     showReauthDiscovery = true
-                }) {
-                    Text("Log In Again")
-                }
+                }) { Text("Log In Again") }
             },
             dismissButton = {
-                TextButton(onClick = { appViewModel.clearReauthRequired() }) {
-                    Text("Dismiss")
-                }
+                TextButton(onClick = { appViewModel.clearReauthRequired() }) { Text("Dismiss") }
             },
         )
     }
@@ -97,38 +112,57 @@ fun MainPageView() {
         )
     }
 
+    // ── Profile bottom sheet ───────────────────────────────────────────────
+    if (showProfileSheet) {
+        ProfileBottomSheet(
+            profileViewModel = profileViewModel,
+            homeViewModel = homeViewModel,
+            discoveryViewModel = discoveryViewModel,
+            appViewModel = appViewModel,
+            onDismiss = { showProfileSheet = false },
+        )
+    }
+
     Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("HomePilot") },
+                actions = {
+                    IconButton(onClick = { showProfileSheet = true }) {
+                        UserAvatarView(
+                            name = currentUser?.name,
+                            imageUrl = profileViewModel.avatarUrl,
+                            size = 32.dp,
+                        )
+                    }
+                }
+            )
+        },
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Default.ViewModule, contentDescription = null) },
+                    icon = { androidx.compose.material3.Icon(Icons.Default.ViewModule, contentDescription = null) },
                     label = { Text("Home") }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Default.ViewModule, contentDescription = null) },
+                    icon = { androidx.compose.material3.Icon(Icons.Default.ViewModule, contentDescription = null) },
                     label = { Text("Registries") }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Default.Warning, contentDescription = null) },
+                    icon = { androidx.compose.material3.Icon(Icons.Default.Warning, contentDescription = null) },
                     label = { Text("Servers") }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 3,
                     onClick = { selectedTab = 3 },
-                    icon = { Icon(Icons.Default.Textsms, contentDescription = null) },
+                    icon = { androidx.compose.material3.Icon(Icons.Default.Textsms, contentDescription = null) },
                     label = { Text("Messages") }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 4,
-                    onClick = { selectedTab = 4 },
-                    icon = { Icon(Icons.Default.Person, contentDescription = null) },
-                    label = { Text("Profile") }
                 )
             }
         }
@@ -156,11 +190,6 @@ fun MainPageView() {
                 2 -> if (isConfigured) ServersView(discoveryViewModel = discoveryViewModel)
                      else NotConfiguredContent()
                 3 -> MessagesPlaceholder()
-                4 -> HAProfileView(
-                    homeViewModel = homeViewModel,
-                    discoveryViewModel = discoveryViewModel,
-                    appViewModel = appViewModel,
-                )
                 else -> {}
             }
         }

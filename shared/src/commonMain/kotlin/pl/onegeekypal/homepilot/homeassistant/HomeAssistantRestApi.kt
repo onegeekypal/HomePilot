@@ -2,6 +2,7 @@ package pl.onegeekypal.homepilot.homeassistant
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -69,8 +70,9 @@ internal class HomeAssistantRestApi(
      *
      * - If the first response is successful, returns it immediately.
      * - On 401: calls [onUnauthorized]. If it returns `true` (fresh token obtained), retries.
-     * - If the retry also fails (any non-2xx), throws [IllegalStateException].
-     * - If [onUnauthorized] is null or returns `false`, throws immediately.
+     * - If the retry also fails (any non-2xx), throws [ResponseException] so callers can
+     *   distinguish 404 from 500 etc., matching Ktor's standard error-handling contract.
+     * - If [onUnauthorized] is null or returns `false`, throws [ResponseException] immediately.
      */
     private suspend fun retryOn401(block: suspend () -> HttpResponse): HttpResponse {
         val first = block()
@@ -79,14 +81,14 @@ internal class HomeAssistantRestApi(
             if (refreshed) {
                 val retry = block()
                 if (!retry.status.isSuccess()) {
-                    throw IllegalStateException("Request failed after token refresh: HTTP ${retry.status.value}")
+                    throw ResponseException(retry, "Request failed after token refresh: HTTP ${retry.status.value}")
                 }
                 return retry
             }
-            throw IllegalStateException("Unauthorized — token refresh unavailable or failed.")
+            throw ResponseException(first, "Unauthorized — token refresh unavailable or failed.")
         }
         if (!first.status.isSuccess()) {
-            throw IllegalStateException("HTTP ${first.status.value}")
+            throw ResponseException(first, "HTTP ${first.status.value}")
         }
         return first
     }

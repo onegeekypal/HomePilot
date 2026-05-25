@@ -25,6 +25,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
+import pl.onegeekypal.homepilot.homeassistant.dataModels.CurrentUser
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
@@ -91,8 +92,12 @@ internal class HomeAssistantWebSocketApi(
 
     /**
      * Set to `true` by [authenticate] when `auth_invalid` was received AND a token refresh
-     * succeeded. The [openWebSocketSession] finally-block uses this flag to kick off one
+     * succeeded. The [openWebSocketSessionImpl] finally-block uses this flag to kick off one
      * reconnect attempt with the freshly refreshed token.
+     *
+     * Written only inside [authenticate] and read/reset only inside [openWebSocketSessionImpl],
+     * which are both called from the same sequential coroutine, so @Volatile visibility is
+     * sufficient to prevent the stale-read concern across threads.
      */
     @Volatile
     private var shouldReconnectAfterTokenRefresh = false
@@ -183,34 +188,45 @@ internal class HomeAssistantWebSocketApi(
 
     /**
      * Core, suspending implementation that opens a WebSocket and processes messages until closed.
-     * This is extracted so callers can either launch it (non-blocking) or call it directly (suspending).
      *
-     * When `auth_invalid` is received AND a token refresh succeeds, the session exits cleanly and
-     * [shouldReconnectAfterTokenRefresh] is set to `true`. The `finally` block then recurses once
-     * (with [onAuthInvalid] cleared) to reconnect using the fresh token.
+     * @param propagateAuthInvalid When `true` the [onAuthInvalid] callback is forwarded to
+     *   [authenticate] so a failed auth can trigger a token refresh and a one-shot reconnect.
+     *   Pass `false` on the reconnect attempt itself to prevent retry loops.
      */
-    private suspend fun openWebSocketSession() {
+    private suspend fun openWebSocketSessionImpl(propagateAuthInvalid: Boolean) {
         shouldReconnectAfterTokenRefresh = false
         _connectionState?.value = ConnectionState.Connecting
         try {
             httpClient.ws(host = host, port = port, path = "/api/websocket") {
                 session = this
 
-                // Authenticate with Home Assistant — pass the auth_invalid callback so a failed
-                // auth triggers a token refresh and a subsequent reconnect.
-                if (!authenticate(onAuthInvalid = this@HomeAssistantWebSocketApi.onAuthInvalid)) {
+                val authCallback = if (propagateAuthInvalid) this@HomeAssistantWebSocketApi.onAuthInvalid else null
+                if (!authenticate(onAuthInvalid = authCallback)) {
+                    if (!propagateAuthInvalid) {
+                        // Second consecutive auth_invalid — the fresh token is also rejected.
+                        // Notify the repository so it can surface the reauth dialog.
+                        onAuthInvalid?.invoke()
+                    }
                     _connectionState?.value =
-                        ConnectionState.Error(IllegalStateException("Authentication failed"))
+                        ConnectionState.Error(IllegalStateException(
+                            if (propagateAuthInvalid) "Authentication failed"
+                            else "Authentication failed after token refresh"
+                        ))
                     return@ws
                 }
 
                 _connectionState?.value = ConnectionState.DataLoading
                 fetchAllStatesOnce()
-                // Subscribe to "state_changed" events.
                 subscribeToEvent("state_changed")
                 _connectionState?.value = ConnectionState.Connected
 
-                // Process incoming WebSocket messages.
+                if (!propagateAuthInvalid) {
+                    // Re-fetch registries on the reconnect path, matching bindToClient() behaviour.
+                    _scope.launch { fetchAreaRegistry() }
+                    _scope.launch { fetchDeviceRegistry() }
+                    _scope.launch { fetchEntityRegistry() }
+                }
+
                 for (frame in incoming) {
                     val text = (frame as? Frame.Text)?.readText() ?: continue
                     handleIncomingJson(text)
@@ -222,56 +238,20 @@ internal class HomeAssistantWebSocketApi(
             session = null
             _connectionState?.value = ConnectionState.Disconnected
             // If auth_invalid triggered a successful token refresh, reconnect once with the new
-            // token. The recursive call does NOT pass onAuthInvalid, preventing retry loops.
-            if (shouldReconnectAfterTokenRefresh) {
+            // token. The flag is only ever read and written from this single coroutine, so a
+            // plain boolean is sufficient to ensure at most one reconnect fires.
+            if (propagateAuthInvalid && shouldReconnectAfterTokenRefresh) {
                 shouldReconnectAfterTokenRefresh = false
-                openWebSocketSessionNoAuthRetry()
+                openWebSocketSessionImpl(propagateAuthInvalid = false)
             }
         }
     }
 
     /**
-     * Reconnect attempt used after a successful token refresh. Does NOT propagate the
-     * [onAuthInvalid] callback to [authenticate], so a second consecutive `auth_invalid` does
-     * not schedule another reconnect. However, [onAuthInvalid] is still invoked directly (with
-     * the result ignored) so the repository can signal `reauthRequired` to the user.
+     * Opens the primary, long-lived WebSocket session. Participates in the token-refresh /
+     * reconnect flow via [onAuthInvalid].
      */
-    private suspend fun openWebSocketSessionNoAuthRetry() {
-        _connectionState?.value = ConnectionState.Connecting
-        try {
-            httpClient.ws(host = host, port = port, path = "/api/websocket") {
-                session = this
-                if (!authenticate()) {
-                    // Second consecutive auth_invalid — the fresh token is also rejected.
-                    // Notify the repository so it can surface the reauth dialog, but do NOT
-                    // set shouldReconnectAfterTokenRefresh (that would create an infinite loop).
-                    onAuthInvalid?.invoke()
-                    _connectionState?.value =
-                        ConnectionState.Error(IllegalStateException("Authentication failed after token refresh"))
-                    return@ws
-                }
-                _connectionState?.value = ConnectionState.DataLoading
-                fetchAllStatesOnce()
-                subscribeToEvent("state_changed")
-                _connectionState?.value = ConnectionState.Connected
-
-                // Re-fetch registries — same as the primary session path in bindToClient().
-                _scope.launch { fetchAreaRegistry() }
-                _scope.launch { fetchDeviceRegistry() }
-                _scope.launch { fetchEntityRegistry() }
-
-                for (frame in incoming) {
-                    val text = (frame as? Frame.Text)?.readText() ?: continue
-                    handleIncomingJson(text)
-                }
-            }
-        } catch (ex: Exception) {
-            _connectionState?.value = ConnectionState.Error(ex)
-        } finally {
-            session = null
-            _connectionState?.value = ConnectionState.Disconnected
-        }
-    }
+    private suspend fun openWebSocketSession() = openWebSocketSessionImpl(propagateAuthInvalid = true)
 
     /**
      * Non-blocking helper: launches the connection logic in the provided scope.
@@ -555,6 +535,52 @@ internal class HomeAssistantWebSocketApi(
         }
 
         _entities.value = results
+    }
+
+    /**
+     * Fetches the currently authenticated user from Home Assistant via a short-lived
+     * WebSocket session using the `auth/current_user` command.
+     *
+     * @return [CurrentUser] on success, or `null` if the request fails or times out.
+     */
+    suspend fun fetchCurrentUser(): CurrentUser? {
+        val requestId = nextRequestId()
+        var result: CurrentUser? = null
+
+        try {
+            withTimeoutOrNull(REGISTRY_FETCH_TIMEOUT_MS) {
+                httpClient.ws(host = host, port = port, path = "/api/websocket") {
+                    if (!authenticate()) return@ws
+
+                    val requestJson = buildJsonObject {
+                        put("id", requestId)
+                        put("type", "auth/current_user")
+                    }
+                    send(Frame.Text(requestJson.toString()))
+
+                    for (frame in incoming) {
+                        val text = (frame as? Frame.Text)?.readText() ?: continue
+                        try {
+                            val element: JsonElement = Json.parseToJsonElement(text)
+                            val obj = element.jsonObject
+                            val idElem = obj["id"]?.jsonPrimitive?.content?.toIntOrNull()
+                            val typeElem = obj["type"]?.jsonPrimitive?.content
+                            if (idElem == requestId && typeElem == "result") {
+                                val resultElement = obj["result"] ?: break
+                                result = json.decodeFromJsonElement<CurrentUser>(resultElement)
+                                break
+                            }
+                        } catch (e: Exception) {
+                            Logger.e("HomeAssistantWebSocketApi", "Failed to parse fetchCurrentUser frame: ${e.message}")
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Logger.e("HomeAssistantWebSocketApi", "Failed to fetch current user: ${e.message}")
+        }
+
+        return result
     }
 
 }

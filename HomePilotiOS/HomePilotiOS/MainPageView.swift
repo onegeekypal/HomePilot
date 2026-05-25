@@ -1,94 +1,183 @@
 import KMPObservableViewModelSwiftUI
+import KMPNativeCoroutinesAsync
 import SwiftUI
 import shared
 
 struct MainPageView: View {
     enum Tab: Int, CaseIterable, Identifiable {
-        case home, registries, messages, profile
+        case home, registries, messages
         var id: Int { rawValue }
         var title: LocalizedStringKey {
             switch self {
-            case .home: return "Home"
-            case .registries: return "Registries"
-            case .messages: return "Messages"
-            case .profile: return "Profile"
+            case .home:        return "Home"
+            case .registries:  return "Registries"
+            case .messages:    return "Messages"
             }
         }
         var systemImage: String {
             switch self {
-            case .home: return "house"
-            case .registries: return "square.grid.2x2"
-            case .messages: return "envelope"
-            case .profile: return "person"
+            case .home:        return "house"
+            case .registries:  return "square.grid.2x2"
+            case .messages:    return "envelope"
             }
         }
         var accessibilityLabel: String {
             switch self {
-            case .home: return "Home Tab"
-            case .registries: return "Registries Tab"
-            case .messages: return "Messages Tab"
-            case .profile: return "Profile Tab"
+            case .home:        return "Home Tab"
+            case .registries:  return "Registries Tab"
+            case .messages:    return "Messages Tab"
             }
         }
     }
+
     @State var selectedTab: Tab
     @StateViewModel var homeViewModel: HomeViewModel
     @StateViewModel var appViewModel: AuthViewModel
+    @StateViewModel var profileViewModel: ProfileViewModel
 
     // Re-auth state — separate DiscoveryViewModel so the re-auth sheet is independent
-    // of the one in ProfileSettingsView.
+    // of the one in UserProfileSheet.
     @StateViewModel private var reauthDiscoveryViewModel: DiscoveryViewModel = DiscoveryViewModel()
     @State private var showReauthAlert = false
     @State private var showReauthDiscovery = false
+    @State private var showProfileSheet = false
 
-    private var tabViews: [Tab: AnyView] {
-        [
-            .home: AnyView(HomeView(homeViewModel: homeViewModel)),
-            .registries: AnyView(RegistriesView(homeViewModel: homeViewModel)),
-            .messages: AnyView(
-                Group {
-                    if homeViewModel.isConfigured {
-                        Text("Messages").font(.largeTitle)
-                    } else {
-                        NotConfiguredView()
-                    }
-                }
-            ),
-            .profile: AnyView(ProfileSettingsView(homeViewModel: homeViewModel, appViewModel: appViewModel)),
-        ]
+    // Resolved avatar URL — sourced from the shared ViewModel to avoid duplicating
+    // the base-URL + entity-picture-path construction logic.
+    private var avatarUrl: URL? {
+        profileViewModel.avatarUrl.flatMap { URL(string: $0) }
     }
 
+    // Toolbar content shared by every tab root — avatar button in the trailing slot.
+    @ToolbarContentBuilder
+    private var avatarToolbarItem: some ToolbarContent {
+        ToolbarItem(placement: .navigationBarTrailing) {
+            Button {
+                showProfileSheet = true
+            } label: {
+                UserAvatarView(
+                    name: profileViewModel.currentUser?.name,
+                    imageUrl: avatarUrl,
+                    size: 34
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Profile")
+        }
+    }
 
     var body: some View {
         Group {
             if #available(iOS 18.0, *) {
                 TabView(selection: $selectedTab) {
-                    ForEach(Tab.allCases) { tab in
-                        tabViews[tab]
-                            .tag(tab)
-                            .tabItem {
-                                Image(systemName: tab.systemImage)
-                                Text(tab.title)
+                    // ── Home ───────────────────────────────────────────────
+                    NavigationStack {
+                        HomeView(homeViewModel: homeViewModel)
+                            .navigationTitle("Home")
+                            .navigationBarTitleDisplayMode(.large)
+                            .toolbarBackground(.hidden, for: .navigationBar)
+                            .toolbar { avatarToolbarItem }
+                    }
+                    .tag(Tab.home)
+                    .tabItem {
+                        Image(systemName: Tab.home.systemImage)
+                        Text(Tab.home.title)
+                    }
+
+                    // ── Registries ─────────────────────────────────────────
+                    NavigationStack {
+                        RegistriesView(homeViewModel: homeViewModel)
+                            .navigationTitle("Registries")
+                            .navigationBarTitleDisplayMode(.large)
+                            .toolbarBackground(.hidden, for: .navigationBar)
+                            .toolbar { avatarToolbarItem }
+                    }
+                    .tag(Tab.registries)
+                    .tabItem {
+                        Image(systemName: Tab.registries.systemImage)
+                        Text(Tab.registries.title)
+                    }
+
+                    // ── Messages ───────────────────────────────────────────
+                    NavigationStack {
+                        Group {
+                            if homeViewModel.isConfigured {
+                                Text("Messages").font(.largeTitle)
+                            } else {
+                                NotConfiguredView()
                             }
+                        }
+                        .navigationTitle("Messages")
+                        .navigationBarTitleDisplayMode(.large)
+                        .toolbarBackground(.hidden, for: .navigationBar)
+                        .toolbar { avatarToolbarItem }
+                    }
+                    .tag(Tab.messages)
+                    .tabItem {
+                        Image(systemName: Tab.messages.systemImage)
+                        Text(Tab.messages.title)
                     }
                 }
                 .tabViewStyle(.sidebarAdaptable)
             } else {
                 TabView(selection: $selectedTab) {
-                    ForEach(Tab.allCases) { tab in
-                        tabViews[tab]
-                            .tag(tab)
-                            .tabItem {
-                                Image(systemName: tab.systemImage)
-                                Text(tab.title)
+                    // ── Home ───────────────────────────────────────────────
+                    NavigationStack {
+                        HomeView(homeViewModel: homeViewModel)
+                            .navigationTitle("Home")
+                            .navigationBarTitleDisplayMode(.large)
+                            .toolbarBackground(.hidden, for: .navigationBar)
+                            .toolbar { avatarToolbarItem }
+                    }
+                    .tag(Tab.home)
+                    .tabItem {
+                        Image(systemName: Tab.home.systemImage)
+                        Text(Tab.home.title)
+                    }
+
+                    // ── Registries ─────────────────────────────────────────
+                    NavigationStack {
+                        RegistriesView(homeViewModel: homeViewModel)
+                            .navigationTitle("Registries")
+                            .navigationBarTitleDisplayMode(.large)
+                            .toolbarBackground(.hidden, for: .navigationBar)
+                            .toolbar { avatarToolbarItem }
+                    }
+                    .tag(Tab.registries)
+                    .tabItem {
+                        Image(systemName: Tab.registries.systemImage)
+                        Text(Tab.registries.title)
+                    }
+
+                    // ── Messages ───────────────────────────────────────────
+                    NavigationStack {
+                        Group {
+                            if homeViewModel.isConfigured {
+                                Text("Messages").font(.largeTitle)
+                            } else {
+                                NotConfiguredView()
                             }
+                        }
+                        .navigationTitle("Messages")
+                        .navigationBarTitleDisplayMode(.large)
+                        .toolbarBackground(.hidden, for: .navigationBar)
+                        .toolbar { avatarToolbarItem }
+                    }
+                    .tag(Tab.messages)
+                    .tabItem {
+                        Image(systemName: Tab.messages.systemImage)
+                        Text(Tab.messages.title)
                     }
                 }
                 .tabViewStyle(.automatic)
             }
         }
+        .ignoresSafeArea(edges: .bottom)
+        // ── Load profile eagerly so the top-bar avatar is always populated ─
+        .task {
+            let _ = try? await asyncFunction(for: profileViewModel.loadProfile())
+        }
         // ── Session-expired alert ──────────────────────────────────────────
-        // Shown from any tab so the user is never blocked by an invisible dialog.
         .onChange(of: appViewModel.reauthRequired) { _, needsReauth in
             if needsReauth {
                 showReauthAlert = true
@@ -124,110 +213,40 @@ struct MainPageView: View {
                 }
             }
         }
+        // ── Profile sheet ──────────────────────────────────────────────────
+        .sheet(isPresented: $showProfileSheet) {
+            UserProfileSheet(
+                profileViewModel: profileViewModel,
+                homeViewModel: homeViewModel,
+                appViewModel: appViewModel
+            )
+        }
     }
 }
+
+// MARK: - Previews
 
 struct MainPageView_Previews: PreviewProvider {
     static var previews: some View {
         Group {
-            MainPageView(selectedTab: .home, homeViewModel: MockHomeViewModel(), appViewModel: MockAuthViewModel())
-            MainPageView(selectedTab: .registries, homeViewModel: MockHomeViewModel(), appViewModel: MockAuthViewModel())
-            MainPageView(selectedTab: .messages, homeViewModel: MockHomeViewModel(), appViewModel: MockAuthViewModel())
-            MainPageView(selectedTab: .profile, homeViewModel: MockHomeViewModel(), appViewModel: MockAuthViewModel())
-        }
-    }
-}
-
-private struct ProfileSettingsView: View {
-    @StateViewModel var homeViewModel: HomeViewModel
-    @StateViewModel var appViewModel: AuthViewModel
-    @StateViewModel private var discoveryViewModel: DiscoveryViewModel = DiscoveryViewModel()
-    @State private var isPresentingDiscovery = false
-    @State private var showLogoutConfirmation = false
-
-    private var connectionStatus: String {
-        switch homeViewModel.connectionState {
-        case is ConnectionState.Connected:    return "Connected"
-        case is ConnectionState.Connecting:   return "Connecting…"
-        case is ConnectionState.DataLoading:  return "Loading data…"
-        case is ConnectionState.Error:        return "Connection error"
-        default:                              return "Disconnected"
-        }
-    }
-
-    var body: some View {
-        NavigationStack {
-            List {
-                if homeViewModel.isConfigured {
-                    // ── Configured state ──────────────────────────────────
-                    Section("Home Assistant") {
-                        Label("Integration connected", systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
-
-                        LabeledContent("Status", value: connectionStatus)
-
-                        Button("Reconnect") {
-                            homeViewModel.restartSession()
-                        }
-
-                        Button("Reconfigure") {
-                            isPresentingDiscovery = true
-                        }
-                    }
-
-                    Section {
-                        Button("Remove Integration", role: .destructive) {
-                            showLogoutConfirmation = true
-                        }
-                    } footer: {
-                        Text("Removes all saved credentials. You will need to set up the integration again.")
-                    }
-                } else {
-                    // ── Not configured state ──────────────────────────────
-                    Section("Home Assistant") {
-                        Label("Not configured", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.secondary)
-
-                        Button("Set Up Home Assistant") {
-                            isPresentingDiscovery = true
-                        }
-                        .accessibilityIdentifier("profileSetupConnectionButton")
-                    }
-                }
-            }
-            .navigationTitle("Profile")
-        }
-        .confirmationDialog(
-            "Remove Integration?",
-            isPresented: $showLogoutConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("Remove", role: .destructive) {
-                appViewModel.logout()
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This will disconnect from Home Assistant and delete all saved credentials.")
-        }
-        .sheet(isPresented: $isPresentingDiscovery) {
-            // showsAuthInfoSheet is false: we handle the authenticated callback
-            // ourselves and don't want DiscoveryScreen trying to push its own
-            // debug sheet while this parent sheet is being dismissed.
-            DiscoveryScreen(
-                viewModel: discoveryViewModel,
-                showsAuthInfoSheet: false
-            ) { server, token in
-                // 1. Dismiss the sheet first so SwiftUI can complete the
-                //    dismiss animation without a competing sheet open attempt.
-                isPresentingDiscovery = false
-                // 2. Defer configure() to a new Task so Kotlin StateFlow
-                //    emissions don't race with the active dismiss animation.
-                let capturedServer = server
-                let capturedToken = token
-                Task { @MainActor in
-                    appViewModel.configure(server: capturedServer, token: capturedToken)
-                }
-            }
+            MainPageView(
+                selectedTab: .home,
+                homeViewModel: MockHomeViewModel(),
+                appViewModel: MockAuthViewModel(),
+                profileViewModel: MockProfileViewModel()
+            )
+            MainPageView(
+                selectedTab: .registries,
+                homeViewModel: MockHomeViewModel(),
+                appViewModel: MockAuthViewModel(),
+                profileViewModel: MockProfileViewModel()
+            )
+            MainPageView(
+                selectedTab: .messages,
+                homeViewModel: MockHomeViewModel(),
+                appViewModel: MockAuthViewModel(),
+                profileViewModel: MockProfileViewModel()
+            )
         }
     }
 }

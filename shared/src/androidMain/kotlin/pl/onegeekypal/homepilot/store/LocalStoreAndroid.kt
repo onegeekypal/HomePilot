@@ -12,3 +12,5 @@ fun setCacheAndFiles(context: Context) {
     cache = Path(context.cacheDir.path)
 }
 
+actual fun currentEpochMs(): Long = System.currentTimeMillis()
+

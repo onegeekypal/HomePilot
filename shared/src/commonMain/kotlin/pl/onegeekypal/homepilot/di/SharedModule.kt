@@ -15,6 +15,7 @@ import pl.onegeekypal.homepilot.discovery.MdnsDiscoveryServiceImpl
 import pl.onegeekypal.homepilot.homeassistant.HomeAssistantRepository
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
 import pl.onegeekypal.homepilot.mainTabs.home.HomeFavouritesHandler
+import pl.onegeekypal.homepilot.profile.ProfileCache
 import pl.onegeekypal.homepilot.store.HASessionCredentialStore
 import pl.onegeekypal.homepilot.store.createSecretStore
 
@@ -64,6 +65,12 @@ val sharedModule = module {
     factory { (allDevicesFlow: StateFlow<List<DeviceRegistryEntry>>, scope: ViewModelScope) ->
         HomeFavouritesHandler(allDevicesFlow, scope)
     }
+
+    // ── Profile cache ─────────────────────────────────────────────────────────
+
+    // Singleton so ProfileViewModel and AuthViewModel always operate on the same
+    // backing store and a logout clear is immediately visible to both.
+    single { ProfileCache() }
 }
 
 /**

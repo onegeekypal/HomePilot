@@ -16,9 +16,13 @@ import pl.onegeekypal.homepilot.auth.HAOAuthToken
 import pl.onegeekypal.homepilot.discovery.DiscoveredServer
 import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
+import pl.onegeekypal.homepilot.homeassistant.dataModels.CurrentUser
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
+import pl.onegeekypal.homepilot.homeassistant.dataModels.PersonState
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import pl.onegeekypal.homepilot.store.HASessionCredentialStore
 
 /**
@@ -95,6 +99,16 @@ internal class HomeAssistantRepository(
 
     private val _allEntities = MutableStateFlow<List<EntityState>>(emptyList())
     val allEntities: StateFlow<List<EntityState>> = _allEntities.asStateFlow()
+
+    /**
+     * The base URL of the currently configured Home Assistant server, or null when not configured.
+     * Format: `http(s)://host:port`
+     */
+    val serverBaseUrl: String?
+        get() = currentServer?.let { s ->
+            val scheme = if (s.isSecure) "https" else "http"
+            "$scheme://${s.host}:${s.port}"
+        }
 
     /**
      * Emits `true` when a refresh attempt fails and the user must log in again.
@@ -209,6 +223,36 @@ internal class HomeAssistantRepository(
         currentClient?.ws?.fetchAreaRegistry()
         currentClient?.ws?.fetchDeviceRegistry()
         currentClient?.ws?.fetchEntityRegistry()
+    }
+
+    /**
+     * Fetches the currently authenticated Home Assistant user.
+     * Returns `null` when no client is configured or the request fails.
+     */
+    suspend fun fetchCurrentUser(): CurrentUser? =
+        currentClient?.ws?.fetchCurrentUser()
+
+    /**
+     * Looks up the `person.*` entity whose `user_id` attribute matches [userId] and
+     * returns its presence state and avatar URL. Returns `null` when not found.
+     *
+     * Uses the cached [allEntities] state flow so no extra network call is made if
+     * the entity list has already been loaded; falls back to a REST fetch otherwise.
+     */
+    suspend fun fetchPersonForUser(userId: String): PersonState? {
+        val entities = _allEntities.value.ifEmpty {
+            currentClient?.rest?.getStates() ?: return null
+        }
+        val person = entities.firstOrNull { entity ->
+            entity.entityId.startsWith("person.") &&
+                entity.attributes["user_id"]?.jsonPrimitive?.contentOrNull == userId
+        } ?: return null
+
+        val pictureUrl = person.attributes["entity_picture"]?.jsonPrimitive?.contentOrNull
+        return PersonState(
+            entityPictureUrl = pictureUrl,
+            presenceState = person.state,
+        )
     }
 
     /**
