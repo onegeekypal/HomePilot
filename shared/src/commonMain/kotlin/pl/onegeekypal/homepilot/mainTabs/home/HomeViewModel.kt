@@ -129,8 +129,8 @@ open class HomeViewModel internal constructor(
 
     @NativeCoroutines
     suspend fun startDashboard() {
+        repository.startSessionRestore()
         repository.reconnect()
-        repository.fetchRegistries()
     }
 
     @NativeCoroutines
@@ -178,6 +178,10 @@ open class HomeViewModel internal constructor(
 
     open fun restartSession() {
         repository.restartSession()
+    }
+
+    open fun startSessionRestore() {
+        repository.startSessionRestore()
     }
 
     open fun reconnect() {

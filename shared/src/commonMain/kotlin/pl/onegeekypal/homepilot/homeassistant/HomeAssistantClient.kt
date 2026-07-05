@@ -34,9 +34,9 @@ internal open class HomeAssistantClient(
             }
             install(WebSockets)
             install(io.ktor.client.plugins.HttpTimeout) {
-                requestTimeoutMillis = 15000
-                connectTimeoutMillis = 10000
-                socketTimeoutMillis = 10000
+                requestTimeoutMillis = 6000
+                connectTimeoutMillis = 4000
+                socketTimeoutMillis = 4000
             }
         }
 

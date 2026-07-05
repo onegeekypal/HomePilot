@@ -7,20 +7,20 @@ actual object Logger {
         tag: String,
         message: String,
     ) {
-        NSLog("[ERROR] %@: %@", tag, message)
+        NSLog("[ERROR] $tag: $message")
     }
 
     actual fun w(
         tag: String,
         message: String,
     ) {
-        NSLog("[WARN]  %@: %@", tag, message)
+        NSLog("[WARN]  $tag: $message")
     }
 
     actual fun d(
         tag: String,
         message: String,
     ) {
-        NSLog("[DEBUG] %@: %@", tag, message)
+        NSLog("[DEBUG] $tag: $message")
     }
 }

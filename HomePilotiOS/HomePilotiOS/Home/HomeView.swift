@@ -1,4 +1,3 @@
-import KMPNativeCoroutinesAsync
 // Area chips subview: displays horizontal chips with all areas and filters devices by selected area.
 import KMPObservableViewModelSwiftUI
 import SwiftUI
@@ -7,7 +6,6 @@ import shared
 struct HomeView: View {
     @StateViewModel var homeViewModel: HomeViewModel
     @State private var isPresentingAddDeviceSheet: Bool = false
-    @State private var isFetchingRegistries = false
     let columns = [GridItem(.flexible()), GridItem(.flexible())]
 
     @State private var selectedAreaId: String? = nil
@@ -120,31 +118,6 @@ struct HomeView: View {
         .sheet(isPresented: $isPresentingAddDeviceSheet) {
             AddDashboardDeviceSheet(homeViewModel: homeViewModel)
         }
-        .onAppear {
-            if homeViewModel.connectionState is ConnectionState.Disconnected {
-                Task {
-                    do {
-                        let _ = try await asyncFunction(for: homeViewModel.startDashboard())
-                    } catch {
-                        print("Failed with error: \(error)")
-                    }
-                }
-            }
-
-            // Fetch areas for the chips filter if not already loaded
-            if homeViewModel.areas.isEmpty && !isFetchingRegistries {
-                isFetchingRegistries = true
-                Task {
-                    do {
-                        let _ = try await asyncFunction(for: homeViewModel.fetchRegistries())
-                    } catch {
-                        print("Failed to fetch registries: \(error)")
-                    }
-                    isFetchingRegistries = false
-                }
-            }
-        }
-
     }
 }
 

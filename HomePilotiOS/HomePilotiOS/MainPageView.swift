@@ -1,15 +1,17 @@
 import KMPObservableViewModelSwiftUI
 import KMPNativeCoroutinesAsync
+import Foundation
 import SwiftUI
 import shared
 
 struct MainPageView: View {
     enum Tab: Int, CaseIterable, Identifiable {
-        case home, registries, messages
+        case home, agenda, registries, messages
         var id: Int { rawValue }
         var title: LocalizedStringKey {
             switch self {
             case .home:        return "Home"
+            case .agenda:      return "Agenda"
             case .registries:  return "Registries"
             case .messages:    return "Messages"
             }
@@ -17,6 +19,7 @@ struct MainPageView: View {
         var systemImage: String {
             switch self {
             case .home:        return "house"
+            case .agenda:      return "calendar"
             case .registries:  return "square.grid.2x2"
             case .messages:    return "envelope"
             }
@@ -24,6 +27,7 @@ struct MainPageView: View {
         var accessibilityLabel: String {
             switch self {
             case .home:        return "Home Tab"
+            case .agenda:      return "Agenda Tab"
             case .registries:  return "Registries Tab"
             case .messages:    return "Messages Tab"
             }
@@ -84,6 +88,29 @@ struct MainPageView: View {
                         Text(Tab.home.title)
                     }
 
+                    // ── Agenda ─────────────────────────────────────────────
+                    NavigationStack {
+                        Group {
+                            if selectedTab == .agenda {
+                                AgendaTabRoot(
+                                    profileName: profileViewModel.currentUser?.name,
+                                    profileAvatarUrl: avatarUrl,
+                                    onShowProfile: { showProfileSheet = true }
+                                )
+                            } else {
+                                Color.clear
+                            }
+                        }
+                        .navigationTitle("Agenda")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbarBackground(.hidden, for: .navigationBar)
+                    }
+                    .tag(Tab.agenda)
+                    .tabItem {
+                        Image(systemName: Tab.agenda.systemImage)
+                        Text(Tab.agenda.title)
+                    }
+
                     // ── Registries ─────────────────────────────────────────
                     NavigationStack {
                         RegistriesView(homeViewModel: homeViewModel)
@@ -135,6 +162,29 @@ struct MainPageView: View {
                         Text(Tab.home.title)
                     }
 
+                    // ── Agenda ─────────────────────────────────────────────
+                    NavigationStack {
+                        Group {
+                            if selectedTab == .agenda {
+                                AgendaTabRoot(
+                                    profileName: profileViewModel.currentUser?.name,
+                                    profileAvatarUrl: avatarUrl,
+                                    onShowProfile: { showProfileSheet = true }
+                                )
+                            } else {
+                                Color.clear
+                            }
+                        }
+                        .navigationTitle("Agenda")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbarBackground(.hidden, for: .navigationBar)
+                    }
+                    .tag(Tab.agenda)
+                    .tabItem {
+                        Image(systemName: Tab.agenda.systemImage)
+                        Text(Tab.agenda.title)
+                    }
+
                     // ── Registries ─────────────────────────────────────────
                     NavigationStack {
                         RegistriesView(homeViewModel: homeViewModel)
@@ -173,9 +223,32 @@ struct MainPageView: View {
             }
         }
         .ignoresSafeArea(edges: .bottom)
-        // ── Load profile eagerly so the top-bar avatar is always populated ─
+        .onAppear {
+            NSLog("[TIMING] MainPageView onAppear selectedTab=\(selectedTab)")
+        }
+        .onChange(of: selectedTab) { _, tab in
+            NSLog("[TIMING] MainPageView selectedTab changed to \(tab)")
+        }
+        .onChange(of: homeViewModel.connectionState) { _, state in
+            guard state is ConnectionState.Connected else { return }
+            Task {
+                let startedAt = CFAbsoluteTimeGetCurrent()
+                NSLog("[TIMING] MainPageView profile network refresh start")
+                let _ = try? await asyncFunction(for: profileViewModel.loadProfile())
+                let elapsedMs = Int((CFAbsoluteTimeGetCurrent() - startedAt) * 1000)
+                NSLog("[TIMING] MainPageView profile network refresh scheduled elapsed=\(elapsedMs)ms user=\(profileViewModel.currentUser?.name ?? "nil")")
+            }
+        }
+        // ── Hydrate profile first, then let HA data loading start ───────────
         .task {
-            let _ = try? await asyncFunction(for: profileViewModel.loadProfile())
+            let startedAt = CFAbsoluteTimeGetCurrent()
+            NSLog("[TIMING] MainPageView profile cache hydrate task start")
+            let _ = try? await asyncFunction(for: profileViewModel.hydrateCachedProfile())
+            let elapsedMs = Int((CFAbsoluteTimeGetCurrent() - startedAt) * 1000)
+            NSLog("[TIMING] MainPageView profile cache hydrate task done elapsed=\(elapsedMs)ms user=\(profileViewModel.currentUser?.name ?? "nil")")
+            await MainActor.run {
+                homeViewModel.startSessionRestore()
+            }
         }
         // ── Session-expired alert ──────────────────────────────────────────
         .onChange(of: appViewModel.reauthRequired) { _, needsReauth in
@@ -236,6 +309,12 @@ struct MainPageView_Previews: PreviewProvider {
                 profileViewModel: MockProfileViewModel()
             )
             MainPageView(
+                selectedTab: .agenda,
+                homeViewModel: MockHomeViewModel(),
+                appViewModel: MockAuthViewModel(),
+                profileViewModel: MockProfileViewModel()
+            )
+            MainPageView(
                 selectedTab: .registries,
                 homeViewModel: MockHomeViewModel(),
                 appViewModel: MockAuthViewModel(),
@@ -248,5 +327,22 @@ struct MainPageView_Previews: PreviewProvider {
                 profileViewModel: MockProfileViewModel()
             )
         }
+    }
+}
+
+private struct AgendaTabRoot: View {
+    @StateViewModel private var agendaViewModel: AgendaViewModel = AgendaViewModel()
+
+    let profileName: String?
+    let profileAvatarUrl: URL?
+    let onShowProfile: () -> Void
+
+    var body: some View {
+        AgendaView(
+            viewModel: agendaViewModel,
+            profileName: profileName,
+            profileAvatarUrl: profileAvatarUrl,
+            onShowProfile: onShowProfile
+        )
     }
 }

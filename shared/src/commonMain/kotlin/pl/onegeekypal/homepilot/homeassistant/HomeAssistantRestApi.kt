@@ -6,13 +6,24 @@ import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import pl.onegeekypal.homepilot.Logger
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
+import pl.onegeekypal.homepilot.homeassistant.dataModels.HACalendarEvent
+import pl.onegeekypal.homepilot.homeassistant.dataModels.HATodoItem
 
 /**
  * Small REST client for Home Assistant. Accepts an externally provided [HttpClient] so it can
@@ -66,11 +77,224 @@ internal class HomeAssistantRestApi(
         }
     }
 
+    /**
+     * Fetches calendar events from a `calendar.*` entity within the given date-time window.
+     *
+     * @param entityId  The HA entity ID, e.g. `"calendar.personal"`.
+     * @param start     ISO-8601 string for the window start, e.g. `"2026-05-30T00:00:00.000Z"`.
+     * @param end       ISO-8601 string for the window end (exclusive).
+     */
+    suspend fun getCalendarEvents(
+        entityId: String,
+        start: String,
+        end: String,
+    ): List<HACalendarEvent> =
+        retryOn401 {
+            client.get("$baseUrl/api/calendars/$entityId") {
+                header("Authorization", authHeader())
+                parameter("start", start)
+                parameter("end", end)
+            }
+        }.body()
+
+    /**
+     * Fetches all to-do items for the given `todo.*` entity via the HA REST service endpoint.
+     *
+     * Uses `POST /api/services/todo/get_items?return_response` which is supported on any HA
+     * version that has the todo domain (2023.11+).
+     *
+     * Response body structure:
+     * ```json
+     * { "<entityId>": { "items": [ { "uid": "...", "summary": "...", ... } ] } }
+     * ```
+     *
+     * @param entityId  HA entity ID, e.g. `"todo.shopping_list"`.
+     */
+    suspend fun fetchTodoItems(entityId: String): List<HATodoItem> =
+        try {
+            Logger.d(
+                "HomeAssistantRestApi",
+                "fetchTodoItems($entityId): POST $baseUrl/api/services/todo/get_items?return_response",
+            )
+            val response =
+                retryOn401 {
+                    client.post("$baseUrl/api/services/todo/get_items") {
+                        header("Authorization", authHeader())
+                        contentType(ContentType.Application.Json)
+                        parameter("return_response", "true")
+                        setBody(
+                            buildJsonObject {
+                                put("entity_id", entityId)
+                            },
+                        )
+                    }
+                }
+            Logger.d("HomeAssistantRestApi", "fetchTodoItems($entityId): HTTP ${response.status.value}")
+            val root = response.body<JsonObject>()
+            Logger.d("HomeAssistantRestApi", "fetchTodoItems($entityId): response keys=${root.keys}")
+            val serviceResponse = root["service_response"]?.jsonObject ?: root
+            val entityObj = serviceResponse[entityId]?.jsonObject
+            if (entityObj == null) {
+                Logger.e("HomeAssistantRestApi", "fetchTodoItems($entityId): entity key missing, root=$root")
+                throw Exception("To-do response missing entity key")
+            }
+            val itemsEl = entityObj["items"]
+            if (itemsEl == null) {
+                Logger.e("HomeAssistantRestApi", "fetchTodoItems($entityId): 'items' key missing, entityObj=$entityObj")
+                throw Exception("To-do response missing items")
+            }
+            val decoded = HAJson.decodeFromJsonElement<List<HATodoItem>>(itemsEl)
+            Logger.d("HomeAssistantRestApi", "fetchTodoItems($entityId): decoded ${decoded.size} items")
+            decoded
+        } catch (e: Exception) {
+            Logger.e("HomeAssistantRestApi", "fetchTodoItems($entityId) failed: ${e.message}")
+            throw e
+        }
+
     fun close() {
         client.close()
     }
 
+    /**
+     * Creates a new calendar event via the HA `calendar.create_event` service.
+     *
+     * @param entityId   HA entity ID, e.g. `"calendar.home"`.
+     * @param summary    Event title.
+     * @param description  Optional event description.
+     * @param dtstart    Local datetime string `"YYYY-MM-DD HH:MM:SS"`.
+     * @param dtend      Local datetime string for the end time.
+     */
+    suspend fun createCalendarEvent(
+        entityId: String,
+        summary: String,
+        description: String,
+        dtstart: String,
+        dtend: String,
+    ) {
+        retryOn401 {
+            client.post("$baseUrl/api/services/calendar/create_event") {
+                header("Authorization", authHeader())
+                contentType(ContentType.Application.Json)
+                setBody(
+                    buildJsonObject {
+                        put("entity_id", entityId)
+                        put("summary", summary)
+                        if (description.isNotBlank()) put("description", description)
+                        put("start_date_time", dtstart)
+                        put("end_date_time", dtend)
+                    },
+                )
+            }
+        }
+    }
+
+    /**
+     * Creates a new to-do item on the given `todo.*` entity via the `todo/add_item` service.
+     *
+     * @param entityId      HA entity ID, e.g. `"todo.shopping_list"`.
+     * @param item          The task summary / title.
+     * @param description   Optional description.
+     * @param dueDate       Optional ISO-8601 date string, e.g. `"2026-05-30"`.
+     * @param dueDatetime   Optional ISO-8601 local datetime string, e.g. `"2026-05-30T14:00:00"`.
+     *                      Takes precedence over [dueDate] when both are provided.
+     */
+    suspend fun createTodoItem(
+        entityId: String,
+        item: String,
+        description: String,
+        dueDate: String?,
+        dueDatetime: String? = null,
+    ) {
+        val hasExtras = description.isNotBlank() || !dueDate.isNullOrBlank() || !dueDatetime.isNullOrBlank()
+        // Some basic HA todo integrations (e.g. todo.shopping_list) reject any fields beyond
+        // "item" and return HTTP 500. Try with extras first; on 500 fall back to item-only.
+        if (hasExtras) {
+            val first =
+                retryOn401Lenient {
+                    client.post("$baseUrl/api/services/todo/add_item") {
+                        header("Authorization", authHeader())
+                        contentType(ContentType.Application.Json)
+                        setBody(
+                            buildJsonObject {
+                                put("entity_id", entityId)
+                                put("item", item)
+                                if (description.isNotBlank()) put("description", description)
+                                if (!dueDatetime.isNullOrBlank()) {
+                                    put("due_datetime", dueDatetime)
+                                } else if (!dueDate.isNullOrBlank()) {
+                                    put("due_date", dueDate)
+                                }
+                            },
+                        )
+                    }
+                }
+            if (first.status.isSuccess()) return
+            if (first.status != HttpStatusCode.InternalServerError) {
+                throw ResponseException(first, "HTTP ${first.status.value}")
+            }
+            // Fell through — retry with item-only (throws on non-2xx)
+        }
+        retryOn401 {
+            client.post("$baseUrl/api/services/todo/add_item") {
+                header("Authorization", authHeader())
+                contentType(ContentType.Application.Json)
+                setBody(
+                    buildJsonObject {
+                        put("entity_id", entityId)
+                        put("item", item)
+                    },
+                )
+            }
+        }
+    }
+
     // ── Retry helper ───────────────────────────────────────────────────────
+
+    /**
+     * Marks a to-do item as completed on the given `todo.*` entity.
+     *
+     * Uses `todo/update_item` with `status = "completed"`. The [itemUid] must be the HA
+     * uid (or the item summary for integrations that don't use uids). Throws [ResponseException]
+     * on non-2xx after optional token refresh.
+     *
+     * @param entityId  HA entity ID, e.g. `"todo.shopping_list"`.
+     * @param itemUid   The todo item uid (or summary if uid is unavailable).
+     */
+    suspend fun completeTodoItem(
+        entityId: String,
+        itemUid: String,
+    ) {
+        retryOn401 {
+            client.post("$baseUrl/api/services/todo/update_item") {
+                header("Authorization", authHeader())
+                contentType(ContentType.Application.Json)
+                setBody(
+                    buildJsonObject {
+                        put("entity_id", entityId)
+                        put("item", itemUid)
+                        put("status", "completed")
+                    },
+                )
+            }
+        }
+    }
+
+    // ── Retry helper ───────────────────────────────────────────────────────
+
+    /**
+     * Like [retryOn401] but does NOT throw on non-2xx responses other than 401.
+     * Returns the raw [HttpResponse] so the caller can inspect the status code.
+     * Used for requests where we want to handle specific error codes (e.g. 500) ourselves.
+     */
+    private suspend fun retryOn401Lenient(block: suspend () -> HttpResponse): HttpResponse {
+        val first = block()
+        if (first.status == HttpStatusCode.Unauthorized) {
+            val refreshed = onUnauthorized?.invoke() ?: false
+            if (refreshed) return block()
+            throw ResponseException(first, "Unauthorized — token refresh unavailable or failed.")
+        }
+        return first
+    }
 
     /**
      * Executes [block] and retries it once on HTTP 401 after calling [onUnauthorized].

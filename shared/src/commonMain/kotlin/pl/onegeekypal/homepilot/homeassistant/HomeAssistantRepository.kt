@@ -1,5 +1,6 @@
 package pl.onegeekypal.homepilot.homeassistant
 
+import io.ktor.client.plugins.ResponseException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -10,6 +11,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.Clock
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.todayIn
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import pl.onegeekypal.homepilot.Logger
@@ -22,7 +32,10 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.CurrentUser
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
+import pl.onegeekypal.homepilot.homeassistant.dataModels.HACalendarEvent
+import pl.onegeekypal.homepilot.homeassistant.dataModels.HATodoItem
 import pl.onegeekypal.homepilot.homeassistant.dataModels.PersonState
+import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaItem
 import pl.onegeekypal.homepilot.store.HASessionCredentialStore
 
 /**
@@ -59,6 +72,7 @@ internal class HomeAssistantRepository(
 ) {
     private var currentClient: HomeAssistantClient? = null
     private var clientBindingScope: CoroutineScope? = null
+    private var sessionRestoreStarted = false
 
     /** The HA server this session is connected to. Needed for token-refresh calls. */
     private var currentServer: DiscoveredServer? = null
@@ -122,14 +136,7 @@ internal class HomeAssistantRepository(
 
     init {
         if (!skipSessionRestore) {
-            sessionCredentialStore?.load()?.let { (server, token) ->
-                currentServer = server
-                currentAccessToken = token.accessToken
-                val client = buildClient(server)
-                currentClient = client
-                _isConfigured.value = true
-                bindToClient(client)
-            }
+            Logger.d("HomeAssistantRepository", "[TIMING] init defer persisted session restore")
         }
     }
 
@@ -145,20 +152,45 @@ internal class HomeAssistantRepository(
         token: HAOAuthToken,
     ) {
         scope.launch {
+            val startedAt = nowMs()
+            Logger.d("HomeAssistantRepository", "[TIMING] configure start server=${server.host}:${server.port}")
             sessionMutex.withLock {
                 sessionCredentialStore?.save(server, token)
+                Logger.d("HomeAssistantRepository", "[TIMING] configure credentials saved +${elapsedMs(startedAt)}ms")
                 currentServer = server
                 currentAccessToken = token.accessToken
                 _reauthRequired.value = false
                 clearClientBinding()
                 currentClient?.shutdown()
+                Logger.d(
+                    "HomeAssistantRepository",
+                    "[TIMING] configure previous client cleared +${elapsedMs(startedAt)}ms",
+                )
                 val client = buildClient(server)
                 currentClient = client
+                _connectionState.value = ConnectionState.Connecting
                 _isConfigured.value = true
                 bindToClient(client)
+                Logger.d("HomeAssistantRepository", "[TIMING] configure done total=${elapsedMs(startedAt)}ms")
             }
         }
     }
+
+    fun startSessionRestore() {
+        if (skipSessionRestore || sessionRestoreStarted) return
+        sessionRestoreStarted = true
+        Logger.d("HomeAssistantRepository", "[TIMING] startSessionRestore schedule persisted session restore")
+        scope.launch {
+            restorePersistedSession()
+        }
+    }
+
+    /**
+     * Returns true when it is safe for ViewModels to show Home Assistant-backed cached data.
+     * This allows stale-while-revalidate during cold start, but suppresses cache display after
+     * logout or after reinstall cleanup has removed persisted credentials.
+     */
+    fun canUseCachedSessionData(): Boolean = _isConfigured.value || sessionCredentialStore?.hasSession() == true
 
     /**
      * Logs out: tears down the active client, clears persisted credentials,
@@ -192,19 +224,31 @@ internal class HomeAssistantRepository(
      */
     fun restartSession() {
         scope.launch {
+            val startedAt = nowMs()
+            Logger.d("HomeAssistantRepository", "[TIMING] restartSession start")
             sessionMutex.withLock {
                 clearClientBinding()
                 currentClient?.shutdown()
                 currentClient = null
+                Logger.d(
+                    "HomeAssistantRepository",
+                    "[TIMING] restartSession old client cleared +${elapsedMs(startedAt)}ms",
+                )
 
                 val (server, token) = sessionCredentialStore?.load() ?: return@withLock
+                Logger.d(
+                    "HomeAssistantRepository",
+                    "[TIMING] restartSession credentials loaded +${elapsedMs(startedAt)}ms",
+                )
                 currentServer = server
                 currentAccessToken = token.accessToken
                 _reauthRequired.value = false
                 val client = buildClient(server)
                 currentClient = client
+                _connectionState.value = ConnectionState.Connecting
                 _isConfigured.value = true
                 bindToClient(client)
+                Logger.d("HomeAssistantRepository", "[TIMING] restartSession done total=${elapsedMs(startedAt)}ms")
             }
         }
     }
@@ -223,9 +267,14 @@ internal class HomeAssistantRepository(
      * A no-op when no client has been configured yet.
      */
     suspend fun fetchRegistries() {
+        val startedAt = nowMs()
+        Logger.d("HomeAssistantRepository", "[TIMING] fetchRegistries start")
         currentClient?.ws?.fetchAreaRegistry()
+        Logger.d("HomeAssistantRepository", "[TIMING] fetchRegistries area done +${elapsedMs(startedAt)}ms")
         currentClient?.ws?.fetchDeviceRegistry()
+        Logger.d("HomeAssistantRepository", "[TIMING] fetchRegistries device done +${elapsedMs(startedAt)}ms")
         currentClient?.ws?.fetchEntityRegistry()
+        Logger.d("HomeAssistantRepository", "[TIMING] fetchRegistries entity done total=${elapsedMs(startedAt)}ms")
     }
 
     /**
@@ -260,6 +309,197 @@ internal class HomeAssistantRepository(
     }
 
     /**
+     * Fetches all entity IDs from the HA REST `/api/states` endpoint.
+     *
+     * This is used as a fallback when the WebSocket entity snapshot has not arrived
+     * within the expected timeout (e.g. slow or flaky network). Returns an empty list
+     * on error.
+     */
+    suspend fun fetchEntityIdsViaRest(): List<String> {
+        val startedAt = nowMs()
+        val rest = currentClient?.rest ?: return emptyList()
+        val ids = rest.getStates().map { it.entityId }
+        Logger.d(
+            "HomeAssistantRepository",
+            "[TIMING] fetchEntityIdsViaRest got ${ids.size} ids in ${elapsedMs(startedAt)}ms",
+        )
+        return ids
+    }
+
+    /**
+     * Fetches calendar events for a `calendar.*` entity within the given date window and maps
+     * them to [AgendaItem.Event] instances in the device's local time zone.
+     *
+     * @param entityId  The HA entity ID, e.g. `"calendar.personal"`.
+     * @param start     First day of the fetch window (inclusive).
+     * @param end       Last day of the fetch window (inclusive).
+     * @return Events mapped to [AgendaItem.Event]; empty if the entity has no events.
+     */
+    suspend fun fetchCalendarEvents(
+        entityId: String,
+        start: LocalDate,
+        end: LocalDate,
+    ): List<AgendaItem.Event> {
+        val startedAt = nowMs()
+        // Convert local date boundaries to true UTC instants so users outside UTC
+        // don't lose events near midnight due to timezone offset.
+        val tz = TimeZone.currentSystemDefault()
+        val startStr = start.atStartOfDayIn(tz).toString()
+        // Use the start of the day *after* end (exclusive upper bound) to capture all events
+        // on the final day without the 1-second gap that T23:59:59 introduced.
+        val endStr = end.plus(1, DateTimeUnit.DAY).atStartOfDayIn(tz).toString()
+        return try {
+            Logger.d(
+                "HomeAssistantRepository",
+                "[TIMING] fetchCalendarEvents($entityId) REST start window=$start..$end",
+            )
+            val rest = currentClient?.rest ?: throw Exception("Not connected to Home Assistant")
+            val raw = rest.getCalendarEvents(entityId, startStr, endStr)
+            val mapped = raw.flatMap { it.toAgendaItems(entityId) }
+            Logger.d(
+                "HomeAssistantRepository",
+                "[TIMING] fetchCalendarEvents($entityId) raw=${raw.size} mapped=${mapped.size} in ${elapsedMs(
+                    startedAt,
+                )}ms",
+            )
+            mapped
+        } catch (e: Exception) {
+            Logger.e(
+                "HomeAssistantRepository",
+                "[TIMING] fetchCalendarEvents($entityId) failed after ${elapsedMs(startedAt)}ms: ${e.message}",
+            )
+            throw e
+        }
+    }
+
+    /**
+     * Fetches to-do items for a `todo.*` entity and maps them to [AgendaItem.Todo] instances.
+     *
+     * @param entityId  The HA entity ID, e.g. `"todo.shopping_list"`.
+     * @return Todos mapped to [AgendaItem.Todo]; empty if the entity has no to-do items.
+     */
+    suspend fun fetchTodoItems(entityId: String): List<AgendaItem.Todo> =
+        try {
+            val startedAt = nowMs()
+            val rest = currentClient?.rest
+            if (rest == null) {
+                Logger.e("HomeAssistantRepository", "fetchTodoItems($entityId): no REST client (not connected)")
+                throw Exception("Not connected to Home Assistant")
+            }
+            Logger.d("HomeAssistantRepository", "[TIMING] fetchTodoItems($entityId): calling REST")
+            val raw = rest.fetchTodoItems(entityId)
+            val mapped = raw.map { it.toAgendaItem(entityId) }
+            Logger.d(
+                "HomeAssistantRepository",
+                "[TIMING] fetchTodoItems($entityId): raw=${raw.size} mapped=${mapped.size} in ${elapsedMs(
+                    startedAt,
+                )}ms",
+            )
+            mapped
+        } catch (e: Exception) {
+            Logger.e("HomeAssistantRepository", "fetchTodoItems($entityId) failed: ${e.message}")
+            throw e
+        }
+
+    /**
+     * Creates a new calendar event on the given `calendar.*` entity.
+     *
+     * Times are expressed as local (naive) datetimes in the HA server's timezone.
+     */
+    suspend fun createCalendarEvent(
+        entityId: String,
+        title: String,
+        description: String,
+        year: Int,
+        month: Int,
+        day: Int,
+        startHour: Int,
+        startMinute: Int,
+        endHour: Int,
+        endMinute: Int,
+    ) {
+        val rest =
+            currentClient?.rest
+                ?: throw Exception("Not connected to Home Assistant")
+        val dtstart = formatLocalDateTime(year, month, day, startHour, startMinute)
+        val dtend = formatLocalDateTime(year, month, day, endHour, endMinute)
+        try {
+            rest.createCalendarEvent(entityId, title, description, dtstart, dtend)
+        } catch (e: ResponseException) {
+            val status = e.response.status.value
+            Logger.e("HomeAssistantRepository", "createCalendarEvent($entityId) failed: ${e.message}")
+            throw Exception(friendlyHttpError("event", status))
+        }
+    }
+
+    /**
+     * Creates a new to-do item on the given `todo.*` entity.
+     *
+     * Pass [dueYear] = 0 to omit the due date (required for basic integrations
+     * like `todo.shopping_list` that do not support the `due_date` field).
+     * Pass [dueHour] >= 0 together with a valid due date to send a `due_datetime`
+     * instead of a plain `due_date`.
+     */
+    suspend fun createTodoItem(
+        entityId: String,
+        title: String,
+        description: String,
+        dueYear: Int,
+        dueMonth: Int,
+        dueDay: Int,
+        dueHour: Int = -1,
+        dueMinute: Int = -1,
+    ) {
+        val rest =
+            currentClient?.rest
+                ?: throw Exception("Not connected to Home Assistant")
+        val hasDueDate = dueYear > 0
+        val hasTime = hasDueDate && dueHour >= 0
+        val dueDate = if (hasDueDate && !hasTime) formatLocalDate(dueYear, dueMonth, dueDay) else null
+        val dueDatetime =
+            if (hasTime) {
+                formatLocalDateTime(
+                    dueYear,
+                    dueMonth,
+                    dueDay,
+                    dueHour,
+                    dueMinute.coerceAtLeast(0),
+                )
+            } else {
+                null
+            }
+        try {
+            rest.createTodoItem(entityId, title, description, dueDate, dueDatetime)
+        } catch (e: ResponseException) {
+            val status = e.response.status.value
+            Logger.e("HomeAssistantRepository", "createTodoItem($entityId) failed: ${e.message}")
+            throw Exception(friendlyHttpError("to-do", status))
+        }
+    }
+
+    /**
+     * Marks a to-do item as completed on the given `todo.*` entity.
+     *
+     * [itemUid] should be the raw HA uid; fall back to the item summary when uid is absent.
+     * HA's `todo/update_item` accepts either the uid or the exact summary text.
+     */
+    suspend fun completeTodoItem(
+        entityId: String,
+        itemUid: String,
+    ) {
+        val rest =
+            currentClient?.rest
+                ?: throw Exception("Not connected to Home Assistant")
+        try {
+            rest.completeTodoItem(entityId, itemUid)
+        } catch (e: ResponseException) {
+            val status = e.response.status.value
+            Logger.e("HomeAssistantRepository", "completeTodoItem($entityId, $itemUid) failed: ${e.message}")
+            throw Exception(friendlyHttpError("to-do", status))
+        }
+    }
+
+    /**
      * Clears the [reauthRequired] flag after the UI has initiated a fresh login.
      * Should be called once [configure] has been invoked with the new credentials — at that
      * point [configure] itself also resets the flag, so this method is mainly useful when
@@ -276,6 +516,27 @@ internal class HomeAssistantRepository(
      * REST and WebSocket clients pick up a refreshed token without being recreated.
      */
     private fun tokenProvider(): String? = currentAccessToken
+
+    private suspend fun restorePersistedSession() {
+        val startedAt = nowMs()
+        Logger.d("HomeAssistantRepository", "[TIMING] restorePersistedSession start")
+        val (server, token) = sessionCredentialStore?.load() ?: return
+        Logger.d(
+            "HomeAssistantRepository",
+            "[TIMING] restorePersistedSession credentials loaded +${elapsedMs(startedAt)}ms",
+        )
+        sessionMutex.withLock {
+            if (currentClient != null || _isConfigured.value) return
+            currentServer = server
+            currentAccessToken = token.accessToken
+            val client = buildClient(server)
+            currentClient = client
+            _connectionState.value = ConnectionState.Connecting
+            _isConfigured.value = true
+            bindToClient(client)
+            Logger.d("HomeAssistantRepository", "[TIMING] restorePersistedSession done total=${elapsedMs(startedAt)}ms")
+        }
+    }
 
     /**
      * Called by [HomeAssistantClient] on HTTP 401 (REST) or `auth_invalid` (WebSocket).
@@ -300,6 +561,8 @@ internal class HomeAssistantRepository(
      * Must be called with [refreshMutex] held to prevent concurrent refreshes.
      */
     private suspend fun tryRefreshToken(): Boolean {
+        val startedAt = nowMs()
+        Logger.d("HomeAssistantRepository", "[TIMING] tryRefreshToken start")
         // Snapshot fields under sessionMutex before making any network call.
         val (server, credStore) =
             sessionMutex.withLock {
@@ -339,7 +602,10 @@ internal class HomeAssistantRepository(
             )
             true
         } catch (e: Exception) {
-            Logger.e("HomeAssistantRepository", "Token refresh failed: ${e.message}")
+            Logger.e(
+                "HomeAssistantRepository",
+                "[TIMING] Token refresh failed after ${elapsedMs(startedAt)}ms: ${e.message}",
+            )
             signalReauthRequired()
             false
         }
@@ -392,6 +658,8 @@ internal class HomeAssistantRepository(
      * Runs on the app-level [scope] so it outlives any individual ViewModel.
      */
     private fun bindToClient(client: HomeAssistantClient) {
+        val startedAt = nowMs()
+        Logger.d("HomeAssistantRepository", "[TIMING] bindToClient start")
         val bindingScope =
             CoroutineScope(
                 scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]),
@@ -423,17 +691,303 @@ internal class HomeAssistantRepository(
 
         // Start the long-lived WebSocket connection (non-blocking).
         client.ws.connectAndSubscribe()
+        Logger.d("HomeAssistantRepository", "[TIMING] bindToClient websocket launched +${elapsedMs(startedAt)}ms")
 
-        // Fetch all three registries sequentially after connection is up.
+        // Fetch registries in parallel so slow registry endpoints do not serialize startup.
         bindingScope.launch {
+            val registryStartedAt = nowMs()
             client.ws.fetchAreaRegistry()
-            client.ws.fetchDeviceRegistry()
-            client.ws.fetchEntityRegistry()
+            Logger.d(
+                "HomeAssistantRepository",
+                "[TIMING] bindToClient area registry job done in ${elapsedMs(registryStartedAt)}ms",
+            )
         }
+        bindingScope.launch {
+            val registryStartedAt = nowMs()
+            client.ws.fetchDeviceRegistry()
+            Logger.d(
+                "HomeAssistantRepository",
+                "[TIMING] bindToClient device registry job done in ${elapsedMs(registryStartedAt)}ms",
+            )
+        }
+        bindingScope.launch {
+            val registryStartedAt = nowMs()
+            client.ws.fetchEntityRegistry()
+            Logger.d(
+                "HomeAssistantRepository",
+                "[TIMING] bindToClient entity registry job done in ${elapsedMs(registryStartedAt)}ms",
+            )
+        }
+        Logger.d("HomeAssistantRepository", "[TIMING] bindToClient done total=${elapsedMs(startedAt)}ms")
     }
 
     private fun clearClientBinding() {
         clientBindingScope?.cancel()
         clientBindingScope = null
     }
+}
+
+private fun nowMs(): Long = Clock.System.now().toEpochMilliseconds()
+
+private fun elapsedMs(startedAt: Long): Long = nowMs() - startedAt
+
+// ── Datetime formatting helpers ───────────────────────────────────────────────
+
+/** Maps an HTTP status code to a short, user-readable error string for create operations. */
+private fun friendlyHttpError(
+    itemType: String,
+    httpStatus: Int,
+): String =
+    when (httpStatus) {
+        400 -> "Could not create $itemType: invalid data sent to Home Assistant."
+        401 -> "Could not create $itemType: not authorised. Try reconnecting."
+        403 -> "Could not create $itemType: permission denied by Home Assistant."
+        404 -> "Could not create $itemType: Home Assistant service not found. Check your HA version and integration."
+        405 -> "Could not create $itemType: this calendar integration does not support creating items."
+        500, 502, 503 -> "Could not create $itemType: Home Assistant returned a server error ($httpStatus)."
+        else -> "Could not create $itemType: unexpected error ($httpStatus)."
+    }
+
+/** Formats year/month/day/hour/minute as `"YYYY-MM-DD HH:MM:00"` (naive local datetime for HA services). */
+private fun formatLocalDateTime(
+    year: Int,
+    month: Int,
+    day: Int,
+    hour: Int,
+    minute: Int,
+): String {
+    val y = year.toString().padStart(4, '0')
+    val mo = month.toString().padStart(2, '0')
+    val d = day.toString().padStart(2, '0')
+    val h = hour.toString().padStart(2, '0')
+    val mi = minute.toString().padStart(2, '0')
+    return "$y-$mo-$d $h:$mi:00"
+}
+
+/** Formats year/month/day as `"YYYY-MM-DD"`. */
+private fun formatLocalDate(
+    year: Int,
+    month: Int,
+    day: Int,
+): String {
+    val y = year.toString().padStart(4, '0')
+    val mo = month.toString().padStart(2, '0')
+    val d = day.toString().padStart(2, '0')
+    return "$y-$mo-$d"
+}
+
+// ── HA model → AgendaItem conversion helpers ─────────────────────────────────
+
+/**
+ * Converts a raw [HACalendarEvent] to one or more [AgendaItem.Event] instances.
+ *
+ * - **Timed events** produce one item per touched local calendar day.
+ * - **Single all-day events** produce one item for that day.
+ * - **Multi-day all-day events** produce one item per day in the range
+ *   [start.date, end.date) — HA's end date is exclusive, matching the iCal spec.
+ *
+ * Returns an empty list when the event cannot be parsed.
+ */
+private fun HACalendarEvent.toAgendaItems(entityId: String): List<AgendaItem.Event> {
+    val tz = TimeZone.currentSystemDefault()
+    val id = uid ?: "${summary}_${start.dateTime ?: start.date}".hashCode().toString()
+
+    val dateStr = start.date
+    val startDateTimeStr = start.dateTime
+    val endDateTimeStr = end.dateTime
+
+    return if (dateStr != null) {
+        // All-day event — HA provides date-only strings; end.date is exclusive.
+        val startDate = runCatching { LocalDate.parse(dateStr) }.getOrNull() ?: return emptyList()
+        // end.date may be absent for single-day events; default to start + 1 day (exclusive).
+        val endDateRaw =
+            end.date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                ?: startDate.plus(1, DateTimeUnit.DAY)
+
+        // Expand into one AgendaItem.Event per calendar day in [startDate, endDate).
+        val days = mutableListOf<AgendaItem.Event>()
+        var current = startDate
+        while (current < endDateRaw) {
+            days.add(
+                AgendaItem.Event(
+                    // Append the day index so IDs are unique across expanded days.
+                    id = if (current == startDate) id else "${id}_$current",
+                    title = summary,
+                    description = description ?: "",
+                    year = current.year,
+                    month = current.monthNumber,
+                    day = current.dayOfMonth,
+                    startHour = 0,
+                    startMinute = 0,
+                    endHour = 23,
+                    endMinute = 59,
+                    isAllDay = true,
+                    entityId = entityId,
+                ),
+            )
+            current = current.plus(1, DateTimeUnit.DAY)
+        }
+        days
+    } else if (startDateTimeStr != null && endDateTimeStr != null) {
+        val startLdt =
+            runCatching { Instant.parse(startDateTimeStr).toLocalDateTime(tz) }.getOrNull() ?: return emptyList()
+        val endLdt =
+            runCatching { Instant.parse(endDateTimeStr).toLocalDateTime(tz) }.getOrNull() ?: return emptyList()
+
+        if (endLdt <= startLdt) return emptyList()
+
+        val startDate = LocalDate(startLdt.year, startLdt.monthNumber, startLdt.dayOfMonth)
+        val rawEndDate = LocalDate(endLdt.year, endLdt.monthNumber, endLdt.dayOfMonth)
+        val endsAtStartOfDay = endLdt.hour == 0 && endLdt.minute == 0 && rawEndDate > startDate
+        val endDate = if (endsAtStartOfDay) rawEndDate.plus(-1, DateTimeUnit.DAY) else rawEndDate
+        val days = mutableListOf<AgendaItem.Event>()
+        var current = startDate
+
+        while (current <= endDate) {
+            val isFirstDay = current == startDate
+            val isLastDay = current == endDate
+            days.add(
+                AgendaItem.Event(
+                    id = if (isFirstDay) id else "${id}_$current",
+                    title = summary,
+                    description = description ?: "",
+                    year = current.year,
+                    month = current.monthNumber,
+                    day = current.dayOfMonth,
+                    startHour = if (isFirstDay) startLdt.hour else 0,
+                    startMinute = if (isFirstDay) startLdt.minute else 0,
+                    endHour = if (isLastDay && !endsAtStartOfDay) endLdt.hour else 23,
+                    endMinute = if (isLastDay && !endsAtStartOfDay) endLdt.minute else 59,
+                    isAllDay = false,
+                    entityId = entityId,
+                ),
+            )
+            current = current.plus(1, DateTimeUnit.DAY)
+        }
+
+        days
+    } else {
+        emptyList()
+    }
+}
+
+/**
+ * Converts a raw [HATodoItem] to an [AgendaItem.Todo].
+ *
+ * Priority for due date/time resolution:
+ * 1. `due_datetime` — a timezone-aware ISO-8601 instant; converted to device local time.
+ *    Produces a **timed** todo (`isAllDay = false`) with hour/minute set.
+ * 2. `due` containing a datetime string (e.g. `"2026-06-01T14:00:00+00:00"` or
+ *    `"2026-06-01 14:00:00"`). Some integrations put a datetime in the date-only field.
+ *    Attempted first as an Instant, then as a LocalDateTime; produces a timed todo.
+ * 3. `due` as a pure date string (`"2026-06-01"`). Produces an all-day todo.
+ * 4. Neither field present → pinned to today for storage, but marked as undated.
+ *
+ * Never returns null — a todo is always placed somewhere rather than silently dropped.
+ */
+private fun HATodoItem.toAgendaItem(entityId: String): AgendaItem.Todo {
+    val tz = TimeZone.currentSystemDefault()
+    val today = Clock.System.todayIn(tz)
+    val isCompleted = status == "completed"
+    // Fall back to a stable hash-based synthetic ID when uid is absent (some older
+    // HA integrations omit it). Using summary + due ensures the same item always
+    // gets the same synthetic ID within a session.
+    val itemId = uid ?: "${summary}_${due ?: dueDatetime ?: "nodue"}".hashCode().toString()
+    // For HA API calls (update/complete), prefer the raw uid; fall back to summary.
+    val itemUid = uid ?: summary
+
+    // Helper: try to parse a string as a timezone-aware instant.
+    fun parseInstant(s: String): kotlinx.datetime.LocalDateTime? =
+        runCatching { Instant.parse(s).toLocalDateTime(tz) }.getOrNull()
+
+    // Helper: try to parse a string as a local datetime (no timezone offset),
+    // handling both "T" and space separators.
+    fun parseLocalDateTime(s: String): kotlinx.datetime.LocalDateTime? =
+        runCatching { kotlinx.datetime.LocalDateTime.parse(s) }.getOrNull()
+            ?: runCatching { kotlinx.datetime.LocalDateTime.parse(s.replace(' ', 'T')) }.getOrNull()
+
+    // 1. due_datetime (preferred for timed todos)
+    val dtFromDueDatetime = dueDatetime?.let { parseInstant(it) ?: parseLocalDateTime(it) }
+    if (dtFromDueDatetime != null) {
+        val dueDate = LocalDate(dtFromDueDatetime.year, dtFromDueDatetime.monthNumber, dtFromDueDatetime.dayOfMonth)
+        return AgendaItem.Todo(
+            id = itemId,
+            title = summary,
+            description = description ?: "",
+            year = dtFromDueDatetime.year,
+            month = dtFromDueDatetime.monthNumber,
+            day = dtFromDueDatetime.dayOfMonth,
+            dueHour = dtFromDueDatetime.hour,
+            dueMinute = dtFromDueDatetime.minute,
+            isAllDay = false,
+            hasDueDate = true,
+            isCompleted = isCompleted,
+            isOverdue = !isCompleted && dueDate < today,
+            entityId = entityId,
+            uid = itemUid,
+        )
+    }
+
+    // 2. due field — try datetime parse first (some integrations store datetime here)
+    val dueStr = due
+    if (dueStr != null) {
+        val dtFromDue = parseInstant(dueStr) ?: parseLocalDateTime(dueStr)
+        if (dtFromDue != null) {
+            val dueDate = LocalDate(dtFromDue.year, dtFromDue.monthNumber, dtFromDue.dayOfMonth)
+            return AgendaItem.Todo(
+                id = itemId,
+                title = summary,
+                description = description ?: "",
+                year = dtFromDue.year,
+                month = dtFromDue.monthNumber,
+                day = dtFromDue.dayOfMonth,
+                dueHour = dtFromDue.hour,
+                dueMinute = dtFromDue.minute,
+                isAllDay = false,
+                hasDueDate = true,
+                isCompleted = isCompleted,
+                isOverdue = !isCompleted && dueDate < today,
+                entityId = entityId,
+                uid = itemUid,
+            )
+        }
+
+        // 3. due field as date-only
+        val dateFromDue = runCatching { LocalDate.parse(dueStr) }.getOrNull()
+        if (dateFromDue != null) {
+            return AgendaItem.Todo(
+                id = itemId,
+                title = summary,
+                description = description ?: "",
+                year = dateFromDue.year,
+                month = dateFromDue.monthNumber,
+                day = dateFromDue.dayOfMonth,
+                isAllDay = true,
+                hasDueDate = true,
+                isCompleted = isCompleted,
+                isOverdue = !isCompleted && dateFromDue < today,
+                entityId = entityId,
+                uid = itemUid,
+            )
+        }
+
+        // due string present but unparseable — log and fall through to today
+        Logger.e("HomeAssistantRepository", "Unparseable due string '$dueStr' for todo '$summary', pinning to today")
+    }
+
+    // 4. No due date (or unparseable) — pin to today for storage, but keep it out of calendar views.
+    return AgendaItem.Todo(
+        id = itemId,
+        title = summary,
+        description = description ?: "",
+        year = today.year,
+        month = today.monthNumber,
+        day = today.dayOfMonth,
+        isAllDay = true,
+        hasDueDate = false,
+        isCompleted = isCompleted,
+        isOverdue = false,
+        entityId = entityId,
+        uid = itemUid,
+    )
 }

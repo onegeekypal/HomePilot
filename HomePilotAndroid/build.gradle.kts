@@ -64,6 +64,7 @@ dependencies {
     implementation(libs.icons.extended)
     implementation(libs.androidx.core.ktx)
     implementation(libs.coil.compose)
+    implementation(libs.kizitonwose.calendar.compose)
     debugImplementation(libs.compose.ui.tooling)
 }
 

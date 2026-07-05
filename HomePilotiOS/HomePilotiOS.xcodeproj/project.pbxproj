@@ -44,6 +44,17 @@
 		AA0018 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = AA0016 /* Nuke */; };
 		AA0019 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = AA0017 /* NukeUI */; };
 		AA001A /* ImagePipelineConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001B /* ImagePipelineConfig.swift */; };
+		AA001C /* AgendaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001D /* AgendaView.swift */; };
+		AA001E /* AgendaDayTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001F /* AgendaDayTimelineView.swift */; };
+		AA0020 /* AgendaMonthPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0021 /* AgendaMonthPickerSheet.swift */; };
+		AA0023 /* AgendaCreateItemSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0024 /* AgendaCreateItemSheet.swift */; };
+		AA0025 /* AgendaViewOptionsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0026 /* AgendaViewOptionsMenu.swift */; };
+		AA0027 /* AgendaWeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0028 /* AgendaWeekView.swift */; };
+		AA0029 /* AgendaMonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA002A /* AgendaMonthView.swift */; };
+		AA002B /* AgendaYearView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA002C /* AgendaYearView.swift */; };
+		AA002D /* AgendaListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA002E /* AgendaListView.swift */; };
+		AA002F /* AppleCalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0030 /* AppleCalendarService.swift */; };
+		AA0031 /* AgendaCalendarPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0032 /* AgendaCalendarPickerSheet.swift */; };
 		B9FC4753C8864203AB0C3687 /* DevicesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0A067C21E547E1838CFEEE /* DevicesListView.swift */; };
 		C14CEBA87658477ABE48F969 /* AreasListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D09D144E70482D82103106 /* AreasListView.swift */; };
 		EC9DD219EDF840FCB0095D99 /* EntityDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */; };
@@ -119,6 +130,17 @@
 		AA0011 /* NotConfiguredView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotConfiguredView.swift; sourceTree = "<group>"; };
 		AA0013 /* UserProfileSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileSheet.swift; sourceTree = "<group>"; };
 		AA001B /* ImagePipelineConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePipelineConfig.swift; sourceTree = "<group>"; };
+		AA001D /* AgendaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaView.swift; sourceTree = "<group>"; };
+		AA001F /* AgendaDayTimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaDayTimelineView.swift; sourceTree = "<group>"; };
+		AA0021 /* AgendaMonthPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaMonthPickerSheet.swift; sourceTree = "<group>"; };
+		AA0024 /* AgendaCreateItemSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaCreateItemSheet.swift; sourceTree = "<group>"; };
+		AA0026 /* AgendaViewOptionsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaViewOptionsMenu.swift; sourceTree = "<group>"; };
+		AA0028 /* AgendaWeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaWeekView.swift; sourceTree = "<group>"; };
+		AA002A /* AgendaMonthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaMonthView.swift; sourceTree = "<group>"; };
+		AA002C /* AgendaYearView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaYearView.swift; sourceTree = "<group>"; };
+		AA002E /* AgendaListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaListView.swift; sourceTree = "<group>"; };
+		AA0030 /* AppleCalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleCalendarService.swift; sourceTree = "<group>"; };
+		AA0032 /* AgendaCalendarPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaCalendarPickerSheet.swift; sourceTree = "<group>"; };
 		B1D09D144E70482D82103106 /* AreasListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreasListView.swift; sourceTree = "<group>"; };
 		BC31A6A83F2E4C12B3744F35 /* DeviceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDetailView.swift; sourceTree = "<group>"; };
 		EE133482771C4740BF90C93A /* RegistriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistriesView.swift; sourceTree = "<group>"; };
@@ -180,6 +202,7 @@
 				AA0007 /* Discovery */,
 				957B6F262D58F6120044B28C /* Home */,
 				AA0014 /* Profile */,
+				AA0022 /* Agenda */,
 				955B10BE2CE52C4000DA5097 /* Extensions */,
 				058557BA273AAA24004C7B11 /* Assets.xcassets */,
 				95D1362F2DF9982D00863161 /* Colors.xcassets */,
@@ -398,6 +421,24 @@
 			path = Profile;
 			sourceTree = "<group>";
 		};
+		AA0022 /* Agenda */ = {
+			isa = PBXGroup;
+			children = (
+				AA001D /* AgendaView.swift */,
+				AA001F /* AgendaDayTimelineView.swift */,
+				AA0021 /* AgendaMonthPickerSheet.swift */,
+				AA0024 /* AgendaCreateItemSheet.swift */,
+				AA0026 /* AgendaViewOptionsMenu.swift */,
+				AA0028 /* AgendaWeekView.swift */,
+				AA002A /* AgendaMonthView.swift */,
+				AA002C /* AgendaYearView.swift */,
+				AA002E /* AgendaListView.swift */,
+				AA0030 /* AppleCalendarService.swift */,
+				AA0032 /* AgendaCalendarPickerSheet.swift */,
+			);
+			path = Agenda;
+			sourceTree = "<group>";
+		};
 		C92C7DF667824CC89E1B6A10 /* Registries */ = {
 			isa = PBXGroup;
 			children = (
@@ -561,6 +602,17 @@
 				AA0009 /* HAOAuthWebView.swift in Sources */,
 				AA0012 /* UserProfileSheet.swift in Sources */,
 				AA001A /* ImagePipelineConfig.swift in Sources */,
+				AA001C /* AgendaView.swift in Sources */,
+				AA001E /* AgendaDayTimelineView.swift in Sources */,
+				AA0020 /* AgendaMonthPickerSheet.swift in Sources */,
+				AA0023 /* AgendaCreateItemSheet.swift in Sources */,
+				AA0025 /* AgendaViewOptionsMenu.swift in Sources */,
+				AA0027 /* AgendaWeekView.swift in Sources */,
+				AA0029 /* AgendaMonthView.swift in Sources */,
+				AA002B /* AgendaYearView.swift in Sources */,
+				AA002D /* AgendaListView.swift in Sources */,
+				AA002F /* AppleCalendarService.swift in Sources */,
+				AA0031 /* AgendaCalendarPickerSheet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -634,7 +686,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -690,7 +742,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -716,7 +768,7 @@
 				INFOPLIST_FILE = HomePilotiOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Home Pilot";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -753,7 +805,7 @@
 				INFOPLIST_FILE = HomePilotiOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Home Pilot";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -780,7 +832,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				PRODUCT_BUNDLE_IDENTIFIER = orgIdentifier.HomePilotiOSUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
@@ -796,7 +848,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				PRODUCT_BUNDLE_IDENTIFIER = orgIdentifier.HomePilotiOSUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;

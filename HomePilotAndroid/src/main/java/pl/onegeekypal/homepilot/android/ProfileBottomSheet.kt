@@ -14,14 +14,24 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
+import androidx.compose.material.icons.filled.CalendarViewDay
+import androidx.compose.material.icons.filled.CalendarViewMonth
+import androidx.compose.material.icons.filled.CalendarViewWeek
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +60,9 @@ import coil.compose.SubcomposeAsyncImage
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
+import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaPreferences
+import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaSettingsViewModel
+import pl.onegeekypal.homepilot.mainTabs.agenda.CalendarViewMode
 import pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel
 import pl.onegeekypal.homepilot.profile.ProfileViewModel
 
@@ -163,6 +176,8 @@ fun ProfileBottomSheet(
 
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showDiscovery by remember { mutableStateOf(false) }
+    val agendaSettingsViewModel = remember { AgendaSettingsViewModel() }
+    val agendaPrefs by agendaSettingsViewModel.preferences.collectAsState()
 
     // ── Logout confirmation ────────────────────────────────────────────────
     if (showLogoutDialog) {
@@ -306,6 +321,33 @@ fun ProfileBottomSheet(
 
             item { HorizontalDivider() }
 
+            // ── Agenda settings ───────────────────────────────────────────────
+            item {
+                Text(
+                    text = "AGENDA",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+
+            item {
+                AgendaViewModePreferenceRow(
+                    prefs = agendaPrefs,
+                    onSelectDefault = { agendaSettingsViewModel.setDefaultViewMode(it) },
+                    onPersist = { agendaSettingsViewModel.setPersistViewMode() },
+                )
+            }
+
+            item {
+                AgendaShowTodosPreferenceRow(
+                    prefs = agendaPrefs,
+                    onSelectDefault = { agendaSettingsViewModel.setDefaultShowTodos(it) },
+                    onPersist = { agendaSettingsViewModel.setPersistShowTodos() },
+                )
+            }
+
+            item { HorizontalDivider() }
+
             item {
                 // ── Home Assistant connection ────────────────────────────
                 Text(
@@ -405,6 +447,135 @@ fun ProfileBottomSheet(
             }
 
             item { Spacer(Modifier.height(8.dp)) }
+        }
+    }
+}
+
+// ── Agenda preference rows ────────────────────────────────────────────────────
+
+private val viewModeOptions: List<Triple<CalendarViewMode, String, androidx.compose.ui.graphics.vector.ImageVector>>
+    @Composable get() =
+        listOf(
+            Triple(CalendarViewMode.SINGLE_DAY, "Day", Icons.Default.CalendarViewDay),
+            Triple(CalendarViewMode.WEEK, "Week", Icons.Default.CalendarViewWeek),
+            Triple(CalendarViewMode.MONTH, "Month", Icons.Default.CalendarViewMonth),
+            Triple(CalendarViewMode.YEAR, "Year", Icons.Default.DateRange),
+            Triple(CalendarViewMode.AGENDA, "Agenda", Icons.AutoMirrored.Filled.FormatListBulleted),
+        )
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AgendaViewModePreferenceRow(
+    prefs: AgendaPreferences,
+    onSelectDefault: (String) -> Unit,
+    onPersist: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selectedLabel =
+        if (prefs.persistViewMode) {
+            "Remember last"
+        } else {
+            viewModeOptions.firstOrNull { it.first.name == prefs.defaultViewModeKey }?.second ?: "Day"
+        }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text("Default view", style = MaterialTheme.typography.bodyMedium)
+        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+            OutlinedButton(
+                onClick = {},
+                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+            ) {
+                Text(selectedLabel, style = MaterialTheme.typography.bodySmall)
+                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+            }
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                viewModeOptions.forEach { (mode, label, _) ->
+                    DropdownMenuItem(
+                        text = { Text(label) },
+                        onClick = {
+                            onSelectDefault(mode.name)
+                            expanded = false
+                        },
+                    )
+                }
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text("Remember last") },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Refresh,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
+                    onClick = {
+                        onPersist()
+                        expanded = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AgendaShowTodosPreferenceRow(
+    prefs: AgendaPreferences,
+    onSelectDefault: (Boolean) -> Unit,
+    onPersist: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selectedLabel =
+        when {
+            prefs.persistShowTodos -> "Remember last"
+            prefs.defaultShowTodos -> "Always on"
+            else -> "Always off"
+        }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text("Show To-Dos", style = MaterialTheme.typography.bodyMedium)
+        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+            OutlinedButton(
+                onClick = {},
+                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+            ) {
+                Text(selectedLabel, style = MaterialTheme.typography.bodySmall)
+                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+            }
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                DropdownMenuItem(text = { Text("Always on") }, onClick = {
+                    onSelectDefault(true)
+                    expanded = false
+                })
+                DropdownMenuItem(text = { Text("Always off") }, onClick = {
+                    onSelectDefault(false)
+                    expanded = false
+                })
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text("Remember last") },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Refresh,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
+                    onClick = {
+                        onPersist()
+                        expanded = false
+                    },
+                )
+            }
         }
     }
 }

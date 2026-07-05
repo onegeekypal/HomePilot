@@ -1,4 +1,5 @@
 import KMPObservableViewModelSwiftUI
+import Foundation
 import SwiftUI
 import shared
 
@@ -14,6 +15,9 @@ struct ContentView: View {
             appViewModel: appViewModel,
             profileViewModel: profileViewModel
         )
+        .onAppear {
+            NSLog("[TIMING] ContentView onAppear root view models constructed")
+        }
     }
 }
 

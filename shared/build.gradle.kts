@@ -55,6 +55,7 @@ kotlin {
             implementation(libs.kstore.file)
             implementation(libs.dns.sd.kt)
             implementation(libs.kvault)
+            implementation(libs.kotlinx.datetime)
         }
         androidMain.dependencies {
             implementation(libs.ktor.ktor.client.okhttp)

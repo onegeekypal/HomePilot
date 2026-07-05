@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Textsms
 import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material.icons.filled.Warning
@@ -35,6 +36,7 @@ import pl.onegeekypal.homepilot.android.viewmodel.AndroidSharedViewModels
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
+import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaViewModel
 import pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel
 import pl.onegeekypal.homepilot.profile.ProfileViewModel
 
@@ -47,6 +49,7 @@ fun MainPageView() {
     val homeViewModel: HomeViewModel = sharedViewModels.homeViewModel
     val discoveryViewModel: DiscoveryViewModel = sharedViewModels.discoveryViewModel
     val profileViewModel: ProfileViewModel = sharedViewModels.profileViewModel
+    val agendaViewModel: AgendaViewModel = sharedViewModels.agendaViewModel
 
     val connectionState by homeViewModel.connectionState.collectAsState()
     val isConfigured by homeViewModel.isConfigured.collectAsState()
@@ -147,18 +150,24 @@ fun MainPageView() {
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    icon = { androidx.compose.material3.Icon(Icons.Default.ViewModule, contentDescription = null) },
-                    label = { Text("Registries") },
+                    icon = { androidx.compose.material3.Icon(Icons.Default.CalendarMonth, contentDescription = null) },
+                    label = { Text("Agenda") },
                 )
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
-                    icon = { androidx.compose.material3.Icon(Icons.Default.Warning, contentDescription = null) },
-                    label = { Text("Servers") },
+                    icon = { androidx.compose.material3.Icon(Icons.Default.ViewModule, contentDescription = null) },
+                    label = { Text("Registries") },
                 )
                 NavigationBarItem(
                     selected = selectedTab == 3,
                     onClick = { selectedTab = 3 },
+                    icon = { androidx.compose.material3.Icon(Icons.Default.Warning, contentDescription = null) },
+                    label = { Text("Servers") },
+                )
+                NavigationBarItem(
+                    selected = selectedTab == 4,
+                    onClick = { selectedTab = 4 },
                     icon = { androidx.compose.material3.Icon(Icons.Default.Textsms, contentDescription = null) },
                     label = { Text("Messages") },
                 )
@@ -190,15 +199,16 @@ fun MainPageView() {
                         NotConfiguredContent()
                     }
 
-                1 -> RegistriesPlaceholder()
-                2 ->
+                1 -> AgendaContent(viewModel = agendaViewModel)
+                2 -> RegistriesPlaceholder()
+                3 ->
                     if (isConfigured) {
                         ServersView(discoveryViewModel = discoveryViewModel)
                     } else {
                         NotConfiguredContent()
                     }
 
-                3 -> MessagesPlaceholder()
+                4 -> MessagesPlaceholder()
                 else -> {}
             }
         }

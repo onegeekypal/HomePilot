@@ -10,11 +10,15 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.mp.KoinPlatform
+import pl.onegeekypal.homepilot.Logger
 import pl.onegeekypal.homepilot.homeassistant.HomeAssistantRepository
 import pl.onegeekypal.homepilot.homeassistant.dataModels.CurrentUser
 import pl.onegeekypal.homepilot.homeassistant.dataModels.PersonState
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
+
+private const val PROFILE_REFRESH_TIMEOUT_MS = 5_000L
 
 /**
  * Shared ViewModel for the user profile sheet.
@@ -78,6 +82,21 @@ open class ProfileViewModel internal constructor(
     /** Guards [loadProfile] so only one fetch runs at a time. */
     private val loadMutex = Mutex()
 
+    init {
+        viewModelScope.launch {
+            repository.isConfigured.collect { isConfigured ->
+                if (!isConfigured && !repository.canUseCachedSessionData()) {
+                    clearInMemoryProfile()
+                }
+            }
+        }
+    }
+
+    private fun clearInMemoryProfile() {
+        _currentUser.value = null
+        _personState.value = null
+    }
+
     /**
      * Base URL of the configured Home Assistant server (e.g. `http://homeassistant.local:8123`),
      * or `null` when no server is configured. Used to resolve relative avatar URLs.
@@ -106,44 +125,82 @@ open class ProfileViewModel internal constructor(
      * - Subsequent calls while a fetch is already in-flight are ignored.
      */
     @NativeCoroutines
+    suspend fun hydrateCachedProfile() {
+        if (!repository.canUseCachedSessionData()) {
+            clearInMemoryProfile()
+            return
+        }
+        val cached = profileCache.load()
+        if (cached != null) {
+            _currentUser.value = cached.currentUser
+            _personState.value = cached.personState
+        }
+    }
+
+    @NativeCoroutines
     suspend fun loadProfile() {
+        if (!repository.canUseCachedSessionData()) {
+            clearInMemoryProfile()
+            return
+        }
         // tryLock returns false immediately if another coroutine is already inside —
         // duplicate calls are silently dropped rather than queuing up.
         if (!loadMutex.tryLock()) return
-        try {
-            // ── Step 1: serve from cache immediately ──────────────────────────────
-            val cached = profileCache.load()
-            if (cached != null) {
-                _currentUser.value = cached.currentUser
-                _personState.value = cached.personState
-            }
+        // ── Step 1: serve from cache immediately ──────────────────────────────
+        val cached = profileCache.load()
+        if (cached != null) {
+            _currentUser.value = cached.currentUser
+            _personState.value = cached.personState
+        }
 
-            // ── Step 2: decide whether a network fetch is needed ──────────────────
-            val needsRefresh = profileCache.isExpired(cached)
-            if (!needsRefresh) return
+        // ── Step 2: decide whether a network fetch is needed ──────────────────
+        val needsRefresh = profileCache.isExpired(cached)
+        if (!needsRefresh) {
+            loadMutex.unlock()
+            return
+        }
 
-            // Only show the spinner when there is no cached data to display.
-            if (cached == null) {
-                _isLoading.value = true
-            }
+        // Only show the spinner when there is no cached data to display.
+        if (cached == null) {
+            _isLoading.value = true
+        }
 
+        viewModelScope.launch {
             try {
-                val user = repository.fetchCurrentUser()
-                _currentUser.value = user
-                if (user != null) {
-                    val person = repository.fetchPersonForUser(user.id)
-                    _personState.value = person
-                    // ── Step 3: persist the fresh data ────────────────────────────
-                    profileCache.save(currentUser = user, personState = person)
-                } else {
-                    _personState.value = null
-                }
+                refreshProfileFromNetwork()
             } finally {
                 _isLoading.value = false
+                loadMutex.unlock()
             }
-        } finally {
-            loadMutex.unlock()
         }
+    }
+
+    private suspend fun refreshProfileFromNetwork() {
+        val user =
+            withTimeoutOrNull(PROFILE_REFRESH_TIMEOUT_MS) {
+                repository.fetchCurrentUser()
+            }
+        if (user == null) {
+            Logger.d("ProfileViewModel", "[TIMING] refreshProfileFromNetwork skipped/timeout")
+            _personState.value = null
+            return
+        }
+        if (!repository.canUseCachedSessionData()) {
+            clearInMemoryProfile()
+            return
+        }
+
+        _currentUser.value = user
+        val person =
+            withTimeoutOrNull(PROFILE_REFRESH_TIMEOUT_MS) {
+                repository.fetchPersonForUser(user.id)
+            }
+        if (!repository.canUseCachedSessionData()) {
+            clearInMemoryProfile()
+            return
+        }
+        _personState.value = person
+        profileCache.save(currentUser = user, personState = person)
     }
 
     /**
@@ -153,8 +210,7 @@ open class ProfileViewModel internal constructor(
      * subsequent user. The disk cache is cleared asynchronously on [viewModelScope].
      */
     fun clearProfile() {
-        _currentUser.value = null
-        _personState.value = null
+        clearInMemoryProfile()
         viewModelScope.launch {
             profileCache.clear()
         }

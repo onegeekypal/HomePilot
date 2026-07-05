@@ -96,6 +96,7 @@ struct UserProfileSheet: View {
     @StateViewModel var homeViewModel: HomeViewModel
     @StateViewModel var appViewModel: AuthViewModel
     @StateViewModel private var discoveryViewModel: DiscoveryViewModel = DiscoveryViewModel()
+    @StateViewModel private var agendaSettingsViewModel: AgendaSettingsViewModel = AgendaSettingsViewModel()
 
     @State private var isPresentingDiscovery = false
     @State private var showLogoutConfirmation = false
@@ -208,6 +209,9 @@ struct UserProfileSheet: View {
                     }
                 }
 
+                // ── Agenda settings section ───────────────────────────────
+                AgendaSettingsSection(viewModel: agendaSettingsViewModel)
+
                 // ── Home Assistant connection section ─────────────────────
                 if homeViewModel.isConfigured {
                     Section("Home Assistant") {
@@ -277,6 +281,84 @@ struct UserProfileSheet: View {
                     appViewModel.configure(server: capturedServer, token: capturedToken)
                 }
             }
+        }
+    }
+}
+
+// MARK: - Agenda Settings Section
+
+/// Inline settings section for agenda view and todos preferences.
+private struct AgendaSettingsSection: View {
+    let viewModel: AgendaSettingsViewModel
+
+    // ── View mode selection ───────────────────────────────────────────────────
+
+    private let viewModeOptions: [(label: String, key: String)] = [
+        ("Day",    "SINGLE_DAY"),
+        ("Week",   "WEEK"),
+        ("Month",  "MONTH"),
+        ("Year",   "YEAR"),
+        ("Agenda", "AGENDA"),
+    ]
+
+    /// Returns the selection tag for the current view-mode row.
+    /// "persist" maps to the sentinel value "PERSIST".
+    private func viewModeTag(_ prefs: AgendaPreferences) -> String {
+        prefs.persistViewMode ? "PERSIST" : prefs.defaultViewModeKey
+    }
+
+    /// Returns the selection tag for the current show-todos row.
+    /// "persist" maps to "PERSIST"; otherwise "true"/"false".
+    private func showTodosTag(_ prefs: AgendaPreferences) -> String {
+        if prefs.persistShowTodos { return "PERSIST" }
+        return prefs.defaultShowTodos ? "true" : "false"
+    }
+
+    private var prefs: AgendaPreferences { viewModel.preferences }
+
+    var body: some View {
+        Section {
+            // ── Default view mode ─────────────────────────────────────────
+            Picker("Default view", selection: Binding(
+                get: { viewModeTag(prefs) },
+                set: { tag in
+                    if tag == "PERSIST" {
+                        viewModel.setPersistViewMode()
+                    } else {
+                        viewModel.setDefaultViewMode(modeKey: tag)
+                    }
+                }
+            )) {
+                ForEach(viewModeOptions, id: \.key) { option in
+                    Text(option.label).tag(option.key)
+                }
+                Divider()
+                Label("Remember last", systemImage: "arrow.counterclockwise")
+                    .tag("PERSIST")
+            }
+
+            // ── Show to-dos ───────────────────────────────────────────────
+            Picker("Show To-Dos", selection: Binding(
+                get: { showTodosTag(prefs) },
+                set: { tag in
+                    if tag == "PERSIST" {
+                        viewModel.setPersistShowTodos()
+                    } else {
+                        viewModel.setDefaultShowTodos(value: tag == "true")
+                    }
+                }
+            )) {
+                Text("Always on").tag("true")
+                Text("Always off").tag("false")
+                Divider()
+                Label("Remember last", systemImage: "arrow.counterclockwise")
+                    .tag("PERSIST")
+            }
+        } header: {
+            Text("Agenda")
+        } footer: {
+            Text("These preferences apply the next time you open the app.")
+                .font(.footnote)
         }
     }
 }
