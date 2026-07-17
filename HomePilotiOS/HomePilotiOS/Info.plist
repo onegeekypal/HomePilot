@@ -45,7 +45,7 @@
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>This app requires access to the local network to connect to Home Assistant.</string>
+	<string>Discover Home Assistant on your local network.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>HomePilot needs access to your calendars to display iPhone events alongside Home Assistant events.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
