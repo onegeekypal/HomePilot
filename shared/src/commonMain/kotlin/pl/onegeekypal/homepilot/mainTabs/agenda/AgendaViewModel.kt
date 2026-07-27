@@ -11,19 +11,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
+import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import org.koin.mp.KoinPlatform
 import pl.onegeekypal.homepilot.Logger
 import pl.onegeekypal.homepilot.homeassistant.HomeAssistantRepository
+import kotlin.time.Clock
+import kotlin.time.Instant
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
 /**
@@ -92,8 +93,8 @@ open class AgendaViewModel internal constructor(
     private var selectedLocalDate: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())
 
     private val _selectedYear = KmpMutableStateFlow(viewModelScope, selectedLocalDate.year)
-    private val _selectedMonth = KmpMutableStateFlow(viewModelScope, selectedLocalDate.monthNumber)
-    private val _selectedDay = KmpMutableStateFlow(viewModelScope, selectedLocalDate.dayOfMonth)
+    private val _selectedMonth = KmpMutableStateFlow(viewModelScope, selectedLocalDate.month.number)
+    private val _selectedDay = KmpMutableStateFlow(viewModelScope, selectedLocalDate.day)
     private val _selectedDateFormatted = KmpMutableStateFlow(viewModelScope, formatDate(selectedLocalDate))
 
     @NativeCoroutinesState
@@ -686,8 +687,8 @@ open class AgendaViewModel internal constructor(
             viewModelScope.launch {
                 selectedLocalDate = date
                 _selectedYear.value = date.year
-                _selectedMonth.value = date.monthNumber
-                _selectedDay.value = date.dayOfMonth
+                _selectedMonth.value = date.month.number
+                _selectedDay.value = date.day
                 _selectedDateFormatted.value = formatDate(date)
                 _viewModeHeader.value = computeHeader(date, _viewMode.value)
                 // Reset agenda window bounds when navigating to a new date in Agenda mode
@@ -1084,7 +1085,7 @@ open class AgendaViewModel internal constructor(
             }
 
             CalendarViewMode.MONTH -> {
-                val start = LocalDate(centre.year, centre.monthNumber, 1)
+                val start = LocalDate(centre.year, centre.month.number, 1)
                 val end = start.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
                 Pair(start, end)
             }
@@ -1134,14 +1135,14 @@ open class AgendaViewModel internal constructor(
             .filter { item ->
                 when (item) {
                     is AgendaItem.Event -> {
-                        item.year == date.year && item.month == date.monthNumber &&
-                            item.day == date.dayOfMonth
+                        item.year == date.year && item.month == date.month.number &&
+                            item.day == date.day
                     }
 
                     is AgendaItem.Todo -> {
                         isTodoVisibleOnCalendar(item, date, today) &&
-                            item.year == date.year && item.month == date.monthNumber &&
-                            item.day == date.dayOfMonth &&
+                            item.year == date.year && item.month == date.month.number &&
+                            item.day == date.day &&
                             (date >= today || !item.isCompleted)
                     }
                 }
@@ -1224,8 +1225,8 @@ open class AgendaViewModel internal constructor(
             val d = centre.plus(offset, DateTimeUnit.DAY)
             AgendaDayInfo(
                 year = d.year,
-                month = d.monthNumber,
-                day = d.dayOfMonth,
+                month = d.month.number,
+                day = d.day,
                 dayOfWeekShort =
                     d.dayOfWeek.name
                         .take(3)
@@ -1237,13 +1238,13 @@ open class AgendaViewModel internal constructor(
                     items.any { item ->
                         when (item) {
                             is AgendaItem.Event -> {
-                                item.year == d.year && item.month == d.monthNumber &&
-                                    item.day == d.dayOfMonth
+                                item.year == d.year && item.month == d.month.number &&
+                                    item.day == d.day
                             }
 
                             is AgendaItem.Todo -> {
-                                item.year == d.year && item.month == d.monthNumber &&
-                                    item.day == d.dayOfMonth
+                                item.year == d.year && item.month == d.month.number &&
+                                    item.day == d.day
                             }
                         }
                     },
@@ -1267,15 +1268,15 @@ open class AgendaViewModel internal constructor(
                 val weekStart = date.minus(dowIndex, DateTimeUnit.DAY)
                 val weekEnd = weekStart.plus(6, DateTimeUnit.DAY)
                 if (weekStart.month == weekEnd.month) {
-                    "${weekStart.dayOfMonth}–${weekEnd.dayOfMonth} ${monthName(weekStart.month)} ${weekStart.year}"
+                    "${weekStart.day}–${weekEnd.day} ${monthName(weekStart.month)} ${weekStart.year}"
                 } else if (weekStart.year == weekEnd.year) {
-                    "${weekStart.dayOfMonth} ${monthName(
+                    "${weekStart.day} ${monthName(
                         weekStart.month,
-                    )} – ${weekEnd.dayOfMonth} ${monthName(weekEnd.month)} ${weekEnd.year}"
+                    )} – ${weekEnd.day} ${monthName(weekEnd.month)} ${weekEnd.year}"
                 } else {
-                    "${weekStart.dayOfMonth} ${monthName(
+                    "${weekStart.day} ${monthName(
                         weekStart.month,
-                    )} ${weekStart.year} – ${weekEnd.dayOfMonth} ${monthName(weekEnd.month)} ${weekEnd.year}"
+                    )} ${weekStart.year} – ${weekEnd.day} ${monthName(weekEnd.month)} ${weekEnd.year}"
                 }
             }
 
@@ -1301,7 +1302,7 @@ open class AgendaViewModel internal constructor(
             date.month.name
                 .lowercase()
                 .replaceFirstChar { it.uppercaseChar() }
-        return "$dayName, ${date.dayOfMonth} $monthName ${date.year}"
+        return "$dayName, ${date.day} $monthName ${date.year}"
     }
 
     private fun monthName(month: Month): String = month.name.lowercase().replaceFirstChar { it.uppercaseChar() }

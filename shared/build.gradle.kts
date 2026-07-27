@@ -10,14 +10,13 @@ plugins {
 kotlin {
     android {
         namespace = "pl.onegeekypal.homepilot"
-        compileSdk = 36
+        compileSdk = 37
         // Enable Android host instrumentation tests (androidHost tests) so the
         // existing `commonTest` sources can be executed on the Android host.
         withHostTest {}
     }
 
     listOf(
-        iosX64(),
         iosArm64(),
         iosSimulatorArm64(),
     ).forEach { target ->

@@ -11,12 +11,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
@@ -37,6 +36,8 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.HATodoItem
 import pl.onegeekypal.homepilot.homeassistant.dataModels.PersonState
 import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaItem
 import pl.onegeekypal.homepilot.store.HASessionCredentialStore
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /**
  * Single source of truth for the active Home Assistant session.
@@ -815,8 +816,8 @@ private fun HACalendarEvent.toAgendaItems(entityId: String): List<AgendaItem.Eve
                     title = summary,
                     description = description ?: "",
                     year = current.year,
-                    month = current.monthNumber,
-                    day = current.dayOfMonth,
+                    month = current.month.number,
+                    day = current.day,
                     startHour = 0,
                     startMinute = 0,
                     endHour = 23,
@@ -836,8 +837,8 @@ private fun HACalendarEvent.toAgendaItems(entityId: String): List<AgendaItem.Eve
 
         if (endLdt <= startLdt) return emptyList()
 
-        val startDate = LocalDate(startLdt.year, startLdt.monthNumber, startLdt.dayOfMonth)
-        val rawEndDate = LocalDate(endLdt.year, endLdt.monthNumber, endLdt.dayOfMonth)
+        val startDate = LocalDate(startLdt.year, startLdt.month.number, startLdt.day)
+        val rawEndDate = LocalDate(endLdt.year, endLdt.month.number, endLdt.day)
         val endsAtStartOfDay = endLdt.hour == 0 && endLdt.minute == 0 && rawEndDate > startDate
         val endDate = if (endsAtStartOfDay) rawEndDate.plus(-1, DateTimeUnit.DAY) else rawEndDate
         val days = mutableListOf<AgendaItem.Event>()
@@ -852,8 +853,8 @@ private fun HACalendarEvent.toAgendaItems(entityId: String): List<AgendaItem.Eve
                     title = summary,
                     description = description ?: "",
                     year = current.year,
-                    month = current.monthNumber,
-                    day = current.dayOfMonth,
+                    month = current.month.number,
+                    day = current.day,
                     startHour = if (isFirstDay) startLdt.hour else 0,
                     startMinute = if (isFirstDay) startLdt.minute else 0,
                     endHour = if (isLastDay && !endsAtStartOfDay) endLdt.hour else 23,
@@ -909,14 +910,14 @@ private fun HATodoItem.toAgendaItem(entityId: String): AgendaItem.Todo {
     // 1. due_datetime (preferred for timed todos)
     val dtFromDueDatetime = dueDatetime?.let { parseInstant(it) ?: parseLocalDateTime(it) }
     if (dtFromDueDatetime != null) {
-        val dueDate = LocalDate(dtFromDueDatetime.year, dtFromDueDatetime.monthNumber, dtFromDueDatetime.dayOfMonth)
+        val dueDate = LocalDate(dtFromDueDatetime.year, dtFromDueDatetime.month.number, dtFromDueDatetime.day)
         return AgendaItem.Todo(
             id = itemId,
             title = summary,
             description = description ?: "",
             year = dtFromDueDatetime.year,
-            month = dtFromDueDatetime.monthNumber,
-            day = dtFromDueDatetime.dayOfMonth,
+            month = dtFromDueDatetime.month.number,
+            day = dtFromDueDatetime.day,
             dueHour = dtFromDueDatetime.hour,
             dueMinute = dtFromDueDatetime.minute,
             isAllDay = false,
@@ -933,14 +934,14 @@ private fun HATodoItem.toAgendaItem(entityId: String): AgendaItem.Todo {
     if (dueStr != null) {
         val dtFromDue = parseInstant(dueStr) ?: parseLocalDateTime(dueStr)
         if (dtFromDue != null) {
-            val dueDate = LocalDate(dtFromDue.year, dtFromDue.monthNumber, dtFromDue.dayOfMonth)
+            val dueDate = LocalDate(dtFromDue.year, dtFromDue.month.number, dtFromDue.day)
             return AgendaItem.Todo(
                 id = itemId,
                 title = summary,
                 description = description ?: "",
                 year = dtFromDue.year,
-                month = dtFromDue.monthNumber,
-                day = dtFromDue.dayOfMonth,
+                month = dtFromDue.month.number,
+                day = dtFromDue.day,
                 dueHour = dtFromDue.hour,
                 dueMinute = dtFromDue.minute,
                 isAllDay = false,
@@ -960,8 +961,8 @@ private fun HATodoItem.toAgendaItem(entityId: String): AgendaItem.Todo {
                 title = summary,
                 description = description ?: "",
                 year = dateFromDue.year,
-                month = dateFromDue.monthNumber,
-                day = dateFromDue.dayOfMonth,
+                month = dateFromDue.month.number,
+                day = dateFromDue.day,
                 isAllDay = true,
                 hasDueDate = true,
                 isCompleted = isCompleted,
@@ -981,8 +982,8 @@ private fun HATodoItem.toAgendaItem(entityId: String): AgendaItem.Todo {
         title = summary,
         description = description ?: "",
         year = today.year,
-        month = today.monthNumber,
-        day = today.dayOfMonth,
+        month = today.month.number,
+        day = today.day,
         isAllDay = true,
         hasDueDate = false,
         isCompleted = isCompleted,

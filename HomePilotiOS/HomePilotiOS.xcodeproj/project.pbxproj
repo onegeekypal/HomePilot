@@ -25,6 +25,60 @@
 		959AE1E12EE5C66C009B553C /* AddDashboardDeviceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959AE1E02EE5C66C009B553C /* AddDashboardDeviceSheet.swift */; };
 		959EF0E12D9AA98000DA089B /* AnimatedTitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */; };
 		95B323992EF9F312006848AD /* GenericEntityCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95B323982EF9F312006848AD /* GenericEntityCard.swift */; };
+		95CFAD0D3017BA65001E8782 /* HomeAssistantRepository.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACDD3017BA65001E8782 /* HomeAssistantRepository.kt */; };
+		95CFAD0E3017BA65001E8782 /* LocalStoreIos.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFAD033017BA65001E8782 /* LocalStoreIos.kt */; };
+		95CFAD0F3017BA65001E8782 /* AgendaCacheStore.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE23017BA65001E8782 /* AgendaCacheStore.kt */; };
+		95CFAD103017BA65001E8782 /* ClientEngine.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACDB3017BA65001E8782 /* ClientEngine.kt */; };
+		95CFAD113017BA65001E8782 /* AgendaPreferences.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE43017BA65001E8782 /* AgendaPreferences.kt */; };
+		95CFAD123017BA65001E8782 /* CalendarViewMode.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE83017BA65001E8782 /* CalendarViewMode.kt */; };
+		95CFAD133017BA65001E8782 /* StateChangedData.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD93017BA65001E8782 /* StateChangedData.kt */; };
+		95CFAD143017BA65001E8782 /* HomeAssistantWebSocketApi.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACDF3017BA65001E8782 /* HomeAssistantWebSocketApi.kt */; };
+		95CFAD153017BA65001E8782 /* MockHomeViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACEE3017BA65001E8782 /* MockHomeViewModel.kt */; };
+		95CFAD163017BA65001E8782 /* AgendaPreferencesStore.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE53017BA65001E8782 /* AgendaPreferencesStore.kt */; };
+		95CFAD173017BA65001E8782 /* AppContext.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACFA3017BA65001E8782 /* AppContext.kt */; };
+		95CFAD183017BA65001E8782 /* MockDiscoveryViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACCC3017BA65001E8782 /* MockDiscoveryViewModel.kt */; };
+		95CFAD193017BA65001E8782 /* DiscoveryViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACCA3017BA65001E8782 /* DiscoveryViewModel.kt */; };
+		95CFAD1A3017BA65001E8782 /* HACalendarEvent.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD53017BA65001E8782 /* HACalendarEvent.kt */; };
+		95CFAD1B3017BA65001E8782 /* AreaInfo.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACCE3017BA65001E8782 /* AreaInfo.kt */; };
+		95CFAD1C3017BA65001E8782 /* ConnectionState.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACCF3017BA65001E8782 /* ConnectionState.kt */; };
+		95CFAD1D3017BA65001E8782 /* DiscoveredServer.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC83017BA65001E8782 /* DiscoveredServer.kt */; };
+		95CFAD1E3017BA65001E8782 /* MdnsDiscoveryService.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACCB3017BA65001E8782 /* MdnsDiscoveryService.kt */; };
+		95CFAD1F3017BA65001E8782 /* SecretStore.ios.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFAD043017BA65001E8782 /* SecretStore.ios.kt */; };
+		95CFAD203017BA65001E8782 /* HAAuthMessage.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD43017BA65001E8782 /* HAAuthMessage.kt */; };
+		95CFAD213017BA65001E8782 /* HomeViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACED3017BA65001E8782 /* HomeViewModel.kt */; };
+		95CFAD223017BA65001E8782 /* HomeAssistantRestApi.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACDE3017BA65001E8782 /* HomeAssistantRestApi.kt */; };
+		95CFAD233017BA65001E8782 /* HATodoItem.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD73017BA65001E8782 /* HATodoItem.kt */; };
+		95CFAD243017BA65001E8782 /* EntityRegistryEntry.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD23017BA65001E8782 /* EntityRegistryEntry.kt */; };
+		95CFAD253017BA65001E8782 /* AgendaItem.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE33017BA65001E8782 /* AgendaItem.kt */; };
+		95CFAD263017BA65001E8782 /* AgendaViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE73017BA65001E8782 /* AgendaViewModel.kt */; };
+		95CFAD273017BA65001E8782 /* CurrentUser.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD03017BA65001E8782 /* CurrentUser.kt */; };
+		95CFAD283017BA65001E8782 /* MockPreviewData.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACFC3017BA65001E8782 /* MockPreviewData.kt */; };
+		95CFAD293017BA65001E8782 /* SharedModule.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC63017BA65001E8782 /* SharedModule.kt */; };
+		95CFAD2A3017BA65001E8782 /* AgendaSettingsViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE63017BA65001E8782 /* AgendaSettingsViewModel.kt */; };
+		95CFAD2B3017BA65001E8782 /* FastTextFileStore.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF53017BA65001E8782 /* FastTextFileStore.kt */; };
+		95CFAD2C3017BA65001E8782 /* AppContext.ios.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFAD063017BA65001E8782 /* AppContext.ios.kt */; };
+		95CFAD2D3017BA65001E8782 /* ProfileViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF33017BA65001E8782 /* ProfileViewModel.kt */; };
+		95CFAD2E3017BA65001E8782 /* HAEventMessage.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD63017BA65001E8782 /* HAEventMessage.kt */; };
+		95CFAD2F3017BA65001E8782 /* FastTextFileStore.ios.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFAD023017BA65001E8782 /* FastTextFileStore.ios.kt */; };
+		95CFAD303017BA65001E8782 /* HAOAuthToken.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC33017BA65001E8782 /* HAOAuthToken.kt */; };
+		95CFAD313017BA65001E8782 /* AuthViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC13017BA65001E8782 /* AuthViewModel.kt */; };
+		95CFAD323017BA65001E8782 /* HomeAssistantClient.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACDC3017BA65001E8782 /* HomeAssistantClient.kt */; };
+		95CFAD333017BA65001E8782 /* PersonState.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD83017BA65001E8782 /* PersonState.kt */; };
+		95CFAD343017BA65001E8782 /* ProfileCache.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF23017BA65001E8782 /* ProfileCache.kt */; };
+		95CFAD353017BA65001E8782 /* HASessionCredentialStore.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF63017BA65001E8782 /* HASessionCredentialStore.kt */; };
+		95CFAD363017BA65001E8782 /* SecretStore.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF83017BA65001E8782 /* SecretStore.kt */; };
+		95CFAD373017BA65001E8782 /* MockAgendaViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE93017BA65001E8782 /* MockAgendaViewModel.kt */; };
+		95CFAD383017BA65001E8782 /* MockAuthViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC43017BA65001E8782 /* MockAuthViewModel.kt */; };
+		95CFAD393017BA65001E8782 /* MockProfileViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF13017BA65001E8782 /* MockProfileViewModel.kt */; };
+		95CFAD3A3017BA65001E8782 /* DiscoveryRepository.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC93017BA65001E8782 /* DiscoveryRepository.kt */; };
+		95CFAD3B3017BA65001E8782 /* HomeFavouritesHandler.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACEC3017BA65001E8782 /* HomeFavouritesHandler.kt */; };
+		95CFAD3C3017BA65001E8782 /* Serialization.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE03017BA65001E8782 /* Serialization.kt */; };
+		95CFAD3D3017BA65001E8782 /* EntityState.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD33017BA65001E8782 /* EntityState.kt */; };
+		95CFAD3E3017BA65001E8782 /* LocalStore.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF73017BA65001E8782 /* LocalStore.kt */; };
+		95CFAD3F3017BA65001E8782 /* HAOAuthRepository.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC23017BA65001E8782 /* HAOAuthRepository.kt */; };
+		95CFAD403017BA65001E8782 /* DeviceRegistryEntry.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD13017BA65001E8782 /* DeviceRegistryEntry.kt */; };
+		95CFAD413017BA65001E8782 /* Logger.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACFB3017BA65001E8782 /* Logger.kt */; };
+		95CFAD423017BA65001E8782 /* Logger.ios.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFAD073017BA65001E8782 /* Logger.ios.kt */; };
 		95D013012D1B7A4500BD23DC /* KMPNativeCoroutinesAsync in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013002D1B7A4500BD23DC /* KMPNativeCoroutinesAsync */; };
 		95D013032D1B7A4500BD23DC /* KMPNativeCoroutinesCombine in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013022D1B7A4500BD23DC /* KMPNativeCoroutinesCombine */; };
 		95D013052D1B7A4500BD23DC /* KMPNativeCoroutinesCore in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013042D1B7A4500BD23DC /* KMPNativeCoroutinesCore */; };
@@ -95,29 +149,67 @@
 		918FB8658076475686C8096D /* AreaDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaDetailView.swift; sourceTree = "<group>"; };
 		9500C8552EA69F03003C0EC6 /* GlassButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassButton.swift; sourceTree = "<group>"; };
 		950D439D2CE253F100C77D1A /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
-		9534FFDC2EFACB33006B8255 /* ConnectionState.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ConnectionState.kt; sourceTree = "<group>"; };
-		9534FFDD2EFACB33006B8255 /* DeviceState.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = DeviceState.kt; sourceTree = "<group>"; };
-		9534FFDE2EFACB33006B8255 /* HAAuthMessage.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HAAuthMessage.kt; sourceTree = "<group>"; };
-		9534FFDF2EFACB33006B8255 /* HAEventMessage.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HAEventMessage.kt; sourceTree = "<group>"; };
-		9534FFE02EFACB33006B8255 /* RestConnectionState.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = RestConnectionState.kt; sourceTree = "<group>"; };
-		9534FFE12EFACB33006B8255 /* StateChangedData.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = StateChangedData.kt; sourceTree = "<group>"; };
-		9534FFE32EFACB33006B8255 /* ClientEngine.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ClientEngine.kt; sourceTree = "<group>"; };
-		9534FFE42EFACB33006B8255 /* HomeAssistantClient.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeAssistantClient.kt; sourceTree = "<group>"; };
-		9534FFE52EFACB33006B8255 /* HomeAssistantRestApi.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeAssistantRestApi.kt; sourceTree = "<group>"; };
-		9534FFE62EFACB33006B8255 /* HomeAssistantWebSocketApi.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeAssistantWebSocketApi.kt; sourceTree = "<group>"; };
-		9534FFE72EFACB33006B8255 /* Serialization.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Serialization.kt; sourceTree = "<group>"; };
-		9534FFE92EFACB33006B8255 /* HomeFavouritesHandler.kt */ = {isa = PBXFileReference; lastKnownFileType = file.kt; path = HomeFavouritesHandler.kt; sourceTree = "<group>"; };
-		9534FFEA2EFACB33006B8255 /* HomeViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeViewModel.kt; sourceTree = "<group>"; };
-		9534FFEB2EFACB33006B8255 /* MockHomeViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockHomeViewModel.kt; sourceTree = "<group>"; };
-		9534FFEE2EFACB33006B8255 /* LocalStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LocalStore.kt; sourceTree = "<group>"; };
 		9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KMPObservableViewModel.swift; sourceTree = "<group>"; };
-		953837832EE5E4B40087ABFF /* LocalStoreIos.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LocalStoreIos.kt; sourceTree = "<group>"; };
 		95635DA32E942BAD008C4738 /* GlassSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassSurface.swift; sourceTree = "<group>"; };
 		957B6F272D58F6210044B28C /* MainPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainPageView.swift; sourceTree = "<group>"; };
 		957D1AB42E08374F00ECB5B9 /* Home Pilot.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = "Home Pilot.icon"; sourceTree = "<group>"; };
 		959AE1E02EE5C66C009B553C /* AddDashboardDeviceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddDashboardDeviceSheet.swift; sourceTree = "<group>"; };
 		959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedTitleView.swift; sourceTree = "<group>"; };
 		95B323982EF9F312006848AD /* GenericEntityCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenericEntityCard.swift; sourceTree = "<group>"; };
+		95CFACC13017BA65001E8782 /* AuthViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AuthViewModel.kt; sourceTree = "<group>"; };
+		95CFACC23017BA65001E8782 /* HAOAuthRepository.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HAOAuthRepository.kt; sourceTree = "<group>"; };
+		95CFACC33017BA65001E8782 /* HAOAuthToken.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HAOAuthToken.kt; sourceTree = "<group>"; };
+		95CFACC43017BA65001E8782 /* MockAuthViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockAuthViewModel.kt; sourceTree = "<group>"; };
+		95CFACC63017BA65001E8782 /* SharedModule.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = SharedModule.kt; sourceTree = "<group>"; };
+		95CFACC83017BA65001E8782 /* DiscoveredServer.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = DiscoveredServer.kt; sourceTree = "<group>"; };
+		95CFACC93017BA65001E8782 /* DiscoveryRepository.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = DiscoveryRepository.kt; sourceTree = "<group>"; };
+		95CFACCA3017BA65001E8782 /* DiscoveryViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = DiscoveryViewModel.kt; sourceTree = "<group>"; };
+		95CFACCB3017BA65001E8782 /* MdnsDiscoveryService.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MdnsDiscoveryService.kt; sourceTree = "<group>"; };
+		95CFACCC3017BA65001E8782 /* MockDiscoveryViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockDiscoveryViewModel.kt; sourceTree = "<group>"; };
+		95CFACCE3017BA65001E8782 /* AreaInfo.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AreaInfo.kt; sourceTree = "<group>"; };
+		95CFACCF3017BA65001E8782 /* ConnectionState.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ConnectionState.kt; sourceTree = "<group>"; };
+		95CFACD03017BA65001E8782 /* CurrentUser.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CurrentUser.kt; sourceTree = "<group>"; };
+		95CFACD13017BA65001E8782 /* DeviceRegistryEntry.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = DeviceRegistryEntry.kt; sourceTree = "<group>"; };
+		95CFACD23017BA65001E8782 /* EntityRegistryEntry.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = EntityRegistryEntry.kt; sourceTree = "<group>"; };
+		95CFACD33017BA65001E8782 /* EntityState.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = EntityState.kt; sourceTree = "<group>"; };
+		95CFACD43017BA65001E8782 /* HAAuthMessage.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HAAuthMessage.kt; sourceTree = "<group>"; };
+		95CFACD53017BA65001E8782 /* HACalendarEvent.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HACalendarEvent.kt; sourceTree = "<group>"; };
+		95CFACD63017BA65001E8782 /* HAEventMessage.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HAEventMessage.kt; sourceTree = "<group>"; };
+		95CFACD73017BA65001E8782 /* HATodoItem.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HATodoItem.kt; sourceTree = "<group>"; };
+		95CFACD83017BA65001E8782 /* PersonState.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = PersonState.kt; sourceTree = "<group>"; };
+		95CFACD93017BA65001E8782 /* StateChangedData.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = StateChangedData.kt; sourceTree = "<group>"; };
+		95CFACDB3017BA65001E8782 /* ClientEngine.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ClientEngine.kt; sourceTree = "<group>"; };
+		95CFACDC3017BA65001E8782 /* HomeAssistantClient.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeAssistantClient.kt; sourceTree = "<group>"; };
+		95CFACDD3017BA65001E8782 /* HomeAssistantRepository.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeAssistantRepository.kt; sourceTree = "<group>"; };
+		95CFACDE3017BA65001E8782 /* HomeAssistantRestApi.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeAssistantRestApi.kt; sourceTree = "<group>"; };
+		95CFACDF3017BA65001E8782 /* HomeAssistantWebSocketApi.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeAssistantWebSocketApi.kt; sourceTree = "<group>"; };
+		95CFACE03017BA65001E8782 /* Serialization.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Serialization.kt; sourceTree = "<group>"; };
+		95CFACE23017BA65001E8782 /* AgendaCacheStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AgendaCacheStore.kt; sourceTree = "<group>"; };
+		95CFACE33017BA65001E8782 /* AgendaItem.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AgendaItem.kt; sourceTree = "<group>"; };
+		95CFACE43017BA65001E8782 /* AgendaPreferences.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AgendaPreferences.kt; sourceTree = "<group>"; };
+		95CFACE53017BA65001E8782 /* AgendaPreferencesStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AgendaPreferencesStore.kt; sourceTree = "<group>"; };
+		95CFACE63017BA65001E8782 /* AgendaSettingsViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AgendaSettingsViewModel.kt; sourceTree = "<group>"; };
+		95CFACE73017BA65001E8782 /* AgendaViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AgendaViewModel.kt; sourceTree = "<group>"; };
+		95CFACE83017BA65001E8782 /* CalendarViewMode.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CalendarViewMode.kt; sourceTree = "<group>"; };
+		95CFACE93017BA65001E8782 /* MockAgendaViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockAgendaViewModel.kt; sourceTree = "<group>"; };
+		95CFACEC3017BA65001E8782 /* HomeFavouritesHandler.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeFavouritesHandler.kt; sourceTree = "<group>"; };
+		95CFACED3017BA65001E8782 /* HomeViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeViewModel.kt; sourceTree = "<group>"; };
+		95CFACEE3017BA65001E8782 /* MockHomeViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockHomeViewModel.kt; sourceTree = "<group>"; };
+		95CFACF13017BA65001E8782 /* MockProfileViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockProfileViewModel.kt; sourceTree = "<group>"; };
+		95CFACF23017BA65001E8782 /* ProfileCache.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ProfileCache.kt; sourceTree = "<group>"; };
+		95CFACF33017BA65001E8782 /* ProfileViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ProfileViewModel.kt; sourceTree = "<group>"; };
+		95CFACF53017BA65001E8782 /* FastTextFileStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = FastTextFileStore.kt; sourceTree = "<group>"; };
+		95CFACF63017BA65001E8782 /* HASessionCredentialStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HASessionCredentialStore.kt; sourceTree = "<group>"; };
+		95CFACF73017BA65001E8782 /* LocalStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LocalStore.kt; sourceTree = "<group>"; };
+		95CFACF83017BA65001E8782 /* SecretStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = SecretStore.kt; sourceTree = "<group>"; };
+		95CFACFA3017BA65001E8782 /* AppContext.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AppContext.kt; sourceTree = "<group>"; };
+		95CFACFB3017BA65001E8782 /* Logger.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Logger.kt; sourceTree = "<group>"; };
+		95CFACFC3017BA65001E8782 /* MockPreviewData.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockPreviewData.kt; sourceTree = "<group>"; };
+		95CFAD023017BA65001E8782 /* FastTextFileStore.ios.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = FastTextFileStore.ios.kt; sourceTree = "<group>"; };
+		95CFAD033017BA65001E8782 /* LocalStoreIos.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LocalStoreIos.kt; sourceTree = "<group>"; };
+		95CFAD043017BA65001E8782 /* SecretStore.ios.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = SecretStore.ios.kt; sourceTree = "<group>"; };
+		95CFAD063017BA65001E8782 /* AppContext.ios.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AppContext.ios.kt; sourceTree = "<group>"; };
+		95CFAD073017BA65001E8782 /* Logger.ios.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Logger.ios.kt; sourceTree = "<group>"; };
 		95D1362F2DF9982D00863161 /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
 		95D191EB2E77346F0020FBE5 /* Date.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Date.swift; sourceTree = "<group>"; };
 		95DE918D2E8996A9000442CF /* GlassCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCard.swift; sourceTree = "<group>"; };
@@ -178,7 +270,7 @@
 		7555FF72242A565900829871 = {
 			isa = PBXGroup;
 			children = (
-				953837552EE5E3C80087ABFF /* KotlinDebug */,
+				95CFACC03017BA04001E8782 /* sharedDebug */,
 				7555FF7D242A565900829871 /* HomePilotiOS */,
 				7555FF7C242A565900829871 /* Products */,
 				7555FFB0242A642200829871 /* Frameworks */,
@@ -224,127 +316,6 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		953400042EFACB33006B8255 /* homepilot */ = {
-			isa = PBXGroup;
-			children = (
-				9534FFE82EFACB33006B8255 /* homeassistant */,
-				9534FFED2EFACB33006B8255 /* mainTabs */,
-				9534FFEF2EFACB33006B8255 /* store */,
-			);
-			name = homepilot;
-			path = ../shared/src/commonMain/kotlin/pl/onegeekypal/homepilot;
-			sourceTree = SOURCE_ROOT;
-		};
-		9534FFE22EFACB33006B8255 /* dataModels */ = {
-			isa = PBXGroup;
-			children = (
-				9534FFDC2EFACB33006B8255 /* ConnectionState.kt */,
-				9534FFDD2EFACB33006B8255 /* DeviceState.kt */,
-				9534FFDE2EFACB33006B8255 /* HAAuthMessage.kt */,
-				9534FFDF2EFACB33006B8255 /* HAEventMessage.kt */,
-				9534FFE02EFACB33006B8255 /* RestConnectionState.kt */,
-				9534FFE12EFACB33006B8255 /* StateChangedData.kt */,
-			);
-			path = dataModels;
-			sourceTree = "<group>";
-		};
-		9534FFE82EFACB33006B8255 /* homeassistant */ = {
-			isa = PBXGroup;
-			children = (
-				9534FFE22EFACB33006B8255 /* dataModels */,
-				9534FFE32EFACB33006B8255 /* ClientEngine.kt */,
-				9534FFE42EFACB33006B8255 /* HomeAssistantClient.kt */,
-				9534FFE52EFACB33006B8255 /* HomeAssistantRestApi.kt */,
-				9534FFE62EFACB33006B8255 /* HomeAssistantWebSocketApi.kt */,
-				9534FFE72EFACB33006B8255 /* Serialization.kt */,
-			);
-			path = homeassistant;
-			sourceTree = "<group>";
-		};
-		9534FFEC2EFACB33006B8255 /* home */ = {
-			isa = PBXGroup;
-			children = (
-				9534FFE92EFACB33006B8255 /* HomeFavouritesHandler.kt */,
-				9534FFEA2EFACB33006B8255 /* HomeViewModel.kt */,
-				9534FFEB2EFACB33006B8255 /* MockHomeViewModel.kt */,
-			);
-			path = home;
-			sourceTree = "<group>";
-		};
-		9534FFED2EFACB33006B8255 /* mainTabs */ = {
-			isa = PBXGroup;
-			children = (
-				9534FFEC2EFACB33006B8255 /* home */,
-			);
-			path = mainTabs;
-			sourceTree = "<group>";
-		};
-		9534FFEF2EFACB33006B8255 /* store */ = {
-			isa = PBXGroup;
-			children = (
-				9534FFEE2EFACB33006B8255 /* LocalStore.kt */,
-			);
-			path = store;
-			sourceTree = "<group>";
-		};
-		953837552EE5E3C80087ABFF /* KotlinDebug */ = {
-			isa = PBXGroup;
-			children = (
-				953400042EFACB33006B8255 /* homepilot */,
-				9538378A2EE5E4B40087ABFF /* iosMain */,
-			);
-			path = KotlinDebug;
-			sourceTree = "<group>";
-		};
-		953837842EE5E4B40087ABFF /* store */ = {
-			isa = PBXGroup;
-			children = (
-				953837832EE5E4B40087ABFF /* LocalStoreIos.kt */,
-			);
-			path = store;
-			sourceTree = "<group>";
-		};
-		953837862EE5E4B40087ABFF /* homepilot */ = {
-			isa = PBXGroup;
-			children = (
-				953837842EE5E4B40087ABFF /* store */,
-			);
-			path = homepilot;
-			sourceTree = "<group>";
-		};
-		953837872EE5E4B40087ABFF /* onegeekypal */ = {
-			isa = PBXGroup;
-			children = (
-				953837862EE5E4B40087ABFF /* homepilot */,
-			);
-			path = onegeekypal;
-			sourceTree = "<group>";
-		};
-		953837882EE5E4B40087ABFF /* pl */ = {
-			isa = PBXGroup;
-			children = (
-				953837872EE5E4B40087ABFF /* onegeekypal */,
-			);
-			path = pl;
-			sourceTree = "<group>";
-		};
-		953837892EE5E4B40087ABFF /* kotlin */ = {
-			isa = PBXGroup;
-			children = (
-				953837882EE5E4B40087ABFF /* pl */,
-			);
-			path = kotlin;
-			sourceTree = "<group>";
-		};
-		9538378A2EE5E4B40087ABFF /* iosMain */ = {
-			isa = PBXGroup;
-			children = (
-				953837892EE5E4B40087ABFF /* kotlin */,
-			);
-			name = iosMain;
-			path = ../shared/src/iosMain;
-			sourceTree = SOURCE_ROOT;
-		};
 		955B10BE2CE52C4000DA5097 /* Extensions */ = {
 			isa = PBXGroup;
 			children = (
@@ -370,6 +341,245 @@
 			);
 			path = EntitiesCards;
 			sourceTree = "<group>";
+		};
+		95CFACC03017BA04001E8782 /* sharedDebug */ = {
+			isa = PBXGroup;
+			children = (
+				95CFAD013017BA65001E8782 /* commonMain */,
+				95CFAD0C3017BA65001E8782 /* iosMain */,
+			);
+			path = sharedDebug;
+			sourceTree = "<group>";
+		};
+		95CFACC53017BA65001E8782 /* auth */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACC13017BA65001E8782 /* AuthViewModel.kt */,
+				95CFACC23017BA65001E8782 /* HAOAuthRepository.kt */,
+				95CFACC33017BA65001E8782 /* HAOAuthToken.kt */,
+				95CFACC43017BA65001E8782 /* MockAuthViewModel.kt */,
+			);
+			path = auth;
+			sourceTree = "<group>";
+		};
+		95CFACC73017BA65001E8782 /* di */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACC63017BA65001E8782 /* SharedModule.kt */,
+			);
+			path = di;
+			sourceTree = "<group>";
+		};
+		95CFACCD3017BA65001E8782 /* discovery */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACC83017BA65001E8782 /* DiscoveredServer.kt */,
+				95CFACC93017BA65001E8782 /* DiscoveryRepository.kt */,
+				95CFACCA3017BA65001E8782 /* DiscoveryViewModel.kt */,
+				95CFACCB3017BA65001E8782 /* MdnsDiscoveryService.kt */,
+				95CFACCC3017BA65001E8782 /* MockDiscoveryViewModel.kt */,
+			);
+			path = discovery;
+			sourceTree = "<group>";
+		};
+		95CFACDA3017BA65001E8782 /* dataModels */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACCE3017BA65001E8782 /* AreaInfo.kt */,
+				95CFACCF3017BA65001E8782 /* ConnectionState.kt */,
+				95CFACD03017BA65001E8782 /* CurrentUser.kt */,
+				95CFACD13017BA65001E8782 /* DeviceRegistryEntry.kt */,
+				95CFACD23017BA65001E8782 /* EntityRegistryEntry.kt */,
+				95CFACD33017BA65001E8782 /* EntityState.kt */,
+				95CFACD43017BA65001E8782 /* HAAuthMessage.kt */,
+				95CFACD53017BA65001E8782 /* HACalendarEvent.kt */,
+				95CFACD63017BA65001E8782 /* HAEventMessage.kt */,
+				95CFACD73017BA65001E8782 /* HATodoItem.kt */,
+				95CFACD83017BA65001E8782 /* PersonState.kt */,
+				95CFACD93017BA65001E8782 /* StateChangedData.kt */,
+			);
+			path = dataModels;
+			sourceTree = "<group>";
+		};
+		95CFACE13017BA65001E8782 /* homeassistant */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACDA3017BA65001E8782 /* dataModels */,
+				95CFACDB3017BA65001E8782 /* ClientEngine.kt */,
+				95CFACDC3017BA65001E8782 /* HomeAssistantClient.kt */,
+				95CFACDD3017BA65001E8782 /* HomeAssistantRepository.kt */,
+				95CFACDE3017BA65001E8782 /* HomeAssistantRestApi.kt */,
+				95CFACDF3017BA65001E8782 /* HomeAssistantWebSocketApi.kt */,
+				95CFACE03017BA65001E8782 /* Serialization.kt */,
+			);
+			path = homeassistant;
+			sourceTree = "<group>";
+		};
+		95CFACEA3017BA65001E8782 /* agenda */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACE23017BA65001E8782 /* AgendaCacheStore.kt */,
+				95CFACE33017BA65001E8782 /* AgendaItem.kt */,
+				95CFACE43017BA65001E8782 /* AgendaPreferences.kt */,
+				95CFACE53017BA65001E8782 /* AgendaPreferencesStore.kt */,
+				95CFACE63017BA65001E8782 /* AgendaSettingsViewModel.kt */,
+				95CFACE73017BA65001E8782 /* AgendaViewModel.kt */,
+				95CFACE83017BA65001E8782 /* CalendarViewMode.kt */,
+				95CFACE93017BA65001E8782 /* MockAgendaViewModel.kt */,
+			);
+			path = agenda;
+			sourceTree = "<group>";
+		};
+		95CFACEB3017BA65001E8782 /* dashboard */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = dashboard;
+			sourceTree = "<group>";
+		};
+		95CFACEF3017BA65001E8782 /* home */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACEB3017BA65001E8782 /* dashboard */,
+				95CFACEC3017BA65001E8782 /* HomeFavouritesHandler.kt */,
+				95CFACED3017BA65001E8782 /* HomeViewModel.kt */,
+				95CFACEE3017BA65001E8782 /* MockHomeViewModel.kt */,
+			);
+			path = home;
+			sourceTree = "<group>";
+		};
+		95CFACF03017BA65001E8782 /* mainTabs */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACEA3017BA65001E8782 /* agenda */,
+				95CFACEF3017BA65001E8782 /* home */,
+			);
+			path = mainTabs;
+			sourceTree = "<group>";
+		};
+		95CFACF43017BA65001E8782 /* profile */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACF13017BA65001E8782 /* MockProfileViewModel.kt */,
+				95CFACF23017BA65001E8782 /* ProfileCache.kt */,
+				95CFACF33017BA65001E8782 /* ProfileViewModel.kt */,
+			);
+			path = profile;
+			sourceTree = "<group>";
+		};
+		95CFACF93017BA65001E8782 /* store */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACF53017BA65001E8782 /* FastTextFileStore.kt */,
+				95CFACF63017BA65001E8782 /* HASessionCredentialStore.kt */,
+				95CFACF73017BA65001E8782 /* LocalStore.kt */,
+				95CFACF83017BA65001E8782 /* SecretStore.kt */,
+			);
+			path = store;
+			sourceTree = "<group>";
+		};
+		95CFACFD3017BA65001E8782 /* homepilot */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACC53017BA65001E8782 /* auth */,
+				95CFACC73017BA65001E8782 /* di */,
+				95CFACCD3017BA65001E8782 /* discovery */,
+				95CFACE13017BA65001E8782 /* homeassistant */,
+				95CFACF03017BA65001E8782 /* mainTabs */,
+				95CFACF43017BA65001E8782 /* profile */,
+				95CFACF93017BA65001E8782 /* store */,
+				95CFACFA3017BA65001E8782 /* AppContext.kt */,
+				95CFACFB3017BA65001E8782 /* Logger.kt */,
+				95CFACFC3017BA65001E8782 /* MockPreviewData.kt */,
+			);
+			path = homepilot;
+			sourceTree = "<group>";
+		};
+		95CFACFE3017BA65001E8782 /* onegeekypal */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACFD3017BA65001E8782 /* homepilot */,
+			);
+			path = onegeekypal;
+			sourceTree = "<group>";
+		};
+		95CFACFF3017BA65001E8782 /* pl */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACFE3017BA65001E8782 /* onegeekypal */,
+			);
+			path = pl;
+			sourceTree = "<group>";
+		};
+		95CFAD003017BA65001E8782 /* kotlin */ = {
+			isa = PBXGroup;
+			children = (
+				95CFACFF3017BA65001E8782 /* pl */,
+			);
+			path = kotlin;
+			sourceTree = "<group>";
+		};
+		95CFAD013017BA65001E8782 /* commonMain */ = {
+			isa = PBXGroup;
+			children = (
+				95CFAD003017BA65001E8782 /* kotlin */,
+			);
+			name = commonMain;
+			path = ../shared/src/commonMain;
+			sourceTree = SOURCE_ROOT;
+		};
+		95CFAD053017BA65001E8782 /* store */ = {
+			isa = PBXGroup;
+			children = (
+				95CFAD023017BA65001E8782 /* FastTextFileStore.ios.kt */,
+				95CFAD033017BA65001E8782 /* LocalStoreIos.kt */,
+				95CFAD043017BA65001E8782 /* SecretStore.ios.kt */,
+			);
+			path = store;
+			sourceTree = "<group>";
+		};
+		95CFAD083017BA65001E8782 /* homepilot */ = {
+			isa = PBXGroup;
+			children = (
+				95CFAD053017BA65001E8782 /* store */,
+				95CFAD063017BA65001E8782 /* AppContext.ios.kt */,
+				95CFAD073017BA65001E8782 /* Logger.ios.kt */,
+			);
+			path = homepilot;
+			sourceTree = "<group>";
+		};
+		95CFAD093017BA65001E8782 /* onegeekypal */ = {
+			isa = PBXGroup;
+			children = (
+				95CFAD083017BA65001E8782 /* homepilot */,
+			);
+			path = onegeekypal;
+			sourceTree = "<group>";
+		};
+		95CFAD0A3017BA65001E8782 /* pl */ = {
+			isa = PBXGroup;
+			children = (
+				95CFAD093017BA65001E8782 /* onegeekypal */,
+			);
+			path = pl;
+			sourceTree = "<group>";
+		};
+		95CFAD0B3017BA65001E8782 /* kotlin */ = {
+			isa = PBXGroup;
+			children = (
+				95CFAD0A3017BA65001E8782 /* pl */,
+			);
+			path = kotlin;
+			sourceTree = "<group>";
+		};
+		95CFAD0C3017BA65001E8782 /* iosMain */ = {
+			isa = PBXGroup;
+			children = (
+				95CFAD0B3017BA65001E8782 /* kotlin */,
+			);
+			name = iosMain;
+			path = ../shared/src/iosMain;
+			sourceTree = SOURCE_ROOT;
 		};
 		95DE918C2E89968C000442CF /* Containers */ = {
 			isa = PBXGroup;
@@ -542,6 +752,60 @@
 				058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */,
 				957D1AB52E08374F00ECB5B9 /* Home Pilot.icon in Resources */,
 				95D136302DF9982D00863161 /* Colors.xcassets in Resources */,
+				95CFAD0D3017BA65001E8782 /* HomeAssistantRepository.kt in Resources */,
+				95CFAD0E3017BA65001E8782 /* LocalStoreIos.kt in Resources */,
+				95CFAD0F3017BA65001E8782 /* AgendaCacheStore.kt in Resources */,
+				95CFAD103017BA65001E8782 /* ClientEngine.kt in Resources */,
+				95CFAD113017BA65001E8782 /* AgendaPreferences.kt in Resources */,
+				95CFAD123017BA65001E8782 /* CalendarViewMode.kt in Resources */,
+				95CFAD133017BA65001E8782 /* StateChangedData.kt in Resources */,
+				95CFAD143017BA65001E8782 /* HomeAssistantWebSocketApi.kt in Resources */,
+				95CFAD153017BA65001E8782 /* MockHomeViewModel.kt in Resources */,
+				95CFAD163017BA65001E8782 /* AgendaPreferencesStore.kt in Resources */,
+				95CFAD173017BA65001E8782 /* AppContext.kt in Resources */,
+				95CFAD183017BA65001E8782 /* MockDiscoveryViewModel.kt in Resources */,
+				95CFAD193017BA65001E8782 /* DiscoveryViewModel.kt in Resources */,
+				95CFAD1A3017BA65001E8782 /* HACalendarEvent.kt in Resources */,
+				95CFAD1B3017BA65001E8782 /* AreaInfo.kt in Resources */,
+				95CFAD1C3017BA65001E8782 /* ConnectionState.kt in Resources */,
+				95CFAD1D3017BA65001E8782 /* DiscoveredServer.kt in Resources */,
+				95CFAD1E3017BA65001E8782 /* MdnsDiscoveryService.kt in Resources */,
+				95CFAD1F3017BA65001E8782 /* SecretStore.ios.kt in Resources */,
+				95CFAD203017BA65001E8782 /* HAAuthMessage.kt in Resources */,
+				95CFAD213017BA65001E8782 /* HomeViewModel.kt in Resources */,
+				95CFAD223017BA65001E8782 /* HomeAssistantRestApi.kt in Resources */,
+				95CFAD233017BA65001E8782 /* HATodoItem.kt in Resources */,
+				95CFAD243017BA65001E8782 /* EntityRegistryEntry.kt in Resources */,
+				95CFAD253017BA65001E8782 /* AgendaItem.kt in Resources */,
+				95CFAD263017BA65001E8782 /* AgendaViewModel.kt in Resources */,
+				95CFAD273017BA65001E8782 /* CurrentUser.kt in Resources */,
+				95CFAD283017BA65001E8782 /* MockPreviewData.kt in Resources */,
+				95CFAD293017BA65001E8782 /* SharedModule.kt in Resources */,
+				95CFAD2A3017BA65001E8782 /* AgendaSettingsViewModel.kt in Resources */,
+				95CFAD2B3017BA65001E8782 /* FastTextFileStore.kt in Resources */,
+				95CFAD2C3017BA65001E8782 /* AppContext.ios.kt in Resources */,
+				95CFAD2D3017BA65001E8782 /* ProfileViewModel.kt in Resources */,
+				95CFAD2E3017BA65001E8782 /* HAEventMessage.kt in Resources */,
+				95CFAD2F3017BA65001E8782 /* FastTextFileStore.ios.kt in Resources */,
+				95CFAD303017BA65001E8782 /* HAOAuthToken.kt in Resources */,
+				95CFAD313017BA65001E8782 /* AuthViewModel.kt in Resources */,
+				95CFAD323017BA65001E8782 /* HomeAssistantClient.kt in Resources */,
+				95CFAD333017BA65001E8782 /* PersonState.kt in Resources */,
+				95CFAD343017BA65001E8782 /* ProfileCache.kt in Resources */,
+				95CFAD353017BA65001E8782 /* HASessionCredentialStore.kt in Resources */,
+				95CFAD363017BA65001E8782 /* SecretStore.kt in Resources */,
+				95CFAD373017BA65001E8782 /* MockAgendaViewModel.kt in Resources */,
+				95CFAD383017BA65001E8782 /* MockAuthViewModel.kt in Resources */,
+				95CFAD393017BA65001E8782 /* MockProfileViewModel.kt in Resources */,
+				95CFAD3A3017BA65001E8782 /* DiscoveryRepository.kt in Resources */,
+				95CFAD3B3017BA65001E8782 /* HomeFavouritesHandler.kt in Resources */,
+				95CFAD3C3017BA65001E8782 /* Serialization.kt in Resources */,
+				95CFAD3D3017BA65001E8782 /* EntityState.kt in Resources */,
+				95CFAD3E3017BA65001E8782 /* LocalStore.kt in Resources */,
+				95CFAD3F3017BA65001E8782 /* HAOAuthRepository.kt in Resources */,
+				95CFAD403017BA65001E8782 /* DeviceRegistryEntry.kt in Resources */,
+				95CFAD413017BA65001E8782 /* Logger.kt in Resources */,
+				95CFAD423017BA65001E8782 /* Logger.ios.kt in Resources */,
 				058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */,
 				950D439E2CE253F100C77D1A /* GoogleService-Info.plist in Resources */,
 			);
@@ -896,7 +1160,7 @@
 			repositoryURL = "https://github.com/rickclephas/KMP-ObservableViewModel.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.0.4;
+				version = 1.0.6;
 			};
 		};
 		95D012FF2D1B7A4500BD23DC /* XCRemoteSwiftPackageReference "KMP-NativeCoroutines" */ = {
@@ -904,7 +1168,7 @@
 			repositoryURL = "https://github.com/rickclephas/KMP-NativeCoroutines.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.0.3;
+				version = 1.0.5;
 			};
 		};
 		AA0015 /* XCRemoteSwiftPackageReference "Nuke" */ = {

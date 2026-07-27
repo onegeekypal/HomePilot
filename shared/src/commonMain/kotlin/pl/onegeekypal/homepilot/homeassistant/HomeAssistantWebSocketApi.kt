@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
-import kotlinx.datetime.Clock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -37,6 +36,7 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventMessage
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HAEventWrapper
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HATodoItem
 import kotlin.concurrent.Volatile
+import kotlin.time.Clock
 
 /**
  * Repository responsible for managing the WebSocket connection with Home Assistant,

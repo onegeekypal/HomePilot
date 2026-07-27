@@ -11,12 +11,12 @@ plugins {
 
 project.extensions.configure<ApplicationExtension>("android") {
     namespace = "pl.onegeekypal.homepilot.android"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "pl.onegeekypal.homepilot.android"
         minSdk = 30
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
     }
@@ -45,10 +45,6 @@ project.extensions.configure<ApplicationExtension>("android") {
     lint {
         abortOnError = true
         warningsAsErrors = false
-        xmlReport = true
-        htmlReport = true
-        xmlOutput = file("build/reports/lint/lint-results.xml")
-        htmlOutput = file("build/reports/lint/lint-results.html")
     }
 }
 
