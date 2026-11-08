@@ -107,6 +107,6 @@ Each detail view includes appropriate empty states:
 
 - Uses KMP Observable ViewModel for state management
 - Filters data at the view level based on area/device IDs
-- Maintains HomeViewModel reference through navigation stack
+- Maintains the shared HomeAssistantViewModel reference through the navigation stack
 - Device/Entity lookups by ID for associations
 - Native SwiftUI navigation with back button support

@@ -1,16 +1,25 @@
 package pl.onegeekypal.homepilot.homeassistant
 
 import io.ktor.client.plugins.ResponseException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -24,6 +33,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import pl.onegeekypal.homepilot.Logger
 import pl.onegeekypal.homepilot.auth.HAOAuthRepository
 import pl.onegeekypal.homepilot.auth.HAOAuthToken
+import pl.onegeekypal.homepilot.dashboard.ResolvedEntity
+import pl.onegeekypal.homepilot.dashboard.dynamicIdentity
 import pl.onegeekypal.homepilot.discovery.DiscoveredServer
 import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
@@ -39,11 +50,28 @@ import pl.onegeekypal.homepilot.store.HASessionCredentialStore
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+internal data class OverviewSessionOwner(
+    val instanceId: String,
+    val generation: Long,
+    val connectionEpoch: Long,
+    val websocketEpoch: Long,
+)
+
+internal data class OverviewTemperatureUnitSnapshot(
+    val owner: OverviewSessionOwner,
+    val revision: Long,
+    val unit: String?,
+)
+
+internal class OverviewRoutineUncertainException : Exception("Request outcome is uncertain; it was not retried")
+
+internal class OverviewRequestRejectedException : Exception("Request rejected by Home Assistant")
+
 /**
  * Single source of truth for the active Home Assistant session.
  *
  * Owns the [HomeAssistantClient] lifecycle and exposes all shared state flows.
- * Consumed by [pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel] and any future
+ * Consumed by [pl.onegeekypal.homepilot.homeassistant.presentation.HomeAssistantViewModel] and any future
  * ViewModel that needs access to the same connection and data.
  *
  * This class is intentionally `internal` — iOS/Android UI layers interact exclusively
@@ -72,6 +100,7 @@ internal class HomeAssistantRepository(
     internal val skipSessionRestore: Boolean = false,
 ) {
     private var currentClient: HomeAssistantClient? = null
+    private var clientOwner: Any? = null
     private var clientBindingScope: CoroutineScope? = null
     private var sessionRestoreStarted = false
 
@@ -99,11 +128,30 @@ internal class HomeAssistantRepository(
     private val _isConfigured = MutableStateFlow(false)
     val isConfigured: StateFlow<Boolean> = _isConfigured.asStateFlow()
 
+    private val _hasCompletedSessionRestore = MutableStateFlow(skipSessionRestore)
+    val hasCompletedSessionRestore: StateFlow<Boolean> = _hasCompletedSessionRestore.asStateFlow()
+
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
     val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
 
     private val _areas = MutableStateFlow<List<AreaInfo>>(emptyList())
     val areas: StateFlow<List<AreaInfo>> = _areas.asStateFlow()
+
+    private val _registrySyncState = MutableStateFlow(RegistrySyncState())
+    val registrySyncState: StateFlow<RegistrySyncState> = _registrySyncState.asStateFlow()
+    private val _registrySnapshot = MutableStateFlow(RegistrySnapshot())
+    val registrySnapshot: StateFlow<RegistrySnapshot> = _registrySnapshot.asStateFlow()
+    private var bindingGeneration = 0L
+    private var overviewConnectionEpoch = 0L
+    private val _overviewOwner = MutableStateFlow<OverviewSessionOwner?>(null)
+    val overviewOwner: StateFlow<OverviewSessionOwner?> = _overviewOwner.asStateFlow()
+    private val _overviewConfigRevision = MutableStateFlow(0L)
+    val overviewConfigRevision: StateFlow<Long> = _overviewConfigRevision.asStateFlow()
+    private val _overviewTemperatureUnit = MutableStateFlow<OverviewTemperatureUnitSnapshot?>(null)
+    val overviewTemperatureUnit: StateFlow<OverviewTemperatureUnitSnapshot?> = _overviewTemperatureUnit.asStateFlow()
+    private val overviewOperations = mutableMapOf<String, Pair<Any, Job>>()
+    private val _liveEntitySnapshot = MutableStateFlow(LiveEntitySnapshot())
+    val liveEntitySnapshot: StateFlow<LiveEntitySnapshot> = _liveEntitySnapshot.asStateFlow()
 
     private val _devices = MutableStateFlow<List<DeviceRegistryEntry>>(emptyList())
     val devices: StateFlow<List<DeviceRegistryEntry>> = _devices.asStateFlow()
@@ -113,6 +161,9 @@ internal class HomeAssistantRepository(
 
     private val _allEntities = MutableStateFlow<List<EntityState>>(emptyList())
     val allEntities: StateFlow<List<EntityState>> = _allEntities.asStateFlow()
+
+    private val _activeInstanceId = MutableStateFlow<String?>(null)
+    val activeInstanceId: StateFlow<String?> = _activeInstanceId.asStateFlow()
 
     /**
      * The base URL of the currently configured Home Assistant server, or null when not configured.
@@ -152,10 +203,12 @@ internal class HomeAssistantRepository(
         server: DiscoveredServer,
         token: HAOAuthToken,
     ) {
+        _hasCompletedSessionRestore.value = true
         scope.launch {
             val startedAt = nowMs()
             Logger.d("HomeAssistantRepository", "[TIMING] configure start server=${server.host}:${server.port}")
             sessionMutex.withLock {
+                val canonicalId = instanceId(server)
                 sessionCredentialStore?.save(server, token)
                 Logger.d("HomeAssistantRepository", "[TIMING] configure credentials saved +${elapsedMs(startedAt)}ms")
                 currentServer = server
@@ -163,6 +216,12 @@ internal class HomeAssistantRepository(
                 _reauthRequired.value = false
                 clearClientBinding()
                 currentClient?.shutdown()
+                _areas.value = emptyList()
+                _devices.value = emptyList()
+                _entities.value = emptyList()
+                _allEntities.value = emptyList()
+                _registrySyncState.value = RegistrySyncState()
+                _activeInstanceId.value = canonicalId
                 Logger.d(
                     "HomeAssistantRepository",
                     "[TIMING] configure previous client cleared +${elapsedMs(startedAt)}ms",
@@ -182,7 +241,11 @@ internal class HomeAssistantRepository(
         sessionRestoreStarted = true
         Logger.d("HomeAssistantRepository", "[TIMING] startSessionRestore schedule persisted session restore")
         scope.launch {
-            restorePersistedSession()
+            try {
+                restorePersistedSession()
+            } finally {
+                _hasCompletedSessionRestore.value = true
+            }
         }
     }
 
@@ -204,6 +267,7 @@ internal class HomeAssistantRepository(
                 currentClient?.shutdown()
                 currentClient = null
                 currentServer = null
+                _activeInstanceId.value = null
                 currentAccessToken = null
                 sessionCredentialStore?.clear()
                 _isConfigured.value = false
@@ -211,6 +275,7 @@ internal class HomeAssistantRepository(
                 _connectionState.value = ConnectionState.Disconnected
                 _areas.value = emptyList()
                 _devices.value = emptyList()
+                _registrySyncState.value = RegistrySyncState()
                 _entities.value = emptyList()
                 _allEntities.value = emptyList()
             }
@@ -242,6 +307,7 @@ internal class HomeAssistantRepository(
                     "[TIMING] restartSession credentials loaded +${elapsedMs(startedAt)}ms",
                 )
                 currentServer = server
+                _activeInstanceId.value = instanceId(server)
                 currentAccessToken = token.accessToken
                 _reauthRequired.value = false
                 val client = buildClient(server)
@@ -260,7 +326,7 @@ internal class HomeAssistantRepository(
      * A no-op when no client has been configured yet.
      */
     fun reconnect() {
-        currentClient?.ws?.connectAndSubscribe()
+        currentClient?.ws?.reconnectNow()
     }
 
     /**
@@ -268,21 +334,283 @@ internal class HomeAssistantRepository(
      * A no-op when no client has been configured yet.
      */
     suspend fun fetchRegistries() {
-        val startedAt = nowMs()
-        Logger.d("HomeAssistantRepository", "[TIMING] fetchRegistries start")
-        currentClient?.ws?.fetchAreaRegistry()
-        Logger.d("HomeAssistantRepository", "[TIMING] fetchRegistries area done +${elapsedMs(startedAt)}ms")
-        currentClient?.ws?.fetchDeviceRegistry()
-        Logger.d("HomeAssistantRepository", "[TIMING] fetchRegistries device done +${elapsedMs(startedAt)}ms")
-        currentClient?.ws?.fetchEntityRegistry()
-        Logger.d("HomeAssistantRepository", "[TIMING] fetchRegistries entity done total=${elapsedMs(startedAt)}ms")
+        currentClient?.ws?.fetchRegistries()
     }
+
+    internal suspend fun executeService(call: ServiceCall) {
+        check(_connectionState.value is ConnectionState.Connected) { "Home Assistant is offline" }
+        val rest = currentClient?.rest ?: error("Home Assistant is not configured")
+        withTimeout(10_000L) {
+            rest.callService(call.domain, call.service, call.payload)
+        }
+    }
+
+    internal suspend fun checkScriptFields(
+        entityId: String,
+        expected: OverviewSessionOwner,
+    ): ScriptFieldEligibility {
+        val captured =
+            sessionMutex.withLock {
+                if (_overviewOwner.value != expected || _connectionState.value !is ConnectionState.Connected ||
+                    currentClient?.ws?.connectionEpoch?.value != expected.websocketEpoch ||
+                    currentClient?.ws?.connectedEpoch?.value != expected.websocketEpoch
+                ) {
+                    return ScriptFieldEligibility.Unknown
+                }
+                val registry = _registrySnapshot.value
+                if (!registry.hasCompleted || registry.isRefreshing || registry.error != null ||
+                    registry.instanceId != expected.instanceId ||
+                    registry.generation != expected.generation ||
+                    registry.connectionEpoch != expected.websocketEpoch
+                ) {
+                    return ScriptFieldEligibility.Unknown
+                }
+                Triple(
+                    currentClient ?: return ScriptFieldEligibility.Unknown,
+                    currentAccessToken ?: return ScriptFieldEligibility.Unknown,
+                    registry,
+                )
+            }
+        val services = captured.first.rest.getOverviewServiceDescriptions(captured.second)
+        return sessionMutex.withLock {
+            if (_overviewOwner.value != expected || currentClient !== captured.first ||
+                captured.first.ws.connectionEpoch.value != expected.websocketEpoch ||
+                captured.first.ws.connectedEpoch.value != expected.websocketEpoch ||
+                _connectionState.value !is ConnectionState.Connected || _registrySnapshot.value != captured.third
+            ) {
+                ScriptFieldEligibility.Unknown
+            } else {
+                scriptFieldEligibility(entityId, captured.third.entities, services)
+            }
+        }
+    }
+
+    internal suspend fun fetchOverviewTemperatureUnit(
+        expected: OverviewSessionOwner,
+        revision: Long,
+    ) {
+        val captured =
+            sessionMutex.withLock {
+                if (_overviewOwner.value != expected || _connectionState.value !is ConnectionState.Connected ||
+                    currentClient?.ws?.connectionEpoch?.value != expected.websocketEpoch ||
+                    currentClient?.ws?.connectedEpoch?.value != expected.websocketEpoch ||
+                    currentClient?.ws?.coreConfigRevision?.value != revision
+                ) {
+                    return
+                }
+                _overviewTemperatureUnit.value = null
+                (currentClient ?: return) to (currentAccessToken ?: return)
+            }
+        val unit =
+            try {
+                captured.first.rest.getOverviewTemperatureUnit(captured.second)
+            } catch (
+                cancelled: CancellationException,
+            ) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+        sessionMutex.withLock {
+            if (_overviewOwner.value == expected && currentClient === captured.first &&
+                captured.first.ws.connectionEpoch.value == expected.websocketEpoch &&
+                captured.first.ws.connectedEpoch.value == expected.websocketEpoch &&
+                captured.first.ws.coreConfigRevision.value == revision &&
+                _connectionState.value is ConnectionState.Connected
+            ) {
+                _overviewTemperatureUnit.value = OverviewTemperatureUnitSnapshot(expected, revision, unit)
+            }
+        }
+    }
+
+    internal suspend fun executeOverviewRoutine(
+        expected: OverviewSessionOwner,
+        identity: String,
+        entityId: String,
+        isStillAuthorized: () -> Boolean,
+    ): Unit =
+        coroutineScope {
+            val domain = entityId.substringBefore('.')
+            require(domain == "scene" || domain == "script") { "Not a supported routine" }
+            val operation = Any()
+            val job = requireNotNull(currentCoroutineContext()[Job])
+            val captured =
+                sessionMutex.withLock {
+                    check(_overviewOwner.value == expected && _connectionState.value is ConnectionState.Connected) {
+                        "Home Assistant session changed"
+                    }
+                    check(
+                        isStillAuthorized() && overviewTargetValid(identity, entityId, expected),
+                    ) { "Routine is no longer available" }
+                    check(identity !in overviewOperations) { "Routine request already pending" }
+                    val client = currentClient ?: error("Home Assistant is not configured")
+                    val token = currentAccessToken ?: error("Home Assistant is not configured")
+                    overviewOperations[identity] = operation to job
+                    Triple(client, token, _registrySnapshot.value)
+                }
+            try {
+                if (domain == "script") {
+                    val services = captured.first.rest.getOverviewServiceDescriptions(captured.second)
+                    when (scriptFieldEligibility(entityId, captured.third.entities, services)) {
+                        ScriptFieldEligibility.Eligible -> Unit
+                        ScriptFieldEligibility.RequiresInputs -> error("This script requires supplied inputs")
+                        ScriptFieldEligibility.Unknown -> error("Script input requirements are unknown")
+                    }
+                }
+                sessionMutex.withLock {
+                    check(
+                        _overviewOwner.value == expected && currentClient === captured.first &&
+                            _connectionState.value is ConnectionState.Connected &&
+                            _registrySnapshot.value == captured.third &&
+                            overviewOperations[identity]?.first === operation && isStillAuthorized() &&
+                            overviewTargetValid(identity, entityId, expected),
+                    ) { "Routine is no longer available" }
+                    currentCoroutineContext().ensureActive()
+                }
+                try {
+                    withTimeout(10_000L) { captured.first.rest.callOverviewRoutine(captured.second, domain, entityId) }
+                } catch (_: TimeoutCancellationException) {
+                    throw OverviewRoutineUncertainException()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: ResponseException) {
+                    if (error.response.status.value in setOf(401, 403)) throw OverviewRequestRejectedException()
+                    throw OverviewRoutineUncertainException()
+                } catch (_: Exception) {
+                    throw OverviewRoutineUncertainException()
+                }
+            } finally {
+                withContext(NonCancellable) {
+                    sessionMutex.withLock {
+                        if (overviewOperations[identity]?.first === operation) overviewOperations.remove(identity)
+                    }
+                }
+            }
+        }
+
+    private fun overviewTargetValid(
+        identity: String,
+        entityId: String,
+        owner: OverviewSessionOwner,
+    ): Boolean {
+        val registry = _registrySnapshot.value
+        val live = _liveEntitySnapshot.value
+        val ws = currentClient?.ws ?: return false
+        if (!overviewSnapshotsReady(
+                owner,
+                live,
+                registry,
+                ws.connectionEpoch.value,
+                ws.connectedEpoch.value,
+                ws.coreConfigRevision.value,
+            )
+        ) {
+            return false
+        }
+        val state = live.states.singleOrNull { it.entityId == entityId } ?: return false
+        if (state.state == "unavailable" || (state.state == "unknown" && !entityId.startsWith("scene."))) return false
+        val matches = registry.entities.filter { it.entityId == entityId }
+        if (matches.size > 1) return false
+        val entry = matches.singleOrNull()
+        if (entry?.disabled == true || entry?.disabledBy != null) return false
+        return ResolvedEntity(state, entry, null, null).dynamicIdentity() == identity
+    }
+
+    internal fun isOverviewTargetCurrent(
+        identity: String,
+        entityId: String,
+        owner: OverviewSessionOwner,
+    ): Boolean =
+        _overviewOwner.value == owner && _connectionState.value is ConnectionState.Connected &&
+            overviewTargetValid(identity, entityId, owner)
+
+    internal suspend fun executeOverviewDeviceService(
+        expected: OverviewSessionOwner,
+        identity: String,
+        entityId: String,
+        call: ServiceCall,
+        replacePending: Boolean,
+        isStillAuthorized: () -> Boolean,
+    ): Unit =
+        coroutineScope {
+            val domain = entityId.substringBefore('.')
+            val allowed =
+                when (domain) {
+                    "light", "switch", "input_boolean" -> setOf("turn_on", "turn_off")
+                    "fan" -> setOf("turn_on", "turn_off", "set_percentage")
+                    "cover" -> setOf("open_cover", "close_cover", "stop_cover", "set_cover_position")
+                    "climate" -> setOf("turn_on", "turn_off", "set_temperature", "set_hvac_mode")
+                    "lock" -> setOf("lock", "unlock")
+                    else -> emptySet()
+                }
+            require(
+                call.domain == domain && call.service in allowed &&
+                    (call.payload["entity_id"] as? kotlinx.serialization.json.JsonPrimitive)?.let {
+                        it.isString &&
+                            it.content == entityId
+                    } ==
+                    true,
+            ) {
+                "Unsupported favourite action"
+            }
+            val operation = Any()
+            val job = requireNotNull(currentCoroutineContext()[Job])
+            val captured =
+                sessionMutex.withLock {
+                    check(
+                        _overviewOwner.value == expected && _connectionState.value is ConnectionState.Connected &&
+                            isStillAuthorized() && overviewTargetValid(identity, entityId, expected),
+                    ) { "Favourite is no longer available" }
+                    if (identity in overviewOperations) {
+                        check(replacePending && call.service == "stop_cover") { "Device request already pending" }
+                        overviewOperations[identity]?.second?.cancel()
+                    }
+                    val client = currentClient ?: error("Home Assistant is not configured")
+                    val token = currentAccessToken ?: error("Home Assistant is not configured")
+                    overviewOperations[identity] = operation to job
+                    Triple(client, token, _registrySnapshot.value)
+                }
+            try {
+                sessionMutex.withLock {
+                    check(
+                        _overviewOwner.value == expected && currentClient === captured.first &&
+                            _connectionState.value is ConnectionState.Connected &&
+                            _registrySnapshot.value == captured.third &&
+                            overviewOperations[identity]?.first === operation && isStillAuthorized() &&
+                            overviewTargetValid(identity, entityId, expected),
+                    ) { "Favourite is no longer available" }
+                    currentCoroutineContext().ensureActive()
+                }
+                try {
+                    withTimeout(10_000L) { captured.first.rest.callOverviewService(captured.second, call) }
+                } catch (_: TimeoutCancellationException) {
+                    throw OverviewRoutineUncertainException()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: ResponseException) {
+                    if (error.response.status.value in setOf(401, 403)) throw OverviewRequestRejectedException()
+                    throw OverviewRoutineUncertainException()
+                } catch (_: Exception) {
+                    throw OverviewRoutineUncertainException()
+                }
+            } finally {
+                withContext(NonCancellable) {
+                    sessionMutex.withLock {
+                        if (overviewOperations[identity]?.first === operation) overviewOperations.remove(identity)
+                    }
+                }
+            }
+        }
 
     /**
      * Fetches the currently authenticated Home Assistant user.
      * Returns `null` when no client is configured or the request fails.
      */
     suspend fun fetchCurrentUser(): CurrentUser? = currentClient?.ws?.fetchCurrentUser()
+
+    fun refreshOverviewTemperatureContext() {
+        currentClient?.ws?.refreshOverviewTemperatureContext()
+    }
 
     /**
      * Looks up the `person.*` entity whose `user_id` attribute matches [userId] and
@@ -512,12 +840,6 @@ internal class HomeAssistantRepository(
 
     // ── Token refresh ────────────────────────────────────────────────────────
 
-    /**
-     * Lambda passed to [HomeAssistantClient]. Always returns the *current* access token so
-     * REST and WebSocket clients pick up a refreshed token without being recreated.
-     */
-    private fun tokenProvider(): String? = currentAccessToken
-
     private suspend fun restorePersistedSession() {
         val startedAt = nowMs()
         Logger.d("HomeAssistantRepository", "[TIMING] restorePersistedSession start")
@@ -529,6 +851,7 @@ internal class HomeAssistantRepository(
         sessionMutex.withLock {
             if (currentClient != null || _isConfigured.value) return
             currentServer = server
+            _activeInstanceId.value = instanceId(server)
             currentAccessToken = token.accessToken
             val client = buildClient(server)
             currentClient = client
@@ -548,25 +871,26 @@ internal class HomeAssistantRepository(
      * @return `true` if a fresh access token was obtained; `false` if the session must be
      *         fully re-established by the user.
      */
-    private suspend fun onUnauthorized(): Boolean =
+    private suspend fun onUnauthorized(owner: Any): Boolean =
         refreshMutex.withLock {
-            tryRefreshToken()
+            tryRefreshToken(owner)
         }
 
     /**
      * Attempts a silent token refresh using the stored refresh token.
      *
      * On success: updates [currentAccessToken] (under [sessionMutex]) and persists the new value.
-     * On failure: calls [signalReauthRequired] to clear the session and notify the UI.
+     * On failure: clears the owned session and notifies the UI.
      *
      * Must be called with [refreshMutex] held to prevent concurrent refreshes.
      */
-    private suspend fun tryRefreshToken(): Boolean {
+    private suspend fun tryRefreshToken(owner: Any): Boolean {
         val startedAt = nowMs()
         Logger.d("HomeAssistantRepository", "[TIMING] tryRefreshToken start")
         // Snapshot fields under sessionMutex before making any network call.
-        val (server, credStore) =
+        val (server, credStore, storedRefreshToken) =
             sessionMutex.withLock {
+                if (clientOwner !== owner) return false
                 val s =
                     currentServer ?: run {
                         signalReauthRequiredLocked()
@@ -577,37 +901,38 @@ internal class HomeAssistantRepository(
                         signalReauthRequiredLocked()
                         return false
                     }
-                s to c
+                val refresh =
+                    c.loadRefreshToken() ?: run {
+                        signalReauthRequiredLocked()
+                        return false
+                    }
+                Triple(s, c, refresh)
             }
         val repo =
             oAuthRepository ?: run {
-                signalReauthRequired()
-                return false
-            }
-        val storedRefreshToken =
-            credStore.loadRefreshToken() ?: run {
-                signalReauthRequired()
+                sessionMutex.withLock { if (clientOwner === owner) signalReauthRequiredLocked() }
                 return false
             }
 
         return try {
             val newToken = repo.refreshToken(server, storedRefreshToken)
             sessionMutex.withLock {
+                if (clientOwner !== owner || currentServer != server) return false
+                credStore.updateAccessToken(
+                    newAccessToken = newToken.accessToken,
+                    newRefreshToken = newToken.refreshToken,
+                )
                 currentAccessToken = newToken.accessToken
             }
-            // Persist the new access token; keep the stored refresh token unless HA returned
-            // a new one (rare — HA typically reuses the same refresh token).
-            credStore.updateAccessToken(
-                newAccessToken = newToken.accessToken,
-                newRefreshToken = newToken.refreshToken,
-            )
             true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             Logger.e(
                 "HomeAssistantRepository",
                 "[TIMING] Token refresh failed after ${elapsedMs(startedAt)}ms: ${e.message}",
             )
-            signalReauthRequired()
+            sessionMutex.withLock { if (clientOwner === owner) signalReauthRequiredLocked() }
             false
         }
     }
@@ -615,28 +940,21 @@ internal class HomeAssistantRepository(
     /**
      * Clears all session state and signals the UI that the user must log in again.
      * Called when a refresh token is missing, revoked, or the refresh network call fails.
-     * Acquires [sessionMutex] internally — must NOT be called while [sessionMutex] is held.
-     */
-    private suspend fun signalReauthRequired() {
-        sessionMutex.withLock {
-            signalReauthRequiredLocked()
-        }
-    }
-
-    /**
-     * Lock-free variant of [signalReauthRequired]. Call only when [sessionMutex] is already held.
+     * Call only when [sessionMutex] is already held.
      */
     private fun signalReauthRequiredLocked() {
         clearClientBinding()
         currentClient?.shutdown()
         currentClient = null
         currentServer = null
+        _activeInstanceId.value = null
         currentAccessToken = null
         sessionCredentialStore?.clear()
         _isConfigured.value = false
         _connectionState.value = ConnectionState.Disconnected
         _areas.value = emptyList()
         _devices.value = emptyList()
+        _registrySyncState.value = RegistrySyncState()
         _entities.value = emptyList()
         _allEntities.value = emptyList()
         // Signal AFTER tearing everything down so observers see a clean slate.
@@ -645,14 +963,17 @@ internal class HomeAssistantRepository(
 
     // ── Internal helpers ─────────────────────────────────────────────────────
 
-    private fun buildClient(server: DiscoveredServer): HomeAssistantClient =
-        HomeAssistantClient(
+    private fun buildClient(server: DiscoveredServer): HomeAssistantClient {
+        val owner = Any()
+        clientOwner = owner
+        return HomeAssistantClient(
             host = server.host,
             port = server.port,
-            tokenProvider = ::tokenProvider,
-            onUnauthorized = ::onUnauthorized,
+            tokenProvider = { currentAccessToken.takeIf { clientOwner === owner } },
+            onUnauthorized = { onUnauthorized(owner) },
             scope = scope,
         )
+    }
 
     /**
      * Wires all internal state flows to [client] and starts the WebSocket connection.
@@ -666,26 +987,103 @@ internal class HomeAssistantRepository(
                 scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]),
             )
         clientBindingScope = bindingScope
+        val generation = ++bindingGeneration
+        val owner = _activeInstanceId.value
+        _overviewConfigRevision.value = client.ws.coreConfigRevision.value
+        _registrySnapshot.value = RegistrySnapshot(instanceId = owner, generation = generation)
+        _liveEntitySnapshot.value = LiveEntitySnapshot(instanceId = owner, generation = generation)
+        _allEntities.value = emptyList()
 
-        bindingScope.launch { client.connectionState.collect { _connectionState.value = it } }
-        bindingScope.launch { client.ws.areas.collect { _areas.value = it } }
         bindingScope.launch {
-            client.ws.devices.collect { _devices.value = it }
-        }
-        bindingScope.launch { client.ws.entities.collect { _entities.value = it } }
-        bindingScope.launch { client.ws.allEntities.collect { _allEntities.value = it } }
-        bindingScope.launch {
-            client.ws.entityStateUpdates.collect { updated ->
-                updated?.let { updatedEntity ->
-                    val current = _allEntities.value
-                    val idx = current.indexOfFirst { it.entityId == updatedEntity.entityId }
-                    if (idx >= 0) {
-                        val newList = current.toMutableList()
-                        newList[idx] = updatedEntity
-                        _allEntities.value = newList
-                    } else {
-                        _allEntities.value = current + updatedEntity
+            client.ws.registrySnapshot.collect {
+                sessionMutex.withLock {
+                    if (bindingGeneration == generation && currentClient === client) {
+                        _registrySnapshot.value = it.copy(instanceId = owner, generation = generation)
                     }
+                }
+            }
+        }
+        bindingScope.launch {
+            client.ws.liveEntitySnapshot.collect {
+                sessionMutex.withLock {
+                    if (bindingGeneration == generation && currentClient === client) {
+                        _liveEntitySnapshot.value = it.copy(instanceId = owner, generation = generation)
+                    }
+                }
+            }
+        }
+
+        bindingScope.launch {
+            combine(
+                client.connectionState,
+                client.ws.connectionEpoch,
+                client.ws.connectedEpoch,
+            ) { state, epoch, connectedEpoch ->
+                Triple(state, epoch, connectedEpoch)
+            }.collect { (state, epoch, connectedEpoch) ->
+                sessionMutex.withLock {
+                    if (bindingGeneration != generation || currentClient !== client) return@withLock
+                    val eligible = overviewConnectionReady(state, epoch, connectedEpoch)
+                    val previous = _overviewOwner.value
+                    if (previous != null && (!eligible || previous.websocketEpoch != epoch)) {
+                        overviewConnectionEpoch++
+                        _overviewTemperatureUnit.value = null
+                        overviewOperations.values.forEach { it.second.cancel() }
+                    }
+                    _connectionState.value = state
+                    _overviewOwner.value =
+                        if (eligible && owner != null) {
+                            OverviewSessionOwner(owner, generation, overviewConnectionEpoch, epoch)
+                        } else {
+                            null
+                        }
+                }
+            }
+        }
+        bindingScope.launch {
+            client.ws.coreConfigRevision.collect { revision ->
+                sessionMutex.withLock {
+                    if (bindingGeneration == generation && currentClient === client &&
+                        _overviewConfigRevision.value != revision
+                    ) {
+                        _overviewTemperatureUnit.value = null
+                        _overviewConfigRevision.value = revision
+                    }
+                }
+            }
+        }
+        bindingScope.launch {
+            client.ws.registrySyncState.collect { value ->
+                sessionMutex.withLock {
+                    if (bindingGeneration == generation && currentClient === client) _registrySyncState.value = value
+                }
+            }
+        }
+        bindingScope.launch {
+            client.ws.areas.collect { value ->
+                sessionMutex.withLock {
+                    if (bindingGeneration == generation && currentClient === client) _areas.value = value
+                }
+            }
+        }
+        bindingScope.launch {
+            client.ws.devices.collect { value ->
+                sessionMutex.withLock {
+                    if (bindingGeneration == generation && currentClient === client) _devices.value = value
+                }
+            }
+        }
+        bindingScope.launch {
+            client.ws.entities.collect { value ->
+                sessionMutex.withLock {
+                    if (bindingGeneration == generation && currentClient === client) _entities.value = value
+                }
+            }
+        }
+        bindingScope.launch {
+            client.ws.allEntities.collect { value ->
+                sessionMutex.withLock {
+                    if (bindingGeneration == generation && currentClient === client) _allEntities.value = value
                 }
             }
         }
@@ -694,38 +1092,31 @@ internal class HomeAssistantRepository(
         client.ws.connectAndSubscribe()
         Logger.d("HomeAssistantRepository", "[TIMING] bindToClient websocket launched +${elapsedMs(startedAt)}ms")
 
-        // Fetch registries in parallel so slow registry endpoints do not serialize startup.
-        bindingScope.launch {
-            val registryStartedAt = nowMs()
-            client.ws.fetchAreaRegistry()
-            Logger.d(
-                "HomeAssistantRepository",
-                "[TIMING] bindToClient area registry job done in ${elapsedMs(registryStartedAt)}ms",
-            )
-        }
-        bindingScope.launch {
-            val registryStartedAt = nowMs()
-            client.ws.fetchDeviceRegistry()
-            Logger.d(
-                "HomeAssistantRepository",
-                "[TIMING] bindToClient device registry job done in ${elapsedMs(registryStartedAt)}ms",
-            )
-        }
-        bindingScope.launch {
-            val registryStartedAt = nowMs()
-            client.ws.fetchEntityRegistry()
-            Logger.d(
-                "HomeAssistantRepository",
-                "[TIMING] bindToClient entity registry job done in ${elapsedMs(registryStartedAt)}ms",
-            )
-        }
         Logger.d("HomeAssistantRepository", "[TIMING] bindToClient done total=${elapsedMs(startedAt)}ms")
     }
 
     private fun clearClientBinding() {
+        clientOwner = null
+        bindingGeneration++
+        overviewConnectionEpoch++
+        _overviewOwner.value = null
+        _overviewTemperatureUnit.value = null
+        overviewOperations.values.forEach { it.second.cancel() }
+        _registrySnapshot.value = RegistrySnapshot(generation = bindingGeneration)
+        _liveEntitySnapshot.value = LiveEntitySnapshot(generation = bindingGeneration)
         clientBindingScope?.cancel()
         clientBindingScope = null
     }
+
+    private fun instanceId(server: DiscoveredServer): String =
+        server.instanceUuid
+            ?.trim()
+            ?.lowercase()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { "ha:$it" } ?: server.id.ifBlank {
+            val scheme = if (server.isSecure) "https" else "http"
+            "$scheme://${server.host.lowercase()}:${server.port}"
+        }
 }
 
 private fun nowMs(): Long = Clock.System.now().toEpochMilliseconds()

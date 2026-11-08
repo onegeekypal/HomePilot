@@ -18,9 +18,9 @@ import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableSta
  * App-wide ViewModel that owns the session lifecycle.
  *
  * This is the single owner of login, logout, and re-authentication logic.
- * Other ViewModels (e.g. [pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel])
- * only read data flows from [HomeAssistantRepository] and must never call
- * session-management methods directly.
+ * [pl.onegeekypal.homepilot.homeassistant.presentation.HomeAssistantViewModel] may expose
+ * connection lifecycle controls such as restore, restart, and reconnect, but authentication,
+ * logout, and re-authentication remain owned here.
  */
 open class AuthViewModel internal constructor(
     private val repository: HomeAssistantRepository,

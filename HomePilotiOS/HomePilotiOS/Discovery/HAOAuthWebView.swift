@@ -21,6 +21,7 @@ struct HAOAuthWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let webView = WKWebView()
         webView.navigationDelegate = context.coordinator
+        print("[DiscoveryOAuth] Loading authorization URL=\(url.absoluteString)")
         webView.load(URLRequest(url: url))
         return webView
     }
@@ -31,6 +32,7 @@ struct HAOAuthWebView: UIViewRepresentable {
         Coordinator(redirectURL: redirectURL, onCode: onCode, onCancel: onCancel)
     }
 
+    @MainActor
     final class Coordinator: NSObject, WKNavigationDelegate {
         private let redirectURL: URL
         private let onCode: (String, String) -> Void
@@ -47,12 +49,15 @@ struct HAOAuthWebView: UIViewRepresentable {
         func webView(
             _ webView: WKWebView,
             decidePolicyFor navigationAction: WKNavigationAction,
-            decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+            decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
         ) {
             guard let url = navigationAction.request.url else {
+                print("[DiscoveryOAuth] Navigation action without URL")
                 decisionHandler(.allow)
                 return
             }
+
+            print("[DiscoveryOAuth] Navigation action type=\(navigationAction.navigationType.rawValue) url=\(url.absoluteString)")
 
             // Intercept the redirect before WKWebView loads the redirect target.
             // Compare scheme and host exactly to avoid prefix-matching false positives
@@ -61,17 +66,40 @@ struct HAOAuthWebView: UIViewRepresentable {
             let redirectComponents = URLComponents(url: redirectURL, resolvingAgainstBaseURL: false)
             if requestComponents?.scheme == redirectComponents?.scheme,
                requestComponents?.host == redirectComponents?.host {
+                print("[DiscoveryOAuth] Intercepted OAuth redirect url=\(url.absoluteString)")
                 decisionHandler(.cancel)
                 if let code = requestComponents?.queryItems?.first(where: { $0.name == "code" })?.value,
                    let state = requestComponents?.queryItems?.first(where: { $0.name == "state" })?.value {
+                    print("[DiscoveryOAuth] Redirect contains authorization code; completing OAuth")
                     onCode(code, state)
                 } else {
+                    print("[DiscoveryOAuth] Redirect missing authorization code or state")
                     onCancel()
                 }
                 return
             }
 
             decisionHandler(.allow)
+        }
+
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            print("[DiscoveryOAuth] Started loading url=\(webView.url?.absoluteString ?? "unknown")")
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            print("[DiscoveryOAuth] Finished loading url=\(webView.url?.absoluteString ?? "unknown")")
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            didFailProvisionalNavigation navigation: WKNavigation!,
+            withError error: Error
+        ) {
+            print("[DiscoveryOAuth] Provisional navigation failed code=\((error as NSError).code) domain=\((error as NSError).domain) description=\(error.localizedDescription) url=\(webView.url?.absoluteString ?? "unknown")")
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            print("[DiscoveryOAuth] Navigation failed code=\((error as NSError).code) domain=\((error as NSError).domain) description=\(error.localizedDescription) url=\(webView.url?.absoluteString ?? "unknown")")
         }
     }
 }

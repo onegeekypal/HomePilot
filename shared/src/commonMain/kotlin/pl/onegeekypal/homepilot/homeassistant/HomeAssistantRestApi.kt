@@ -15,7 +15,9 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -49,6 +51,9 @@ internal class HomeAssistantRestApi(
             }
         }
 
+    // Share the session's engine, but do not follow redirects or retry one-shot routines.
+    private val overviewClient = client.config { followRedirects = false }
+
     private fun authHeader(): String =
         "Bearer ${requireNotNull(
             tokenProvider(),
@@ -64,14 +69,50 @@ internal class HomeAssistantRestApi(
         retryOn401 { client.get("$baseUrl/api/states/$entityId") { header("Authorization", authHeader()) } }
             .body()
 
+    suspend fun getOverviewServiceDescriptions(token: String): JsonArray {
+        val response = overviewClient.get("$baseUrl/api/services") { header("Authorization", "Bearer $token") }
+        if (!response.status.isSuccess()) throw ResponseException(response, "Service descriptions unavailable")
+        return response.body()
+    }
+
+    suspend fun getOverviewTemperatureUnit(token: String): String? {
+        val response = overviewClient.get("$baseUrl/api/config") { header("Authorization", "Bearer $token") }
+        if (!response.status.isSuccess()) throw ResponseException(response, "Temperature units unavailable")
+        val root = response.body<JsonObject>()
+        val unit = ((root["unit_system"] as? JsonObject)?.get("temperature") as? JsonPrimitive)
+        return unit?.takeIf { it.isString && it.content in setOf("°C", "°F") }?.content
+    }
+
+    suspend fun callOverviewRoutine(
+        token: String,
+        domain: String,
+        entityId: String,
+    ) {
+        callOverviewService(token, ServiceCall(domain, "turn_on", buildJsonObject { put("entity_id", entityId) }))
+    }
+
+    suspend fun callOverviewService(
+        token: String,
+        call: ServiceCall,
+    ) {
+        val response =
+            overviewClient.post("$baseUrl/api/services/${call.domain}/${call.service}") {
+                header("Authorization", "Bearer $token")
+                contentType(ContentType.Application.Json)
+                setBody(call.payload)
+            }
+        if (!response.status.isSuccess()) throw ResponseException(response, "Routine request rejected")
+    }
+
     suspend fun callService(
         domain: String,
         service: String,
-        payload: Any,
+        payload: JsonObject,
     ) {
         retryOn401 {
             client.post("$baseUrl/api/services/$domain/$service") {
                 header("Authorization", authHeader())
+                contentType(ContentType.Application.Json)
                 setBody(payload)
             }
         }

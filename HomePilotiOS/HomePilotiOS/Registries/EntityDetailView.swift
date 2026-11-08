@@ -17,7 +17,7 @@ func shortEntityId(_ entityId: String) -> String {
 
 struct EntityDetailView: View {
     let entity: EntityRegistryEntry
-    @StateViewModel var homeViewModel: HomeViewModel
+    @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     
     var body: some View {
         List {
@@ -86,19 +86,20 @@ struct EntityDetailView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
         .navigationTitle(entity.name ?? shortEntityId(entity.entityId))
         .navigationBarTitleDisplayMode(.inline)
     }
     
     private func areaName(for areaId: String) -> String {
-        if let area = homeViewModel.areas.first(where: { $0.id == areaId }) {
+        if let area = homeAssistantViewModel.areas.first(where: { $0.id == areaId }) {
             return area.name
         }
         return areaId
     }
     
     private func deviceName(for deviceId: String) -> String {
-        if let device = homeViewModel.devices.first(where: { $0.id == deviceId }) {
+        if let device = homeAssistantViewModel.devices.first(where: { $0.id == deviceId }) {
             return device.name ?? deviceId
         }
         return deviceId
@@ -109,7 +110,7 @@ struct EntityDetailView: View {
     NavigationStack {
         EntityDetailView(
             entity: MockPreviewData.shared.sampleEntity,
-            homeViewModel: MockHomeViewModel()
+            homeAssistantViewModel: MockHomeAssistantViewModel()
         )
     }
 }

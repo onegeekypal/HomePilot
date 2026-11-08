@@ -14,27 +14,27 @@ object MockPreviewData {
             id = "living_room",
             name = "Living Room",
             icon = "mdi:sofa",
-            aliases = listOf("Lounge"),
         )
 
     val sampleDevice =
         DeviceRegistryEntry(
-            id = "device_hue_bridge",
-            name = "Hue Bridge",
-            manufacturer = "Philips",
-            model = "Hue Bridge v2",
-            areaId = "living_room",
-            swVersion = "1.60.1",
+            id = "living_room_light",
+            areaId = sampleArea.id,
+            manufacturer = "HomePilot",
+            model = "Smart Light",
+            name = "Living Room Light",
+            swVersion = "1.0",
         )
 
     val sampleEntity =
         EntityRegistryEntry(
-            entityId = "light.living_room",
-            uniqueId = "preview_light_1",
-            platform = "hue",
-            deviceId = "device_hue_bridge",
-            areaId = "living_room",
+            entityId = "light.living_room_light",
+            uniqueId = "living_room_light",
+            platform = "demo",
+            areaId = sampleArea.id,
+            deviceId = sampleDevice.id,
             name = "Living Room Light",
-            originalName = "Hue Bulb 1",
+            icon = "mdi:lightbulb",
+            originalName = "Living Room Light",
         )
 }

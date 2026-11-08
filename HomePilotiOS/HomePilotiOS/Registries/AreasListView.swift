@@ -6,10 +6,10 @@
 //  Copyright © 2026 orgName. All rights reserved.
 //
 
-import KMPNativeCoroutinesAsync
+@preconcurrency import KMPNativeCoroutinesAsync
 import KMPObservableViewModelSwiftUI
 import SwiftUI
-import shared
+@preconcurrency import shared
 
 extension AreaInfo: @retroactive Identifiable {
     public var id: String {
@@ -20,14 +20,14 @@ extension AreaInfo: @retroactive Identifiable {
 }
 
 struct AreasListView: View {
-    @StateViewModel var homeViewModel: HomeViewModel
+    @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     @State private var isLoading = false
     @State private var errorMessage: String?
     
     var body: some View {
         NavigationStack {
             Group {
-                if homeViewModel.areas.isEmpty {
+                if homeAssistantViewModel.areas.isEmpty {
                     if isLoading {
                         ProgressView("Loading areas...")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -58,8 +58,8 @@ struct AreasListView: View {
                                     isLoading = true
                                     errorMessage = nil
                                     do {
-                                        let _ = try await asyncFunction(for: homeViewModel.fetchRegistries())
-                                        if homeViewModel.areas.isEmpty {
+                                        let _ = try await asyncFunction(for: homeAssistantViewModel.fetchRegistries())
+                                        if homeAssistantViewModel.areas.isEmpty {
                                             errorMessage = "No areas found or connection failed"
                                         }
                                     } catch {
@@ -75,9 +75,9 @@ struct AreasListView: View {
                     }
                 } else {
                     List {
-                        ForEach(homeViewModel.areas) { (area: AreaInfo) in
+                        ForEach(homeAssistantViewModel.areas) { (area: AreaInfo) in
                             NavigationLink {
-                                AreaDetailView(area: area, homeViewModel: homeViewModel)
+                                AreaDetailView(area: area, homeAssistantViewModel: homeAssistantViewModel)
                             } label: {
                                 HStack(spacing: 12) {
                                     if let icon = area.icon {
@@ -112,6 +112,7 @@ struct AreasListView: View {
                             }
                         }
                     }
+                    .scrollContentBackground(.hidden)
                 }
             }
             .navigationTitle("Areas")
@@ -122,8 +123,8 @@ struct AreasListView: View {
                             isLoading = true
                             errorMessage = nil
                             do {
-                                let _ = try await asyncFunction(for: homeViewModel.fetchRegistries())
-                                if homeViewModel.areas.isEmpty {
+                                let _ = try await asyncFunction(for: homeAssistantViewModel.fetchRegistries())
+                                if homeAssistantViewModel.areas.isEmpty {
                                     errorMessage = "No areas found or connection failed"
                                 }
                             } catch {
@@ -164,5 +165,5 @@ struct AreasListView: View {
 }
 
 #Preview {
-    AreasListView(homeViewModel: MockHomeViewModel())
+    AreasListView(homeAssistantViewModel: MockHomeAssistantViewModel())
 }

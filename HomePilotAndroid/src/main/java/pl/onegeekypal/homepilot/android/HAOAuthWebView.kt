@@ -7,6 +7,7 @@ import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.net.toUri
 
 /**
  * In-app WebView for the Home Assistant OAuth2 authorization code flow.
@@ -25,7 +26,7 @@ fun HAOAuthWebView(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val redirectUri = android.net.Uri.parse(redirectUrl)
+    val redirectUri = redirectUrl.toUri()
     AndroidView(
         factory = { context ->
             WebView(context).apply {

@@ -2,6 +2,7 @@ package pl.onegeekypal.homepilot.android
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -26,18 +27,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.launch
 import pl.onegeekypal.homepilot.android.viewmodel.AndroidSharedViewModels
 import pl.onegeekypal.homepilot.auth.AuthViewModel
+import pl.onegeekypal.homepilot.dashboard.DashboardViewModel
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
+import pl.onegeekypal.homepilot.homeassistant.presentation.HomeAssistantViewModel
 import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaViewModel
-import pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel
 import pl.onegeekypal.homepilot.profile.ProfileViewModel
 
 @FlowPreview
@@ -46,29 +50,47 @@ import pl.onegeekypal.homepilot.profile.ProfileViewModel
 fun MainPageView() {
     val sharedViewModels: AndroidSharedViewModels = viewModel()
     val appViewModel: AuthViewModel = sharedViewModels.appViewModel
-    val homeViewModel: HomeViewModel = sharedViewModels.homeViewModel
+    val homeAssistantViewModel: HomeAssistantViewModel = sharedViewModels.homeAssistantViewModel
+    val dashboardViewModel: DashboardViewModel = sharedViewModels.dashboardViewModel
     val discoveryViewModel: DiscoveryViewModel = sharedViewModels.discoveryViewModel
     val profileViewModel: ProfileViewModel = sharedViewModels.profileViewModel
     val agendaViewModel: AgendaViewModel = sharedViewModels.agendaViewModel
 
-    val connectionState by homeViewModel.connectionState.collectAsState()
-    val isConfigured by homeViewModel.isConfigured.collectAsState()
+    val connectionState by homeAssistantViewModel.connectionState.collectAsState()
+    val isConfigured by homeAssistantViewModel.isConfigured.collectAsState()
     val reauthRequired by appViewModel.reauthRequired.collectAsState()
     val currentUser by profileViewModel.currentUser.collectAsState()
+    val dashboardUiState by dashboardViewModel.uiState.collectAsState()
+    val dashboardEditorState by dashboardViewModel.editorState.collectAsState()
+    val scope = rememberCoroutineScope()
+
+    val dashboardNavigation = remember { DashboardNavigationState() }
+
+    fun selectDashboard(id: String) {
+        if (dashboardUiState.isEditing || dashboardUiState.isSaving) return
+        scope.launch {
+            if (id == dashboardUiState.activeDashboardId) {
+                dashboardNavigation.listState.scrollToItem(0)
+                dashboardNavigation.showFallback = false
+            } else {
+                dashboardViewModel.selectDashboard(id)
+            }
+        }
+    }
 
     var selectedTab by remember { mutableIntStateOf(0) }
-    var selectedAreaId by remember { mutableStateOf<String?>(null) }
-    var showAddDeviceSheet by remember { mutableStateOf(false) }
     var showReauthDiscovery by remember { mutableStateOf(false) }
     var showProfileSheet by remember { mutableStateOf(false) }
+    var confirmReauthDashboardChanges by remember { mutableStateOf(false) }
 
-    val areas by homeViewModel.areas.collectAsState()
-    val favouriteDevices by homeViewModel.favouriteDevices.collectAsState()
-    val devices by homeViewModel.devices.collectAsState()
+    fun openReauthDiscovery() {
+        appViewModel.clearReauthRequired()
+        showReauthDiscovery = true
+    }
 
     LaunchedEffect(connectionState) {
         if (connectionState is ConnectionState.Disconnected) {
-            homeViewModel.startDashboard()
+            homeAssistantViewModel.startSessionRestore()
         }
     }
 
@@ -94,12 +116,52 @@ fun MainPageView() {
             },
             confirmButton = {
                 Button(onClick = {
-                    appViewModel.clearReauthRequired()
-                    showReauthDiscovery = true
+                    if (dashboardUiState.isEditing && dashboardUiState.hasDraftChanges) {
+                        confirmReauthDashboardChanges = true
+                    } else {
+                        dashboardViewModel.cancelEditing()
+                        openReauthDiscovery()
+                    }
                 }) { Text("Log In Again") }
             },
             dismissButton = {
                 TextButton(onClick = { appViewModel.clearReauthRequired() }) { Text("Dismiss") }
+            },
+        )
+    }
+
+    if (confirmReauthDashboardChanges) {
+        AlertDialog(
+            onDismissRequest = { confirmReauthDashboardChanges = false },
+            title = { Text("Save dashboard changes?") },
+            text = {
+                Text(dashboardEditorState.saveError ?: "Finish dashboard editing before logging in again.")
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !dashboardUiState.isSaving,
+                    onClick = {
+                        scope.launch {
+                            if (dashboardViewModel.saveEditing()) {
+                                confirmReauthDashboardChanges = false
+                                openReauthDiscovery()
+                            }
+                        }
+                    },
+                ) { Text(if (dashboardUiState.isSaving) "Saving…" else "Save and continue") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(
+                        enabled = !dashboardUiState.isSaving,
+                        onClick = {
+                            dashboardViewModel.cancelEditing()
+                            confirmReauthDashboardChanges = false
+                            openReauthDiscovery()
+                        },
+                    ) { Text("Discard and continue") }
+                    TextButton(onClick = { confirmReauthDashboardChanges = false }) { Text("Keep editing") }
+                }
             },
         )
     }
@@ -117,18 +179,22 @@ fun MainPageView() {
     if (showProfileSheet) {
         ProfileBottomSheet(
             profileViewModel = profileViewModel,
-            homeViewModel = homeViewModel,
+            homeAssistantViewModel = homeAssistantViewModel,
             discoveryViewModel = discoveryViewModel,
             appViewModel = appViewModel,
+            dashboardViewModel = dashboardViewModel,
             onDismiss = { showProfileSheet = false },
         )
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("HomePilot") },
-                actions = {
+            if (selectedTab == 0 && isConfigured) {
+                DashboardTopBar(
+                    viewModel = dashboardViewModel,
+                    navigation = dashboardNavigation,
+                    onSelectDashboard = ::selectDashboard,
+                ) {
                     IconButton(onClick = { showProfileSheet = true }) {
                         UserAvatarView(
                             name = currentUser?.name,
@@ -136,41 +202,61 @@ fun MainPageView() {
                             size = 32.dp,
                         )
                     }
-                },
-            )
+                }
+            } else {
+                TopAppBar(
+                    title = { Text("HomePilot") },
+                    actions = {
+                        IconButton(onClick = { showProfileSheet = true }) {
+                            UserAvatarView(
+                                name = currentUser?.name,
+                                imageUrl = profileViewModel.avatarUrl,
+                                size = 32.dp,
+                            )
+                        }
+                    },
+                )
+            }
         },
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    icon = { androidx.compose.material3.Icon(Icons.Default.ViewModule, contentDescription = null) },
-                    label = { Text("Home") },
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    icon = { androidx.compose.material3.Icon(Icons.Default.CalendarMonth, contentDescription = null) },
-                    label = { Text("Agenda") },
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    icon = { androidx.compose.material3.Icon(Icons.Default.ViewModule, contentDescription = null) },
-                    label = { Text("Registries") },
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
-                    icon = { androidx.compose.material3.Icon(Icons.Default.Warning, contentDescription = null) },
-                    label = { Text("Servers") },
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 4,
-                    onClick = { selectedTab = 4 },
-                    icon = { androidx.compose.material3.Icon(Icons.Default.Textsms, contentDescription = null) },
-                    label = { Text("Messages") },
-                )
+            if (!dashboardUiState.isEditing) {
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        icon = { androidx.compose.material3.Icon(Icons.Default.ViewModule, contentDescription = null) },
+                        label = { Text("Dashboard") },
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        icon = {
+                            androidx.compose.material3.Icon(
+                                Icons.Default.CalendarMonth,
+                                contentDescription = null,
+                            )
+                        },
+                        label = { Text("Agenda") },
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == 2,
+                        onClick = { selectedTab = 2 },
+                        icon = { androidx.compose.material3.Icon(Icons.Default.ViewModule, contentDescription = null) },
+                        label = { Text("Registries") },
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == 3,
+                        onClick = { selectedTab = 3 },
+                        icon = { androidx.compose.material3.Icon(Icons.Default.Warning, contentDescription = null) },
+                        label = { Text("Servers") },
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == 4,
+                        onClick = { selectedTab = 4 },
+                        icon = { androidx.compose.material3.Icon(Icons.Default.Textsms, contentDescription = null) },
+                        label = { Text("Messages") },
+                    )
+                }
             }
         },
     ) { padding ->
@@ -185,15 +271,12 @@ fun MainPageView() {
             when (selectedTab) {
                 0 ->
                     if (isConfigured) {
-                        HomeContent(
-                            areas = areas,
-                            selectedAreaId = selectedAreaId,
-                            onSelectArea = { selectedAreaId = it },
-                            favouriteDevices = favouriteDevices,
-                            devices = devices,
-                            homeViewModel = homeViewModel,
-                            showAddDeviceSheet = showAddDeviceSheet,
-                            onShowAddDeviceSheetChange = { showAddDeviceSheet = it },
+                        DashboardScreen(
+                            viewModel = dashboardViewModel,
+                            navigation = dashboardNavigation,
+                            onSelectDashboard = ::selectDashboard,
+                            connectionState = connectionState,
+                            onReconnect = homeAssistantViewModel::reconnect,
                         )
                     } else {
                         NotConfiguredContent()

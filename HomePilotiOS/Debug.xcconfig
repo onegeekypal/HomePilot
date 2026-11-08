@@ -1,0 +1,13 @@
+//
+//  Debug.xcconfig
+//  HomePilotiOS
+//
+//  Created by onegeekypal on 12/09/2026.
+//  Copyright © 2026 orgName. All rights reserved.
+//
+
+// Configuration settings file format documentation can be found at:
+// https://developer.apple.com/documentation/xcode/adding-a-build-configuration-file-to-your-project
+
+
+ENABLE_USER_SCRIPT_SANDBOXING = NO

@@ -7,13 +7,7 @@
 
 import SwiftUI
 
-/// Reusable glass-styled background surface that adopts Liquid Glass on supported OS versions
-/// and falls back to `.ultraThinMaterial` otherwise.
-///
-/// - Platforms:
-///   - iOS 26+/iPadOS 26+
-///   - macOS 15+ (Tahoe)
-///   - visionOS 3+
+/// Reusable Liquid Glass background surface.
 public struct GlassSurface: View {
     public let cornerRadius: CGFloat
     public let interactive: Bool
@@ -29,31 +23,18 @@ public struct GlassSurface: View {
 
     @ViewBuilder
     public var body: some View {
-        if #available(iOS 26.0, macOS 15.0, visionOS 3.0, *) {
-            // Liquid Glass (system-managed blur, light reflection, and interaction)
-            if let tintColor {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .glassEffect(
-						.regular.tint(tintColor.opacity(tintOpacity)).interactive(interactive),
-                        in: .rect(cornerRadius: cornerRadius)
-                    )
-            } else {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .glassEffect(
-                        .regular.interactive(interactive),
-                        in: .rect(cornerRadius: cornerRadius)
-                    )
-            }
+        if let tintColor {
+            Color.clear
+                .glassEffect(
+					.regular.tint(tintColor.opacity(tintOpacity)).interactive(interactive),
+                    in: .rect(cornerRadius: cornerRadius)
+                )
         } else {
-            // Fallback: classic frosted material
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    if let tintColor {
-                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                            .fill(tintColor.opacity(tintOpacity))
-                    }
-                }
+            Color.clear
+                .glassEffect(
+                    .regular.interactive(interactive),
+                    in: .rect(cornerRadius: cornerRadius)
+                )
         }
     }
 }

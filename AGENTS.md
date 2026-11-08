@@ -1,152 +1,42 @@
-# AGENTS.md for HomePilot (KMM + Home Assistant)
+# HomePilot agent guide
 
-This file provides guidance to AI coding assistants working on **HomePilot**.
+HomePilot controls Home Assistant devices. It shares Kotlin Multiplatform (KMP) business logic and ViewModels between Android (Jetpack Compose) and iOS (SwiftUI). Read `docs/PROJECT_KNOWLEDGE.md` when you need feature ownership, startup paths, or data flow.
 
-HomePilot is a Kotlin Multiplatform Mobile (KMM) app integrating with Home Assistant. It shares ViewModels between Android and SwiftUI using KMP-ObservableViewModel and NativeCoroutines. The project uses Ktor for networking, kotlinx-serialization for JSON, and KStore for persistence.
+## Where to work
 
----
+- `shared/src/commonMain/`: domain logic, networking (Ktor), models (kotlinx-serialization), persistence (KStore), and observable state. Prefer shared implementations for cross-platform behavior.
+- `shared/src/androidMain/` and `shared/src/iosMain/`: platform-specific implementations of shared APIs. Follow `shared/AGENTS.md` for shared code.
+- `HomePilotAndroid/`: Android UI and services.
+- `HomePilotiOS/`: SwiftUI and Apple-only APIs. Follow `HomePilotiOS/AGENTS.md` for iOS changes.
+- When a shared API changes, inspect both Android and iOS consumers. Avoid unrelated edits to the other platform.
 
-## Project Overview
+## Safety and conventions
 
-- **Purpose:** Control and monitor Home Assistant devices
-- **Tech Stack:** Kotlin Multiplatform, Ktor, kotlinx-serialization, KStore
-- **UI:** Jetpack Compose (Android), SwiftUI (iOS)
-- **Architecture:** Shared-first KMM with platform-specific UI
+- Keep changes focused. Follow nearby Kotlin/Swift style; avoid new dependencies or cross-module refactors unless needed.
+- Keep credentials in platform-backed secret storage. Never commit tokens, keys, or `local.properties`; do not copy the README's example Home Assistant token into that file.
+- Use conventional commit messages when asked to commit, for example `feat(shared): add device state mapper`.
 
----
+## Build and verification
 
-## Repository Structure
+Use JDK 27 to run Gradle (Gradle 9.8.1 supports Java 27). Android output remains targeted to JVM 23; do not change source/target compatibility or `JvmTarget` to 27. On macOS, run agent-driven Gradle commands with a writable temporary home (replace `<tasks>`):
 
-- `shared/` – shared business logic (KMM module)
-    - `commonMain/` – core logic, models, ViewModels
-    - `androidMain/`, `iosMain/` – platform-specific implementations
-- `HomePilotAndroid/` – Android UI and platform code
-- `HomePilotiOS/` – iOS UI and platform code
+```bash
+HOMEPILOT_JAVA_HOME="$(/usr/libexec/java_home -v 27)"
+GRADLE_USER_HOME=/private/tmp/homepilot-gradle \
+JAVA_HOME="$HOMEPILOT_JAVA_HOME" \
+./gradlew <tasks> --no-daemon
+```
 
-- **Shared-first rule:** Always prefer implementing business logic, networking, models, and state handling in `shared/`. Only use platform modules when strictly required.
+- Shared compile: `:shared:compileKotlinMetadata` (does not need secrets).
+- Android debug build: `:HomePilotAndroid:assembleDebug`.
+- iOS simulator build: see `HomePilotiOS/AGENTS.md`.
+- If `/usr/libexec/java_home -v 27` fails, select an installed JDK 27 manually and verify its `bin/java -version` reports version 27 before continuing. If no JDK 27 is available, stop and report the setup blocker. If dependency downloads fail due to restricted network access, report an environment blocker; do not fall back to `~/.gradle` after a permission or lock failure.
+- Complete implementation and integrated source/diff review before the final validation gate. Batch architecture questions and review findings; do not run repeated full builds/tests after individual helpers. Terra applies configured formatter/autofix commands before manual style fixes and reviews the resulting diff. Delegate non-mutating lint, builds and authorized tests to the configured `local-validator` (no model override). Prefer lint → builds → tests; do not run expensive stages known to be invalidated by unfinished work.
+- Read `.github/workflows/lint.yml` and `test.yml` and follow `docs/AGENT_CI_VALIDATION.md`. A reported lint/CI failure requires checking **all applicable CI stages**, not only the reported line or source set. The user's implementation request authorizes relevant tests unless narrowed. `:shared:check` is allowed when reproducing the actual CI test stage, not as a substitute for other documented tasks; unrelated broad `build`/`check` tasks remain prohibited. Record CI-only steps and blocked stages explicitly.
+- Rerun failed and affected checks after bounded fixes; do not repeat successful expensive stages without an impact reason. Report actual check-task results and XML counts on the final tree. If the validator is unavailable, report the setup blocker; do not substitute a model.
+- For an explicit `$pre-merge-check` or request to run the pre-merge workflow, follow `docs/AGENT_PRE_MERGE.md`. Do not run that workflow proactively.
 
----
+## Completion
 
-## Key Commands
-
-- **Build all:** `./gradlew build`
-- **Android build:** `./gradlew :HomePilotAndroid:assembleDebug`
-- **Shared compile check (no secrets required):** `./gradlew :shared:compileKotlinMetadata`
-- **iOS build:** `xcodebuild -project HomePilotiOS/HomePilotiOS.xcodeproj -scheme HomePilotiOS -configuration Debug -sdk iphonesimulator`
-- **iOS run (via Xcode):** Open `HomePilotiOS/HomePilotiOS.xcodeproj` in Xcode
-- **Tests:** `./gradlew test`
-- **Clean build:** `./gradlew clean build`
-
----
-
-## Code Guidelines
-
-- Use MVVM with shared ViewModels
-- Use Kotlin coroutines for async work
-- Use Ktor for networking
-- Use `kotlinx-serialization` for JSON models
-- Use KStore for persistence
-- Keep shared code platform-agnostic
-- Use `expect/actual` for platform APIs
-- Follow existing Kotlin style and naming conventions
-
----
-
-## Critical KMM Rules (Must Follow)
-
-### Shared ViewModels
-
-- Use `com.rickclephas.kmp.observableviewmodel.ViewModel`
-- Do NOT use `androidx.lifecycle.ViewModel` in shared code
-- Use `MutableStateFlow(viewModelScope, ...)` for observable state
-- Use `stateIn(viewModelScope, ...)` when converting flows
-- Use `viewModelScope` for coroutines (no custom scopes)
-- Expose a single immutable UI state model when practical
-
-### Swift Interop (Required)
-
-- Annotate `StateFlow` with `@NativeCoroutinesState`
-- Annotate `Flow` and suspend APIs with `@NativeCoroutines`
-- Use `@NativeCoroutinesRefinedState` for child ViewModels
-
-### Strict Prohibitions
-
-- Do NOT use `GlobalScope.launch`
-- Do NOT use `runBlocking`
-- Do NOT use `LiveData` in shared code
-- Do NOT expose mutable flows publicly
-- Do NOT use callback-based APIs when coroutines are appropriate
-- Do NOT place platform-specific UI code in `shared/`
-
----
-
-## Constraints / Guardrails
-
-- Keep changes minimal and focused
-- Do not refactor across modules unless required
-- Do not modify Android code when working on iOS (and vice versa)
-- Do not introduce new dependencies unless necessary
-- Do not commit secrets or credentials
-- Treat `local.properties` as local-only
-
----
-
-## Testing and CI
-
-- Shared tests: `shared/commonTest`
-- Run with: `./gradlew test`
-- CI should run:
-    - build
-    - tests
-
----
-
-## Workflow Expectations
-
-- Ensure build and tests pass
-- Follow conventional commits (e.g. `feat(shared): add device state mapper`)
-- Ask or propose a plan if unsure instead of guessing
-
----
-
-## Notes
-
-- Prefer shared implementations over platform-specific ones
-- Always consider impact on both Android and iOS when changing shared code
-- Keep APIs Swift-friendly via NativeCoroutines
-- Preserve current project structure and Gradle modules  
-- **After adding any new Swift file to `HomePilotiOS/`, always update `project.pbxproj`** (see iOS Project Structure section below)
-
----
-
-## iOS Project Structure
-
-The Xcode project file (`HomePilotiOS/HomePilotiOS.xcodeproj/project.pbxproj`) must be **manually updated** whenever new Swift source files are added to the iOS app. Xcode does not automatically pick up files placed on disk.
-
-When adding a new Swift file (e.g., `NewScreen.swift` inside a new `NewFeature/` folder), make four edits to `project.pbxproj`:
-
-1. **PBXBuildFile section** — add a build-file entry:
-   ```
-   AA00XX /* NewScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00YY /* NewScreen.swift */; };
-   ```
-2. **PBXFileReference section** — add a file-reference entry:
-   ```
-   AA00YY /* NewScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewScreen.swift; sourceTree = "<group>"; };
-   ```
-3. **PBXGroup section** — add a group for the new folder and list the file inside it, then reference the new group from its parent group's `children` array:
-   ```
-   AA00ZZ /* NewFeature */ = {
-       isa = PBXGroup;
-       children = (
-           AA00YY /* NewScreen.swift */,
-       );
-       path = NewFeature;
-       sourceTree = "<group>";
-   };
-   ```
-4. **PBXSourcesBuildPhase section** — add the build-file reference inside the `files` array of the main target's Sources phase:
-   ```
-   AA00XX /* NewScreen.swift in Sources */,
-   ```
-
-Use sequential short IDs in the `AA00XX` style (current highest is `AA0012`). Always verify the four-way consistency: build file ↔ file reference ↔ group member ↔ sources phase.
+- Report the exact build/check commands run and whether they passed. Separate code failures from toolchain, sandbox, or network blockers.
+- Review the diff for unrelated changes and secrets. Do not claim unrun tests or lint passed.

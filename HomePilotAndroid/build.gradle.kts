@@ -19,6 +19,7 @@ project.extensions.configure<ApplicationExtension>("android") {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildFeatures {
@@ -45,6 +46,8 @@ project.extensions.configure<ApplicationExtension>("android") {
     lint {
         abortOnError = true
         warningsAsErrors = false
+        // Dependency updates are tracked separately from source-quality checks.
+        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
     }
 }
 
@@ -60,8 +63,10 @@ dependencies {
     implementation(libs.icons.extended)
     implementation(libs.androidx.core.ktx)
     implementation(libs.coil.compose)
-    implementation(libs.kizitonwose.calendar.compose)
     debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.test.manifest)
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
 }
 
 tasks.withType<KotlinCompile>().configureEach {
@@ -69,7 +74,7 @@ tasks.withType<KotlinCompile>().configureEach {
 }
 
 ktlint {
-    version.set("1.6.0")
+    version.set(libs.versions.ktlintAndroidEngine)
     android.set(true)
     outputToConsole.set(true)
     reporters {

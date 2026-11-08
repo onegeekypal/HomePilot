@@ -45,6 +45,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,13 +58,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
+import kotlinx.coroutines.launch
 import pl.onegeekypal.homepilot.auth.AuthViewModel
+import pl.onegeekypal.homepilot.dashboard.DashboardViewModel
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
+import pl.onegeekypal.homepilot.homeassistant.presentation.HomeAssistantViewModel
 import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaPreferences
 import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaSettingsViewModel
 import pl.onegeekypal.homepilot.mainTabs.agenda.CalendarViewMode
-import pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel
 import pl.onegeekypal.homepilot.profile.ProfileViewModel
 
 // ── Avatar helpers ────────────────────────────────────────────────────────────
@@ -116,9 +119,9 @@ private fun InitialsOrIcon(
 @Composable
 fun UserAvatarView(
     name: String?,
+    modifier: Modifier = Modifier,
     imageUrl: String? = null,
     size: Dp = 44.dp,
-    modifier: Modifier = Modifier,
 ) {
     val initials =
         remember(name) {
@@ -162,22 +165,77 @@ fun UserAvatarView(
 @Composable
 fun ProfileBottomSheet(
     profileViewModel: ProfileViewModel,
-    homeViewModel: HomeViewModel,
+    homeAssistantViewModel: HomeAssistantViewModel,
     discoveryViewModel: DiscoveryViewModel,
     appViewModel: AuthViewModel,
+    dashboardViewModel: DashboardViewModel,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val currentUser by profileViewModel.currentUser.collectAsState()
     val personState by profileViewModel.personState.collectAsState()
     val isLoading by profileViewModel.isLoading.collectAsState()
-    val isConfigured by homeViewModel.isConfigured.collectAsState()
-    val connectionState by homeViewModel.connectionState.collectAsState()
+    val isConfigured by homeAssistantViewModel.isConfigured.collectAsState()
+    val connectionState by homeAssistantViewModel.connectionState.collectAsState()
+    val dashboardUiState by dashboardViewModel.uiState.collectAsState()
+    val dashboardEditorState by dashboardViewModel.editorState.collectAsState()
+    val scope = rememberCoroutineScope()
 
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showDiscovery by remember { mutableStateOf(false) }
+    var pendingConnectionAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val agendaSettingsViewModel = remember { AgendaSettingsViewModel() }
     val agendaPrefs by agendaSettingsViewModel.preferences.collectAsState()
+
+    fun requestConnectionChange(action: () -> Unit) {
+        when {
+            !dashboardUiState.isEditing -> action()
+            dashboardUiState.hasDraftChanges -> pendingConnectionAction = action
+            else -> {
+                dashboardViewModel.cancelEditing()
+                action()
+            }
+        }
+    }
+
+    pendingConnectionAction?.let { action ->
+        AlertDialog(
+            onDismissRequest = { pendingConnectionAction = null },
+            title = { Text("Save dashboard changes?") },
+            text = {
+                Text(
+                    dashboardEditorState.saveError
+                        ?: "Finish dashboard editing before changing Home Assistant connection.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !dashboardUiState.isSaving,
+                    onClick = {
+                        scope.launch {
+                            if (dashboardViewModel.saveEditing()) {
+                                pendingConnectionAction = null
+                                action()
+                            }
+                        }
+                    },
+                ) { Text(if (dashboardUiState.isSaving) "Saving…" else "Save and continue") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(
+                        enabled = !dashboardUiState.isSaving,
+                        onClick = {
+                            dashboardViewModel.cancelEditing()
+                            pendingConnectionAction = null
+                            action()
+                        },
+                    ) { Text("Discard and continue") }
+                    TextButton(onClick = { pendingConnectionAction = null }) { Text("Keep editing") }
+                }
+            },
+        )
+    }
 
     // ── Logout confirmation ────────────────────────────────────────────────
     if (showLogoutDialog) {
@@ -396,21 +454,21 @@ fun ProfileBottomSheet(
 
                 item {
                     OutlinedButton(
-                        onClick = { homeViewModel.restartSession() },
+                        onClick = { homeAssistantViewModel.restartSession() },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Reconnect") }
                 }
 
                 item {
                     OutlinedButton(
-                        onClick = { showDiscovery = true },
+                        onClick = { requestConnectionChange { showDiscovery = true } },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Reconfigure") }
                 }
 
                 item {
                     Button(
-                        onClick = { showLogoutDialog = true },
+                        onClick = { requestConnectionChange { showLogoutDialog = true } },
                         modifier = Modifier.fillMaxWidth(),
                         colors =
                             ButtonDefaults.buttonColors(

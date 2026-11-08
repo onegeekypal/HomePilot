@@ -5,15 +5,15 @@ import shared
 // ─────────────────────────────────────────────────────────────────────────────
 // AgendaCalendarPickerSheet
 //
-// Receives plain Swift values from AgendaView so there are no KMM type casts.
+// Receives plain Swift values from AgendaScreen so there are no KMM type casts.
 //   • haCalendarIds   — [String] snapshot of viewModel.calendarEntityIds
-//   • hiddenIds       — Binding<Set<String>> so toggles update AgendaView state
+//   • hiddenIds       — Binding<Set<String>> so toggles update AgendaScreen state
 //   • onToggle        — calls viewModel.toggleCalendarVisibility(id:)
 // ─────────────────────────────────────────────────────────────────────────────
 
 struct AgendaCalendarPickerSheet: View {
 
-    // Passed in from AgendaView as plain Swift types — no KMM bridging needed here.
+    // Passed in from AgendaScreen as plain Swift types — no KMM bridging needed here.
     let haCalendarIds: [String]
     @Binding var hiddenIds: Set<String>
     let onToggle: (String) -> Void

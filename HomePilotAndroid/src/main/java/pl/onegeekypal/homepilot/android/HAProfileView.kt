@@ -32,16 +32,16 @@ import androidx.compose.ui.unit.dp
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
-import pl.onegeekypal.homepilot.mainTabs.home.HomeViewModel
+import pl.onegeekypal.homepilot.homeassistant.presentation.HomeAssistantViewModel
 
 @Composable
 fun HAProfileView(
-    homeViewModel: HomeViewModel,
+    homeAssistantViewModel: HomeAssistantViewModel,
     discoveryViewModel: DiscoveryViewModel,
     appViewModel: AuthViewModel,
 ) {
-    val isConfigured by homeViewModel.isConfigured.collectAsState()
-    val connectionState by homeViewModel.connectionState.collectAsState()
+    val isConfigured by homeAssistantViewModel.isConfigured.collectAsState()
+    val connectionState by homeAssistantViewModel.connectionState.collectAsState()
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showDiscovery by remember { mutableStateOf(false) }
 
@@ -134,7 +134,7 @@ fun HAProfileView(
             Spacer(Modifier.height(4.dp))
 
             OutlinedButton(
-                onClick = { homeViewModel.restartSession() },
+                onClick = { homeAssistantViewModel.restartSession() },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Reconnect")

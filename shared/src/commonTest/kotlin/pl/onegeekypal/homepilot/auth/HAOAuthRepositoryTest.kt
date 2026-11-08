@@ -58,4 +58,13 @@ class HAOAuthRepositoryTest {
         val url = repository.buildAuthorizationUrl(secureServer, state = "s")
         assert(url.startsWith("https://")) { "Expected https:// scheme, got: $url" }
     }
+
+    @Test
+    fun testBuildAuthorizationUrlFormatsScopedIpv6Host() {
+        val ipv6Server = testServer.copy(host = "fe80::1234%en0")
+
+        val url = repository.buildAuthorizationUrl(ipv6Server, state = "s")
+
+        assertContains(url, "http://[fe80::1234%25en0]:8123")
+    }
 }

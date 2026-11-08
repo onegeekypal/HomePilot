@@ -21,11 +21,13 @@ A Kotlin Multiplatform Mobile (KMM) application for Home Assistant integration, 
 
 ## Prerequisites
 
-- JDK 23 or higher
+- JDK 27 for the Gradle runtime (Gradle wrapper 9.8.1)
 - Android Studio (latest stable version)
 - Xcode 15+ (for iOS development, macOS only)
 - Home Assistant instance with access token
 - Supabase account and API credentials
+
+Android source and target compatibility remain JVM 23; JDK 27 is the Gradle runtime only.
 
 ## Setup
 
@@ -60,7 +62,7 @@ Open `HomePilotiOS/HomePilotiOS.xcodeproj` in Xcode and run on simulator or devi
 
 ## Configuration
 
-The default Home Assistant connection is configured to `127.0.0.1:8123`. Update the host and port in `HomeViewModel.kt` to match your Home Assistant instance.
+Configure the Home Assistant instance from the app's discovery and sign-in flow. Session credentials are restored automatically on later launches.
 
 ## Tech Stack
 
@@ -75,4 +77,3 @@ The default Home Assistant connection is configured to `127.0.0.1:8123`. Update 
 ## License
 
 This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
-

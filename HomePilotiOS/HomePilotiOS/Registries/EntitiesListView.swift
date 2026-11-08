@@ -6,10 +6,10 @@
 //  Copyright © 2026 orgName. All rights reserved.
 //
 
-import KMPNativeCoroutinesAsync
+@preconcurrency import KMPNativeCoroutinesAsync
 import KMPObservableViewModelSwiftUI
 import SwiftUI
-import shared
+@preconcurrency import shared
 
 extension EntityRegistryEntry: @retroactive Identifiable {
     public var id: String {
@@ -18,14 +18,14 @@ extension EntityRegistryEntry: @retroactive Identifiable {
 }
 
 struct EntitiesListView: View {
-    @StateViewModel var homeViewModel: HomeViewModel
+    @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     @State private var isLoading = false
     @State private var searchText = ""
     @State private var filterByArea: String? = nil
     @State private var errorMessage: String?
     
     private var filteredEntities: [EntityRegistryEntry] {
-        var filtered = homeViewModel.entities
+        var filtered = homeAssistantViewModel.entities
         
         if !searchText.isEmpty {
             filtered = filtered.filter { entity in
@@ -41,7 +41,7 @@ struct EntitiesListView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if homeViewModel.entities.isEmpty {
+                if homeAssistantViewModel.entities.isEmpty {
                     if isLoading {
                         ProgressView("Loading entities...")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -72,8 +72,8 @@ struct EntitiesListView: View {
                                     isLoading = true
                                     errorMessage = nil
                                     do {
-                                        let _ = try await asyncFunction(for: homeViewModel.fetchRegistries())
-                                        if homeViewModel.entities.isEmpty {
+                                        let _ = try await asyncFunction(for: homeAssistantViewModel.fetchRegistries())
+                                        if homeAssistantViewModel.entities.isEmpty {
                                             errorMessage = "No entities found or connection failed"
                                         }
                                     } catch {
@@ -91,7 +91,7 @@ struct EntitiesListView: View {
                     List {
                         ForEach(filteredEntities) { entity in
                             NavigationLink {
-                                EntityDetailView(entity: entity, homeViewModel: homeViewModel)
+                                EntityDetailView(entity: entity, homeAssistantViewModel: homeAssistantViewModel)
                             } label: {
                                 VStack(alignment: .leading, spacing: 6) {
                                     HStack {
@@ -146,6 +146,7 @@ struct EntitiesListView: View {
                             }
                         }
                     }
+                    .scrollContentBackground(.hidden)
                     .searchable(text: $searchText, prompt: "Search entities")
                 }
             }
@@ -157,8 +158,8 @@ struct EntitiesListView: View {
                             isLoading = true
                             errorMessage = nil
                             do {
-                                let _ = try await asyncFunction(for: homeViewModel.fetchRegistries())
-                                if homeViewModel.entities.isEmpty {
+                                let _ = try await asyncFunction(for: homeAssistantViewModel.fetchRegistries())
+                                if homeAssistantViewModel.entities.isEmpty {
                                     errorMessage = "No entities found or connection failed"
                                 }
                             } catch {
@@ -178,15 +179,15 @@ struct EntitiesListView: View {
     
     private func areaName(for areaId: String) -> String {
         // AreaInfo implements Identifiable via computed `id`, so use that
-        homeViewModel.areas.first(where: { $0.id == areaId })?.name ?? areaId
+        homeAssistantViewModel.areas.first(where: { $0.id == areaId })?.name ?? areaId
     }
     
     private func deviceName(for deviceId: String) -> String {
         // Device registry entries expose `id_` as the underlying identifier
-        homeViewModel.devices.first(where: { $0.id == deviceId })?.name ?? deviceId
+        homeAssistantViewModel.devices.first(where: { $0.id == deviceId })?.name ?? deviceId
     }
 }
 
 #Preview {
-    EntitiesListView(homeViewModel: MockHomeViewModel())
+    EntitiesListView(homeAssistantViewModel: MockHomeAssistantViewModel())
 }

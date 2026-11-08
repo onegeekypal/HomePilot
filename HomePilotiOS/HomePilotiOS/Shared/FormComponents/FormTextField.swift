@@ -128,11 +128,7 @@ struct FormTextFieldPreviewWrapper: View {
     }
 }
 
-struct FormTextField_Previews: PreviewProvider {
-    static var previews: some View {
-        FormTextFieldPreviewWrapper()
-            .padding()
-            .previewLayout(.sizeThatFits)
-    }
+#Preview(traits: .sizeThatFitsLayout) {
+    FormTextFieldPreviewWrapper()
+        .padding()
 }
-

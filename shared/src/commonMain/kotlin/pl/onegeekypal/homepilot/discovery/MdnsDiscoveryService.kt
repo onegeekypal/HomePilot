@@ -68,6 +68,7 @@ class MdnsDiscoveryServiceImpl : MdnsDiscoveryService {
             port = port,
             addresses = addresses,
             isSecure = secure,
+            instanceUuid = txt["uuid"]?.decodeToString()?.trim()?.takeIf { it.isNotEmpty() },
         )
     }
 }

@@ -12,11 +12,11 @@ import SwiftUI
 import shared
 
 struct RegistriesView: View {
-    @StateViewModel var homeViewModel: HomeViewModel
+    @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     @State private var selectedSegment = 0
 
     var body: some View {
-        if homeViewModel.isConfigured {
+        if homeAssistantViewModel.isConfigured {
             VStack(spacing: 12) {
                 Picker("Registry", selection: $selectedSegment) {
                     Text("Areas").tag(0)
@@ -30,11 +30,11 @@ struct RegistriesView: View {
                 Group {
                     switch selectedSegment {
                     case 0:
-                        AreasListView(homeViewModel: homeViewModel)
+                        AreasListView(homeAssistantViewModel: homeAssistantViewModel)
                     case 1:
-                        DevicesListView(homeViewModel: homeViewModel)
+                        DevicesListView(homeAssistantViewModel: homeAssistantViewModel)
                     default:
-                        EntitiesListView(homeViewModel: homeViewModel)
+                        EntitiesListView(homeAssistantViewModel: homeAssistantViewModel)
                     }
                 }
             }
@@ -45,5 +45,5 @@ struct RegistriesView: View {
 }
 
 #Preview {
-    RegistriesView(homeViewModel: MockHomeViewModel())
+    RegistriesView(homeAssistantViewModel: MockHomeAssistantViewModel())
 }

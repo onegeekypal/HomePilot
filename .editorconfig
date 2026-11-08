@@ -18,6 +18,8 @@ max_line_length = 120
 ij_kotlin_code_style_defaults = KOTLIN_OFFICIAL
 # Composable functions use PascalCase per Compose naming guidelines
 ktlint_function_naming_ignore_when_annotated_with = Composable,Preview
+# Compose and Kotlin test APIs intentionally use grouped imports throughout the project.
+ktlint_standard_no-wildcard-imports = disabled
 
 # Gradle files
 [*.gradle.kts]

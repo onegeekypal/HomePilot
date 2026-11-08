@@ -31,11 +31,8 @@ class HAOAuthRepository(
         server: DiscoveredServer,
         state: String,
     ): String =
-        URLBuilder()
+        URLBuilder(serverBaseUrl(server))
             .apply {
-                protocol = if (server.isSecure) URLProtocol.HTTPS else URLProtocol.HTTP
-                host = server.host
-                port = server.port
                 pathSegments = listOf("auth", "authorize")
                 parameters.append("response_type", "code")
                 parameters.append("client_id", clientId)
@@ -88,11 +85,20 @@ class HAOAuthRepository(
     }
 
     private fun buildTokenUrl(server: DiscoveredServer): String =
-        URLBuilder()
+        URLBuilder(serverBaseUrl(server))
             .apply {
-                protocol = if (server.isSecure) URLProtocol.HTTPS else URLProtocol.HTTP
-                host = server.host
-                port = server.port
                 pathSegments = listOf("auth", "token")
             }.buildString()
+
+    /**
+     * URLBuilder expects IPv6 literals in URI form. Discovery stores hosts without
+     * brackets and appends the interface scope required by link-local addresses.
+     */
+    private fun serverBaseUrl(server: DiscoveredServer): String {
+        val host = server.host.removeSurrounding("[", "]")
+        val formattedHost =
+            if (host.contains(':')) "[${host.replace("%", "%25")}]" else host
+        val protocol = if (server.isSecure) URLProtocol.HTTPS else URLProtocol.HTTP
+        return "${protocol.name}://$formattedHost:${server.port}"
+    }
 }

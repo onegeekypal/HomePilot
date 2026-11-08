@@ -6,21 +6,23 @@ kotlinxSerializationJson = "1.11.0"
 ktor = "3.5.1"
 kstore = "1.1.0"
 navigationCompose = "2.9.8"
-kmpObservableviewmodelCore = "1.0.6"
-kotlin = "2.4.10"
+kmpObservableviewmodelCore = "1.1.0"
+kotlin = "2.4.20"
 compose = "1.11.4"
 materialIcons = "1.7.8"
 compose-material3 = "1.4.0"
 androidx-activityCompose = "1.13.0"
+androidxTestRunner = "1.7.0"
 googleKspDev = "2.3.6"
-kmpNativeCoroutines = "1.0.5"
+kmpNativeCoroutines = "1.0.6"
 coreKtx = "1.19.0"
 dnsSdKt = "1.1.0"
 kvault = "1.12.0"
 coil = "2.7.0"
 ktlint = "14.2.0"
+ktlintAndroidEngine = "1.6.0"
+ktlintSharedEngine = "1.8.0"
 kotlinxDatetime = "0.8.0"
-kizitonwoseCalendar = "2.10.1"
 
 [libraries]
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
@@ -36,6 +38,9 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "compose" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "compose" }
+compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "compose" }
+compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "compose" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
 compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "compose-material3" }
 icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIcons" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
@@ -52,7 +57,6 @@ dns-sd-kt = { module = "com.appstractive:dns-sd-kt", version.ref = "dnsSdKt" }
 kvault = { module = "com.liftric:kvault", version.ref = "kvault" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
-kizitonwose-calendar-compose = { module = "com.kizitonwose.calendar:compose-multiplatform", version.ref = "kizitonwoseCalendar" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

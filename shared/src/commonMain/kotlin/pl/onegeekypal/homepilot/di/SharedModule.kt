@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import pl.onegeekypal.homepilot.auth.HAOAuthRepository
+import pl.onegeekypal.homepilot.dashboard.DashboardRepository
 import pl.onegeekypal.homepilot.discovery.DiscoveryRepository
 import pl.onegeekypal.homepilot.discovery.DiscoveryRepositoryImpl
 import pl.onegeekypal.homepilot.discovery.MdnsDiscoveryService
@@ -47,6 +48,7 @@ val sharedModule =
         // the same WebSocket connection, state flows, and session credentials.
         // HAOAuthRepository is injected so the repository can silently refresh access tokens.
         single { HomeAssistantRepository(scope = get(), sessionCredentialStore = get(), oAuthRepository = get()) }
+        single { DashboardRepository(scope = get()) }
 
         // ── Discovery ─────────────────────────────────────────────────────────────
 

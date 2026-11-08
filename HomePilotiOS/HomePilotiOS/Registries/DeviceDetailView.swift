@@ -12,10 +12,10 @@ import shared
 
 struct DeviceDetailView: View {
     let device: DeviceRegistryEntry
-    @StateViewModel var homeViewModel: HomeViewModel
+    @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     
     private var entitiesForDevice: [EntityRegistryEntry] {
-        homeViewModel.entities.filter { entity in
+        homeAssistantViewModel.entities.filter { entity in
             entity.deviceId == device.id
         }
     }
@@ -90,7 +90,7 @@ struct DeviceDetailView: View {
                 } else {
                     ForEach(entitiesForDevice) { entity in
                         NavigationLink {
-                            EntityDetailView(entity: entity, homeViewModel: homeViewModel)
+                            EntityDetailView(entity: entity, homeAssistantViewModel: homeAssistantViewModel)
                         } label: {
                             VStack(alignment: .leading, spacing: 6) {
                                 HStack {
@@ -123,12 +123,13 @@ struct DeviceDetailView: View {
                 Text("Entities (\(entitiesForDevice.count))")
             }
         }
+        .scrollContentBackground(.hidden)
         .navigationTitle(device.nameByUser ?? device.name ?? "Device")
         .navigationBarTitleDisplayMode(.inline)
     }
     
     private func areaName(for areaId: String) -> String {
-        homeViewModel.areas.first(where: { $0.id == areaId })?.name ?? areaId
+        homeAssistantViewModel.areas.first(where: { $0.id == areaId })?.name ?? areaId
     }
 }
 
@@ -136,7 +137,7 @@ struct DeviceDetailView: View {
     NavigationStack {
         DeviceDetailView(
             device: MockPreviewData.shared.sampleDevice,
-            homeViewModel: MockHomeViewModel()
+            homeAssistantViewModel: MockHomeAssistantViewModel()
         )
     }
 }

@@ -6,10 +6,10 @@
 //  Copyright © 2026 orgName. All rights reserved.
 //
 
-import KMPNativeCoroutinesAsync
+@preconcurrency import KMPNativeCoroutinesAsync
 import KMPObservableViewModelSwiftUI
 import SwiftUI
-import shared
+@preconcurrency import shared
 
 extension DeviceRegistryEntry: @retroactive Identifiable {
     public var id: String {
@@ -19,16 +19,16 @@ extension DeviceRegistryEntry: @retroactive Identifiable {
 }
 
 struct DevicesListView: View {
-    @StateViewModel var homeViewModel: HomeViewModel
+    @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     @State private var isLoading = false
     @State private var searchText = ""
     @State private var errorMessage: String?
     
     private var filteredDevices: [DeviceRegistryEntry] {
         if searchText.isEmpty {
-            return homeViewModel.devices
+            return homeAssistantViewModel.devices
         }
-        return homeViewModel.devices.filter { device in
+        return homeAssistantViewModel.devices.filter { device in
             device.name?.localizedCaseInsensitiveContains(searchText) ?? false ||
             device.manufacturer?.localizedCaseInsensitiveContains(searchText) ?? false ||
             device.model?.localizedCaseInsensitiveContains(searchText) ?? false
@@ -38,7 +38,7 @@ struct DevicesListView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if homeViewModel.devices.isEmpty {
+                if homeAssistantViewModel.devices.isEmpty {
                     if isLoading {
                         ProgressView("Loading devices...")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -69,8 +69,8 @@ struct DevicesListView: View {
                                     isLoading = true
                                     errorMessage = nil
                                     do {
-                                        let _ = try await asyncFunction(for: homeViewModel.fetchRegistries())
-                                        if homeViewModel.devices.isEmpty {
+                                        let _ = try await asyncFunction(for: homeAssistantViewModel.fetchRegistries())
+                                        if homeAssistantViewModel.devices.isEmpty {
                                             errorMessage = "No devices found or connection failed"
                                         }
                                     } catch {
@@ -88,7 +88,7 @@ struct DevicesListView: View {
                     List {
                         ForEach(filteredDevices) { (device: DeviceRegistryEntry) in
                             NavigationLink {
-                                DeviceDetailView(device: device, homeViewModel: homeViewModel)
+                                DeviceDetailView(device: device, homeAssistantViewModel: homeAssistantViewModel)
                             } label: {
                                 VStack(alignment: .leading, spacing: 8) {
                                     HStack {
@@ -130,6 +130,7 @@ struct DevicesListView: View {
                             }
                         }
                     }
+                    .scrollContentBackground(.hidden)
                     .searchable(text: $searchText, prompt: "Search devices")
                 }
             }
@@ -141,8 +142,8 @@ struct DevicesListView: View {
                             isLoading = true
                             errorMessage = nil
                             do {
-                                let _ = try await asyncFunction(for: homeViewModel.fetchRegistries())
-                                if homeViewModel.devices.isEmpty {
+                                let _ = try await asyncFunction(for: homeAssistantViewModel.fetchRegistries())
+                                if homeAssistantViewModel.devices.isEmpty {
                                     errorMessage = "No devices found or connection failed"
                                 }
                             } catch {
@@ -161,10 +162,10 @@ struct DevicesListView: View {
     }
     
     private func areaName(for areaId: String) -> String {
-        homeViewModel.areas.first(where: { $0.id == areaId })?.name ?? areaId
+        homeAssistantViewModel.areas.first(where: { $0.id == areaId })?.name ?? areaId
     }
 }
 
 #Preview {
-    DevicesListView(homeViewModel: MockHomeViewModel())
+    DevicesListView(homeAssistantViewModel: MockHomeAssistantViewModel())
 }

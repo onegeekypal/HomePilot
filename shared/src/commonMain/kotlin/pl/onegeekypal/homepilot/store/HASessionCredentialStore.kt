@@ -26,6 +26,7 @@ class HASessionCredentialStore(
         private const val KEY_SERVER_ID = "ha_session_server_id"
         private const val KEY_SERVER_NAME = "ha_session_server_name"
         private const val KEY_SERVER_ADDRESSES = "ha_session_server_addresses"
+        private const val KEY_INSTANCE_UUID = "ha_session_instance_uuid"
         private const val KEY_ACCESS_TOKEN = "ha_session_access_token"
         private const val KEY_REFRESH_TOKEN = "ha_session_refresh_token"
         private const val KEY_TOKEN_TYPE = "ha_session_token_type"
@@ -57,6 +58,8 @@ class HASessionCredentialStore(
         server.name?.let { secretStore.putString(KEY_SERVER_NAME, it) }
             ?: secretStore.remove(KEY_SERVER_NAME)
         secretStore.putString(KEY_SERVER_ADDRESSES, server.addresses.joinToString(ADDR_SEP))
+        server.instanceUuid?.let { secretStore.putString(KEY_INSTANCE_UUID, it) }
+            ?: secretStore.remove(KEY_INSTANCE_UUID)
 
         secretStore.putString(KEY_ACCESS_TOKEN, token.accessToken)
         token.refreshToken?.let { secretStore.putString(KEY_REFRESH_TOKEN, it) }
@@ -104,6 +107,7 @@ class HASessionCredentialStore(
                 port = port,
                 addresses = addresses,
                 isSecure = isSecure,
+                instanceUuid = secretStore.getString(KEY_INSTANCE_UUID),
             )
         val token =
             HAOAuthToken(
@@ -136,6 +140,7 @@ class HASessionCredentialStore(
             port = port,
             addresses = addresses,
             isSecure = isSecure,
+            instanceUuid = secretStore.getString(KEY_INSTANCE_UUID),
         )
     }
 
@@ -179,6 +184,7 @@ class HASessionCredentialStore(
             KEY_SERVER_ID,
             KEY_SERVER_NAME,
             KEY_SERVER_ADDRESSES,
+            KEY_INSTANCE_UUID,
             KEY_ACCESS_TOKEN,
             KEY_REFRESH_TOKEN,
             KEY_TOKEN_TYPE,

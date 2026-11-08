@@ -24,6 +24,8 @@ data class EntityRegistryEntry(
     @SerialName("disabled_by") val disabledBy: String? = null,
     @SerialName("hidden_by") val hiddenBy: String? = null,
     @SerialName("entity_category") val entityCategory: String? = null,
+    @SerialName("device_class") val deviceClass: String? = null,
+    @SerialName("original_device_class") val originalDeviceClass: String? = null,
     @SerialName("has_entity_name") val hasEntityName: Boolean = false,
     val options: JsonObject = JsonObject(emptyMap()),
     val capabilities: JsonObject = JsonObject(emptyMap()),

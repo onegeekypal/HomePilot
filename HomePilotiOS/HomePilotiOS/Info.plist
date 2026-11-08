@@ -20,11 +20,30 @@
 	<string>1</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_home-assistant._tcp</string>
+	</array>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>HomePilot needs full calendar access to display iPhone events alongside Home Assistant events.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>HomePilot needs access to your calendars to display iPhone events alongside Home Assistant events.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Discover Home Assistant on your local network.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+	<key>UILaunchScreen</key>
+	<dict/>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
 		<string>armv7</string>
@@ -42,24 +61,18 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>UILaunchScreen</key>
-	<dict/>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>Discover Home Assistant on your local network.</string>
-	<key>NSCalendarsUsageDescription</key>
-	<string>HomePilot needs access to your calendars to display iPhone events alongside Home Assistant events.</string>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>HomePilot needs full calendar access to display iPhone events alongside Home Assistant events.</string>
-	<key>NSBonjourServices</key>
+	<key>UTExportedTypeDeclarations</key>
 	<array>
-		<string>_home-assistant._tcp</string>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>HomePilot dashboard card drag</string>
+			<key>UTTypeIdentifier</key>
+			<string>orgIdentifier.HomePilotiOS.dashboard-studio-card</string>
+		</dict>
 	</array>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
-		<key>NSAllowsArbitraryLoadsInWebContent</key>
-		<true/>
-	</dict>
 </dict>
 </plist>

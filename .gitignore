@@ -5,6 +5,7 @@ build/
 **/build
 **/*.db
 *.kotlin
+.impeccable/
 
 ### IntelliJ IDEA ###
 .idea

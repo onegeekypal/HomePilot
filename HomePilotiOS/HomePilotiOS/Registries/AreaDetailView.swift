@@ -12,10 +12,10 @@ import shared
 
 struct AreaDetailView: View {
     let area: AreaInfo
-    @StateViewModel var homeViewModel: HomeViewModel
+    @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     
     private var devicesInArea: [DeviceRegistryEntry] {
-        homeViewModel.devices.filter { device in
+        homeAssistantViewModel.devices.filter { device in
             device.areaId == area.id
         }
     }
@@ -57,7 +57,7 @@ struct AreaDetailView: View {
                 } else {
                     ForEach(devicesInArea) { device in
                         NavigationLink {
-                            DeviceDetailView(device: device, homeViewModel: homeViewModel)
+                            DeviceDetailView(device: device, homeAssistantViewModel: homeAssistantViewModel)
                         } label: {
                             VStack(alignment: .leading, spacing: 6) {
                                 HStack {
@@ -92,6 +92,7 @@ struct AreaDetailView: View {
                 Text("Devices (\(devicesInArea.count))")
             }
         }
+        .scrollContentBackground(.hidden)
         .navigationTitle(area.name)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -101,7 +102,7 @@ struct AreaDetailView: View {
     NavigationStack {
         AreaDetailView(
             area: MockPreviewData.shared.sampleArea,
-            homeViewModel: MockHomeViewModel()
+            homeAssistantViewModel: MockHomeAssistantViewModel()
         )
     }
 }

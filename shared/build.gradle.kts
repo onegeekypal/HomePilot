@@ -8,6 +8,10 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     android {
         namespace = "pl.onegeekypal.homepilot"
         compileSdk = 37
@@ -35,12 +39,26 @@ kotlin {
 
     sourceSets {
         all {
-            languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
             languageSettings.optIn("kotlin.experimental.ExperimentalObjCName")
             languageSettings.optIn("kotlin.experimental.ExperimentalObjCRefinement")
         }
         nativeMain.dependencies {
             implementation(libs.ktor.client.darwin)
+        }
+        nativeMain {
+            languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
+        }
+        appleMain {
+            languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
+        }
+        iosMain {
+            languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
+        }
+        iosArm64Main {
+            languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
+        }
+        iosSimulatorArm64Main {
+            languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
         }
         commonMain.dependencies {
             api(libs.kmp.observableviewmodel.core)
@@ -69,7 +87,7 @@ kotlin {
 }
 
 ktlint {
-    version.set("1.8.0")
+    version.set(libs.versions.ktlintSharedEngine)
     android.set(false)
     outputToConsole.set(true)
     reporters {

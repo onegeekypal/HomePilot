@@ -48,7 +48,7 @@ The Registries view contains three sub-tabs:
 
 The new functionality is integrated into the existing app:
 
-1. **HomeViewModel** now exposes three new StateFlows:
+1. **HomeAssistantViewModel** exposes three registry StateFlows:
    - `areas: StateFlow<List<AreaInfo>>`
    - `devices: StateFlow<List<DeviceRegistryEntry>>`
    - `entities: StateFlow<List<EntityRegistryEntry>>`

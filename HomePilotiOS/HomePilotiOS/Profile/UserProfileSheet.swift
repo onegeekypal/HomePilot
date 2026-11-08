@@ -1,105 +1,27 @@
 import KMPObservableViewModelSwiftUI
-import KMPNativeCoroutinesAsync
+@preconcurrency import KMPNativeCoroutinesAsync
+import Nuke
 import NukeUI
 import SwiftUI
-import shared
-
-// MARK: - User Avatar View
-
-/// Circular avatar that shows an async image loaded from [url], or falls back to
-/// the user's initials (or a generic person icon when no name is available).
-struct UserAvatarView: View {
-    let name: String?
-    let imageUrl: URL?
-    let size: CGFloat
-
-    init(name: String?, imageUrl: URL?, size: CGFloat = 44) {
-        self.name = name
-        self.imageUrl = imageUrl
-        self.size = size
-    }
-
-    private var initials: String {
-        guard let name, !name.isEmpty else { return "" }
-        let parts = name.split(separator: " ")
-        if parts.count >= 2 {
-            return "\(parts[0].prefix(1))\(parts[1].prefix(1))".uppercased()
-        }
-        return String(name.prefix(2)).uppercased()
-    }
-
-    var body: some View {
-        ZStack {
-            if let url = imageUrl {
-                LazyImage(url: url) { state in
-                    if let image = state.image {
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    } else {
-                        initialsOrIcon
-                    }
-                }
-            } else {
-                initialsOrIcon
-            }
-        }
-        .frame(width: size, height: size)
-        .clipShape(Circle())
-    }
-
-    @ViewBuilder
-    private var initialsOrIcon: some View {
-        if initials.isEmpty {
-            Circle()
-                .fill(Color.secondary.opacity(0.25))
-                .overlay(
-                    Image(systemName: "person")
-                        .font(.system(size: size * 0.45))
-                        .foregroundStyle(.secondary)
-                )
-        } else {
-            Circle()
-                .fill(Color.accentColor.gradient)
-                .overlay(
-                    Text(initials)
-                        .font(.system(size: size * 0.36, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white)
-                )
-        }
-    }
-}
-
-// MARK: - Badge View
-
-private struct BadgeView: View {
-    let label: String
-    let color: Color
-
-    var body: some View {
-        Text(label)
-            .font(.caption2.weight(.semibold))
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .background(color.opacity(0.15), in: Capsule())
-            .foregroundStyle(color)
-    }
-}
-
-// MARK: - User Profile Sheet
-
-/// Bottom sheet presenting:
-///   • Logged-in user identity (avatar, name, role badges)
-///   • Home Assistant connection settings (moved from the old Profile tab)
+@preconcurrency import shared
 struct UserProfileSheet: View {
+    private enum PendingConnectionAction {
+        case reconfigure
+        case remove
+    }
+
     @StateViewModel var profileViewModel: ProfileViewModel
-    @StateViewModel var homeViewModel: HomeViewModel
+    @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     @StateViewModel var appViewModel: AuthViewModel
+    @StateViewModel var dashboardViewModel: DashboardViewModel
     @StateViewModel private var discoveryViewModel: DiscoveryViewModel = DiscoveryViewModel()
     @StateViewModel private var agendaSettingsViewModel: AgendaSettingsViewModel = AgendaSettingsViewModel()
 
     @State private var isPresentingDiscovery = false
     @State private var showLogoutConfirmation = false
+    @State private var pendingConnectionAction: PendingConnectionAction?
+    @AppStorage(AppBackgroundPreference.storageKey) private var rawBackgroundPreset = ""
+    @AppStorage(AppBackgroundPreference.legacyStorageKey) private var legacyBackgroundStyle = ""
     @Environment(\.dismiss) private var dismiss
 
     // ── Computed helpers ──────────────────────────────────────────────────────
@@ -111,7 +33,7 @@ struct UserProfileSheet: View {
     }
 
     private var connectionStatus: String {
-        switch homeViewModel.connectionState {
+        switch homeAssistantViewModel.connectionState {
         case is ConnectionState.Connected:   return "Connected"
         case is ConnectionState.Connecting:  return "Connecting…"
         case is ConnectionState.DataLoading: return "Loading data…"
@@ -155,13 +77,13 @@ struct UserProfileSheet: View {
                                 // Role & MFA badges
                                 HStack(spacing: 6) {
                                     if user.isOwner {
-                                        BadgeView(label: "Owner", color: .orange)
+                                        UserRoleBadgeView(label: "Owner", color: .orange)
                                     }
                                     if user.isAdmin {
-                                        BadgeView(label: "Admin", color: .blue)
+                                        UserRoleBadgeView(label: "Admin", color: .blue)
                                     }
                                     if user.mfaModules.contains(where: { $0.enabled }) {
-                                        BadgeView(label: "2FA", color: .green)
+                                        UserRoleBadgeView(label: "2FA", color: .green)
                                     }
                                 }
 
@@ -212,8 +134,17 @@ struct UserProfileSheet: View {
                 // ── Agenda settings section ───────────────────────────────
                 AgendaSettingsSection(viewModel: agendaSettingsViewModel)
 
+                Section("Appearance") {
+                    NavigationLink {
+                        AppBackgroundPicker()
+                    } label: {
+                        LabeledContent("Background", value: selectedBackground.title)
+                    }
+                    .accessibilityIdentifier("profileBackgroundPicker")
+                }
+
                 // ── Home Assistant connection section ─────────────────────
-                if homeViewModel.isConfigured {
+                if homeAssistantViewModel.isConfigured {
                     Section("Home Assistant") {
                         Label("Integration connected", systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.green)
@@ -221,17 +152,17 @@ struct UserProfileSheet: View {
                         LabeledContent("Status", value: connectionStatus)
 
                         Button("Reconnect") {
-                            homeViewModel.restartSession()
+                            homeAssistantViewModel.restartSession()
                         }
 
                         Button("Reconfigure") {
-                            isPresentingDiscovery = true
+                            requestConnectionChange(.reconfigure)
                         }
                     }
 
                     Section {
                         Button("Remove Integration", role: .destructive) {
-                            showLogoutConfirmation = true
+                            requestConnectionChange(.remove)
                         }
                     } footer: {
                         Text("Removes all saved credentials. You will need to set up the integration again.")
@@ -254,6 +185,37 @@ struct UserProfileSheet: View {
                     Button("Done") { dismiss() }
                 }
             }
+        }
+        .confirmationDialog(
+            "Save dashboard changes?",
+            isPresented: Binding(
+                get: { pendingConnectionAction != nil },
+                set: { if !$0 { pendingConnectionAction = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("Save and Continue") {
+                guard let action = pendingConnectionAction else { return }
+                Task {
+                    let saved = (try? await asyncFunction(for: dashboardViewModel.saveEditing())) == true
+                    if saved {
+                        pendingConnectionAction = nil
+                        performConnectionAction(action)
+                    }
+                }
+            }
+            Button("Discard and Continue", role: .destructive) {
+                guard let action = pendingConnectionAction else { return }
+                dashboardViewModel.cancelEditing()
+                pendingConnectionAction = nil
+                performConnectionAction(action)
+            }
+            Button("Keep Editing", role: .cancel) { pendingConnectionAction = nil }
+        } message: {
+            Text(
+                dashboardViewModel.editorState.saveError
+                    ?? "Finish dashboard editing before changing Home Assistant connection."
+            )
         }
         .confirmationDialog(
             "Remove Integration?",
@@ -283,100 +245,29 @@ struct UserProfileSheet: View {
             }
         }
     }
-}
 
-// MARK: - Agenda Settings Section
-
-/// Inline settings section for agenda view and todos preferences.
-private struct AgendaSettingsSection: View {
-    let viewModel: AgendaSettingsViewModel
-
-    // ── View mode selection ───────────────────────────────────────────────────
-
-    private let viewModeOptions: [(label: String, key: String)] = [
-        ("Day",    "SINGLE_DAY"),
-        ("Week",   "WEEK"),
-        ("Month",  "MONTH"),
-        ("Year",   "YEAR"),
-        ("Agenda", "AGENDA"),
-    ]
-
-    /// Returns the selection tag for the current view-mode row.
-    /// "persist" maps to the sentinel value "PERSIST".
-    private func viewModeTag(_ prefs: AgendaPreferences) -> String {
-        prefs.persistViewMode ? "PERSIST" : prefs.defaultViewModeKey
-    }
-
-    /// Returns the selection tag for the current show-todos row.
-    /// "persist" maps to "PERSIST"; otherwise "true"/"false".
-    private func showTodosTag(_ prefs: AgendaPreferences) -> String {
-        if prefs.persistShowTodos { return "PERSIST" }
-        return prefs.defaultShowTodos ? "true" : "false"
-    }
-
-    private var prefs: AgendaPreferences { viewModel.preferences }
-
-    var body: some View {
-        Section {
-            // ── Default view mode ─────────────────────────────────────────
-            Picker("Default view", selection: Binding(
-                get: { viewModeTag(prefs) },
-                set: { tag in
-                    if tag == "PERSIST" {
-                        viewModel.setPersistViewMode()
-                    } else {
-                        viewModel.setDefaultViewMode(modeKey: tag)
-                    }
-                }
-            )) {
-                ForEach(viewModeOptions, id: \.key) { option in
-                    Text(option.label).tag(option.key)
-                }
-                Divider()
-                Label("Remember last", systemImage: "arrow.counterclockwise")
-                    .tag("PERSIST")
-            }
-
-            // ── Show to-dos ───────────────────────────────────────────────
-            Picker("Show To-Dos", selection: Binding(
-                get: { showTodosTag(prefs) },
-                set: { tag in
-                    if tag == "PERSIST" {
-                        viewModel.setPersistShowTodos()
-                    } else {
-                        viewModel.setDefaultShowTodos(value: tag == "true")
-                    }
-                }
-            )) {
-                Text("Always on").tag("true")
-                Text("Always off").tag("false")
-                Divider()
-                Label("Remember last", systemImage: "arrow.counterclockwise")
-                    .tag("PERSIST")
-            }
-        } header: {
-            Text("Agenda")
-        } footer: {
-            Text("These preferences apply the next time you open the app.")
-                .font(.footnote)
+    private func requestConnectionChange(_ action: PendingConnectionAction) {
+        if dashboardViewModel.uiState.isEditing && dashboardViewModel.uiState.hasDraftChanges {
+            pendingConnectionAction = action
+        } else {
+            dashboardViewModel.cancelEditing()
+            performConnectionAction(action)
         }
     }
-}
 
-// MARK: - Previews
+    private func performConnectionAction(_ action: PendingConnectionAction) {
+        switch action {
+        case .reconfigure:
+            isPresentingDiscovery = true
+        case .remove:
+            showLogoutConfirmation = true
+        }
+    }
 
-#Preview("Configured user") {
-    UserProfileSheet(
-        profileViewModel: MockProfileViewModel(),
-        homeViewModel: MockHomeViewModel(),
-        appViewModel: MockAuthViewModel()
-    )
-}
-
-#Preview("Not configured") {
-    UserProfileSheet(
-        profileViewModel: MockProfileViewModel(),
-        homeViewModel: MockHomeViewModel(),
-        appViewModel: MockAuthViewModel()
-    )
+    private var selectedBackground: AppBackgroundPreset {
+        AppBackgroundPreference.resolve(
+            rawValue: rawBackgroundPreset,
+            legacyValue: legacyBackgroundStyle
+        )
+    }
 }

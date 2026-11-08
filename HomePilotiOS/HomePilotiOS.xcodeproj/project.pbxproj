@@ -13,72 +13,17 @@
 		0E8F5F51C1764514BD25C327 /* AreaDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 918FB8658076475686C8096D /* AreaDetailView.swift */; };
 		2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* iOSApp.swift */; };
 		55F72DE890E0439AA040D59A /* RegistriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE133482771C4740BF90C93A /* RegistriesView.swift */; };
-		7555FF83242A565900829871 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7555FF82242A565900829871 /* ContentView.swift */; };
+		7555FF83242A565900829871 /* AppRootScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7555FF82242A565900829871 /* AppRootScreen.swift */; };
 		9500C8562EA69F03003C0EC6 /* GlassButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9500C8552EA69F03003C0EC6 /* GlassButton.swift */; };
 		950D439E2CE253F100C77D1A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 950D439D2CE253F100C77D1A /* GoogleService-Info.plist */; };
 		952B0CF42CFD079A00251FE5 /* KMPObservableViewModelCore in Frameworks */ = {isa = PBXBuildFile; productRef = 952B0CF32CFD079A00251FE5 /* KMPObservableViewModelCore */; };
 		952B0CF62CFD079A00251FE5 /* KMPObservableViewModelSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 952B0CF52CFD079A00251FE5 /* KMPObservableViewModelSwiftUI */; };
 		9537C0FF2CE14B5C00661C61 /* KMPObservableViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */; };
 		95635DA42E942BAD008C4738 /* GlassSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95635DA32E942BAD008C4738 /* GlassSurface.swift */; };
-		957B6F282D58F6240044B28C /* MainPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 957B6F272D58F6210044B28C /* MainPageView.swift */; };
+		957B6F282D58F6240044B28C /* MainTabScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 957B6F272D58F6210044B28C /* MainTabScreen.swift */; };
 		957D1AB52E08374F00ECB5B9 /* Home Pilot.icon in Resources */ = {isa = PBXBuildFile; fileRef = 957D1AB42E08374F00ECB5B9 /* Home Pilot.icon */; };
-		959AE1E12EE5C66C009B553C /* AddDashboardDeviceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959AE1E02EE5C66C009B553C /* AddDashboardDeviceSheet.swift */; };
 		959EF0E12D9AA98000DA089B /* AnimatedTitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */; };
 		95B323992EF9F312006848AD /* GenericEntityCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95B323982EF9F312006848AD /* GenericEntityCard.swift */; };
-		95CFAD0D3017BA65001E8782 /* HomeAssistantRepository.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACDD3017BA65001E8782 /* HomeAssistantRepository.kt */; };
-		95CFAD0E3017BA65001E8782 /* LocalStoreIos.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFAD033017BA65001E8782 /* LocalStoreIos.kt */; };
-		95CFAD0F3017BA65001E8782 /* AgendaCacheStore.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE23017BA65001E8782 /* AgendaCacheStore.kt */; };
-		95CFAD103017BA65001E8782 /* ClientEngine.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACDB3017BA65001E8782 /* ClientEngine.kt */; };
-		95CFAD113017BA65001E8782 /* AgendaPreferences.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE43017BA65001E8782 /* AgendaPreferences.kt */; };
-		95CFAD123017BA65001E8782 /* CalendarViewMode.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE83017BA65001E8782 /* CalendarViewMode.kt */; };
-		95CFAD133017BA65001E8782 /* StateChangedData.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD93017BA65001E8782 /* StateChangedData.kt */; };
-		95CFAD143017BA65001E8782 /* HomeAssistantWebSocketApi.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACDF3017BA65001E8782 /* HomeAssistantWebSocketApi.kt */; };
-		95CFAD153017BA65001E8782 /* MockHomeViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACEE3017BA65001E8782 /* MockHomeViewModel.kt */; };
-		95CFAD163017BA65001E8782 /* AgendaPreferencesStore.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE53017BA65001E8782 /* AgendaPreferencesStore.kt */; };
-		95CFAD173017BA65001E8782 /* AppContext.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACFA3017BA65001E8782 /* AppContext.kt */; };
-		95CFAD183017BA65001E8782 /* MockDiscoveryViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACCC3017BA65001E8782 /* MockDiscoveryViewModel.kt */; };
-		95CFAD193017BA65001E8782 /* DiscoveryViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACCA3017BA65001E8782 /* DiscoveryViewModel.kt */; };
-		95CFAD1A3017BA65001E8782 /* HACalendarEvent.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD53017BA65001E8782 /* HACalendarEvent.kt */; };
-		95CFAD1B3017BA65001E8782 /* AreaInfo.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACCE3017BA65001E8782 /* AreaInfo.kt */; };
-		95CFAD1C3017BA65001E8782 /* ConnectionState.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACCF3017BA65001E8782 /* ConnectionState.kt */; };
-		95CFAD1D3017BA65001E8782 /* DiscoveredServer.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC83017BA65001E8782 /* DiscoveredServer.kt */; };
-		95CFAD1E3017BA65001E8782 /* MdnsDiscoveryService.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACCB3017BA65001E8782 /* MdnsDiscoveryService.kt */; };
-		95CFAD1F3017BA65001E8782 /* SecretStore.ios.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFAD043017BA65001E8782 /* SecretStore.ios.kt */; };
-		95CFAD203017BA65001E8782 /* HAAuthMessage.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD43017BA65001E8782 /* HAAuthMessage.kt */; };
-		95CFAD213017BA65001E8782 /* HomeViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACED3017BA65001E8782 /* HomeViewModel.kt */; };
-		95CFAD223017BA65001E8782 /* HomeAssistantRestApi.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACDE3017BA65001E8782 /* HomeAssistantRestApi.kt */; };
-		95CFAD233017BA65001E8782 /* HATodoItem.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD73017BA65001E8782 /* HATodoItem.kt */; };
-		95CFAD243017BA65001E8782 /* EntityRegistryEntry.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD23017BA65001E8782 /* EntityRegistryEntry.kt */; };
-		95CFAD253017BA65001E8782 /* AgendaItem.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE33017BA65001E8782 /* AgendaItem.kt */; };
-		95CFAD263017BA65001E8782 /* AgendaViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE73017BA65001E8782 /* AgendaViewModel.kt */; };
-		95CFAD273017BA65001E8782 /* CurrentUser.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD03017BA65001E8782 /* CurrentUser.kt */; };
-		95CFAD283017BA65001E8782 /* MockPreviewData.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACFC3017BA65001E8782 /* MockPreviewData.kt */; };
-		95CFAD293017BA65001E8782 /* SharedModule.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC63017BA65001E8782 /* SharedModule.kt */; };
-		95CFAD2A3017BA65001E8782 /* AgendaSettingsViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE63017BA65001E8782 /* AgendaSettingsViewModel.kt */; };
-		95CFAD2B3017BA65001E8782 /* FastTextFileStore.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF53017BA65001E8782 /* FastTextFileStore.kt */; };
-		95CFAD2C3017BA65001E8782 /* AppContext.ios.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFAD063017BA65001E8782 /* AppContext.ios.kt */; };
-		95CFAD2D3017BA65001E8782 /* ProfileViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF33017BA65001E8782 /* ProfileViewModel.kt */; };
-		95CFAD2E3017BA65001E8782 /* HAEventMessage.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD63017BA65001E8782 /* HAEventMessage.kt */; };
-		95CFAD2F3017BA65001E8782 /* FastTextFileStore.ios.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFAD023017BA65001E8782 /* FastTextFileStore.ios.kt */; };
-		95CFAD303017BA65001E8782 /* HAOAuthToken.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC33017BA65001E8782 /* HAOAuthToken.kt */; };
-		95CFAD313017BA65001E8782 /* AuthViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC13017BA65001E8782 /* AuthViewModel.kt */; };
-		95CFAD323017BA65001E8782 /* HomeAssistantClient.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACDC3017BA65001E8782 /* HomeAssistantClient.kt */; };
-		95CFAD333017BA65001E8782 /* PersonState.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD83017BA65001E8782 /* PersonState.kt */; };
-		95CFAD343017BA65001E8782 /* ProfileCache.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF23017BA65001E8782 /* ProfileCache.kt */; };
-		95CFAD353017BA65001E8782 /* HASessionCredentialStore.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF63017BA65001E8782 /* HASessionCredentialStore.kt */; };
-		95CFAD363017BA65001E8782 /* SecretStore.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF83017BA65001E8782 /* SecretStore.kt */; };
-		95CFAD373017BA65001E8782 /* MockAgendaViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE93017BA65001E8782 /* MockAgendaViewModel.kt */; };
-		95CFAD383017BA65001E8782 /* MockAuthViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC43017BA65001E8782 /* MockAuthViewModel.kt */; };
-		95CFAD393017BA65001E8782 /* MockProfileViewModel.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF13017BA65001E8782 /* MockProfileViewModel.kt */; };
-		95CFAD3A3017BA65001E8782 /* DiscoveryRepository.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC93017BA65001E8782 /* DiscoveryRepository.kt */; };
-		95CFAD3B3017BA65001E8782 /* HomeFavouritesHandler.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACEC3017BA65001E8782 /* HomeFavouritesHandler.kt */; };
-		95CFAD3C3017BA65001E8782 /* Serialization.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACE03017BA65001E8782 /* Serialization.kt */; };
-		95CFAD3D3017BA65001E8782 /* EntityState.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD33017BA65001E8782 /* EntityState.kt */; };
-		95CFAD3E3017BA65001E8782 /* LocalStore.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACF73017BA65001E8782 /* LocalStore.kt */; };
-		95CFAD3F3017BA65001E8782 /* HAOAuthRepository.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACC23017BA65001E8782 /* HAOAuthRepository.kt */; };
-		95CFAD403017BA65001E8782 /* DeviceRegistryEntry.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACD13017BA65001E8782 /* DeviceRegistryEntry.kt */; };
-		95CFAD413017BA65001E8782 /* Logger.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFACFB3017BA65001E8782 /* Logger.kt */; };
-		95CFAD423017BA65001E8782 /* Logger.ios.kt in Resources */ = {isa = PBXBuildFile; fileRef = 95CFAD073017BA65001E8782 /* Logger.ios.kt */; };
 		95D013012D1B7A4500BD23DC /* KMPNativeCoroutinesAsync in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013002D1B7A4500BD23DC /* KMPNativeCoroutinesAsync */; };
 		95D013032D1B7A4500BD23DC /* KMPNativeCoroutinesCombine in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013022D1B7A4500BD23DC /* KMPNativeCoroutinesCombine */; };
 		95D013052D1B7A4500BD23DC /* KMPNativeCoroutinesCore in Frameworks */ = {isa = PBXBuildFile; productRef = 95D013042D1B7A4500BD23DC /* KMPNativeCoroutinesCore */; };
@@ -88,7 +33,6 @@
 		95DE918E2E8996A9000442CF /* GlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95DE918D2E8996A9000442CF /* GlassCard.swift */; };
 		95E88B942D95D9E300B52F79 /* FormTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95E88B932D95D9E300B52F79 /* FormTextField.swift */; };
 		95E88B962D95DC9800B52F79 /* FormFocusableField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95E88B952D95DC9100B52F79 /* FormFocusableField.swift */; };
-		95EA415F2D6F8ED800A352BE /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95EA415E2D6F8ED800A352BE /* HomeView.swift */; };
 		A64B6E13B9164D0F9339328E /* EntitiesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C0BD79860A4EEF968EE9D9 /* EntitiesListView.swift */; };
 		AA0001 /* DiscoveryRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0004 /* DiscoveryRowView.swift */; };
 		AA0002 /* DiscoveryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0005 /* DiscoveryScreen.swift */; };
@@ -98,7 +42,7 @@
 		AA0018 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = AA0016 /* Nuke */; };
 		AA0019 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = AA0017 /* NukeUI */; };
 		AA001A /* ImagePipelineConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001B /* ImagePipelineConfig.swift */; };
-		AA001C /* AgendaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001D /* AgendaView.swift */; };
+		AA001C /* AgendaScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001D /* AgendaScreen.swift */; };
 		AA001E /* AgendaDayTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001F /* AgendaDayTimelineView.swift */; };
 		AA0020 /* AgendaMonthPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0021 /* AgendaMonthPickerSheet.swift */; };
 		AA0023 /* AgendaCreateItemSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0024 /* AgendaCreateItemSheet.swift */; };
@@ -109,9 +53,124 @@
 		AA002D /* AgendaListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA002E /* AgendaListView.swift */; };
 		AA002F /* AppleCalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0030 /* AppleCalendarService.swift */; };
 		AA0031 /* AgendaCalendarPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0032 /* AgendaCalendarPickerSheet.swift */; };
+		AA0033 /* DashboardScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0034 /* DashboardScreen.swift */; };
+		AA0035 /* DashboardDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0036 /* DashboardDesign.swift */; };
+		AA0037 /* AppBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0038 /* AppBackground.swift */; };
+		AA0039 /* AppBackgroundCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA003A /* AppBackgroundCategory.swift */; };
+		AA003B /* AppBackgroundPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA003C /* AppBackgroundPreset.swift */; };
+		AA003D /* AppBackgroundPreference.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA003E /* AppBackgroundPreference.swift */; };
+		AA003F /* AppBackgroundPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0040 /* AppBackgroundPalette.swift */; };
+		AA0041 /* AppBackgroundArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0042 /* AppBackgroundArtwork.swift */; };
+		AA0043 /* AppBackgroundPatternArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0044 /* AppBackgroundPatternArtwork.swift */; };
+		AA0045 /* AppBackgroundPreviewCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0046 /* AppBackgroundPreviewCard.swift */; };
+		AA0047 /* AppBackgroundPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0048 /* AppBackgroundPicker.swift */; };
+		AA0049 /* DashboardStudioScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA004A /* DashboardStudioScreen.swift */; };
+		AA004B /* DashboardStudioTreeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA004C /* DashboardStudioTreeView.swift */; };
+		AA004D /* DashboardCompositeCardContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA004E /* DashboardCompositeCardContentView.swift */; };
+		AA004F /* DashboardCardConfigurationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0050 /* DashboardCardConfigurationView.swift */; };
+		AA0051 /* DashboardNavigationRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0052 /* DashboardNavigationRow.swift */; };
+		AA0053 /* DashboardNavigationChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0054 /* DashboardNavigationChip.swift */; };
+		AA0055 /* DashboardConnectionBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0056 /* DashboardConnectionBanner.swift */; };
+		AA0057 /* DashboardPickerMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0058 /* DashboardPickerMenu.swift */; };
+		AA005B /* DashboardCardGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA005C /* DashboardCardGallery.swift */; };
+		AA005D /* DashboardClimateCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA005E /* DashboardClimateCardFace.swift */; };
+		AA005F /* DashboardCommandFeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0060 /* DashboardCommandFeedbackView.swift */; };
+		AA0061 /* DashboardCoverCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0062 /* DashboardCoverCardFace.swift */; };
+		AA0063 /* DashboardFanCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0064 /* DashboardFanCardFace.swift */; };
+		AA0065 /* DashboardLevelControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0066 /* DashboardLevelControl.swift */; };
+		AA0067 /* DashboardLightCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0068 /* DashboardLightCardFace.swift */; };
+		AA0069 /* DashboardLightColorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA006A /* DashboardLightColorSheet.swift */; };
+		AA006B /* DashboardLockCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA006C /* DashboardLockCardFace.swift */; };
+		AA006D /* DashboardRockerControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA006E /* DashboardRockerControl.swift */; };
+		AA006F /* DashboardSensorCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0070 /* DashboardSensorCardFace.swift */; };
+		AA0071 /* DashboardSwitchCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0072 /* DashboardSwitchCardFace.swift */; };
+		AA0073 /* DashboardTemperatureControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0074 /* DashboardTemperatureControl.swift */; };
+		ACB100000000000000000000 /* AgendaScreenPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100000000000000000000 /* AgendaScreenPreviews.swift */; };
+		ACB100100000000000000000 /* AgendaTabScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100100000000000000000 /* AgendaTabScreen.swift */; };
+		ACB100200000000000000000 /* AgendaDateHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100200000000000000000 /* AgendaDateHeaderView.swift */; };
+		ACB100300000000000000000 /* AgendaObserversModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100300000000000000000 /* AgendaObserversModifier.swift */; };
+		ACB100400000000000000000 /* AgendaSheetsModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100400000000000000000 /* AgendaSheetsModifier.swift */; };
+		ACB100500000000000000000 /* AgendaSyncStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100500000000000000000 /* AgendaSyncStatusView.swift */; };
+		ACB100600000000000000000 /* AnimatedTimelineContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100600000000000000000 /* AnimatedTimelineContent.swift */; };
+		ACB100700000000000000000 /* DayTopBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100700000000000000000 /* DayTopBannerView.swift */; };
+		ACB100800000000000000000 /* DayTopEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100800000000000000000 /* DayTopEntry.swift */; };
+		ACB100900000000000000000 /* DayTopItemKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100900000000000000000 /* DayTopItemKind.swift */; };
+		ACB100A00000000000000000 /* InfiniteDayChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100A00000000000000000 /* InfiniteDayChip.swift */; };
+		ACB100B00000000000000000 /* InfiniteDayStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100B00000000000000000 /* InfiniteDayStripView.swift */; };
+		ACB100C00000000000000000 /* SwipeableWeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100C00000000000000000 /* SwipeableWeekView.swift */; };
+		ACB100D00000000000000000 /* TimelineWithOverdue.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100D00000000000000000 /* TimelineWithOverdue.swift */; };
+		ACB100E00000000000000000 /* YearModeWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100E00000000000000000 /* YearModeWrapper.swift */; };
+		ACB100F00000000000000000 /* DiscoveryAuthInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100F00000000000000000 /* DiscoveryAuthInfoSheet.swift */; };
+		ACB101000000000000000000 /* DiscoveryInfoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101000000000000000000 /* DiscoveryInfoRow.swift */; };
+		ACB101100000000000000000 /* HomeAssistantBonjourBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101100000000000000000 /* HomeAssistantBonjourBrowser.swift */; };
+		ACB101200000000000000000 /* ManualServerEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101200000000000000000 /* ManualServerEntryView.swift */; };
+		ACB101300000000000000000 /* DashboardBlockContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101300000000000000000 /* DashboardBlockContentView.swift */; };
+		ACB101500000000000000000 /* DashboardBlockHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101500000000000000000 /* DashboardBlockHeaderView.swift */; };
+		ACB101600000000000000000 /* DashboardBlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101600000000000000000 /* DashboardBlockView.swift */; };
+		ACB101700000000000000000 /* DashboardCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101700000000000000000 /* DashboardCardView.swift */; };
+		ACB101800000000000000000 /* DashboardCollapsibleSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101800000000000000000 /* DashboardCollapsibleSectionView.swift */; };
+		ACB101900000000000000000 /* DashboardContainerCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101900000000000000000 /* DashboardContainerCardsView.swift */; };
+		ACB101A00000000000000000 /* DashboardContainerContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101A00000000000000000 /* DashboardContainerContentView.swift */; };
+		ACB101B00000000000000000 /* DashboardEqualGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101B00000000000000000 /* DashboardEqualGrid.swift */; };
+		ACB101C00000000000000000 /* DashboardHeaderItemChipsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101C00000000000000000 /* DashboardHeaderItemChipsView.swift */; };
+		ACB101D00000000000000000 /* DashboardLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101D00000000000000000 /* DashboardLoadingView.swift */; };
+		ACB101E00000000000000000 /* LiquidControlStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101E00000000000000000 /* LiquidControlStyle.swift */; };
+		ACB101F00000000000000000 /* LiquidIconSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101F00000000000000000 /* LiquidIconSurface.swift */; };
+		ACB102000000000000000000 /* AddDashboardCardSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102000000000000000000 /* AddDashboardCardSheet.swift */; };
+		ACB102100000000000000000 /* CreateDashboardBlockSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102100000000000000000 /* CreateDashboardBlockSheet.swift */; };
+		ACB102200000000000000000 /* DashboardCardEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102200000000000000000 /* DashboardCardEditorSheet.swift */; };
+		ACB102300000000000000000 /* DashboardHeaderItemsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102300000000000000000 /* DashboardHeaderItemsEditor.swift */; };
+		ACB102400000000000000000 /* DashboardManagerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102400000000000000000 /* DashboardManagerSheet.swift */; };
+		BD1700010000000000000001 /* DashboardTemplateGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1700010000000000000002 /* DashboardTemplateGallery.swift */; };
+		ACB102500000000000000000 /* DashboardStudioInspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102500000000000000000 /* DashboardStudioInspectorView.swift */; };
+		ACB102600000000000000000 /* DashboardStudioCardDragPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102600000000000000000 /* DashboardStudioCardDragPayload.swift */; };
+		ACB102700000000000000000 /* DashboardStudioDragPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102700000000000000000 /* DashboardStudioDragPayload.swift */; };
+		ACB102800000000000000000 /* DashboardStudioTreeBranch.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102800000000000000000 /* DashboardStudioTreeBranch.swift */; };
+		ACB102900000000000000000 /* DashboardStudioTreeInsertionDropSlot.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102900000000000000000 /* DashboardStudioTreeInsertionDropSlot.swift */; };
+		ACB102A00000000000000000 /* DashboardStudioTreeNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102A00000000000000000 /* DashboardStudioTreeNode.swift */; };
+		ACB102B00000000000000000 /* DashboardStudioTreeRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102B00000000000000000 /* DashboardStudioTreeRow.swift */; };
+		ACB102C00000000000000000 /* DashboardContainerTreeSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102C00000000000000000 /* DashboardContainerTreeSupport.swift */; };
+		ACB102D00000000000000000 /* DashboardPresentationSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102D00000000000000000 /* DashboardPresentationSupport.swift */; };
+		ACB102E00000000000000000 /* DashboardStudioTreeSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102E00000000000000000 /* DashboardStudioTreeSupport.swift */; };
+		ACB102F00000000000000000 /* DashboardWidthClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102F00000000000000000 /* DashboardWidthClass.swift */; };
+		ACB103000000000000000000 /* GridItemPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103000000000000000000 /* GridItemPlacement.swift */; };
+		ACB103100000000000000000 /* GridResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103100000000000000000 /* GridResult.swift */; };
+		ACB103200000000000000000 /* MainTabScreenPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103200000000000000000 /* MainTabScreenPreviews.swift */; };
+		ACB103300000000000000000 /* AgendaSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103300000000000000000 /* AgendaSettingsSection.swift */; };
+		ACB103400000000000000000 /* UserProfilePreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103400000000000000000 /* UserProfilePreviews.swift */; };
+		ACB103500000000000000000 /* UserRoleBadgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103500000000000000000 /* UserRoleBadgeView.swift */; };
+		ACB103600000000000000000 /* AppBackgroundPickerContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103600000000000000000 /* AppBackgroundPickerContent.swift */; };
+		ACB103700000000000000000 /* ProfileAvatarButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103700000000000000000 /* ProfileAvatarButton.swift */; };
+		ACB103800000000000000000 /* UserAvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103800000000000000000 /* UserAvatarView.swift */; };
+		ACB103900000000000000000 /* DashboardCardIdentityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103900000000000000000 /* DashboardCardIdentityView.swift */; };
+		ACB103A00000000000000000 /* DashboardSmallCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103A00000000000000000 /* DashboardSmallCardFace.swift */; };
+		ACB103D00000000000000000 /* DashboardCardSurfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103D00000000000000000 /* DashboardCardSurfaceView.swift */; };
+		ACB103E00000000000000000 /* DashboardCardControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103E00000000000000000 /* DashboardCardControlsView.swift */; };
+		ACB103F00000000000000000 /* DashboardCardControlsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103F00000000000000000 /* DashboardCardControlsSheet.swift */; };
+		ACB104000000000000000000 /* DashboardHeaderLane.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104000000000000000000 /* DashboardHeaderLane.swift */; };
+		ACB104100000000000000000 /* DashboardCardContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104100000000000000000 /* DashboardCardContentView.swift */; };
+		ACB104200000000000000000 /* DashboardEntityCardContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104200000000000000000 /* DashboardEntityCardContentView.swift */; };
+		ACB104300000000000000000 /* DashboardResponsiveLayoutInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104300000000000000000 /* DashboardResponsiveLayoutInspector.swift */; };
+		ACB104400000000000000000 /* DashboardDynamicBlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104400000000000000000 /* DashboardDynamicBlockView.swift */; };
+		ACB104500000000000000000 /* DashboardDynamicBlockEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104500000000000000000 /* DashboardDynamicBlockEditorSheet.swift */; };
+		ACB104600000000000000000 /* DashboardDynamicRoomsContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104600000000000000000 /* DashboardDynamicRoomsContentView.swift */; };
+		ACB104700000000000000000 /* DashboardRoomSummaryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104700000000000000000 /* DashboardRoomSummaryCard.swift */; };
+		ACB104800000000000000000 /* DashboardDynamicLayoutControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104800000000000000000 /* DashboardDynamicLayoutControls.swift */; };
+		ACB104900000000000000000 /* DashboardGeneratedRoomSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104900000000000000000 /* DashboardGeneratedRoomSectionView.swift */; };
+		ACB104A00000000000000000 /* DashboardDynamicBlockConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104A00000000000000000 /* DashboardDynamicBlockConfiguration.swift */; };
+		ACB104B00000000000000000 /* DashboardDynamicResponsiveLayoutEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104B00000000000000000 /* DashboardDynamicResponsiveLayoutEditor.swift */; };
+		ACB105000000000000000000 /* DashboardGeneratedRoomHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF105000000000000000000 /* DashboardGeneratedRoomHeaderView.swift */; };
+		ACB105100000000000000000 /* DashboardGeneratedRoomContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF105100000000000000000 /* DashboardGeneratedRoomContentView.swift */; };
+		ACB105200000000000000000 /* DashboardGeneratedRoomEmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF105200000000000000000 /* DashboardGeneratedRoomEmptyStateView.swift */; };
+		ACB106000000000000000000 /* DashboardRoomDesignContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF106000000000000000000 /* DashboardRoomDesignContainerView.swift */; };
+		ACB106100000000000000000 /* DashboardRoomDesignSummaryContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF106100000000000000000 /* DashboardRoomDesignSummaryContentView.swift */; };
+		ACB106200000000000000000 /* DashboardRoomDesignEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF106200000000000000000 /* DashboardRoomDesignEnvironment.swift */; };
+		ACB106300000000000000000 /* DashboardRoomDesignGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF106300000000000000000 /* DashboardRoomDesignGallery.swift */; };
+		ACG104300000000000000000 /* DashboardStudioWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACG104400000000000000000 /* DashboardStudioWorkspaceView.swift */; };
 		B9FC4753C8864203AB0C3687 /* DevicesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0A067C21E547E1838CFEEE /* DevicesListView.swift */; };
 		C14CEBA87658477ABE48F969 /* AreasListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D09D144E70482D82103106 /* AreasListView.swift */; };
 		EC9DD219EDF840FCB0095D99 /* EntityDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */; };
+		UITEST0C000000000000000012 /* DashboardUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UITEST0D000000000000000013 /* DashboardUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -143,7 +202,7 @@
 		1E0A067C21E547E1838CFEEE /* DevicesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesListView.swift; sourceTree = "<group>"; };
 		2152FB032600AC8F00CF470E /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
 		7555FF7B242A565900829871 /* Home Pilot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Home Pilot.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		7555FF82242A565900829871 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		7555FF82242A565900829871 /* AppRootScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRootScreen.swift; sourceTree = "<group>"; };
 		7555FF8C242A565B00829871 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntityDetailView.swift; sourceTree = "<group>"; };
 		918FB8658076475686C8096D /* AreaDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaDetailView.swift; sourceTree = "<group>"; };
@@ -151,78 +210,24 @@
 		950D439D2CE253F100C77D1A /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KMPObservableViewModel.swift; sourceTree = "<group>"; };
 		95635DA32E942BAD008C4738 /* GlassSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassSurface.swift; sourceTree = "<group>"; };
-		957B6F272D58F6210044B28C /* MainPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainPageView.swift; sourceTree = "<group>"; };
+		956F68D1305575CF003A21E7 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		956F68D330557603003A21E7 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		957B6F272D58F6210044B28C /* MainTabScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabScreen.swift; sourceTree = "<group>"; };
 		957D1AB42E08374F00ECB5B9 /* Home Pilot.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = "Home Pilot.icon"; sourceTree = "<group>"; };
-		959AE1E02EE5C66C009B553C /* AddDashboardDeviceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddDashboardDeviceSheet.swift; sourceTree = "<group>"; };
 		959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedTitleView.swift; sourceTree = "<group>"; };
 		95B323982EF9F312006848AD /* GenericEntityCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenericEntityCard.swift; sourceTree = "<group>"; };
-		95CFACC13017BA65001E8782 /* AuthViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AuthViewModel.kt; sourceTree = "<group>"; };
-		95CFACC23017BA65001E8782 /* HAOAuthRepository.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HAOAuthRepository.kt; sourceTree = "<group>"; };
-		95CFACC33017BA65001E8782 /* HAOAuthToken.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HAOAuthToken.kt; sourceTree = "<group>"; };
-		95CFACC43017BA65001E8782 /* MockAuthViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockAuthViewModel.kt; sourceTree = "<group>"; };
-		95CFACC63017BA65001E8782 /* SharedModule.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = SharedModule.kt; sourceTree = "<group>"; };
-		95CFACC83017BA65001E8782 /* DiscoveredServer.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = DiscoveredServer.kt; sourceTree = "<group>"; };
-		95CFACC93017BA65001E8782 /* DiscoveryRepository.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = DiscoveryRepository.kt; sourceTree = "<group>"; };
-		95CFACCA3017BA65001E8782 /* DiscoveryViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = DiscoveryViewModel.kt; sourceTree = "<group>"; };
-		95CFACCB3017BA65001E8782 /* MdnsDiscoveryService.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MdnsDiscoveryService.kt; sourceTree = "<group>"; };
-		95CFACCC3017BA65001E8782 /* MockDiscoveryViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockDiscoveryViewModel.kt; sourceTree = "<group>"; };
-		95CFACCE3017BA65001E8782 /* AreaInfo.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AreaInfo.kt; sourceTree = "<group>"; };
-		95CFACCF3017BA65001E8782 /* ConnectionState.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ConnectionState.kt; sourceTree = "<group>"; };
-		95CFACD03017BA65001E8782 /* CurrentUser.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CurrentUser.kt; sourceTree = "<group>"; };
-		95CFACD13017BA65001E8782 /* DeviceRegistryEntry.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = DeviceRegistryEntry.kt; sourceTree = "<group>"; };
-		95CFACD23017BA65001E8782 /* EntityRegistryEntry.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = EntityRegistryEntry.kt; sourceTree = "<group>"; };
-		95CFACD33017BA65001E8782 /* EntityState.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = EntityState.kt; sourceTree = "<group>"; };
-		95CFACD43017BA65001E8782 /* HAAuthMessage.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HAAuthMessage.kt; sourceTree = "<group>"; };
-		95CFACD53017BA65001E8782 /* HACalendarEvent.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HACalendarEvent.kt; sourceTree = "<group>"; };
-		95CFACD63017BA65001E8782 /* HAEventMessage.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HAEventMessage.kt; sourceTree = "<group>"; };
-		95CFACD73017BA65001E8782 /* HATodoItem.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HATodoItem.kt; sourceTree = "<group>"; };
-		95CFACD83017BA65001E8782 /* PersonState.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = PersonState.kt; sourceTree = "<group>"; };
-		95CFACD93017BA65001E8782 /* StateChangedData.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = StateChangedData.kt; sourceTree = "<group>"; };
-		95CFACDB3017BA65001E8782 /* ClientEngine.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ClientEngine.kt; sourceTree = "<group>"; };
-		95CFACDC3017BA65001E8782 /* HomeAssistantClient.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeAssistantClient.kt; sourceTree = "<group>"; };
-		95CFACDD3017BA65001E8782 /* HomeAssistantRepository.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeAssistantRepository.kt; sourceTree = "<group>"; };
-		95CFACDE3017BA65001E8782 /* HomeAssistantRestApi.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeAssistantRestApi.kt; sourceTree = "<group>"; };
-		95CFACDF3017BA65001E8782 /* HomeAssistantWebSocketApi.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeAssistantWebSocketApi.kt; sourceTree = "<group>"; };
-		95CFACE03017BA65001E8782 /* Serialization.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Serialization.kt; sourceTree = "<group>"; };
-		95CFACE23017BA65001E8782 /* AgendaCacheStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AgendaCacheStore.kt; sourceTree = "<group>"; };
-		95CFACE33017BA65001E8782 /* AgendaItem.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AgendaItem.kt; sourceTree = "<group>"; };
-		95CFACE43017BA65001E8782 /* AgendaPreferences.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AgendaPreferences.kt; sourceTree = "<group>"; };
-		95CFACE53017BA65001E8782 /* AgendaPreferencesStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AgendaPreferencesStore.kt; sourceTree = "<group>"; };
-		95CFACE63017BA65001E8782 /* AgendaSettingsViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AgendaSettingsViewModel.kt; sourceTree = "<group>"; };
-		95CFACE73017BA65001E8782 /* AgendaViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AgendaViewModel.kt; sourceTree = "<group>"; };
-		95CFACE83017BA65001E8782 /* CalendarViewMode.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CalendarViewMode.kt; sourceTree = "<group>"; };
-		95CFACE93017BA65001E8782 /* MockAgendaViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockAgendaViewModel.kt; sourceTree = "<group>"; };
-		95CFACEC3017BA65001E8782 /* HomeFavouritesHandler.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeFavouritesHandler.kt; sourceTree = "<group>"; };
-		95CFACED3017BA65001E8782 /* HomeViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HomeViewModel.kt; sourceTree = "<group>"; };
-		95CFACEE3017BA65001E8782 /* MockHomeViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockHomeViewModel.kt; sourceTree = "<group>"; };
-		95CFACF13017BA65001E8782 /* MockProfileViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockProfileViewModel.kt; sourceTree = "<group>"; };
-		95CFACF23017BA65001E8782 /* ProfileCache.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ProfileCache.kt; sourceTree = "<group>"; };
-		95CFACF33017BA65001E8782 /* ProfileViewModel.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ProfileViewModel.kt; sourceTree = "<group>"; };
-		95CFACF53017BA65001E8782 /* FastTextFileStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = FastTextFileStore.kt; sourceTree = "<group>"; };
-		95CFACF63017BA65001E8782 /* HASessionCredentialStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = HASessionCredentialStore.kt; sourceTree = "<group>"; };
-		95CFACF73017BA65001E8782 /* LocalStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LocalStore.kt; sourceTree = "<group>"; };
-		95CFACF83017BA65001E8782 /* SecretStore.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = SecretStore.kt; sourceTree = "<group>"; };
-		95CFACFA3017BA65001E8782 /* AppContext.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AppContext.kt; sourceTree = "<group>"; };
-		95CFACFB3017BA65001E8782 /* Logger.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Logger.kt; sourceTree = "<group>"; };
-		95CFACFC3017BA65001E8782 /* MockPreviewData.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MockPreviewData.kt; sourceTree = "<group>"; };
-		95CFAD023017BA65001E8782 /* FastTextFileStore.ios.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = FastTextFileStore.ios.kt; sourceTree = "<group>"; };
-		95CFAD033017BA65001E8782 /* LocalStoreIos.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LocalStoreIos.kt; sourceTree = "<group>"; };
-		95CFAD043017BA65001E8782 /* SecretStore.ios.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = SecretStore.ios.kt; sourceTree = "<group>"; };
-		95CFAD063017BA65001E8782 /* AppContext.ios.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AppContext.ios.kt; sourceTree = "<group>"; };
-		95CFAD073017BA65001E8782 /* Logger.ios.kt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Logger.ios.kt; sourceTree = "<group>"; };
 		95D1362F2DF9982D00863161 /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
 		95D191EB2E77346F0020FBE5 /* Date.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Date.swift; sourceTree = "<group>"; };
 		95DE918D2E8996A9000442CF /* GlassCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCard.swift; sourceTree = "<group>"; };
 		95E88B932D95D9E300B52F79 /* FormTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormTextField.swift; sourceTree = "<group>"; };
 		95E88B952D95DC9100B52F79 /* FormFocusableField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormFocusableField.swift; sourceTree = "<group>"; };
-		95EA415E2D6F8ED800A352BE /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		AA0004 /* DiscoveryRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryRowView.swift; sourceTree = "<group>"; };
 		AA0005 /* DiscoveryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryScreen.swift; sourceTree = "<group>"; };
 		AA0008 /* HAOAuthWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HAOAuthWebView.swift; sourceTree = "<group>"; };
 		AA0011 /* NotConfiguredView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotConfiguredView.swift; sourceTree = "<group>"; };
 		AA0013 /* UserProfileSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileSheet.swift; sourceTree = "<group>"; };
 		AA001B /* ImagePipelineConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePipelineConfig.swift; sourceTree = "<group>"; };
-		AA001D /* AgendaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaView.swift; sourceTree = "<group>"; };
+		AA001D /* AgendaScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaScreen.swift; sourceTree = "<group>"; };
 		AA001F /* AgendaDayTimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaDayTimelineView.swift; sourceTree = "<group>"; };
 		AA0021 /* AgendaMonthPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaMonthPickerSheet.swift; sourceTree = "<group>"; };
 		AA0024 /* AgendaCreateItemSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaCreateItemSheet.swift; sourceTree = "<group>"; };
@@ -233,11 +238,126 @@
 		AA002E /* AgendaListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaListView.swift; sourceTree = "<group>"; };
 		AA0030 /* AppleCalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleCalendarService.swift; sourceTree = "<group>"; };
 		AA0032 /* AgendaCalendarPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaCalendarPickerSheet.swift; sourceTree = "<group>"; };
+		AA0034 /* DashboardScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardScreen.swift; sourceTree = "<group>"; };
+		AA0036 /* DashboardDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDesign.swift; sourceTree = "<group>"; };
+		AA0038 /* AppBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackground.swift; sourceTree = "<group>"; };
+		AA003A /* AppBackgroundCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundCategory.swift; sourceTree = "<group>"; };
+		AA003C /* AppBackgroundPreset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundPreset.swift; sourceTree = "<group>"; };
+		AA003E /* AppBackgroundPreference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundPreference.swift; sourceTree = "<group>"; };
+		AA0040 /* AppBackgroundPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundPalette.swift; sourceTree = "<group>"; };
+		AA0042 /* AppBackgroundArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundArtwork.swift; sourceTree = "<group>"; };
+		AA0044 /* AppBackgroundPatternArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundPatternArtwork.swift; sourceTree = "<group>"; };
+		AA0046 /* AppBackgroundPreviewCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundPreviewCard.swift; sourceTree = "<group>"; };
+		AA0048 /* AppBackgroundPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundPicker.swift; sourceTree = "<group>"; };
+		AA004A /* DashboardStudioScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioScreen.swift; sourceTree = "<group>"; };
+		AA004C /* DashboardStudioTreeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioTreeView.swift; sourceTree = "<group>"; };
+		AA004E /* DashboardCompositeCardContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCompositeCardContentView.swift; sourceTree = "<group>"; };
+		AA0050 /* DashboardCardConfigurationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardConfigurationView.swift; sourceTree = "<group>"; };
+		AA0052 /* DashboardNavigationRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardNavigationRow.swift; sourceTree = "<group>"; };
+		AA0054 /* DashboardNavigationChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardNavigationChip.swift; sourceTree = "<group>"; };
+		AA0056 /* DashboardConnectionBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardConnectionBanner.swift; sourceTree = "<group>"; };
+		AA0058 /* DashboardPickerMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardPickerMenu.swift; sourceTree = "<group>"; };
+		AA005C /* DashboardCardGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardGallery.swift; sourceTree = "<group>"; };
+		AA005E /* DashboardClimateCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardClimateCardFace.swift; sourceTree = "<group>"; };
+		AA0060 /* DashboardCommandFeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCommandFeedbackView.swift; sourceTree = "<group>"; };
+		AA0062 /* DashboardCoverCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCoverCardFace.swift; sourceTree = "<group>"; };
+		AA0064 /* DashboardFanCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardFanCardFace.swift; sourceTree = "<group>"; };
+		AA0066 /* DashboardLevelControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardLevelControl.swift; sourceTree = "<group>"; };
+		AA0068 /* DashboardLightCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardLightCardFace.swift; sourceTree = "<group>"; };
+		AA006A /* DashboardLightColorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardLightColorSheet.swift; sourceTree = "<group>"; };
+		AA006C /* DashboardLockCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardLockCardFace.swift; sourceTree = "<group>"; };
+		AA006E /* DashboardRockerControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardRockerControl.swift; sourceTree = "<group>"; };
+		AA0070 /* DashboardSensorCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardSensorCardFace.swift; sourceTree = "<group>"; };
+		AA0072 /* DashboardSwitchCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardSwitchCardFace.swift; sourceTree = "<group>"; };
+		AA0074 /* DashboardTemperatureControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardTemperatureControl.swift; sourceTree = "<group>"; };
+		ACF100000000000000000000 /* AgendaScreenPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaScreenPreviews.swift; sourceTree = "<group>"; };
+		ACF100100000000000000000 /* AgendaTabScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaTabScreen.swift; sourceTree = "<group>"; };
+		ACF100200000000000000000 /* AgendaDateHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaDateHeaderView.swift; sourceTree = "<group>"; };
+		ACF100300000000000000000 /* AgendaObserversModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaObserversModifier.swift; sourceTree = "<group>"; };
+		ACF100400000000000000000 /* AgendaSheetsModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaSheetsModifier.swift; sourceTree = "<group>"; };
+		ACF100500000000000000000 /* AgendaSyncStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaSyncStatusView.swift; sourceTree = "<group>"; };
+		ACF100600000000000000000 /* AnimatedTimelineContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedTimelineContent.swift; sourceTree = "<group>"; };
+		ACF100700000000000000000 /* DayTopBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayTopBannerView.swift; sourceTree = "<group>"; };
+		ACF100800000000000000000 /* DayTopEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayTopEntry.swift; sourceTree = "<group>"; };
+		ACF100900000000000000000 /* DayTopItemKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayTopItemKind.swift; sourceTree = "<group>"; };
+		ACF100A00000000000000000 /* InfiniteDayChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfiniteDayChip.swift; sourceTree = "<group>"; };
+		ACF100B00000000000000000 /* InfiniteDayStripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfiniteDayStripView.swift; sourceTree = "<group>"; };
+		ACF100C00000000000000000 /* SwipeableWeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeableWeekView.swift; sourceTree = "<group>"; };
+		ACF100D00000000000000000 /* TimelineWithOverdue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineWithOverdue.swift; sourceTree = "<group>"; };
+		ACF100E00000000000000000 /* YearModeWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearModeWrapper.swift; sourceTree = "<group>"; };
+		ACF100F00000000000000000 /* DiscoveryAuthInfoSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryAuthInfoSheet.swift; sourceTree = "<group>"; };
+		ACF101000000000000000000 /* DiscoveryInfoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryInfoRow.swift; sourceTree = "<group>"; };
+		ACF101100000000000000000 /* HomeAssistantBonjourBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeAssistantBonjourBrowser.swift; sourceTree = "<group>"; };
+		ACF101200000000000000000 /* ManualServerEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualServerEntryView.swift; sourceTree = "<group>"; };
+		ACF101300000000000000000 /* DashboardBlockContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardBlockContentView.swift; sourceTree = "<group>"; };
+		ACF101500000000000000000 /* DashboardBlockHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardBlockHeaderView.swift; sourceTree = "<group>"; };
+		ACF101600000000000000000 /* DashboardBlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardBlockView.swift; sourceTree = "<group>"; };
+		ACF101700000000000000000 /* DashboardCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardView.swift; sourceTree = "<group>"; };
+		ACF101800000000000000000 /* DashboardCollapsibleSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCollapsibleSectionView.swift; sourceTree = "<group>"; };
+		ACF101900000000000000000 /* DashboardContainerCardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardContainerCardsView.swift; sourceTree = "<group>"; };
+		ACF101A00000000000000000 /* DashboardContainerContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardContainerContentView.swift; sourceTree = "<group>"; };
+		ACF101B00000000000000000 /* DashboardEqualGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardEqualGrid.swift; sourceTree = "<group>"; };
+		ACF101C00000000000000000 /* DashboardHeaderItemChipsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardHeaderItemChipsView.swift; sourceTree = "<group>"; };
+		ACF101D00000000000000000 /* DashboardLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardLoadingView.swift; sourceTree = "<group>"; };
+		ACF101E00000000000000000 /* LiquidControlStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidControlStyle.swift; sourceTree = "<group>"; };
+		ACF101F00000000000000000 /* LiquidIconSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidIconSurface.swift; sourceTree = "<group>"; };
+		ACF102000000000000000000 /* AddDashboardCardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddDashboardCardSheet.swift; sourceTree = "<group>"; };
+		ACF102100000000000000000 /* CreateDashboardBlockSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateDashboardBlockSheet.swift; sourceTree = "<group>"; };
+		ACF102200000000000000000 /* DashboardCardEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardEditorSheet.swift; sourceTree = "<group>"; };
+		ACF102300000000000000000 /* DashboardHeaderItemsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardHeaderItemsEditor.swift; sourceTree = "<group>"; };
+		ACF102400000000000000000 /* DashboardManagerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardManagerSheet.swift; sourceTree = "<group>"; };
+		BD1700010000000000000002 /* DashboardTemplateGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardTemplateGallery.swift; sourceTree = "<group>"; };
+		ACF102500000000000000000 /* DashboardStudioInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioInspectorView.swift; sourceTree = "<group>"; };
+		ACF102600000000000000000 /* DashboardStudioCardDragPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioCardDragPayload.swift; sourceTree = "<group>"; };
+		ACF102700000000000000000 /* DashboardStudioDragPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioDragPayload.swift; sourceTree = "<group>"; };
+		ACF102800000000000000000 /* DashboardStudioTreeBranch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioTreeBranch.swift; sourceTree = "<group>"; };
+		ACF102900000000000000000 /* DashboardStudioTreeInsertionDropSlot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioTreeInsertionDropSlot.swift; sourceTree = "<group>"; };
+		ACF102A00000000000000000 /* DashboardStudioTreeNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioTreeNode.swift; sourceTree = "<group>"; };
+		ACF102B00000000000000000 /* DashboardStudioTreeRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioTreeRow.swift; sourceTree = "<group>"; };
+		ACF102C00000000000000000 /* DashboardContainerTreeSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardContainerTreeSupport.swift; sourceTree = "<group>"; };
+		ACF102D00000000000000000 /* DashboardPresentationSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardPresentationSupport.swift; sourceTree = "<group>"; };
+		ACF102E00000000000000000 /* DashboardStudioTreeSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioTreeSupport.swift; sourceTree = "<group>"; };
+		ACF102F00000000000000000 /* DashboardWidthClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardWidthClass.swift; sourceTree = "<group>"; };
+		ACF103000000000000000000 /* GridItemPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridItemPlacement.swift; sourceTree = "<group>"; };
+		ACF103100000000000000000 /* GridResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridResult.swift; sourceTree = "<group>"; };
+		ACF103200000000000000000 /* MainTabScreenPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabScreenPreviews.swift; sourceTree = "<group>"; };
+		ACF103300000000000000000 /* AgendaSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaSettingsSection.swift; sourceTree = "<group>"; };
+		ACF103400000000000000000 /* UserProfilePreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfilePreviews.swift; sourceTree = "<group>"; };
+		ACF103500000000000000000 /* UserRoleBadgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRoleBadgeView.swift; sourceTree = "<group>"; };
+		ACF103600000000000000000 /* AppBackgroundPickerContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundPickerContent.swift; sourceTree = "<group>"; };
+		ACF103700000000000000000 /* ProfileAvatarButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileAvatarButton.swift; sourceTree = "<group>"; };
+		ACF103800000000000000000 /* UserAvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserAvatarView.swift; sourceTree = "<group>"; };
+		ACF103900000000000000000 /* DashboardCardIdentityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardIdentityView.swift; sourceTree = "<group>"; };
+		ACF103A00000000000000000 /* DashboardSmallCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardSmallCardFace.swift; sourceTree = "<group>"; };
+		ACF103D00000000000000000 /* DashboardCardSurfaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardSurfaceView.swift; sourceTree = "<group>"; };
+		ACF103E00000000000000000 /* DashboardCardControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardControlsView.swift; sourceTree = "<group>"; };
+		ACF103F00000000000000000 /* DashboardCardControlsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardControlsSheet.swift; sourceTree = "<group>"; };
+		ACF104000000000000000000 /* DashboardHeaderLane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardHeaderLane.swift; sourceTree = "<group>"; };
+		ACF104100000000000000000 /* DashboardCardContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardContentView.swift; sourceTree = "<group>"; };
+		ACF104200000000000000000 /* DashboardEntityCardContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardEntityCardContentView.swift; sourceTree = "<group>"; };
+		ACF104300000000000000000 /* DashboardResponsiveLayoutInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardResponsiveLayoutInspector.swift; sourceTree = "<group>"; };
+		ACF104400000000000000000 /* DashboardDynamicBlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDynamicBlockView.swift; sourceTree = "<group>"; };
+		ACF104500000000000000000 /* DashboardDynamicBlockEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDynamicBlockEditorSheet.swift; sourceTree = "<group>"; };
+		ACF104600000000000000000 /* DashboardDynamicRoomsContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDynamicRoomsContentView.swift; sourceTree = "<group>"; };
+		ACF104700000000000000000 /* DashboardRoomSummaryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardRoomSummaryCard.swift; sourceTree = "<group>"; };
+		ACF104800000000000000000 /* DashboardDynamicLayoutControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDynamicLayoutControls.swift; sourceTree = "<group>"; };
+		ACF104900000000000000000 /* DashboardGeneratedRoomSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardGeneratedRoomSectionView.swift; sourceTree = "<group>"; };
+		ACF104A00000000000000000 /* DashboardDynamicBlockConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDynamicBlockConfiguration.swift; sourceTree = "<group>"; };
+		ACF104B00000000000000000 /* DashboardDynamicResponsiveLayoutEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDynamicResponsiveLayoutEditor.swift; sourceTree = "<group>"; };
+		ACF105000000000000000000 /* DashboardGeneratedRoomHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardGeneratedRoomHeaderView.swift; sourceTree = "<group>"; };
+		ACF105100000000000000000 /* DashboardGeneratedRoomContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardGeneratedRoomContentView.swift; sourceTree = "<group>"; };
+		ACF105200000000000000000 /* DashboardGeneratedRoomEmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardGeneratedRoomEmptyStateView.swift; sourceTree = "<group>"; };
+		ACF106000000000000000000 /* DashboardRoomDesignContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardRoomDesignContainerView.swift; sourceTree = "<group>"; };
+		ACF106100000000000000000 /* DashboardRoomDesignSummaryContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardRoomDesignSummaryContentView.swift; sourceTree = "<group>"; };
+		ACF106200000000000000000 /* DashboardRoomDesignEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardRoomDesignEnvironment.swift; sourceTree = "<group>"; };
+		ACF106300000000000000000 /* DashboardRoomDesignGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardRoomDesignGallery.swift; sourceTree = "<group>"; };
+		ACG104400000000000000000 /* DashboardStudioWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioWorkspaceView.swift; sourceTree = "<group>"; };
 		B1D09D144E70482D82103106 /* AreasListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreasListView.swift; sourceTree = "<group>"; };
 		BC31A6A83F2E4C12B3744F35 /* DeviceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDetailView.swift; sourceTree = "<group>"; };
 		EE133482771C4740BF90C93A /* RegistriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistriesView.swift; sourceTree = "<group>"; };
 		F7C0BD79860A4EEF968EE9D9 /* EntitiesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitiesListView.swift; sourceTree = "<group>"; };
 		UITEST06000000000000000006 /* HomePilotiOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HomePilotiOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		UITEST0D000000000000000013 /* DashboardUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -270,10 +390,12 @@
 		7555FF72242A565900829871 = {
 			isa = PBXGroup;
 			children = (
-				95CFACC03017BA04001E8782 /* sharedDebug */,
 				7555FF7D242A565900829871 /* HomePilotiOS */,
+				UITEST0E000000000000000014 /* HomePilotiOSUITests */,
 				7555FF7C242A565900829871 /* Products */,
 				7555FFB0242A642200829871 /* Frameworks */,
+				956F68D1305575CF003A21E7 /* Debug.xcconfig */,
+				956F68D330557603003A21E7 /* Release.xcconfig */,
 			);
 			sourceTree = "<group>";
 		};
@@ -289,22 +411,23 @@
 		7555FF7D242A565900829871 /* HomePilotiOS */ = {
 			isa = PBXGroup;
 			children = (
-				95E88B912D95D9C800B52F79 /* Shared */,
 				C92C7DF667824CC89E1B6A10 /* Registries */,
+				ACG100000000000000000000 /* Dashboard */,
 				AA0007 /* Discovery */,
-				957B6F262D58F6120044B28C /* Home */,
 				AA0014 /* Profile */,
 				AA0022 /* Agenda */,
+				95E88B912D95D9C800B52F79 /* Shared */,
 				955B10BE2CE52C4000DA5097 /* Extensions */,
 				058557BA273AAA24004C7B11 /* Assets.xcassets */,
 				95D1362F2DF9982D00863161 /* Colors.xcassets */,
-				957B6F272D58F6210044B28C /* MainPageView.swift */,
-				7555FF82242A565900829871 /* ContentView.swift */,
+				957B6F272D58F6210044B28C /* MainTabScreen.swift */,
+				7555FF82242A565900829871 /* AppRootScreen.swift */,
 				2152FB032600AC8F00CF470E /* iOSApp.swift */,
 				7555FF8C242A565B00829871 /* Info.plist */,
 				058557D7273AAEEB004C7B11 /* Preview Content */,
 				950D439D2CE253F100C77D1A /* GoogleService-Info.plist */,
 				957D1AB42E08374F00ECB5B9 /* Home Pilot.icon */,
+				ACG108000000000000000000 /* Previews */,
 			);
 			path = HomePilotiOS;
 			sourceTree = "<group>";
@@ -319,19 +442,10 @@
 		955B10BE2CE52C4000DA5097 /* Extensions */ = {
 			isa = PBXGroup;
 			children = (
+				95D191EB2E77346F0020FBE5 /* Date.swift */,
 				9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */,
 			);
 			path = Extensions;
-			sourceTree = "<group>";
-		};
-		957B6F262D58F6120044B28C /* Home */ = {
-			isa = PBXGroup;
-			children = (
-				95EA415E2D6F8ED800A352BE /* HomeView.swift */,
-				95D191EB2E77346F0020FBE5 /* Date.swift */,
-				959AE1E02EE5C66C009B553C /* AddDashboardDeviceSheet.swift */,
-			);
-			path = Home;
 			sourceTree = "<group>";
 		};
 		95B323972EF9F2E9006848AD /* EntitiesCards */ = {
@@ -341,245 +455,6 @@
 			);
 			path = EntitiesCards;
 			sourceTree = "<group>";
-		};
-		95CFACC03017BA04001E8782 /* sharedDebug */ = {
-			isa = PBXGroup;
-			children = (
-				95CFAD013017BA65001E8782 /* commonMain */,
-				95CFAD0C3017BA65001E8782 /* iosMain */,
-			);
-			path = sharedDebug;
-			sourceTree = "<group>";
-		};
-		95CFACC53017BA65001E8782 /* auth */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACC13017BA65001E8782 /* AuthViewModel.kt */,
-				95CFACC23017BA65001E8782 /* HAOAuthRepository.kt */,
-				95CFACC33017BA65001E8782 /* HAOAuthToken.kt */,
-				95CFACC43017BA65001E8782 /* MockAuthViewModel.kt */,
-			);
-			path = auth;
-			sourceTree = "<group>";
-		};
-		95CFACC73017BA65001E8782 /* di */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACC63017BA65001E8782 /* SharedModule.kt */,
-			);
-			path = di;
-			sourceTree = "<group>";
-		};
-		95CFACCD3017BA65001E8782 /* discovery */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACC83017BA65001E8782 /* DiscoveredServer.kt */,
-				95CFACC93017BA65001E8782 /* DiscoveryRepository.kt */,
-				95CFACCA3017BA65001E8782 /* DiscoveryViewModel.kt */,
-				95CFACCB3017BA65001E8782 /* MdnsDiscoveryService.kt */,
-				95CFACCC3017BA65001E8782 /* MockDiscoveryViewModel.kt */,
-			);
-			path = discovery;
-			sourceTree = "<group>";
-		};
-		95CFACDA3017BA65001E8782 /* dataModels */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACCE3017BA65001E8782 /* AreaInfo.kt */,
-				95CFACCF3017BA65001E8782 /* ConnectionState.kt */,
-				95CFACD03017BA65001E8782 /* CurrentUser.kt */,
-				95CFACD13017BA65001E8782 /* DeviceRegistryEntry.kt */,
-				95CFACD23017BA65001E8782 /* EntityRegistryEntry.kt */,
-				95CFACD33017BA65001E8782 /* EntityState.kt */,
-				95CFACD43017BA65001E8782 /* HAAuthMessage.kt */,
-				95CFACD53017BA65001E8782 /* HACalendarEvent.kt */,
-				95CFACD63017BA65001E8782 /* HAEventMessage.kt */,
-				95CFACD73017BA65001E8782 /* HATodoItem.kt */,
-				95CFACD83017BA65001E8782 /* PersonState.kt */,
-				95CFACD93017BA65001E8782 /* StateChangedData.kt */,
-			);
-			path = dataModels;
-			sourceTree = "<group>";
-		};
-		95CFACE13017BA65001E8782 /* homeassistant */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACDA3017BA65001E8782 /* dataModels */,
-				95CFACDB3017BA65001E8782 /* ClientEngine.kt */,
-				95CFACDC3017BA65001E8782 /* HomeAssistantClient.kt */,
-				95CFACDD3017BA65001E8782 /* HomeAssistantRepository.kt */,
-				95CFACDE3017BA65001E8782 /* HomeAssistantRestApi.kt */,
-				95CFACDF3017BA65001E8782 /* HomeAssistantWebSocketApi.kt */,
-				95CFACE03017BA65001E8782 /* Serialization.kt */,
-			);
-			path = homeassistant;
-			sourceTree = "<group>";
-		};
-		95CFACEA3017BA65001E8782 /* agenda */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACE23017BA65001E8782 /* AgendaCacheStore.kt */,
-				95CFACE33017BA65001E8782 /* AgendaItem.kt */,
-				95CFACE43017BA65001E8782 /* AgendaPreferences.kt */,
-				95CFACE53017BA65001E8782 /* AgendaPreferencesStore.kt */,
-				95CFACE63017BA65001E8782 /* AgendaSettingsViewModel.kt */,
-				95CFACE73017BA65001E8782 /* AgendaViewModel.kt */,
-				95CFACE83017BA65001E8782 /* CalendarViewMode.kt */,
-				95CFACE93017BA65001E8782 /* MockAgendaViewModel.kt */,
-			);
-			path = agenda;
-			sourceTree = "<group>";
-		};
-		95CFACEB3017BA65001E8782 /* dashboard */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = dashboard;
-			sourceTree = "<group>";
-		};
-		95CFACEF3017BA65001E8782 /* home */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACEB3017BA65001E8782 /* dashboard */,
-				95CFACEC3017BA65001E8782 /* HomeFavouritesHandler.kt */,
-				95CFACED3017BA65001E8782 /* HomeViewModel.kt */,
-				95CFACEE3017BA65001E8782 /* MockHomeViewModel.kt */,
-			);
-			path = home;
-			sourceTree = "<group>";
-		};
-		95CFACF03017BA65001E8782 /* mainTabs */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACEA3017BA65001E8782 /* agenda */,
-				95CFACEF3017BA65001E8782 /* home */,
-			);
-			path = mainTabs;
-			sourceTree = "<group>";
-		};
-		95CFACF43017BA65001E8782 /* profile */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACF13017BA65001E8782 /* MockProfileViewModel.kt */,
-				95CFACF23017BA65001E8782 /* ProfileCache.kt */,
-				95CFACF33017BA65001E8782 /* ProfileViewModel.kt */,
-			);
-			path = profile;
-			sourceTree = "<group>";
-		};
-		95CFACF93017BA65001E8782 /* store */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACF53017BA65001E8782 /* FastTextFileStore.kt */,
-				95CFACF63017BA65001E8782 /* HASessionCredentialStore.kt */,
-				95CFACF73017BA65001E8782 /* LocalStore.kt */,
-				95CFACF83017BA65001E8782 /* SecretStore.kt */,
-			);
-			path = store;
-			sourceTree = "<group>";
-		};
-		95CFACFD3017BA65001E8782 /* homepilot */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACC53017BA65001E8782 /* auth */,
-				95CFACC73017BA65001E8782 /* di */,
-				95CFACCD3017BA65001E8782 /* discovery */,
-				95CFACE13017BA65001E8782 /* homeassistant */,
-				95CFACF03017BA65001E8782 /* mainTabs */,
-				95CFACF43017BA65001E8782 /* profile */,
-				95CFACF93017BA65001E8782 /* store */,
-				95CFACFA3017BA65001E8782 /* AppContext.kt */,
-				95CFACFB3017BA65001E8782 /* Logger.kt */,
-				95CFACFC3017BA65001E8782 /* MockPreviewData.kt */,
-			);
-			path = homepilot;
-			sourceTree = "<group>";
-		};
-		95CFACFE3017BA65001E8782 /* onegeekypal */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACFD3017BA65001E8782 /* homepilot */,
-			);
-			path = onegeekypal;
-			sourceTree = "<group>";
-		};
-		95CFACFF3017BA65001E8782 /* pl */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACFE3017BA65001E8782 /* onegeekypal */,
-			);
-			path = pl;
-			sourceTree = "<group>";
-		};
-		95CFAD003017BA65001E8782 /* kotlin */ = {
-			isa = PBXGroup;
-			children = (
-				95CFACFF3017BA65001E8782 /* pl */,
-			);
-			path = kotlin;
-			sourceTree = "<group>";
-		};
-		95CFAD013017BA65001E8782 /* commonMain */ = {
-			isa = PBXGroup;
-			children = (
-				95CFAD003017BA65001E8782 /* kotlin */,
-			);
-			name = commonMain;
-			path = ../shared/src/commonMain;
-			sourceTree = SOURCE_ROOT;
-		};
-		95CFAD053017BA65001E8782 /* store */ = {
-			isa = PBXGroup;
-			children = (
-				95CFAD023017BA65001E8782 /* FastTextFileStore.ios.kt */,
-				95CFAD033017BA65001E8782 /* LocalStoreIos.kt */,
-				95CFAD043017BA65001E8782 /* SecretStore.ios.kt */,
-			);
-			path = store;
-			sourceTree = "<group>";
-		};
-		95CFAD083017BA65001E8782 /* homepilot */ = {
-			isa = PBXGroup;
-			children = (
-				95CFAD053017BA65001E8782 /* store */,
-				95CFAD063017BA65001E8782 /* AppContext.ios.kt */,
-				95CFAD073017BA65001E8782 /* Logger.ios.kt */,
-			);
-			path = homepilot;
-			sourceTree = "<group>";
-		};
-		95CFAD093017BA65001E8782 /* onegeekypal */ = {
-			isa = PBXGroup;
-			children = (
-				95CFAD083017BA65001E8782 /* homepilot */,
-			);
-			path = onegeekypal;
-			sourceTree = "<group>";
-		};
-		95CFAD0A3017BA65001E8782 /* pl */ = {
-			isa = PBXGroup;
-			children = (
-				95CFAD093017BA65001E8782 /* onegeekypal */,
-			);
-			path = pl;
-			sourceTree = "<group>";
-		};
-		95CFAD0B3017BA65001E8782 /* kotlin */ = {
-			isa = PBXGroup;
-			children = (
-				95CFAD0A3017BA65001E8782 /* pl */,
-			);
-			path = kotlin;
-			sourceTree = "<group>";
-		};
-		95CFAD0C3017BA65001E8782 /* iosMain */ = {
-			isa = PBXGroup;
-			children = (
-				95CFAD0B3017BA65001E8782 /* kotlin */,
-			);
-			name = iosMain;
-			path = ../shared/src/iosMain;
-			sourceTree = SOURCE_ROOT;
 		};
 		95DE918C2E89968C000442CF /* Containers */ = {
 			isa = PBXGroup;
@@ -593,11 +468,22 @@
 		95E88B912D95D9C800B52F79 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				AA0038 /* AppBackground.swift */,
+				AA003A /* AppBackgroundCategory.swift */,
+				AA003C /* AppBackgroundPreset.swift */,
+				AA003E /* AppBackgroundPreference.swift */,
+				AA0040 /* AppBackgroundPalette.swift */,
+				AA0042 /* AppBackgroundArtwork.swift */,
+				AA0044 /* AppBackgroundPatternArtwork.swift */,
+				AA0046 /* AppBackgroundPreviewCard.swift */,
+				AA0048 /* AppBackgroundPicker.swift */,
 				95B323972EF9F2E9006848AD /* EntitiesCards */,
 				95DE918C2E89968C000442CF /* Containers */,
 				95E88B922D95D9D000B52F79 /* FormComponents */,
 				959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */,
 				AA0011 /* NotConfiguredView.swift */,
+				ACF103600000000000000000 /* AppBackgroundPickerContent.swift */,
+				ACG107000000000000000000 /* Identity */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -618,6 +504,10 @@
 				AA0004 /* DiscoveryRowView.swift */,
 				AA0005 /* DiscoveryScreen.swift */,
 				AA0008 /* HAOAuthWebView.swift */,
+				ACF100F00000000000000000 /* DiscoveryAuthInfoSheet.swift */,
+				ACF101000000000000000000 /* DiscoveryInfoRow.swift */,
+				ACF101100000000000000000 /* HomeAssistantBonjourBrowser.swift */,
+				ACF101200000000000000000 /* ManualServerEntryView.swift */,
 			);
 			path = Discovery;
 			sourceTree = "<group>";
@@ -627,6 +517,9 @@
 			children = (
 				AA0013 /* UserProfileSheet.swift */,
 				AA001B /* ImagePipelineConfig.swift */,
+				ACF103300000000000000000 /* AgendaSettingsSection.swift */,
+				ACF103400000000000000000 /* UserProfilePreviews.swift */,
+				ACF103500000000000000000 /* UserRoleBadgeView.swift */,
 			);
 			path = Profile;
 			sourceTree = "<group>";
@@ -634,7 +527,7 @@
 		AA0022 /* Agenda */ = {
 			isa = PBXGroup;
 			children = (
-				AA001D /* AgendaView.swift */,
+				AA001D /* AgendaScreen.swift */,
 				AA001F /* AgendaDayTimelineView.swift */,
 				AA0021 /* AgendaMonthPickerSheet.swift */,
 				AA0024 /* AgendaCreateItemSheet.swift */,
@@ -645,8 +538,174 @@
 				AA002E /* AgendaListView.swift */,
 				AA0030 /* AppleCalendarService.swift */,
 				AA0032 /* AgendaCalendarPickerSheet.swift */,
+				ACF100000000000000000000 /* AgendaScreenPreviews.swift */,
+				ACF100100000000000000000 /* AgendaTabScreen.swift */,
+				ACG106000000000000000000 /* Components */,
 			);
 			path = Agenda;
+			sourceTree = "<group>";
+		};
+		ACG100000000000000000000 /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				AA0034 /* DashboardScreen.swift */,
+				AA0056 /* DashboardConnectionBanner.swift */,
+				AA0058 /* DashboardPickerMenu.swift */,
+				AA0054 /* DashboardNavigationChip.swift */,
+				AA0052 /* DashboardNavigationRow.swift */,
+				AA0036 /* DashboardDesign.swift */,
+				ACG101000000000000000000 /* Canvas */,
+				ACG102000000000000000000 /* Studio */,
+				ACG105000000000000000000 /* Support */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		ACG101000000000000000000 /* Canvas */ = {
+			isa = PBXGroup;
+			children = (
+				ACF101300000000000000000 /* DashboardBlockContentView.swift */,
+				ACF104400000000000000000 /* DashboardDynamicBlockView.swift */,
+				ACF104600000000000000000 /* DashboardDynamicRoomsContentView.swift */,
+				ACF104700000000000000000 /* DashboardRoomSummaryCard.swift */,
+				ACF104900000000000000000 /* DashboardGeneratedRoomSectionView.swift */,
+				ACF105000000000000000000 /* DashboardGeneratedRoomHeaderView.swift */,
+				ACF105100000000000000000 /* DashboardGeneratedRoomContentView.swift */,
+				ACF105200000000000000000 /* DashboardGeneratedRoomEmptyStateView.swift */,
+				ACF106000000000000000000 /* DashboardRoomDesignContainerView.swift */,
+				ACF106100000000000000000 /* DashboardRoomDesignSummaryContentView.swift */,
+				ACF101500000000000000000 /* DashboardBlockHeaderView.swift */,
+				ACF101600000000000000000 /* DashboardBlockView.swift */,
+				ACF101700000000000000000 /* DashboardCardView.swift */,
+				ACF101800000000000000000 /* DashboardCollapsibleSectionView.swift */,
+				ACF101900000000000000000 /* DashboardContainerCardsView.swift */,
+				ACF101A00000000000000000 /* DashboardContainerContentView.swift */,
+				ACF101B00000000000000000 /* DashboardEqualGrid.swift */,
+				ACF101C00000000000000000 /* DashboardHeaderItemChipsView.swift */,
+				ACF101D00000000000000000 /* DashboardLoadingView.swift */,
+				ACF101E00000000000000000 /* LiquidControlStyle.swift */,
+				ACF101F00000000000000000 /* LiquidIconSurface.swift */,
+				AA005E /* DashboardClimateCardFace.swift */,
+				AA0060 /* DashboardCommandFeedbackView.swift */,
+				AA0062 /* DashboardCoverCardFace.swift */,
+				AA0064 /* DashboardFanCardFace.swift */,
+				AA0066 /* DashboardLevelControl.swift */,
+				AA0068 /* DashboardLightCardFace.swift */,
+				AA006A /* DashboardLightColorSheet.swift */,
+				AA006C /* DashboardLockCardFace.swift */,
+				AA006E /* DashboardRockerControl.swift */,
+				AA0070 /* DashboardSensorCardFace.swift */,
+				AA0072 /* DashboardSwitchCardFace.swift */,
+				AA0074 /* DashboardTemperatureControl.swift */,
+				ACF103900000000000000000 /* DashboardCardIdentityView.swift */,
+				ACF103A00000000000000000 /* DashboardSmallCardFace.swift */,
+				ACF103D00000000000000000 /* DashboardCardSurfaceView.swift */,
+				ACF103E00000000000000000 /* DashboardCardControlsView.swift */,
+				ACF103F00000000000000000 /* DashboardCardControlsSheet.swift */,
+				ACF104000000000000000000 /* DashboardHeaderLane.swift */,
+				AA004E /* DashboardCompositeCardContentView.swift */,
+				ACF104100000000000000000 /* DashboardCardContentView.swift */,
+				ACF104200000000000000000 /* DashboardEntityCardContentView.swift */,
+			);
+			path = Canvas;
+			sourceTree = "<group>";
+		};
+		ACG102000000000000000000 /* Studio */ = {
+			isa = PBXGroup;
+			children = (
+				AA004A /* DashboardStudioScreen.swift */,
+				ACG104400000000000000000 /* DashboardStudioWorkspaceView.swift */,
+				ACG103000000000000000000 /* Tree */,
+				ACG104000000000000000000 /* Inspector */,
+			);
+			path = Studio;
+			sourceTree = "<group>";
+		};
+		ACG103000000000000000000 /* Tree */ = {
+			isa = PBXGroup;
+			children = (
+				AA004C /* DashboardStudioTreeView.swift */,
+				ACF102600000000000000000 /* DashboardStudioCardDragPayload.swift */,
+				ACF102700000000000000000 /* DashboardStudioDragPayload.swift */,
+				ACF102800000000000000000 /* DashboardStudioTreeBranch.swift */,
+				ACF102900000000000000000 /* DashboardStudioTreeInsertionDropSlot.swift */,
+				ACF102A00000000000000000 /* DashboardStudioTreeNode.swift */,
+				ACF102B00000000000000000 /* DashboardStudioTreeRow.swift */,
+			);
+			path = Tree;
+			sourceTree = "<group>";
+		};
+		ACG104000000000000000000 /* Inspector */ = {
+			isa = PBXGroup;
+			children = (
+				AA0050 /* DashboardCardConfigurationView.swift */,
+				ACF102000000000000000000 /* AddDashboardCardSheet.swift */,
+				ACF102100000000000000000 /* CreateDashboardBlockSheet.swift */,
+				ACF102200000000000000000 /* DashboardCardEditorSheet.swift */,
+				ACF102300000000000000000 /* DashboardHeaderItemsEditor.swift */,
+				ACF102400000000000000000 /* DashboardManagerSheet.swift */,
+				BD1700010000000000000002 /* DashboardTemplateGallery.swift */,
+				ACF102500000000000000000 /* DashboardStudioInspectorView.swift */,
+				ACF104500000000000000000 /* DashboardDynamicBlockEditorSheet.swift */,
+				ACF104800000000000000000 /* DashboardDynamicLayoutControls.swift */,
+				ACF104B00000000000000000 /* DashboardDynamicResponsiveLayoutEditor.swift */,
+				ACF104A00000000000000000 /* DashboardDynamicBlockConfiguration.swift */,
+				ACF104300000000000000000 /* DashboardResponsiveLayoutInspector.swift */,
+			);
+			path = Inspector;
+			sourceTree = "<group>";
+		};
+		ACG105000000000000000000 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				ACF102C00000000000000000 /* DashboardContainerTreeSupport.swift */,
+				ACF106200000000000000000 /* DashboardRoomDesignEnvironment.swift */,
+				ACF102D00000000000000000 /* DashboardPresentationSupport.swift */,
+				ACF102E00000000000000000 /* DashboardStudioTreeSupport.swift */,
+				ACF102F00000000000000000 /* DashboardWidthClass.swift */,
+				ACF103000000000000000000 /* GridItemPlacement.swift */,
+				ACF103100000000000000000 /* GridResult.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		ACG106000000000000000000 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				ACF100200000000000000000 /* AgendaDateHeaderView.swift */,
+				ACF100300000000000000000 /* AgendaObserversModifier.swift */,
+				ACF100400000000000000000 /* AgendaSheetsModifier.swift */,
+				ACF100500000000000000000 /* AgendaSyncStatusView.swift */,
+				ACF100600000000000000000 /* AnimatedTimelineContent.swift */,
+				ACF100700000000000000000 /* DayTopBannerView.swift */,
+				ACF100800000000000000000 /* DayTopEntry.swift */,
+				ACF100900000000000000000 /* DayTopItemKind.swift */,
+				ACF100A00000000000000000 /* InfiniteDayChip.swift */,
+				ACF100B00000000000000000 /* InfiniteDayStripView.swift */,
+				ACF100C00000000000000000 /* SwipeableWeekView.swift */,
+				ACF100D00000000000000000 /* TimelineWithOverdue.swift */,
+				ACF100E00000000000000000 /* YearModeWrapper.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		ACG107000000000000000000 /* Identity */ = {
+			isa = PBXGroup;
+			children = (
+				ACF103700000000000000000 /* ProfileAvatarButton.swift */,
+				ACF103800000000000000000 /* UserAvatarView.swift */,
+			);
+			path = Identity;
+			sourceTree = "<group>";
+		};
+		ACG108000000000000000000 /* Previews */ = {
+			isa = PBXGroup;
+			children = (
+				AA005C /* DashboardCardGallery.swift */,
+				ACF106300000000000000000 /* DashboardRoomDesignGallery.swift */,
+				ACF103200000000000000000 /* MainTabScreenPreviews.swift */,
+			);
+			path = Previews;
 			sourceTree = "<group>";
 		};
 		C92C7DF667824CC89E1B6A10 /* Registries */ = {
@@ -661,6 +720,14 @@
 				BC31A6A83F2E4C12B3744F35 /* DeviceDetailView.swift */,
 			);
 			path = Registries;
+			sourceTree = "<group>";
+		};
+		UITEST0E000000000000000014 /* HomePilotiOSUITests */ = {
+			isa = PBXGroup;
+			children = (
+				UITEST0D000000000000000013 /* DashboardUITests.swift */,
+			);
+			path = HomePilotiOSUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -707,8 +774,9 @@
 		7555FF73242A565900829871 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
+				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 1130;
-				LastUpgradeCheck = 1640;
+				LastUpgradeCheck = 2700;
 				ORGANIZATIONNAME = orgName;
 				TargetAttributes = {
 					7555FF7A242A565900829871 = {
@@ -752,60 +820,6 @@
 				058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */,
 				957D1AB52E08374F00ECB5B9 /* Home Pilot.icon in Resources */,
 				95D136302DF9982D00863161 /* Colors.xcassets in Resources */,
-				95CFAD0D3017BA65001E8782 /* HomeAssistantRepository.kt in Resources */,
-				95CFAD0E3017BA65001E8782 /* LocalStoreIos.kt in Resources */,
-				95CFAD0F3017BA65001E8782 /* AgendaCacheStore.kt in Resources */,
-				95CFAD103017BA65001E8782 /* ClientEngine.kt in Resources */,
-				95CFAD113017BA65001E8782 /* AgendaPreferences.kt in Resources */,
-				95CFAD123017BA65001E8782 /* CalendarViewMode.kt in Resources */,
-				95CFAD133017BA65001E8782 /* StateChangedData.kt in Resources */,
-				95CFAD143017BA65001E8782 /* HomeAssistantWebSocketApi.kt in Resources */,
-				95CFAD153017BA65001E8782 /* MockHomeViewModel.kt in Resources */,
-				95CFAD163017BA65001E8782 /* AgendaPreferencesStore.kt in Resources */,
-				95CFAD173017BA65001E8782 /* AppContext.kt in Resources */,
-				95CFAD183017BA65001E8782 /* MockDiscoveryViewModel.kt in Resources */,
-				95CFAD193017BA65001E8782 /* DiscoveryViewModel.kt in Resources */,
-				95CFAD1A3017BA65001E8782 /* HACalendarEvent.kt in Resources */,
-				95CFAD1B3017BA65001E8782 /* AreaInfo.kt in Resources */,
-				95CFAD1C3017BA65001E8782 /* ConnectionState.kt in Resources */,
-				95CFAD1D3017BA65001E8782 /* DiscoveredServer.kt in Resources */,
-				95CFAD1E3017BA65001E8782 /* MdnsDiscoveryService.kt in Resources */,
-				95CFAD1F3017BA65001E8782 /* SecretStore.ios.kt in Resources */,
-				95CFAD203017BA65001E8782 /* HAAuthMessage.kt in Resources */,
-				95CFAD213017BA65001E8782 /* HomeViewModel.kt in Resources */,
-				95CFAD223017BA65001E8782 /* HomeAssistantRestApi.kt in Resources */,
-				95CFAD233017BA65001E8782 /* HATodoItem.kt in Resources */,
-				95CFAD243017BA65001E8782 /* EntityRegistryEntry.kt in Resources */,
-				95CFAD253017BA65001E8782 /* AgendaItem.kt in Resources */,
-				95CFAD263017BA65001E8782 /* AgendaViewModel.kt in Resources */,
-				95CFAD273017BA65001E8782 /* CurrentUser.kt in Resources */,
-				95CFAD283017BA65001E8782 /* MockPreviewData.kt in Resources */,
-				95CFAD293017BA65001E8782 /* SharedModule.kt in Resources */,
-				95CFAD2A3017BA65001E8782 /* AgendaSettingsViewModel.kt in Resources */,
-				95CFAD2B3017BA65001E8782 /* FastTextFileStore.kt in Resources */,
-				95CFAD2C3017BA65001E8782 /* AppContext.ios.kt in Resources */,
-				95CFAD2D3017BA65001E8782 /* ProfileViewModel.kt in Resources */,
-				95CFAD2E3017BA65001E8782 /* HAEventMessage.kt in Resources */,
-				95CFAD2F3017BA65001E8782 /* FastTextFileStore.ios.kt in Resources */,
-				95CFAD303017BA65001E8782 /* HAOAuthToken.kt in Resources */,
-				95CFAD313017BA65001E8782 /* AuthViewModel.kt in Resources */,
-				95CFAD323017BA65001E8782 /* HomeAssistantClient.kt in Resources */,
-				95CFAD333017BA65001E8782 /* PersonState.kt in Resources */,
-				95CFAD343017BA65001E8782 /* ProfileCache.kt in Resources */,
-				95CFAD353017BA65001E8782 /* HASessionCredentialStore.kt in Resources */,
-				95CFAD363017BA65001E8782 /* SecretStore.kt in Resources */,
-				95CFAD373017BA65001E8782 /* MockAgendaViewModel.kt in Resources */,
-				95CFAD383017BA65001E8782 /* MockAuthViewModel.kt in Resources */,
-				95CFAD393017BA65001E8782 /* MockProfileViewModel.kt in Resources */,
-				95CFAD3A3017BA65001E8782 /* DiscoveryRepository.kt in Resources */,
-				95CFAD3B3017BA65001E8782 /* HomeFavouritesHandler.kt in Resources */,
-				95CFAD3C3017BA65001E8782 /* Serialization.kt in Resources */,
-				95CFAD3D3017BA65001E8782 /* EntityState.kt in Resources */,
-				95CFAD3E3017BA65001E8782 /* LocalStore.kt in Resources */,
-				95CFAD3F3017BA65001E8782 /* HAOAuthRepository.kt in Resources */,
-				95CFAD403017BA65001E8782 /* DeviceRegistryEntry.kt in Resources */,
-				95CFAD413017BA65001E8782 /* Logger.kt in Resources */,
-				95CFAD423017BA65001E8782 /* Logger.ios.kt in Resources */,
 				058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */,
 				950D439E2CE253F100C77D1A /* GoogleService-Info.plist in Resources */,
 			);
@@ -830,7 +844,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -844,14 +858,12 @@
 				959EF0E12D9AA98000DA089B /* AnimatedTitleView.swift in Sources */,
 				AA0010 /* NotConfiguredView.swift in Sources */,
 				95E88B942D95D9E300B52F79 /* FormTextField.swift in Sources */,
-				957B6F282D58F6240044B28C /* MainPageView.swift in Sources */,
+				957B6F282D58F6240044B28C /* MainTabScreen.swift in Sources */,
 				95635DA42E942BAD008C4738 /* GlassSurface.swift in Sources */,
-				7555FF83242A565900829871 /* ContentView.swift in Sources */,
-				959AE1E12EE5C66C009B553C /* AddDashboardDeviceSheet.swift in Sources */,
+				7555FF83242A565900829871 /* AppRootScreen.swift in Sources */,
 				9500C8562EA69F03003C0EC6 /* GlassButton.swift in Sources */,
 				95E88B962D95DC9800B52F79 /* FormFocusableField.swift in Sources */,
 				95DE918E2E8996A9000442CF /* GlassCard.swift in Sources */,
-				95EA415F2D6F8ED800A352BE /* HomeView.swift in Sources */,
 				95B323992EF9F312006848AD /* GenericEntityCard.swift in Sources */,
 				9537C0FF2CE14B5C00661C61 /* KMPObservableViewModel.swift in Sources */,
 				C14CEBA87658477ABE48F969 /* AreasListView.swift in Sources */,
@@ -866,7 +878,7 @@
 				AA0009 /* HAOAuthWebView.swift in Sources */,
 				AA0012 /* UserProfileSheet.swift in Sources */,
 				AA001A /* ImagePipelineConfig.swift in Sources */,
-				AA001C /* AgendaView.swift in Sources */,
+				AA001C /* AgendaScreen.swift in Sources */,
 				AA001E /* AgendaDayTimelineView.swift in Sources */,
 				AA0020 /* AgendaMonthPickerSheet.swift in Sources */,
 				AA0023 /* AgendaCreateItemSheet.swift in Sources */,
@@ -877,6 +889,120 @@
 				AA002D /* AgendaListView.swift in Sources */,
 				AA002F /* AppleCalendarService.swift in Sources */,
 				AA0031 /* AgendaCalendarPickerSheet.swift in Sources */,
+				AA0033 /* DashboardScreen.swift in Sources */,
+				AA0055 /* DashboardConnectionBanner.swift in Sources */,
+				AA0057 /* DashboardPickerMenu.swift in Sources */,
+				AA0053 /* DashboardNavigationChip.swift in Sources */,
+				AA0051 /* DashboardNavigationRow.swift in Sources */,
+				AA0035 /* DashboardDesign.swift in Sources */,
+				AA0037 /* AppBackground.swift in Sources */,
+				AA0039 /* AppBackgroundCategory.swift in Sources */,
+				AA003B /* AppBackgroundPreset.swift in Sources */,
+				AA003D /* AppBackgroundPreference.swift in Sources */,
+				AA003F /* AppBackgroundPalette.swift in Sources */,
+				AA0041 /* AppBackgroundArtwork.swift in Sources */,
+				AA0043 /* AppBackgroundPatternArtwork.swift in Sources */,
+				AA0045 /* AppBackgroundPreviewCard.swift in Sources */,
+				AA0047 /* AppBackgroundPicker.swift in Sources */,
+				AA0049 /* DashboardStudioScreen.swift in Sources */,
+				ACG104300000000000000000 /* DashboardStudioWorkspaceView.swift in Sources */,
+				AA004B /* DashboardStudioTreeView.swift in Sources */,
+				ACB100000000000000000000 /* AgendaScreenPreviews.swift in Sources */,
+				ACB100100000000000000000 /* AgendaTabScreen.swift in Sources */,
+				ACB100200000000000000000 /* AgendaDateHeaderView.swift in Sources */,
+				ACB100300000000000000000 /* AgendaObserversModifier.swift in Sources */,
+				ACB100400000000000000000 /* AgendaSheetsModifier.swift in Sources */,
+				ACB100500000000000000000 /* AgendaSyncStatusView.swift in Sources */,
+				ACB100600000000000000000 /* AnimatedTimelineContent.swift in Sources */,
+				ACB100700000000000000000 /* DayTopBannerView.swift in Sources */,
+				ACB100800000000000000000 /* DayTopEntry.swift in Sources */,
+				ACB100900000000000000000 /* DayTopItemKind.swift in Sources */,
+				ACB100A00000000000000000 /* InfiniteDayChip.swift in Sources */,
+				ACB100B00000000000000000 /* InfiniteDayStripView.swift in Sources */,
+				ACB100C00000000000000000 /* SwipeableWeekView.swift in Sources */,
+				ACB100D00000000000000000 /* TimelineWithOverdue.swift in Sources */,
+				ACB100E00000000000000000 /* YearModeWrapper.swift in Sources */,
+				ACB100F00000000000000000 /* DiscoveryAuthInfoSheet.swift in Sources */,
+				ACB101000000000000000000 /* DiscoveryInfoRow.swift in Sources */,
+				ACB101100000000000000000 /* HomeAssistantBonjourBrowser.swift in Sources */,
+				ACB101200000000000000000 /* ManualServerEntryView.swift in Sources */,
+				ACB101300000000000000000 /* DashboardBlockContentView.swift in Sources */,
+				ACB104400000000000000000 /* DashboardDynamicBlockView.swift in Sources */,
+				ACB104600000000000000000 /* DashboardDynamicRoomsContentView.swift in Sources */,
+				ACB104700000000000000000 /* DashboardRoomSummaryCard.swift in Sources */,
+				ACB104900000000000000000 /* DashboardGeneratedRoomSectionView.swift in Sources */,
+				ACB105000000000000000000 /* DashboardGeneratedRoomHeaderView.swift in Sources */,
+				ACB105100000000000000000 /* DashboardGeneratedRoomContentView.swift in Sources */,
+				ACB105200000000000000000 /* DashboardGeneratedRoomEmptyStateView.swift in Sources */,
+				ACB106000000000000000000 /* DashboardRoomDesignContainerView.swift in Sources */,
+				ACB106100000000000000000 /* DashboardRoomDesignSummaryContentView.swift in Sources */,
+				ACB106200000000000000000 /* DashboardRoomDesignEnvironment.swift in Sources */,
+				ACB106300000000000000000 /* DashboardRoomDesignGallery.swift in Sources */,
+				ACB101500000000000000000 /* DashboardBlockHeaderView.swift in Sources */,
+				ACB101600000000000000000 /* DashboardBlockView.swift in Sources */,
+				ACB101700000000000000000 /* DashboardCardView.swift in Sources */,
+				ACB101800000000000000000 /* DashboardCollapsibleSectionView.swift in Sources */,
+				ACB101900000000000000000 /* DashboardContainerCardsView.swift in Sources */,
+				ACB101A00000000000000000 /* DashboardContainerContentView.swift in Sources */,
+				ACB101B00000000000000000 /* DashboardEqualGrid.swift in Sources */,
+				ACB101C00000000000000000 /* DashboardHeaderItemChipsView.swift in Sources */,
+				ACB101D00000000000000000 /* DashboardLoadingView.swift in Sources */,
+				ACB101E00000000000000000 /* LiquidControlStyle.swift in Sources */,
+				ACB101F00000000000000000 /* LiquidIconSurface.swift in Sources */,
+				AA005D /* DashboardClimateCardFace.swift in Sources */,
+				AA005F /* DashboardCommandFeedbackView.swift in Sources */,
+				AA0061 /* DashboardCoverCardFace.swift in Sources */,
+				AA0063 /* DashboardFanCardFace.swift in Sources */,
+				AA0065 /* DashboardLevelControl.swift in Sources */,
+				AA0067 /* DashboardLightCardFace.swift in Sources */,
+				AA0069 /* DashboardLightColorSheet.swift in Sources */,
+				AA006B /* DashboardLockCardFace.swift in Sources */,
+				AA006D /* DashboardRockerControl.swift in Sources */,
+				AA006F /* DashboardSensorCardFace.swift in Sources */,
+				AA0071 /* DashboardSwitchCardFace.swift in Sources */,
+				AA0073 /* DashboardTemperatureControl.swift in Sources */,
+				ACB103900000000000000000 /* DashboardCardIdentityView.swift in Sources */,
+				ACB103A00000000000000000 /* DashboardSmallCardFace.swift in Sources */,
+				ACB103D00000000000000000 /* DashboardCardSurfaceView.swift in Sources */,
+				ACB103E00000000000000000 /* DashboardCardControlsView.swift in Sources */,
+				ACB103F00000000000000000 /* DashboardCardControlsSheet.swift in Sources */,
+				ACB104000000000000000000 /* DashboardHeaderLane.swift in Sources */,
+				ACB104100000000000000000 /* DashboardCardContentView.swift in Sources */,
+				AA004D /* DashboardCompositeCardContentView.swift in Sources */,
+				ACB104200000000000000000 /* DashboardEntityCardContentView.swift in Sources */,
+				ACB102000000000000000000 /* AddDashboardCardSheet.swift in Sources */,
+				AA004F /* DashboardCardConfigurationView.swift in Sources */,
+				ACB102100000000000000000 /* CreateDashboardBlockSheet.swift in Sources */,
+				ACB102200000000000000000 /* DashboardCardEditorSheet.swift in Sources */,
+				ACB102300000000000000000 /* DashboardHeaderItemsEditor.swift in Sources */,
+				ACB102400000000000000000 /* DashboardManagerSheet.swift in Sources */,
+				BD1700010000000000000001 /* DashboardTemplateGallery.swift in Sources */,
+				ACB102500000000000000000 /* DashboardStudioInspectorView.swift in Sources */,
+				ACB104500000000000000000 /* DashboardDynamicBlockEditorSheet.swift in Sources */,
+				ACB104800000000000000000 /* DashboardDynamicLayoutControls.swift in Sources */,
+				ACB104B00000000000000000 /* DashboardDynamicResponsiveLayoutEditor.swift in Sources */,
+				ACB104A00000000000000000 /* DashboardDynamicBlockConfiguration.swift in Sources */,
+				ACB104300000000000000000 /* DashboardResponsiveLayoutInspector.swift in Sources */,
+				ACB102600000000000000000 /* DashboardStudioCardDragPayload.swift in Sources */,
+				ACB102700000000000000000 /* DashboardStudioDragPayload.swift in Sources */,
+				ACB102800000000000000000 /* DashboardStudioTreeBranch.swift in Sources */,
+				ACB102900000000000000000 /* DashboardStudioTreeInsertionDropSlot.swift in Sources */,
+				ACB102A00000000000000000 /* DashboardStudioTreeNode.swift in Sources */,
+				ACB102B00000000000000000 /* DashboardStudioTreeRow.swift in Sources */,
+				ACB102C00000000000000000 /* DashboardContainerTreeSupport.swift in Sources */,
+				ACB102D00000000000000000 /* DashboardPresentationSupport.swift in Sources */,
+				ACB102E00000000000000000 /* DashboardStudioTreeSupport.swift in Sources */,
+				ACB102F00000000000000000 /* DashboardWidthClass.swift in Sources */,
+				ACB103000000000000000000 /* GridItemPlacement.swift in Sources */,
+				ACB103100000000000000000 /* GridResult.swift in Sources */,
+				AA005B /* DashboardCardGallery.swift in Sources */,
+				ACB103200000000000000000 /* MainTabScreenPreviews.swift in Sources */,
+				ACB103300000000000000000 /* AgendaSettingsSection.swift in Sources */,
+				ACB103400000000000000000 /* UserProfilePreviews.swift in Sources */,
+				ACB103500000000000000000 /* UserRoleBadgeView.swift in Sources */,
+				ACB103600000000000000000 /* AppBackgroundPickerContent.swift in Sources */,
+				ACB103700000000000000000 /* ProfileAvatarButton.swift in Sources */,
+				ACB103800000000000000000 /* UserAvatarView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -884,6 +1010,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				UITEST0C000000000000000012 /* DashboardUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -900,6 +1027,7 @@
 /* Begin XCBuildConfiguration section */
 		7555FFA3242A565B00829871 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 956F68D1305575CF003A21E7 /* Debug.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -934,6 +1062,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -950,11 +1079,12 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -962,6 +1092,7 @@
 		};
 		7555FFA4242A565B00829871 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 956F68D330557603003A21E7 /* Release.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -996,6 +1127,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -1006,10 +1138,11 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				VALIDATE_PRODUCT = YES;
@@ -1018,6 +1151,7 @@
 		};
 		7555FFA6242A565B00829871 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 956F68D1305575CF003A21E7 /* Debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Home Pilot";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
@@ -1032,7 +1166,7 @@
 				INFOPLIST_FILE = HomePilotiOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Home Pilot";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1048,6 +1182,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -1055,6 +1190,7 @@
 		};
 		7555FFA7242A565B00829871 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 956F68D330557603003A21E7 /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Home Pilot";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
@@ -1069,7 +1205,7 @@
 				INFOPLIST_FILE = HomePilotiOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Home Pilot";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1085,6 +1221,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -1092,11 +1229,11 @@
 		};
 		UITEST09000000000000000009 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 956F68D1305575CF003A21E7 /* Debug.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				PRODUCT_BUNDLE_IDENTIFIER = orgIdentifier.HomePilotiOSUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
@@ -1108,11 +1245,11 @@
 		};
 		UITEST0B00000000000000000B /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 956F68D330557603003A21E7 /* Release.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				PRODUCT_BUNDLE_IDENTIFIER = orgIdentifier.HomePilotiOSUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
@@ -1132,7 +1269,7 @@
 				7555FFA4242A565B00829871 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
 		7555FFA5242A565B00829871 /* Build configuration list for PBXNativeTarget "Home Pilot" */ = {
 			isa = XCConfigurationList;
@@ -1141,7 +1278,7 @@
 				7555FFA7242A565B00829871 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
 		UITEST08000000000000000008 /* Build configuration list for PBXNativeTarget "HomePilotiOSUITests" */ = {
 			isa = XCConfigurationList;
@@ -1150,7 +1287,7 @@
 				UITEST0B00000000000000000B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
 
@@ -1160,7 +1297,7 @@
 			repositoryURL = "https://github.com/rickclephas/KMP-ObservableViewModel.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.0.6;
+				version = 1.1.0;
 			};
 		};
 		95D012FF2D1B7A4500BD23DC /* XCRemoteSwiftPackageReference "KMP-NativeCoroutines" */ = {
@@ -1168,7 +1305,7 @@
 			repositoryURL = "https://github.com/rickclephas/KMP-NativeCoroutines.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.0.5;
+				version = 1.0.6;
 			};
 		};
 		AA0015 /* XCRemoteSwiftPackageReference "Nuke" */ = {

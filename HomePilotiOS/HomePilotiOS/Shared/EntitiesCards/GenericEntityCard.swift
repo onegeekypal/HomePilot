@@ -26,14 +26,10 @@ struct EntityStateCardModel: Hashable, Identifiable {
 }
 
 
-struct GenericEntityCard: View, Equatable {
+@MainActor
+struct GenericEntityCard: View {
     let model: EntityStateCardModel
     var onTap: (() -> Void)?
-
-    static func == (lhs: GenericEntityCard, rhs: GenericEntityCard) -> Bool {
-        // Only compare the model; closures are not equatable
-        lhs.model == rhs.model
-    }
 
     var body: some View {
         Button(action: { onTap?() }) {
@@ -114,6 +110,12 @@ struct GenericEntityCard: View, Equatable {
     }
 }
 
+extension GenericEntityCard: @MainActor Equatable {
+    static func == (lhs: GenericEntityCard, rhs: GenericEntityCard) -> Bool {
+        lhs.model == rhs.model
+    }
+}
+
 #Preview("GenericEntityCard Grid") {
     let sample = [
         EntityStateCardModel(entityId: "light.kitchen_ceiling", state: "on", attributes: [
@@ -143,4 +145,3 @@ struct GenericEntityCard: View, Equatable {
         .padding()
     }
 }
-

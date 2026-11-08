@@ -5,7 +5,7 @@ import shared
 // AgendaWeekView — 7-column timeline window used by the fluid week canvas
 //
 // Layout:
-//   • Fixed left column (48 pt) shows hour labels (00:00 … 23:00)
+//   • Fixed left column (50 pt) shows hour labels (00:00 … 23:00)
 //   • 7 equal-width day columns to the right
 //   • Each column header shows the weekday abbreviation + day number chip;
 //     today gets a filled accent circle, the selected-anchor day gets a
@@ -32,9 +32,12 @@ struct AgendaWeekView: View {
     /// Called when the user taps a day header to jump to single-day mode.
     let onSelectDay: (Int, Int, Int) -> Void
     let onCompleteTodo: (AgendaItem.Todo) -> Void
+    @Binding var isPinching: Bool
 
-    private let hourHeight: CGFloat = 64
-    private let timeColWidth: CGFloat = 50
+    @State private var hourHeight: CGFloat = 64
+    private let minimumHourHeight: CGFloat = 32
+    private let maximumHourHeight: CGFloat = 128
+    static let timeColWidth: CGFloat = 50
     private let bufferDays = 14
     // Apple Calendar-style cascade constants for the week view.
     // Smaller step than day view because each day column is only ~1/7 of screen width.
@@ -47,6 +50,13 @@ struct AgendaWeekView: View {
 
     // Current time for past-tint calculation; refreshed every minute.
     @State private var currentTime = Date()
+    @State private var scrollPosition = ScrollPosition()
+    @State private var scrollOffset: CGFloat = 0
+    @State private var scrollViewportHeight: CGFloat = 0
+    @GestureState private var isPinchGestureActive = false
+    @State private var pinchStartHourHeight: CGFloat?
+    @State private var pinchStartScrollOffset: CGFloat = 0
+    @State private var pinchAnchorY: CGFloat = 0
 
     // ── Item grouping helpers ─────────────────────────────────────────────────
 
@@ -91,7 +101,7 @@ struct AgendaWeekView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let dayStripWidth = max(1, geo.size.width)
+            let dayStripWidth = max(1, geo.size.width - Self.timeColWidth)
             let dayColWidth = dayStripWidth / 7.0
             let slots = timelineDaySlots()
             let todayColumnIndex = slots.firstIndex { $0.isToday }
@@ -115,6 +125,7 @@ struct AgendaWeekView: View {
                 .frame(width: dayStripWidth, height: 58, alignment: .leading)
                 .background(.regularMaterial)
                 .clipped()
+                .padding(.leading, Self.timeColWidth)
 
                 Rectangle()
                     .fill(Color(uiColor: .separator).opacity(0.18))
@@ -124,11 +135,12 @@ struct AgendaWeekView: View {
                     WeekAllDayRow(
                         slots: slots,
                         allDayItems: { allDayItemsForDay($0) },
-                        dayColWidth: geo.size.width / 7.0,
-                        stripOffset: -CGFloat(bufferDays) * (geo.size.width / 7.0) + dragOffset * (geo.size.width / max(1, dayStripWidth)),
-                        visibleWidth: geo.size.width,
+                        dayColWidth: dayColWidth,
+                        stripOffset: stripOffset,
+                        visibleWidth: dayStripWidth,
                         onCompleteTodo: onCompleteTodo
                     )
+                    .padding(.leading, Self.timeColWidth)
                     Rectangle()
                         .fill(Color(uiColor: .separator).opacity(0.16))
                         .frame(height: 0.5)
@@ -136,7 +148,10 @@ struct AgendaWeekView: View {
 
                 ScrollViewReader { proxy in
                     ScrollView(.vertical) {
-                        ZStack(alignment: .topLeading) {
+                        HStack(alignment: .top, spacing: 0) {
+                            WeekHourRail(hourHeight: hourHeight, width: Self.timeColWidth)
+                                .frame(minHeight: 25 * hourHeight, alignment: .top)
+
                             ZStack(alignment: .topLeading) {
                                 HStack(spacing: 0) {
                                     ForEach(slots, id: \.key) { slot in
@@ -193,12 +208,26 @@ struct AgendaWeekView: View {
                             .background(Color(uiColor: .systemBackground))
                             .clipped()
 
-                            WeekHourRail(hourHeight: hourHeight, width: timeColWidth)
-                                .frame(minHeight: 25 * hourHeight, alignment: .top)
-                                .zIndex(10)
                         }
                         .frame(minHeight: 25 * hourHeight)
                         .id("grid")
+                    }
+                    .scrollPosition($scrollPosition)
+                    .onScrollGeometryChange(for: CGFloat.self, of: { geometry in
+                        geometry.contentOffset.y + geometry.contentInsets.top
+                    }, action: { _, offset in
+                        scrollOffset = offset
+                    })
+                    .onScrollGeometryChange(for: CGSize.self, of: { geometry in
+                        geometry.containerSize
+                    }, action: { _, size in
+                        scrollViewportHeight = size.height
+                    })
+                    .simultaneousGesture(weekZoomGesture())
+                    .onChange(of: isPinchGestureActive) { _, isPinchGestureActive in
+                        if !isPinchGestureActive, pinchStartHourHeight != nil {
+                            endPinch()
+                        }
                     }
                     .onAppear {
                         let h = Calendar.current.component(.hour, from: Date())
@@ -210,6 +239,47 @@ struct AgendaWeekView: View {
         .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { date in
             currentTime = date
         }
+    }
+
+    private func weekZoomGesture() -> some Gesture {
+        MagnifyGesture()
+            .updating($isPinchGestureActive) { _, state, _ in
+                state = true
+            }
+            .onChanged { value in
+                isPinching = true
+                if pinchStartHourHeight == nil {
+                    pinchStartHourHeight = hourHeight
+                    pinchStartScrollOffset = scrollOffset
+                    pinchAnchorY = value.startAnchor.y * scrollViewportHeight
+                }
+
+                guard let startHourHeight = pinchStartHourHeight else { return }
+                let zoomedHourHeight = min(
+                    max(startHourHeight * value.magnification, minimumHourHeight),
+                    maximumHourHeight
+                )
+                let timeAtPinch = pinchStartScrollOffset + pinchAnchorY
+
+                hourHeight = zoomedHourHeight
+                scrollPosition.scrollTo(
+                    y: max(0, timeAtPinch * zoomedHourHeight / startHourHeight - pinchAnchorY)
+                )
+            }
+            .onEnded { _ in
+                endPinch()
+            }
+    }
+
+    private func resetPinch() {
+        pinchStartHourHeight = nil
+        pinchStartScrollOffset = 0
+        pinchAnchorY = 0
+    }
+
+    private func endPinch() {
+        resetPinch()
+        isPinching = false
     }
 
     // ── Slot builder ──────────────────────────────────────────────────────────

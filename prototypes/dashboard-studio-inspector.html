@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HomePilot — Dashboard Studio prototype</title>
+  <style>
+    :root {
+      --ink: #1d2420;
+      --muted: #66706a;
+      --line: #d8ddd7;
+      --canvas: #eef1ed;
+      --panel: #fbfcfa;
+      --selected: #e4ece5;
+      --accent: #18754d;
+      --accent-ink: #075b38;
+      --warning: #9a5c00;
+      --radius: 14px;
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 1080px; background: var(--canvas); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #79ae91; outline-offset: 2px; }
+
+    .app { min-height: 100vh; display: grid; grid-template-rows: 64px 1fr; }
+    .topbar { display: flex; align-items: center; gap: 18px; padding: 0 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+    .title { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+    .draft { color: var(--muted); font-size: 14px; }
+    .spacer { flex: 1; }
+    .button { min-height: 36px; padding: 0 13px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); font-weight: 600; }
+    .button:hover { background: #f1f4f0; }
+    .button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+    .button.primary:hover { background: var(--accent-ink); }
+    .button.icon { width: 38px; padding: 0; font-size: 20px; }
+
+    .workspace { display: grid; grid-template-columns: minmax(300px, .9fr) minmax(520px, 1.35fr); min-height: 0; }
+    .outline, .inspector { min-height: calc(100vh - 64px); overflow: auto; background: var(--panel); }
+    .outline { border-right: 1px solid var(--line); padding: 20px 14px; }
+    .inspector { border-left: 0; }
+    .panel-heading { padding: 0 10px 16px; }
+    .panel-heading h2, .inspector-head h2 { margin: 0; font-size: 17px; letter-spacing: -.015em; }
+    .panel-heading p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    .outline-list { display: grid; gap: 3px; }
+    .outline-row { width: 100%; min-height: 52px; display: grid; grid-template-columns: 26px minmax(0, 1fr) 22px; align-items: center; gap: 8px; padding: 7px 9px; border: 0; border-radius: 10px; background: transparent; color: inherit; text-align: left; }
+    .outline-row:hover { background: #f1f4f0; }
+    .outline-row[aria-current="true"] { background: var(--selected); }
+    .outline-row .type { color: var(--muted); font-size: 12px; }
+    .outline-row .name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 650; }
+    .outline-row .count { color: var(--muted); font-size: 12px; text-align: right; }
+    .outline-row.child { margin-left: 18px; width: calc(100% - 18px); }
+    .outline-rule { height: 1px; margin: 8px 10px; background: var(--line); }
+
+    .inspector-head { padding: 22px 20px 18px; border-bottom: 1px solid var(--line); }
+    .inspector-head p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin: 16px 20px 0; padding: 3px; border-radius: 9px; background: var(--canvas); }
+    .tabs button { min-height: 31px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 13px; }
+    .tabs button.active { background: var(--panel); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); color: var(--ink); font-weight: 650; }
+    .inspector-body { padding: 18px 20px 30px; }
+    .field-group { padding: 0 0 20px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+    .field-group:last-child { border-bottom: 0; }
+    .field-group h3 { margin: 0 0 12px; font-size: 14px; }
+    .field-group p { margin: -5px 0 12px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    label { display: grid; gap: 6px; margin: 12px 0; color: #3d4740; font-size: 13px; font-weight: 600; }
+    input, select { width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid #cbd3cc; border-radius: 8px; background: white; color: var(--ink); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .switch-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; font-size: 14px; }
+    .switch-line span { color: var(--muted); font-size: 13px; }
+    .toggle { appearance: none; width: 42px; height: 25px; margin: 0; border: 0; border-radius: 15px; background: #bfc8c0; position: relative; transition: background .15s ease-out; }
+    .toggle::after { content: ""; width: 19px; height: 19px; position: absolute; top: 3px; left: 3px; border-radius: 50%; background: white; box-shadow: 0 1px 2px rgba(0,0,0,.15); transition: transform .15s ease-out; }
+    .toggle:checked { background: var(--accent); }
+    .toggle:checked::after { transform: translateX(17px); }
+    .notice { padding: 11px 12px; border-radius: 9px; background: #fff8e7; color: #6e4800; font-size: 13px; line-height: 1.4; }
+    .type-contract { margin: 12px 0 0; padding: 10px 12px; border-radius: 9px; background: var(--selected); color: #385545; font-size: 13px; line-height: 1.4; }
+    .layout-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .layout-status:last-of-type { border-bottom: 0; }
+    .layout-status strong, .layout-status span { display: block; }
+    .layout-status span { margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .text-button { padding: 0; border: 0; background: transparent; color: var(--accent-ink); font-size: 13px; font-weight: 650; text-align: right; }
+    .layout-editor { margin-top: 14px; padding: 14px; border-radius: 10px; background: var(--canvas); }
+    .layout-editor h4 { margin: 0 0 4px; font-size: 14px; }
+    .layout-editor p { margin: 0 0 12px; }
+    .restriction { margin-top: 12px; color: #6e4800; font-size: 12px; line-height: 1.4; }
+    .arrangement-choice { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; color: var(--ink); }
+    .arrangement-choice[aria-pressed="true"] { color: var(--accent-ink); }
+    .arrangement-choice strong, .arrangement-choice small { display: block; }
+    .arrangement-choice small { margin-top: 4px; color: var(--muted); line-height: 1.4; }
+    .diagram { width: 66px; flex-shrink: 0; display: grid; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 6px; background: white; }
+    .diagram i { height: 10px; background: #a6b9aa; border-radius: 2px; }
+    .diagram.wrap { grid-template-columns: repeat(var(--columns, 2), 1fr); }
+    .diagram.horizontal { grid-template-columns: repeat(4, 22px); overflow: hidden; }
+    .scope-note { padding: 12px 0; line-height: 1.5; font-size: 13px; color: var(--muted); }
+    .column-options { border: 0; padding: 0; margin: 18px 0; }
+    .column-options legend { margin-bottom: 10px; font-size: 13px; font-weight: 600; }
+    .column-options-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .column-choice { display: grid; justify-items: center; gap: 8px; min-width: 76px; min-height: 76px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); font-size: 13px; }
+    .column-choice[aria-pressed="true"] { border-color: var(--accent); background: var(--selected); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent); }
+    .column-sketch { display: grid; grid-template-columns: repeat(var(--count), 1fr); gap: 3px; width: 54px; }
+    .column-sketch i { height: 22px; border-radius: 2px; background: #a6b9aa; }
+    .layout-status .result { flex: 1; }
+    .layout-status .button { min-height: 44px; }
+    .layout-status select { width: auto; max-width: 210px; min-height: 44px; }
+    .action-row { display: flex; gap: 8px; }
+    .action-row .button { flex: 1; }
+    .danger { color: #a52b2b; background: #fffafa; border-color: #efcccc; }
+    .prototype-note { position: fixed; left: 16px; bottom: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(251,252,250,.92); color: var(--muted); font-size: 12px; backdrop-filter: blur(8px); }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <strong class="title">Dashboard Studio</strong>
+      <span class="draft" id="draft-status">Draft changes</span>
+      <span class="spacer"></span>
+      <button class="button" id="undo">Undo</button>
+      <button class="button" id="add-block">Add block</button>
+      <button class="button primary" id="done">Done</button>
+    </header>
+
+    <section class="workspace" aria-label="Dashboard studio workspace">
+      <aside class="outline" aria-label="Dashboard structure">
+        <div class="panel-heading">
+          <h2>Dashboard structure</h2>
+          <p id="block-count">7 blocks · drag to reorder</p>
+        </div>
+        <div class="outline-list" id="outline-list"></div>
+      </aside>
+
+      <aside class="inspector" aria-label="Block inspector">
+        <header class="inspector-head">
+          <h2 id="inspector-title">Living room controls</h2>
+          <p id="inspector-summary">Card grid · 4 cards</p>
+          <div class="type-contract" id="type-contract"></div>
+        </header>
+        <div class="tabs" role="tablist" aria-label="Inspector sections">
+          <button class="active" data-tab="content" role="tab" aria-selected="true">Content</button>
+          <button data-tab="layout" role="tab" aria-selected="false">Layout</button>
+          <button data-tab="more" role="tab" aria-selected="false">More</button>
+        </div>
+        <div class="inspector-body" id="inspector-body"></div>
+      </aside>
+    </section>
+  </main>
+  <div class="prototype-note">Prototype only — no Home Assistant connection</div>
+
+  <script>
+    const blocks = [
+      { id: 'welcome', kind: 'heading', type: 'Heading', name: 'Good evening', cards: [] },
+      { id: 'living', kind: 'grid', type: 'Card grid', name: 'Living room controls', cards: ['Floor lamp', 'Window shade', 'Ceiling fan', 'Climate'], layouts: { phone: { flow: 'Wrap', across: 2 }, tablet: null, large: null } },
+      { id: 'energy', kind: 'feature', type: 'Feature card', name: 'Energy at a glance', cards: ['Energy usage'] },
+      { id: 'rooms', kind: 'section', type: 'Section', name: 'Upstairs', cards: [], childCount: 2, layouts: { phone: { flow: 'Stack', across: 1 }, tablet: null, large: null } },
+      { id: 'bedroom', kind: 'collection', type: 'Card collection', name: 'Bedroom', cards: ['Bedside lamp', 'Air quality'], child: true, layouts: { phone: { flow: 'Wrap', across: 2 }, tablet: null, large: null } },
+      { id: 'bathroom', kind: 'collection', type: 'Card collection', name: 'Bathroom', cards: ['Mirror light', 'Humidity'], child: true, layouts: { phone: { flow: 'Wrap', across: 2 }, tablet: null, large: null } },
+      { id: 'kitchen-lights', kind: 'dynamic', type: 'Dynamic Lights', name: 'Kitchen lights', cards: [], generated: true }
+    ];
+    let selectedId = 'living';
+    var activeTab = 'layout';
+    let selectedWindow = 'phone';
+    let editingLayout = false;
+    var dirty = true;
+
+    const selected = () => blocks.find(block => block.id === selectedId);
+    const outline = document.querySelector('#outline-list');
+    const body = document.querySelector('#inspector-body');
+
+    function renderOutline() {
+      outline.innerHTML = blocks.map((block, index) => `
+        ${index === 4 ? '<div class="outline-rule"></div>' : ''}
+        <button class="outline-row ${block.child ? 'child' : ''}" data-block="${block.id}" aria-current="${block.id === selectedId}">
+          <span aria-hidden="true">${block.child ? '↳' : '□'}</span>
+          <span><span class="name">${block.name}</span><span class="type">${block.type}</span></span>
+          <span class="count">${block.generated ? 'Auto' : block.cards.length || block.childCount || ''}</span>
+        </button>`).join('');
+    }
+
+    function field(label, value, id = 'field') { return `<label>${label}<input id="${id}" value="${value}"></label>`; }
+    function typeContract(block) {
+      const contracts = {
+        heading: 'Text separator. It cannot contain cards or child blocks.',
+        grid: 'Direct cards, with a fixed capacity. It wraps cards at every screen size.',
+        collection: 'Direct cards. Choose how cards arrange at each screen size.',
+        feature: 'One direct card, given more visual emphasis.',
+        section: 'A container for child blocks. Choose its arrangement at each screen size.',
+        dynamic: 'Generated from Home Assistant lights. Generated cards are managed in Customize Lights.'
+      };
+      return contracts[block.kind];
+    }
+    function blockSummary(block) {
+      if (block.generated) return 'Generated content';
+      if (block.kind === 'section') return `${block.childCount} child blocks`;
+      if (block.kind === 'heading') return 'Text only';
+      return `${block.cards.length} ${block.cards.length === 1 ? 'card' : 'cards'}`;
+    }
+    function layoutWindows(block) {
+      return [
+        { id: 'phone', label: 'Phone', inherits: null },
+        { id: 'tablet', label: 'Small tablet', inherits: 'Phone' },
+        { id: 'large', label: 'Large tablet', inherits: 'Small tablet' }
+      ].map(window => ({ ...window, saved: block.layouts?.[window.id] }));
+    }
+    function resolvedLayout(block, window) {
+      const order = ['phone', 'tablet', 'large'];
+      const index = order.indexOf(window);
+      for (let position = index; position >= 0; position -= 1) {
+        const value = block.layouts[order[position]];
+        if (value) return value;
+      }
+      return block.layouts.phone;
+    }
+    function supportsResponsiveLayout(block) { return ['grid', 'collection', 'section'].includes(block.kind); }
+    function layoutResult(block, layout) {
+      const items = block.kind === 'section' ? 'blocks' : 'cards';
+      if (layout.flow === 'Stack') return 'One block per row';
+      if (layout.flow === 'Vertical scroll') return 'One card per row · scroll vertically';
+      if (layout.flow === 'Horizontal scroll') return `${layout.across} ${items} visible · swipe horizontally`;
+      return `${layout.across} ${items} per row`;
+    }
+    function diagram(layout) {
+      const style = layout.flow === 'Horizontal scroll' ? 'horizontal' : layout.flow === 'Wrap' ? 'wrap' : '';
+      return `<span class="diagram ${style}" style="--columns:${layout.across}" aria-hidden="true">${'<i></i>'.repeat(4)}</span>`;
+    }
+    function changeScope(block) {
+      const windows = layoutWindows(block);
+      const index = windows.findIndex(window => window.id === selectedWindow);
+      const affected = [windows[index].label];
+      for (let next = index + 1; next < windows.length; next += 1) {
+        if (block.layouts[windows[next].id]) break;
+        affected.push(windows[next].label);
+      }
+      const unchanged = windows.map(window => window.label).filter(label => !affected.includes(label));
+      return `Changes apply to ${affected.join(' and ')}.${unchanged.length ? ` ${unchanged.join(' and ')} stay unchanged.` : ''} Card content and order stay the same at every size.`;
+    }
+    function layoutPanel(block) {
+      if (block.kind === 'dynamic') {
+        return `<section class="field-group"><h3>Generated content</h3><p>Light membership and presentation are generated from Home Assistant.</p><button class="button" id="customize-dynamic">Customize Lights</button></section>`;
+      }
+      if (block.kind === 'heading') {
+        return `<section class="field-group"><h3>Arrangement</h3><p>Headings do not contain cards or child blocks.</p><label>Heading size<select><option>Large</option><option>Medium</option><option>Small</option></select></label></section>`;
+      }
+      if (block.kind === 'feature') {
+        return `<section class="field-group"><h3>Card emphasis</h3><p>Feature cards hold exactly one card. Their arrangement does not change by screen size.</p><label>Card height<select><option>Medium</option><option>Small</option><option>Large</option></select></label></section>`;
+      }
+      const windows = layoutWindows(block);
+      const itemLabel = block.kind === 'section' ? 'Blocks' : 'Cards';
+      const flowOptions = block.kind === 'grid' ? ['Wrap'] : block.kind === 'collection' ? ['Wrap', 'Horizontal scroll', 'Vertical scroll'] : ['Stack', 'Wrap', 'Horizontal scroll'];
+      const names = { Stack: ['One below another', 'Each block gets its own row.'], Wrap: ['Side by side', 'Items continue onto the next row.'], 'Horizontal scroll': ['Swipe horizontally', 'Items stay in one scrolling row.'], 'Vertical scroll': ['Scroll vertically', 'Cards stay in one scrolling column.'] };
+      return `<section class="field-group"><h3>How ${itemLabel.toLowerCase()} are arranged</h3><p>These are the layouts currently used at each window size. Rotation and split-screen can change which size applies.</p>
+        ${windows.map(window => {
+          const effective = resolvedLayout(block, window.id);
+          const source = window.id === 'phone' ? 'Starting layout' : window.saved ? 'Separate settings for this size' : `Follows ${window.inherits}`;
+          const maxAcross = window.id === 'phone' ? 2 : window.id === 'tablet' ? 4 : 6;
+          const options = flowOptions.flatMap(flow => ['Stack', 'Vertical scroll'].includes(flow)
+            ? [{ flow, across: 1 }]
+            : Array.from({ length: maxAcross }, (_, index) => ({ flow, across: index + 1 })));
+          return `<div class="layout-status">${diagram(effective)}<div class="result"><strong>${window.label}</strong><span>${source}</span></div><select data-row-layout="${window.id}" aria-label="${window.label} arrangement">${window.inherits ? `<option value="follow" ${!window.saved ? 'selected' : ''}>Follow ${window.inherits}</option>` : ''}${options.map(option => `<option value="${option.flow}|${option.across}" ${(window.id === 'phone' || window.saved) && option.flow === effective.flow && option.across === effective.across ? 'selected' : ''}>${layoutResult(block, option)}</option>`).join('')}</select></div>`;
+        }).join('')}<p class="scope-note" role="status">${changeScope(block)}</p></section>`;
+    }
+    function renderInspector() {
+      const block = selected();
+      document.querySelector('#inspector-title').textContent = block.name;
+      document.querySelector('#inspector-summary').textContent = `${block.type} · ${blockSummary(block)}`;
+      document.querySelector('#type-contract').textContent = typeContract(block);
+      const sections = {
+        content: `
+          <section class="field-group"><h3>Header</h3>${field(block.kind === 'heading' ? 'Heading text' : 'Block title', block.name, 'block-name')}${block.kind !== 'heading' ? field('Subtitle', '', 'block-subtitle') : ''}</section>
+          <section class="field-group"><h3>${block.kind === 'section' ? 'Child blocks' : block.generated ? 'Generated cards' : 'Cards'}</h3><p>${block.kind === 'section' ? 'Sections hold blocks, not cards.' : block.generated ? 'Individual generated cards are not edited or moved here.' : block.cards.length ? 'Cards stay connected to this block as you reorder the dashboard.' : 'This block has no direct device cards.'}</p>
+            ${block.kind === 'section' ? `<div class="switch-line"><strong>${block.childCount} child blocks</strong><button class="text-button" id="add-child">Add child block</button></div>` : block.generated ? '<button class="button" id="customize-dynamic">Customize Lights</button>' : block.cards.length ? block.cards.map(card => `<div class="switch-line"><strong>${card}</strong><span>Details</span></div>`).join('') : '<div class="notice">This block contains text only.</div>'}
+            ${['grid', 'collection', 'feature'].includes(block.kind) ? '<div class="action-row" style="margin-top:12px"><button class="button" id="add-card">Add device or card</button><button class="button" id="reorder">Reorder</button></div>' : ''}
+          </section>`,
+        layout: `${layoutPanel(block)}${block.kind !== 'heading' ? '<section class="field-group"><h3>Behavior</h3><div class="switch-line"><div><strong>Make this block collapsible</strong><br><span>Requires a block title.</span></div><input class="toggle" type="checkbox"></div></section>' : ''}`,
+        more: `
+          <section class="field-group"><h3>Header controls</h3><p>Controls appear in this block’s header. The first two stay inline; up to three more appear in More.</p><button class="button" id="edit-header-controls">Edit header controls</button></section>
+          <section class="field-group"><h3>Preview</h3><p>Open this block alone to review its current hierarchy.</p><button class="button" id="preview-block">Preview block</button></section>
+          <section class="field-group"><h3>Block actions</h3><div class="action-row"><button class="button" id="duplicate">Duplicate layout</button><button class="button danger" id="remove">Remove</button></div></section>`
+      };
+      body.innerHTML = sections[activeTab];
+      document.querySelector('#block-name')?.addEventListener('input', event => { block.name = event.target.value; block.summary = `${block.cards.length || 'No'} cards · ${block.type}`; dirty = true; refresh(); });
+      document.querySelector('#add-card')?.addEventListener('click', () => { block.cards.push('New device'); dirty = true; refresh(); });
+      document.querySelector('#add-child')?.addEventListener('click', () => { block.childCount += 1; dirty = true; refresh(); });
+      document.querySelector('#reorder')?.addEventListener('click', () => { alert('Prototype: card reordering starts here.'); });
+      document.querySelector('#duplicate')?.addEventListener('click', () => { alert('Prototype: duplicate layout action'); });
+      document.querySelector('#remove')?.addEventListener('click', () => { alert('Prototype: removal needs confirmation'); });
+      document.querySelector('#preview-block')?.addEventListener('click', () => { alert(`Previewing ${block.name}`); });
+      document.querySelector('#customize-dynamic')?.addEventListener('click', () => { alert('Prototype: open generated Lights settings.'); });
+      document.querySelector('#edit-header-controls')?.addEventListener('click', () => { alert('Prototype: edit header controls.'); });
+      body.querySelectorAll('[data-row-layout]').forEach(picker => picker.addEventListener('change', () => {
+        selectedWindow = picker.dataset.rowLayout;
+        if (picker.value === 'follow') {
+          block.layouts[selectedWindow] = null;
+        } else {
+          const [flow, across] = picker.value.split('|');
+          block.layouts[selectedWindow] = { flow, across: Number(across) };
+        }
+        dirty = true;
+        refresh();
+        body.querySelector(`[data-row-layout="${selectedWindow}"]`)?.focus();
+      }));
+      body.querySelectorAll('[data-layout-window]').forEach(button => button.addEventListener('click', () => { selectedWindow = button.dataset.layoutWindow; editingLayout = true; refresh(); }));
+      document.querySelector('#close-layout')?.addEventListener('click', () => { editingLayout = false; refresh(); });
+      body.querySelectorAll('[data-flow]').forEach(button => button.addEventListener('click', () => { const flow = button.dataset.flow; block.layouts[selectedWindow] = { ...resolvedLayout(block, selectedWindow), flow, ...(['Stack', 'Vertical scroll'].includes(flow) ? { across: 1 } : {}) }; dirty = true; refresh(); }));
+      body.querySelectorAll('[data-customize-layout]').forEach(button => button.addEventListener('click', () => { const window = button.dataset.customizeLayout; block.layouts[window] = { ...resolvedLayout(block, window) }; selectedWindow = window; dirty = true; refresh(); }));
+      body.querySelectorAll('[data-inherit-layout]').forEach(button => button.addEventListener('click', () => { const window = button.dataset.inheritLayout; block.layouts[window] = null; selectedWindow = window; dirty = true; refresh(); }));
+      document.querySelector('#layout-flow')?.addEventListener('change', event => { block.layouts[selectedWindow] = { ...resolvedLayout(block, selectedWindow), flow: event.target.value.replace(' — unavailable in this section', '') }; dirty = true; refresh(); });
+      document.querySelector('#layout-across')?.addEventListener('change', event => {
+        const across = Number(event.target.value);
+        block.layouts[selectedWindow] = { ...resolvedLayout(block, selectedWindow), across };
+        dirty = true;
+        refresh();
+        document.querySelector('#layout-across')?.focus();
+      });
+    }
+
+    function refresh() {
+      renderOutline();
+      renderInspector();
+      document.querySelectorAll('[data-tab]').forEach(tab => {
+        const isActive = tab.dataset.tab === activeTab;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', isActive);
+      });
+      document.querySelector('#block-count').textContent = `${blocks.length} blocks · sample data`;
+      document.querySelector('#draft-status').textContent = dirty ? 'Draft changes' : 'Saved';
+    }
+    outline.addEventListener('click', event => { const row = event.target.closest('[data-block]'); if (row) { selectedId = row.dataset.block; selectedWindow = 'phone'; editingLayout = false; refresh(); } });
+    document.querySelector('.tabs').addEventListener('click', event => { const tab = event.target.closest('[data-tab]'); if (!tab) return; activeTab = tab.dataset.tab; document.querySelectorAll('[data-tab]').forEach(item => { const isActive = item === tab; item.classList.toggle('active', isActive); item.setAttribute('aria-selected', isActive); }); renderInspector(); });
+    document.querySelector('#done').addEventListener('click', () => { dirty = false; refresh(); });
+    document.querySelector('#undo').addEventListener('click', () => { dirty = false; refresh(); });
+    document.querySelector('#add-block').addEventListener('click', () => { selectedId = 'rooms'; activeTab = 'content'; dirty = true; refresh(); });
+    refresh();
+  </script>
+</body>
+</html>
