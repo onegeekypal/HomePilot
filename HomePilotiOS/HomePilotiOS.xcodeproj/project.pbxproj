@@ -121,7 +121,6 @@
 		ACB102200000000000000000 /* DashboardCardEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102200000000000000000 /* DashboardCardEditorSheet.swift */; };
 		ACB102300000000000000000 /* DashboardHeaderItemsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102300000000000000000 /* DashboardHeaderItemsEditor.swift */; };
 		ACB102400000000000000000 /* DashboardManagerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102400000000000000000 /* DashboardManagerSheet.swift */; };
-		BD1700010000000000000001 /* DashboardTemplateGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1700010000000000000002 /* DashboardTemplateGallery.swift */; };
 		ACB102500000000000000000 /* DashboardStudioInspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102500000000000000000 /* DashboardStudioInspectorView.swift */; };
 		ACB102600000000000000000 /* DashboardStudioCardDragPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102600000000000000000 /* DashboardStudioCardDragPayload.swift */; };
 		ACB102700000000000000000 /* DashboardStudioDragPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102700000000000000000 /* DashboardStudioDragPayload.swift */; };
@@ -168,6 +167,7 @@
 		ACB106300000000000000000 /* DashboardRoomDesignGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF106300000000000000000 /* DashboardRoomDesignGallery.swift */; };
 		ACG104300000000000000000 /* DashboardStudioWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACG104400000000000000000 /* DashboardStudioWorkspaceView.swift */; };
 		B9FC4753C8864203AB0C3687 /* DevicesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0A067C21E547E1838CFEEE /* DevicesListView.swift */; };
+		BD1700010000000000000001 /* DashboardTemplateGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1700010000000000000002 /* DashboardTemplateGallery.swift */; };
 		C14CEBA87658477ABE48F969 /* AreasListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D09D144E70482D82103106 /* AreasListView.swift */; };
 		EC9DD219EDF840FCB0095D99 /* EntityDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */; };
 		UITEST0C000000000000000012 /* DashboardUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UITEST0D000000000000000013 /* DashboardUITests.swift */; };
@@ -306,7 +306,6 @@
 		ACF102200000000000000000 /* DashboardCardEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardEditorSheet.swift; sourceTree = "<group>"; };
 		ACF102300000000000000000 /* DashboardHeaderItemsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardHeaderItemsEditor.swift; sourceTree = "<group>"; };
 		ACF102400000000000000000 /* DashboardManagerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardManagerSheet.swift; sourceTree = "<group>"; };
-		BD1700010000000000000002 /* DashboardTemplateGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardTemplateGallery.swift; sourceTree = "<group>"; };
 		ACF102500000000000000000 /* DashboardStudioInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioInspectorView.swift; sourceTree = "<group>"; };
 		ACF102600000000000000000 /* DashboardStudioCardDragPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioCardDragPayload.swift; sourceTree = "<group>"; };
 		ACF102700000000000000000 /* DashboardStudioDragPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioDragPayload.swift; sourceTree = "<group>"; };
@@ -354,6 +353,7 @@
 		ACG104400000000000000000 /* DashboardStudioWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioWorkspaceView.swift; sourceTree = "<group>"; };
 		B1D09D144E70482D82103106 /* AreasListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreasListView.swift; sourceTree = "<group>"; };
 		BC31A6A83F2E4C12B3744F35 /* DeviceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDetailView.swift; sourceTree = "<group>"; };
+		BD1700010000000000000002 /* DashboardTemplateGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardTemplateGallery.swift; sourceTree = "<group>"; };
 		EE133482771C4740BF90C93A /* RegistriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistriesView.swift; sourceTree = "<group>"; };
 		F7C0BD79860A4EEF968EE9D9 /* EntitiesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitiesListView.swift; sourceTree = "<group>"; };
 		UITEST06000000000000000006 /* HomePilotiOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HomePilotiOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1061,7 +1061,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
