@@ -74,7 +74,7 @@ struct DevicesListView: View {
                                             errorMessage = "No devices found or connection failed"
                                         }
                                     } catch {
-                                        print("Failed to fetch registries: \(error)")
+                                        Logger.shared.e(tag: "HomePilot", message: "Registry request failed")
                                         errorMessage = "Failed to connect to Home Assistant"
                                     }
                                     isLoading = false
@@ -147,7 +147,7 @@ struct DevicesListView: View {
                                     errorMessage = "No devices found or connection failed"
                                 }
                             } catch {
-                                print("Failed to fetch registries: \(error)")
+                                Logger.shared.e(tag: "HomePilot", message: "Registry request failed")
                                 errorMessage = "Failed to connect to Home Assistant"
                             }
                             isLoading = false

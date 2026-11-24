@@ -10,10 +10,8 @@ extension DashboardBlockType {
         case .cardgrid: return "square.grid.2x2"
         case .cardcollection: return "rectangle.stack"
         case .featurecard: return "rectangle.inset.filled"
-        case .blockgroup: return "square.dashed"
         case .verticalsection: return "rectangle.split.1x2"
         case .horizontalsection: return "rectangle.split.2x1"
-        case .collapsibleheadersection: return "chevron.down.square"
         default: return "square.dashed"
         }
     }
@@ -102,9 +100,7 @@ extension DashboardBlockType {
         case .cardgrid: return "Control Grid"
         case .cardcollection: return "Device Collection"
         case .featurecard: return "Featured Control"
-        case .blockgroup: return "Section"
         case .verticalsection, .horizontalsection: return "Section"
-        case .collapsibleheadersection: return "Section"
         default: return name
         }
     }
@@ -115,9 +111,7 @@ extension DashboardBlockType {
         case .cardgrid: return "Reserve up to nine compact control spaces."
         case .cardcollection: return "Show several devices together in a flexible collection."
         case .featurecard: return "Give one device a larger, focused control."
-        case .blockgroup: return "Legacy Section."
         case .verticalsection, .horizontalsection: return "Group child blocks. Choose their arrangement in the inspector."
-        case .collapsibleheadersection: return "Group related dashboard content."
         default: return ""
         }
     }
@@ -128,10 +122,8 @@ extension DashboardBlockType {
         case .cardgrid: return "square.grid.2x2"
         case .cardcollection: return "rectangle.stack"
         case .featurecard: return "rectangle.inset.filled"
-        case .blockgroup: return "square.dashed"
         case .verticalsection: return "rectangle.split.1x2"
         case .horizontalsection: return "rectangle.split.2x1"
-        case .collapsibleheadersection: return "chevron.down.square"
         default: return "square"
         }
     }
@@ -195,23 +187,6 @@ extension DashboardDynamicCardPresentation {
             let medium = DashboardCardPresentationPolicy.shared.resolve(card: card, size: .medium)
             return medium.showsVariantControl ? .medium : .small
         default: return .small
-        }
-    }
-}
-
-extension DashboardHeaderAction {
-    var buttonLabel: String {
-        if let label, !label.isEmpty { return label }
-        switch action {
-        case .toggle: return "Toggle"
-        case .turnon: return "Turn On"
-        case .turnoff: return "Turn Off"
-        case .open: return "Open"
-        case .close: return "Close"
-        case .stop: return "Stop"
-        case .lock: return "Lock"
-        case .unlock: return "Unlock"
-        default: return action.name
         }
     }
 }

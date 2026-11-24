@@ -20,9 +20,7 @@ extension DashboardBlockType {
         case .cardgrid: "Control Grid"
         case .cardcollection: "Device Collection"
         case .featurecard: "Featured Control"
-        case .blockgroup: "Section"
         case .verticalsection, .horizontalsection: "Section"
-        case .collapsibleheadersection: "Section"
         default: name
         }
     }
@@ -33,10 +31,8 @@ extension DashboardBlockType {
         case .cardgrid: "square.grid.2x2"
         case .cardcollection: "rectangle.stack"
         case .featurecard: "rectangle.inset.filled"
-        case .blockgroup: "folder"
         case .verticalsection: "rectangle.split.1x2"
         case .horizontalsection: "rectangle.split.2x1"
-        case .collapsibleheadersection: "folder.fill"
         default: "square.dashed"
         }
     }

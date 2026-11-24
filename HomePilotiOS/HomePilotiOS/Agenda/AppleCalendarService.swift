@@ -435,7 +435,9 @@ private func appleCalendarElapsedMs(_ startedAt: CFAbsoluteTime) -> Int {
 }
 
 private func appleCalendarLog(_ message: String) {
-    NSLog("[TIMING] AppleCalendarService \(message)")
+    #if DEBUG
+    NSLog("AppleCalendarService operation_event")
+    #endif
 }
 
 private extension Array where Element == AppleCalendarEvent {

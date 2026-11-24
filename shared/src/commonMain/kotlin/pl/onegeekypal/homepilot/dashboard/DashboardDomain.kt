@@ -270,7 +270,7 @@ internal class DashboardCardProjector(
             val fingerprint =
                 CardFingerprint(
                     item,
-                    (item.content ?: item.canonicalizedContent().content)?.dependencyIds(resolved).orEmpty().map {
+                    item.content?.dependencyIds(resolved).orEmpty().map {
                         it to
                             resolved[it]
                     },

@@ -20,10 +20,32 @@ project.extensions.configure<ApplicationExtension>("android") {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // An unconfigured build uses a reserved, non-deployed host and cannot launch sign-in.
+        val callbackHost =
+            providers
+                .gradleProperty("homepilotOAuthCallbackHost")
+                .orNull
+                .orEmpty()
+                .trim()
+                .lowercase()
+        val clientId =
+            providers
+                .gradleProperty("homepilotOAuthClientId")
+                .orNull
+                .orEmpty()
+                .trim()
+        require(
+            callbackHost.isEmpty() || callbackHost.matches(Regex("[A-Za-z0-9.-]+")),
+        ) { "Invalid OAuth callback host" }
+        require(!clientId.contains('"') && !clientId.contains('\\')) { "Invalid OAuth client ID" }
+        manifestPlaceholders["oauthCallbackHost"] = callbackHost.ifEmpty { "oauth.invalid" }
+        resValue("string", "oauth_callback_host", callbackHost)
+        resValue("string", "oauth_client_id", clientId)
     }
 
     buildFeatures {
         compose = true
+        resValues = true
     }
 
     packaging {
@@ -58,6 +80,7 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.browser)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.icons.extended)
@@ -65,6 +88,7 @@ dependencies {
     implementation(libs.coil.compose)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
+    testImplementation(kotlin("test-junit"))
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.runner)
 }

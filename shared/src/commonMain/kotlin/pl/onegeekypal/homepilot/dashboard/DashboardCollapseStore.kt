@@ -15,26 +15,29 @@ internal data class DashboardCollapseDocument(
 
 internal class DashboardCollapseStore(
     private val store: KStore<DashboardCollapseDocument>? =
-        files?.let { storeOf(file = Path("$it/dashboard_collapse_preferences.json")) },
+        files?.let { storeOf(file = Path("$it/dashboard_connection_collapse_v1.json")) },
 ) {
     private val mutex = Mutex()
     private var memoryDocument = DashboardCollapseDocument()
 
     suspend fun isCollapsed(
-        instanceId: String,
+        connectionId: String,
         dashboardId: String,
         blockId: String,
-    ): Boolean = mutex.withLock { key(instanceId, dashboardId, blockId) in load().collapsedKeys }
+    ): Boolean =
+        mutex.withLock {
+            key(connectionId, dashboardId, blockId) in load().collapsedKeys
+        }
 
     suspend fun setCollapsed(
-        instanceId: String,
+        connectionId: String,
         dashboardId: String,
         blockId: String,
         collapsed: Boolean,
     ) {
         mutex.withLock {
             val current = load()
-            val key = key(instanceId, dashboardId, blockId)
+            val key = key(connectionId, dashboardId, blockId)
             val updated =
                 current.copy(
                     collapsedKeys =
@@ -48,8 +51,8 @@ internal class DashboardCollapseStore(
     private suspend fun load(): DashboardCollapseDocument = store?.get() ?: memoryDocument
 
     private fun key(
-        instanceId: String,
+        connectionId: String,
         dashboardId: String,
         blockId: String,
-    ): String = "$instanceId::$dashboardId::$blockId"
+    ): String = "$connectionId::$dashboardId::$blockId"
 }

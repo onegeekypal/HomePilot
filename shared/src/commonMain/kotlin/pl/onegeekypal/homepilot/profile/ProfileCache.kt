@@ -23,47 +23,49 @@ data class CachedProfile(
     val currentUser: CurrentUser,
     val personState: PersonState?,
     val cachedAtEpochMs: Long,
-)
+) {
+    internal fun isExpired(): Boolean = currentEpochMs() - cachedAtEpochMs > CACHE_TTL_MS
+}
 
 /**
  * Lightweight JSON-backed profile cache.
  *
- * Persists [CachedProfile] to `<cache>/profile_cache.json`, with a one-time
- * fallback read from the old Documents location.
+ * Persists [CachedProfile] per connection. Ambiguous legacy profile caches are not imported.
  *
  * Call [save] after a successful network fetch, [load] on cold start to pre-populate
  * the UI instantly, [isExpired] to decide whether a background refresh is needed,
  * and [clear] on logout so stale data is never shown to a subsequent user.
  */
-class ProfileCache {
+class ProfileCache internal constructor(
+    private val root: () -> String?,
+    private val readText: (String) -> String?,
+    private val writeText: (String, String) -> Unit,
+    private val deleteFile: (String) -> Unit,
+) {
+    constructor() : this(
+        root = { (cache ?: files)?.toString() },
+        readText = FastTextFileStore::readText,
+        writeText = FastTextFileStore::writeText,
+        deleteFile = FastTextFileStore::delete,
+    )
+
     private val json =
         Json {
             ignoreUnknownKeys = true
             encodeDefaults = true
         }
 
-    private val primaryPath: String?
-        get() = cache?.let { "$it/profile_cache.json" } ?: files?.let { "$it/profile_cache.json" }
-
-    private val legacyPath: String?
-        get() = files?.let { "$it/profile_cache.json" }
+    private fun path(connectionId: String): String? {
+        require(connectionId.matches(Regex("[A-Za-z0-9_-]+")))
+        val directory = root() ?: return null
+        return "$directory/profile_cache_$connectionId.json"
+    }
 
     /** Returns the cached profile if one exists on disk, regardless of freshness. */
-    internal suspend fun load(): CachedProfile? {
-        val primary = primaryPath
-        val primaryText = primary?.let { FastTextFileStore.readText(it) }
+    internal suspend fun load(connectionId: String): CachedProfile? {
+        val primaryText = path(connectionId)?.let(readText)
         if (primaryText != null) {
             return runCatching { json.decodeFromString<CachedProfile>(primaryText) }.getOrNull()
-        }
-
-        val legacy = legacyPath
-        val legacyText = legacy?.takeIf { it != primary }?.let { FastTextFileStore.readText(it) }
-        if (legacyText != null) {
-            val cached = runCatching { json.decodeFromString<CachedProfile>(legacyText) }.getOrNull()
-            if (cached != null) {
-                primary?.let { FastTextFileStore.writeText(it, json.encodeToString(cached)) }
-            }
-            return cached
         }
 
         return null
@@ -73,25 +75,22 @@ class ProfileCache {
      * Returns `true` when no cache entry exists **or** the entry is older than 15 minutes,
      * meaning a network refresh is required.
      */
-    internal suspend fun isExpired(): Boolean = isExpired(load())
+    internal suspend fun isExpired(connectionId: String): Boolean = isExpired(load(connectionId))
 
     /**
      * Overload that accepts an already-loaded [cached] value to avoid a redundant disk read.
      * Pass `null` when no entry was found — this also returns `true`.
      */
-    fun isExpired(cached: CachedProfile?): Boolean {
-        cached ?: return true
-        val ageMs = currentEpochMs() - cached.cachedAtEpochMs
-        return ageMs > CACHE_TTL_MS
-    }
+    fun isExpired(cached: CachedProfile?): Boolean = cached?.isExpired() ?: true
 
     /** Persists a fresh profile snapshot stamped with the current time. */
     internal suspend fun save(
+        connectionId: String,
         currentUser: CurrentUser,
         personState: PersonState?,
     ) {
-        primaryPath?.let {
-            FastTextFileStore.writeText(
+        path(connectionId)?.let {
+            writeText(
                 it,
                 json.encodeToString(
                     CachedProfile(
@@ -108,8 +107,9 @@ class ProfileCache {
      * Removes the cached entry from disk.
      * Must be called on logout so the next session starts clean.
      */
-    internal suspend fun clear() {
-        primaryPath?.let { FastTextFileStore.delete(it) }
-        legacyPath?.takeIf { it != primaryPath }?.let { FastTextFileStore.delete(it) }
+    internal suspend fun clear(connectionId: String) {
+        val target = checkNotNull(path(connectionId)) { "Cache storage is unavailable" }
+        deleteFile(target)
+        check(readText(target) == null) { "Profile cache deletion could not be verified" }
     }
 }

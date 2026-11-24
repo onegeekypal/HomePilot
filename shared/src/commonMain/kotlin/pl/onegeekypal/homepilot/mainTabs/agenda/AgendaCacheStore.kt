@@ -1,5 +1,7 @@
 package pl.onegeekypal.homepilot.mainTabs.agenda
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import pl.onegeekypal.homepilot.store.FastTextFileStore
@@ -13,7 +15,7 @@ internal data class AgendaCache(
 
 @Serializable
 internal data class CachedAgendaWindow(
-    val serverId: String,
+    val connectionId: String,
     val modeKey: String,
     val anchorDate: String,
     val windowStart: String,
@@ -50,7 +52,7 @@ internal data class CachedAgendaItem(
 
 internal object AgendaCacheStore {
     private const val MAX_ENTRIES = 12
-    private const val FILE_NAME = "agenda_cache.json"
+    private val mutex = Mutex()
 
     private val json =
         Json {
@@ -58,49 +60,46 @@ internal object AgendaCacheStore {
             encodeDefaults = true
         }
 
-    private val primaryPath: String?
-        get() = cache?.let { "$it/$FILE_NAME" } ?: files?.let { "$it/$FILE_NAME" }
+    private fun path(connectionId: String): String? {
+        require(connectionId.matches(Regex("[A-Za-z0-9_-]+")))
+        val root = cache ?: files ?: return null
+        return "$root/agenda_cache_$connectionId.json"
+    }
 
-    private val legacyPath: String?
-        get() = files?.let { "$it/$FILE_NAME" }
-
-    suspend fun load(): AgendaCache {
-        val primary = primaryPath
+    suspend fun load(connectionId: String): AgendaCache {
+        val primary = path(connectionId)
         val primaryText = primary?.let { FastTextFileStore.readText(it) }
         if (primaryText != null) {
             return runCatching { json.decodeFromString<AgendaCache>(primaryText) }.getOrElse { AgendaCache() }
         }
 
-        val legacy = legacyPath
-        val legacyText = legacy?.takeIf { it != primary }?.let { FastTextFileStore.readText(it) }
-        if (legacyText != null) {
-            val cache = runCatching { json.decodeFromString<AgendaCache>(legacyText) }.getOrElse { AgendaCache() }
-            primary?.let { FastTextFileStore.writeText(it, json.encodeToString(cache)) }
-            return cache
-        }
-
         return AgendaCache()
     }
 
-    suspend fun saveWindow(window: CachedAgendaWindow) {
-        val current = load()
-        val nextEntries =
-            listOf(window) +
-                current.entries.filterNot {
-                    it.serverId == window.serverId &&
-                        it.modeKey == window.modeKey &&
-                        it.anchorDate == window.anchorDate
-                }
-        primaryPath?.let {
-            FastTextFileStore.writeText(it, json.encodeToString(AgendaCache(entries = nextEntries.take(MAX_ENTRIES))))
+    suspend fun saveWindow(window: CachedAgendaWindow) =
+        mutex.withLock {
+            val current = load(window.connectionId)
+            val nextEntries =
+                listOf(window) +
+                    current.entries.filterNot {
+                        it.connectionId == window.connectionId &&
+                            it.modeKey == window.modeKey &&
+                            it.anchorDate == window.anchorDate
+                    }
+            path(window.connectionId)?.let {
+                FastTextFileStore.writeText(
+                    it,
+                    json.encodeToString(AgendaCache(entries = nextEntries.take(MAX_ENTRIES))),
+                )
+            }
         }
-    }
 
-    suspend fun clearServer(serverId: String) {
-        val current = load()
-        val next = AgendaCache(entries = current.entries.filterNot { it.serverId == serverId })
-        primaryPath?.let { FastTextFileStore.writeText(it, json.encodeToString(next)) }
-    }
+    suspend fun clearConnection(connectionId: String) =
+        mutex.withLock {
+            val target = checkNotNull(path(connectionId)) { "Cache storage is unavailable" }
+            FastTextFileStore.delete(target)
+            check(FastTextFileStore.readText(target) == null) { "Agenda cache deletion could not be verified" }
+        }
 }
 
 internal fun AgendaItem.toCachedAgendaItem(): CachedAgendaItem =

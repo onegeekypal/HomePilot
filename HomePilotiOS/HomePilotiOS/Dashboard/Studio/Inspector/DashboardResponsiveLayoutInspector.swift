@@ -132,7 +132,7 @@ struct DashboardResponsiveLayoutInspector: View {
         switch container.blockType {
         case .cardgrid: [.wrap]
         case .cardcollection: [.wrap, .horizontalscroll, .verticalscroll]
-        case .verticalsection, .horizontalsection, .collapsibleheadersection, .blockgroup: [.stack, .wrap, .horizontalscroll]
+        case .verticalsection, .horizontalsection: [.stack, .wrap, .horizontalscroll]
         default: []
         }
     }

@@ -12,8 +12,6 @@ import kotlinx.coroutines.launch
 interface MdnsDiscoveryService {
     @NativeCoroutines
     fun discover(): Flow<DiscoveredServer>
-
-    fun stop()
 }
 
 class MdnsDiscoveryServiceImpl : MdnsDiscoveryService {
@@ -49,15 +47,6 @@ class MdnsDiscoveryServiceImpl : MdnsDiscoveryService {
             }
             awaitClose { }
         }
-
-    /**
-     * Signals that discovery should stop.
-     *
-     * The channelFlow collection being cancelled (by the scan job in [DiscoveryViewModel])
-     * is sufficient to stop all browsing via structured concurrency. This method is kept
-     * for API compatibility but is otherwise a no-op.
-     */
-    override fun stop() = Unit
 
     private fun com.appstractive.dnssd.DiscoveredService.toDiscoveredServer(): DiscoveredServer {
         val secure = type.contains("https", ignoreCase = true) || port == 443

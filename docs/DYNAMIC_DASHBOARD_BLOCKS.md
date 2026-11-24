@@ -72,15 +72,12 @@ are cleared on instance changes. Duplication copies configuration and assigns a
 new block ID. Changing source resets source-specific choices in the editor; the
 ViewModel also reconciles submitted overrides against the new membership.
 
-Schema 14 migration interprets the old `layout` according to actual previous
-behavior: Room Summary layout becomes room arrangement; Expanded Rooms remains
-vertically arranged and uses the old layout for devices. Standalone Room and
-Category layouts become device layouts. The legacy `showAll` field is discarded.
-New writes omit both legacy fields and preserve all favorites, hidden choices,
-ordering, and compatible presentation overrides.
+Current schema 20 stores room/device arrangements explicitly. Old `layout` and
+`showAll` fields and earlier document versions are rejected, not migrated. See
+[current-format policy](CURRENT_FORMAT_POLICY.md).
 
-Schema 15 and older definitions without a room design retain **Panels**. New room
-blocks use **Ledger**. Design is independent of room/device layout, saved card
+Definitions default to **Panels**; new room blocks explicitly use **Ledger**.
+Design is independent of room/device layout, saved card
 variants, Summary/Expanded controls, and collapse. Per-room design overrides are
 keyed by HA area ID and inherit the block design when absent. Changing only design
 reuses cached membership and generated descriptors.

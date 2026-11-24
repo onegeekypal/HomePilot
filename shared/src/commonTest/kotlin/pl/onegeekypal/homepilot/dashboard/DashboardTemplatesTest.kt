@@ -4,6 +4,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import pl.onegeekypal.homepilot.connection.ConnectionId
 import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
@@ -55,28 +56,28 @@ class DashboardTemplatesTest {
         runTest {
             val repository = DashboardRepository(this, null)
             val definition = dashboardFromTemplate(DashboardTemplate.Lights, " Lights ")
-            repository.createDashboard("server", definition)
+            repository.createDashboard(ConnectionId("server"), definition)
             val instance =
-                repository.document.value.instances
+                repository.document.value.connections
                     .getValue("server")
             assertEquals(definition.id, instance.activeDashboardId)
             assertEquals("Lights", instance.dashboards.single().name)
-            assertFailsWith<IllegalArgumentException> { repository.createDashboard("server", " lights ") }
+            assertFailsWith<IllegalArgumentException> { repository.createDashboard(ConnectionId("server"), " lights ") }
             assertEquals(
                 instance,
-                repository.document.value.instances
+                repository.document.value.connections
                     .getValue("server"),
             )
-            repository.createDashboard("another-server", "Lights")
+            repository.createDashboard(ConnectionId("another-server"), "Lights")
         }
 
     @Test
     fun existingEmptyDashboardIsNeverRepopulated() =
         runTest {
             val repository = DashboardRepository(this, null)
-            repository.createDashboard("server", "Home")
+            repository.createDashboard(ConnectionId("server"), "Home")
             val before = repository.document.value
-            repository.ensureDefaultDashboard("server")
+            repository.ensureDefaultDashboard(ConnectionId("server"))
             assertEquals(before, repository.document.value)
         }
 
@@ -173,28 +174,7 @@ class DashboardTemplatesTest {
     }
 
     @Test
-    fun schema17MigrationPreservesEmptyDashboardAndSelectionRoundTrips() {
-        val legacy =
-            """
-            {"schemaVersion":17,"instances":{"server":{"activeDashboardId":"home","dashboards":[
-              {"id":"home","name":"Home","rank":0}
-            ]}}}
-            """.trimIndent()
-        val migrated = Json.decodeFromString<DashboardStoreDocument>(legacy)
-        assertEquals(DASHBOARD_SCHEMA_VERSION, migrated.schemaVersion)
-        assertEquals(17, migrated.migratedFromVersion)
-        assertEquals(
-            DashboardOverviewKind.entries,
-            migrated.instances
-                .getValue(
-                    "server",
-                ).dashboards
-                .single()
-                .containers
-                .mapNotNull {
-                    it.overviewDefinition?.kind
-                },
-        )
+    fun currentSelectionRoundTrips() {
         val selected = unassigned.withEntityVisible("a", false, listOf("a", "b"))
         assertEquals(selected, Json.decodeFromString<DashboardDynamicBlockDefinition>(Json.encodeToString(selected)))
     }

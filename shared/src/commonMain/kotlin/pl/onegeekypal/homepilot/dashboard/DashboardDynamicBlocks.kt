@@ -1,6 +1,5 @@
 package pl.onegeekypal.homepilot.dashboard
 
-import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -83,9 +82,6 @@ data class DashboardDynamicOverrides(
 data class DashboardDynamicBlockDefinition(
     val source: DashboardDynamicSource,
     val presentation: DashboardDynamicPresentation = DashboardDynamicPresentation.Standard,
-    // Decode-only schema 14 fields. canonicalized() removes them before writing.
-    @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val layout: DashboardDynamicLayout? = null,
     val roomLayout: DashboardResponsiveLayout? = null,
     val deviceLayout: DashboardResponsiveLayout? = null,
     val roomPresentation: DashboardDynamicPresentation = DashboardDynamicPresentation.Standard,
@@ -93,8 +89,6 @@ data class DashboardDynamicBlockDefinition(
     val roomDesign: DashboardRoomDesign = DashboardRoomDesign.Panels,
     val groupByRoom: Boolean = false,
     val cardPresentation: DashboardDynamicCardPresentation = DashboardDynamicCardPresentation.Automatic,
-    @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val showAll: Boolean? = null,
     val aggregateActions: Boolean = true,
     val overrides: DashboardDynamicOverrides = DashboardDynamicOverrides(),
     val unassignedSelection: DashboardUnassignedSelection = DashboardUnassignedSelection(),
@@ -145,9 +139,7 @@ data class DashboardDynamicBlockDefinition(
                         DashboardDynamicPresentation.Standard
                     },
                 roomLayout =
-                    if (kind == DashboardDynamicSourceKind.Rooms && roomLayout == null &&
-                        layout == null
-                    ) {
+                    if (kind == DashboardDynamicSourceKind.Rooms && roomLayout == null) {
                         defaultDynamicRoomLayout()
                     } else {
                         roomLayout
@@ -263,22 +255,13 @@ data class DashboardDynamicBlockDefinition(
             if (source.kind == DashboardDynamicSourceKind.Rooms &&
                 presentation == DashboardDynamicPresentation.RoomSummaries
             ) {
-                layout ?: DashboardDynamicLayout.Grid
+                DashboardDynamicLayout.Grid
             } else {
                 DashboardDynamicLayout.List
             },
         )
 
-    fun resolvedDeviceLayout(): DashboardResponsiveLayout =
-        deviceLayout ?: dynamicLayout(
-            if (source.kind == DashboardDynamicSourceKind.Rooms &&
-                presentation == DashboardDynamicPresentation.RoomSummaries
-            ) {
-                DashboardDynamicLayout.Grid
-            } else {
-                layout ?: DashboardDynamicLayout.Grid
-            },
-        )
+    fun resolvedDeviceLayout(): DashboardResponsiveLayout = deviceLayout ?: dynamicLayout(DashboardDynamicLayout.Grid)
 
     fun roomOptions(areaId: String): DashboardDynamicRoomOptions {
         val override = overrides.roomOverrides[areaId]
@@ -404,8 +387,6 @@ data class DashboardDynamicBlockDefinition(
         copy(
             roomLayout = resolvedRoomLayout(),
             deviceLayout = resolvedDeviceLayout(),
-            layout = null,
-            showAll = null,
         )
 
     fun validationError(): String? = runCatching { requireValid() }.exceptionOrNull()?.message

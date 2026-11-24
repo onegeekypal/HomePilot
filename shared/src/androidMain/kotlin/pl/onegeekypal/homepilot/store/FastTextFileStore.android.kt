@@ -1,6 +1,8 @@
 package pl.onegeekypal.homepilot.store
 
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.LinkOption
 
 actual object FastTextFileStore {
     actual fun readText(path: String): String? {
@@ -18,6 +20,9 @@ actual object FastTextFileStore {
     }
 
     actual fun delete(path: String) {
-        File(path).delete()
+        val target = File(path).toPath()
+        check(!Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS)) { "Cache path is not a file" }
+        Files.deleteIfExists(target)
+        check(!Files.exists(target, LinkOption.NOFOLLOW_LINKS)) { "Cache file deletion could not be verified" }
     }
 }

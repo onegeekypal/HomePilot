@@ -1,6 +1,8 @@
 package pl.onegeekypal.homepilot.homeassistant
 
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.serialization.kotlinx.json.json
@@ -23,29 +25,21 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 internal open class HomeAssistantClient(
     private val host: String,
     private val port: Int,
+    private val isSecure: Boolean,
     private val tokenProvider: () -> String?,
     private val onUnauthorized: suspend () -> Boolean,
     private val scope: CoroutineScope,
+    private val onUnauthorizedToken: (suspend (String?) -> Boolean)? = null,
 ) {
-    private val httpClient: HttpClient =
-        HttpClient(provideHttpClientEngine()) {
-            install(ContentNegotiation) {
-                json(HAJson)
-            }
-            install(WebSockets)
-            install(io.ktor.client.plugins.HttpTimeout) {
-                requestTimeoutMillis = 6000
-                connectTimeoutMillis = 4000
-                socketTimeoutMillis = 4000
-            }
-        }
+    private val httpClient = homeAssistantHttpClient()
 
     val rest: HomeAssistantRestApi =
         HomeAssistantRestApi(
-            baseUrl = "http://$host:$port",
+            baseUrl = homeAssistantBaseUrl(host, port, isSecure),
             tokenProvider = tokenProvider,
             onUnauthorized = onUnauthorized,
             clientProvided = httpClient,
+            onUnauthorizedToken = onUnauthorizedToken,
         )
 
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
@@ -57,10 +51,12 @@ internal open class HomeAssistantClient(
             _scope = scope,
             host = host,
             port = port,
+            isSecure = isSecure,
             _connectionState = _connectionState,
             httpClientProvided = httpClient,
             tokenProvider = tokenProvider,
             onAuthInvalid = onUnauthorized,
+            onInvalidToken = onUnauthorizedToken,
         )
 
     fun shutdown() {
@@ -72,4 +68,18 @@ internal open class HomeAssistantClient(
         ws.disconnectAndAwait(timeoutMs)
         httpClient.close()
     }
+}
+
+internal fun homeAssistantHttpClient(engine: HttpClientEngine? = null): HttpClient {
+    val configure: HttpClientConfig<*>.() -> Unit = {
+        followRedirects = false
+        install(ContentNegotiation) { json(HAJson) }
+        install(WebSockets)
+        install(io.ktor.client.plugins.HttpTimeout) {
+            requestTimeoutMillis = 6000
+            connectTimeoutMillis = 4000
+            socketTimeoutMillis = 4000
+        }
+    }
+    return if (engine == null) HttpClient(provideHttpClientEngine(), configure) else HttpClient(engine, configure)
 }

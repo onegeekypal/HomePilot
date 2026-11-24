@@ -2,10 +2,9 @@ import SwiftUI
 
 struct AppBackgroundPicker: View {
     @AppStorage(AppBackgroundPreference.storageKey) private var rawPreset = ""
-    @AppStorage(AppBackgroundPreference.legacyStorageKey) private var legacyStyle = ""
 
     private var selectedPreset: AppBackgroundPreset {
-        AppBackgroundPreference.resolve(rawValue: rawPreset, legacyValue: legacyStyle)
+        AppBackgroundPreference.resolve(rawValue: rawPreset)
     }
 
     var body: some View {

@@ -1,21 +1,19 @@
 import Foundation
-import Network
-import Darwin
 import SwiftUI
 import KMPObservableViewModelSwiftUI
+@preconcurrency import KMPNativeCoroutinesAsync
 import shared
 
 struct DiscoveryScreen: View {
     @StateViewModel var viewModel: DiscoveryViewModel
-    var showsAuthInfoSheet: Bool = true
-    var onAuthenticated: ((DiscoveredServer, HAOAuthToken) -> Void)? = nil
+    @StateViewModel var appViewModel: AuthViewModel
+    var onAuthenticated: () -> Void = {}
     @StateObject private var bonjourBrowser = HomeAssistantBonjourBrowser()
-    @State private var showError = false
-    @State private var oauthAuthURL: URL? = nil
-    @State private var showOAuthSheet = false
-    @State private var showAuthInfoSheet = false
+    @StateObject private var browser = NativeAuthorizationSession()
     @State private var manualURL = ""
     @State private var manualURLMessage: String?
+    @State private var pendingHTTPServer: DiscoveredServer?
+    @State private var showHTTPConsent = false
 
     var body: some View {
         NavigationStack {
@@ -23,172 +21,146 @@ struct DiscoveryScreen: View {
                 if bonjourBrowser.servers.isEmpty && !bonjourBrowser.isScanning {
                     VStack {
                         Spacer()
-                        Text("No servers found")
-                            .foregroundStyle(.secondary)
+                        Text("No servers found").foregroundStyle(.secondary)
                         Text("Try again, or enter your Home Assistant URL below.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                            .padding(.top, 4)
+                            .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                         Spacer()
                     }
                 } else {
                     List(bonjourBrowser.servers, id: \.id) { server in
-                        Button {
-                            startOAuth(for: server)
-                        } label: {
-                            DiscoveryRowView(server: server)
-                        }
-                        .buttonStyle(.plain)
-                        .contentShape(Rectangle())
-                        .accessibilityIdentifier("discoveredServer_\(server.id)")
-                    }
-                    .listStyle(.plain)
+                        Button { requestAuthorization(server) } label: { DiscoveryRowView(server: server) }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("discoveredServer_\(server.id)")
+                    }.listStyle(.plain)
                 }
             }
             .navigationTitle("Discover Servers")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Discover") {
-                        bonjourBrowser.start()
-                    }
-                    .disabled(bonjourBrowser.isScanning)
-                    .accessibilityIdentifier("discoverButton")
+                    Button("Discover") { bonjourBrowser.start() }
+                        .disabled(bonjourBrowser.isScanning)
+                        .accessibilityIdentifier("discoverButton")
                 }
             }
-            .overlay {
-                if bonjourBrowser.isScanning {
-                    ProgressView()
-                        .allowsHitTesting(false)
-                }
-            }
+            .overlay { if bonjourBrowser.isScanning { ProgressView().allowsHitTesting(false) } }
             .safeAreaInset(edge: .bottom) {
-                ManualServerEntryView(
-                    url: $manualURL,
-                    message: $manualURLMessage,
-                    onConnect: connectToManualServer
-                )
-            }
-            // Tappable banner shown when auth succeeds
-            .safeAreaInset(edge: .bottom) {
-                if showsAuthInfoSheet, viewModel.uiState.authToken != nil {
-                    Button {
-                        showAuthInfoSheet = true
-                    } label: {
-                        Label("Authenticated — tap to view details", systemImage: "checkmark.shield.fill")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
-                            .frame(maxWidth: .infinity)
-                            .background(Color.green, in: RoundedRectangle(cornerRadius: 10))
-                            .padding(.horizontal, 16)
-                            .padding(.bottom, 8)
+                VStack {
+                    if let candidate = appViewModel.authorization.candidate {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Confirm account").font(.headline)
+                            Text("\(candidate.accountName) on \(candidate.serverName)")
+                            HStack {
+                                Button("Cancel") { cancelAuthorization() }
+                                Button("Use this account") {
+                                    Task {
+                                        if (try? await asyncFunction(for: appViewModel.confirmAuthorization(candidateId: candidate.id))) == true {
+                                            onAuthenticated()
+                                        }
+                                    }
+                                }.buttonStyle(.borderedProminent)
+                            }
+                        }.padding()
                     }
+                    if let error = appViewModel.authorization.error {
+                        Text(error).font(.caption).foregroundStyle(.secondary)
+                    }
+                    if ["validating", "verifying"].contains(appViewModel.authorization.stage) {
+                        ProgressView("Signing in…")
+                        Button("Cancel") { cancelAuthorization() }
+                    }
+                    ManualServerEntryView(url: $manualURL, message: $manualURLMessage, onConnect: connectToManualServer)
                 }
             }
-            .alert("Error", isPresented: $showError, presenting: viewModel.uiState.error) { _ in
-                Button("OK", role: .cancel) { showError = false }
-            } message: { error in
-                Text(error)
-            }
-            .onChange(of: viewModel.uiState.error) { _, newValue in
-                showError = newValue != nil
-            }
-            .onChange(of: bonjourBrowser.error) { _, newValue in
-                if let newValue {
-                    manualURLMessage = newValue
+            .confirmationDialog("Allow insecure HTTP?", isPresented: $showHTTPConsent, titleVisibility: .visible) {
+                Button("Allow HTTP for this address") {
+                    if let server = pendingHTTPServer { begin(server, approvedEndpoint: endpoint(server)) }
+                    pendingHTTPServer = nil
+                }
+                Button("Cancel", role: .cancel) { pendingHTTPServer = nil }
+            } message: {
+                if let server = pendingHTTPServer {
+                    Text("\(endpoint(server)) is unencrypted. Your sign-in and credentials may be exposed on the network. Continue only on a trusted network.")
                 }
             }
-            // Auth sheet — WKWebView login
-            .sheet(isPresented: $showOAuthSheet, onDismiss: {
-                if viewModel.uiState.pendingAuthServer != nil {
-                    viewModel.cancelOAuth()
-                }
-            }) {
-                if let url = oauthAuthURL,
-                   let redirectURL = URL(string: viewModel.oAuthRedirectUri) {
-                    HAOAuthWebView(
-                        url: url,
-                        redirectURL: redirectURL,
-                        onCode: { code, state in
-                            showOAuthSheet = false
-                            viewModel.onOAuthCodeReceived(code: code, state: state)
-                        },
-                        onCancel: {
-                            showOAuthSheet = false
-                            viewModel.cancelOAuth()
-                        }
-                    )
-                }
-            }
-            // Auth info debug sheet
-            .sheet(isPresented: $showAuthInfoSheet) {
-                if showsAuthInfoSheet, let token = viewModel.uiState.authToken {
-                    DiscoveryAuthInfoSheet(
-                        token: token,
-                        server: viewModel.uiState.authenticatedServer
-                    )
-                }
-            }
-            // Auto-open info sheet after successful login
-            .onChange(of: viewModel.uiState.authToken) { _, token in
-                if let token, let server = viewModel.uiState.authenticatedServer {
-                    onAuthenticated?(server, token)
-                }
-                if showsAuthInfoSheet, token != nil {
-                    showAuthInfoSheet = true
-                }
-            }
-            .task {
-                bonjourBrowser.start()
-            }
+            .onChange(of: bonjourBrowser.error) { _, value in if let value { manualURLMessage = value } }
+            .task { bonjourBrowser.start() }
             .onDisappear {
                 bonjourBrowser.stop()
+                cancelAuthorization()
             }
         }
     }
 
-    private func startOAuth(for server: DiscoveredServer) {
-        let urlString = viewModel.buildAuthorizationUrl(server: server)
-        print("[Discovery] Starting OAuth server=\(server.host):\(server.port) url=\(urlString)")
-        guard let url = URL(string: urlString) else {
-            print("[Discovery] OAuth URL rejected by Foundation server=\(server.host):\(server.port) url=\(urlString)")
-            manualURLMessage = "Could not open the authorization page for \(server.host)."
+    private func endpoint(_ server: DiscoveredServer) -> String {
+        let raw = server.host.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+        let host = raw.contains(":") ? "[\(raw.replacingOccurrences(of: "%", with: "%25"))]" : raw
+        return "\(server.isSecure ? "https" : "http")://\(host):\(server.port)"
+    }
+
+    private func requestAuthorization(_ server: DiscoveredServer) {
+        if server.isSecure { begin(server, approvedEndpoint: nil) }
+        else { pendingHTTPServer = server; showHTTPConsent = true }
+    }
+
+    private func begin(_ server: DiscoveredServer, approvedEndpoint: String?) {
+        let client = (Bundle.main.object(forInfoDictionaryKey: "HomePilotOAuthClientID") as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        #if DEBUG
+        let personalTeam = Bundle.main.object(forInfoDictionaryKey: "HomePilotPersonalTeam") as? String == "YES"
+        #else
+        let personalTeam = false
+        #endif
+        let configuredBase = (Bundle.main.object(forInfoDictionaryKey: "HomePilotOAuthCallbackBase") as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let base = personalTeam ? "pl.onegeekypal.homepilot.dev://oauth/callback" : configuredBase
+        let platformPath = personalTeam ? "ios-development" : "ios"
+        guard !client.isEmpty, !base.isEmpty, !client.contains("$("), !base.contains("$(") else {
+            manualURLMessage = "Sign-in is unavailable. Configure the OAuth client ID and owned HTTPS callback domain in the iOS build settings."
             return
         }
-        oauthAuthURL = url
-        showOAuthSheet = true
+        manualURLMessage = nil
+        Task { @MainActor in
+            guard let launch = try? await asyncFunction(for: appViewModel.beginAuthorization(server: server, clientId: client, callbackBase: base, platformPath: platformPath, approvedHttpEndpoint: approvedEndpoint)) else { return }
+            guard let url = URL(string: launch.url), let callback = URL(string: launch.callbackUrl) else {
+                manualURLMessage = "Could not open the sign-in browser. Check the OAuth configuration."
+                try? await asyncFunction(for: appViewModel.cancelAuthorization())
+                return
+            }
+            if !browser.start(url: url, callback: callback, completion: { callback in
+                Task { @MainActor in
+                    if let callback {
+                        try? await asyncFunction(for: appViewModel.acceptAuthorizationCallback(url: callback.absoluteString))
+                    } else {
+                        try? await asyncFunction(for: appViewModel.cancelAuthorization())
+                    }
+                }
+            }) {
+                manualURLMessage = "Could not open the sign-in browser. Check the associated-domain configuration."
+                try? await asyncFunction(for: appViewModel.cancelAuthorization())
+            }
+        }
+    }
+
+    private func cancelAuthorization() {
+        browser.cancel()
+        Task { try? await asyncFunction(for: appViewModel.cancelAuthorization()) }
     }
 
     private func connectToManualServer() {
         var enteredURL = manualURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !enteredURL.contains("://") {
-            enteredURL = "http://\(enteredURL)"
-        }
-        guard let url = URLComponents(string: enteredURL),
-              let scheme = url.scheme?.lowercased(),
-              ["http", "https"].contains(scheme),
-              let host = url.host, !host.isEmpty else {
-            manualURLMessage = "Enter a complete Home Assistant URL, for example http://192.168.0.165:8123."
+        if !enteredURL.contains("://") { enteredURL = "https://\(enteredURL)" }
+        guard let url = URLComponents(string: enteredURL), let scheme = url.scheme?.lowercased(),
+              ["http", "https"].contains(scheme), let host = url.host, !host.isEmpty,
+              url.user == nil, url.password == nil, url.path.isEmpty, url.query == nil, url.fragment == nil else {
+            manualURLMessage = "Enter a Home Assistant origin, for example https://home.example:8123. Local HTTP requires explicit approval."
             return
         }
-
         let port = url.port ?? (scheme == "https" ? 443 : 80)
-        let server = DiscoveredServer(
-            id: "\(host):\(port)",
-            name: "Manual server",
-            host: host,
-            port: Int32(port),
-            addresses: [host],
-            isSecure: scheme == "https",
-            instanceUuid: nil
-        )
-        manualURLMessage = nil
-        startOAuth(for: server)
+        guard (1...65535).contains(port) else { manualURLMessage = "Enter a valid port."; return }
+        let server = DiscoveredServer(id: "\(host):\(port)", name: "Manual server", host: host,
+                                      port: Int32(port), addresses: [host], isSecure: scheme == "https", instanceUuid: nil)
+        requestAuthorization(server)
     }
 }
 
 #Preview {
-    DiscoveryScreen(viewModel: MockDiscoveryViewModel())
+    DiscoveryScreen(viewModel: MockDiscoveryViewModel(), appViewModel: MockAuthViewModel())
 }

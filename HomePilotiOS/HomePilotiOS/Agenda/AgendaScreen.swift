@@ -617,5 +617,7 @@ private func agendaTimingElapsedMs(_ startedAt: CFAbsoluteTime) -> Int {
 }
 
 private func agendaTimingLog(_ message: String) {
-    NSLog("[TIMING] AgendaScreen \(message)")
+    #if DEBUG
+    NSLog("AgendaScreen operation_event")
+    #endif
 }

@@ -91,22 +91,15 @@ class DashboardDynamicComposerTest {
     }
 
     @Test
-    fun roomDesignDefaultsKeepLegacyPanelsAndRoundTripOverrides() {
-        val legacy =
-            """{"schemaVersion":15,"instances":{"server":{"activeDashboardId":"dashboard","dashboards":[{"id":"dashboard","name":"Home","rank":0,"containers":[{"id":"rooms","rank":0,"dynamicDefinition":{"source":{"kind":"Rooms"},"presentation":"ExpandedRooms","deviceLayout":{"phone":{"flow":"Stack","itemsAcross":1}}}}]}]}}}"""
-        val document = Json.decodeFromString<DashboardStoreDocument>(legacy)
+    fun roomDesignDefaultsToPanelsAndRoundTripsOverrides() {
         val definition =
-            document.instances
-                .getValue(
-                    "server",
-                ).dashboards
-                .single()
-                .containers
-                .single { it.id == "rooms" }
-                .dynamicDefinition!!
+            DashboardDynamicBlockDefinition(
+                source = DashboardDynamicSource(DashboardDynamicSourceKind.Rooms),
+                presentation = DashboardDynamicPresentation.ExpandedRooms,
+                deviceLayout = DashboardResponsiveLayout(DashboardBreakpointLayout(DashboardLayoutFlow.Stack)),
+            )
         assertEquals(DashboardRoomDesign.Panels, definition.roomDesign)
         assertEquals(DashboardLayoutFlow.Stack, definition.resolvedDeviceLayout().phone.flow)
-        assertEquals(DASHBOARD_SCHEMA_VERSION, document.schemaVersion)
         val configured =
             definition
                 .withRoomDesign(DashboardRoomDesign.Ledger)
@@ -269,47 +262,31 @@ class DashboardDynamicComposerTest {
     }
 
     @Test
-    fun schemaSixteenRetainsRoomLayoutsAndSchemaSeventeenRoundTripsRoomControls() {
-        val old =
-            """{"schemaVersion":16,"instances":{"server":{"activeDashboardId":"dashboard","dashboards":[{"id":"dashboard","name":"Home","rank":0,"containers":[{"id":"rooms","rank":0,"dynamicDefinition":{"source":{"kind":"Rooms"},"presentation":"ExpandedRooms","roomLayout":{"phone":{"flow":"Stack","itemsAcross":1}}}}]}]}}}"""
-        val decoded = Json.decodeFromString<DashboardStoreDocument>(old)
-        val oldDefinition =
-            decoded.instances
-                .getValue(
-                    "server",
-                ).dashboards
-                .single()
-                .containers
-                .single { it.id == "rooms" }
-                .dynamicDefinition!!
-        assertEquals(DashboardDynamicPresentation.ExpandedRooms, oldDefinition.presentation)
-        assertEquals(DashboardLayoutFlow.Stack, oldDefinition.resolvedRoomLayout().phone.flow)
-        assertEquals(16, decoded.migratedFromVersion)
-        val controls = oldDefinition.copy(presentation = DashboardDynamicPresentation.RoomControls)
+    fun currentSchemaRoundTripsRoomControlsAndExplicitLayouts() {
+        val controls =
+            DashboardDynamicBlockDefinition(
+                source = DashboardDynamicSource(DashboardDynamicSourceKind.Rooms),
+                presentation = DashboardDynamicPresentation.RoomControls,
+                roomLayout = DashboardResponsiveLayout(DashboardBreakpointLayout(DashboardLayoutFlow.Stack)),
+            ).canonicalized()
+        val block = DashboardContainerDefinition("rooms", rank = 0, dynamicDefinition = controls)
         val document =
-            decoded.copy(
-                schemaVersion = 17,
-                instances =
-                    decoded.instances.mapValues { (_, instance) ->
-                        instance.copy(
-                            dashboards =
-                                instance.dashboards.map { dashboard ->
-                                    dashboard.copy(
-                                        containers =
-                                            dashboard.containers.map {
-                                                if (it.id == "rooms") it.copy(dynamicDefinition = controls) else it
-                                            },
-                                    )
-                                },
-                        )
-                    },
+            DashboardStoreDocument(
+                connections =
+                    mapOf(
+                        "account" to
+                            InstanceDashboards(
+                                "dashboard",
+                                listOf(DashboardDefinition("dashboard", "Home", rank = 0, containers = listOf(block))),
+                            ),
+                    ),
             )
         val roundTrip = Json.decodeFromString<DashboardStoreDocument>(Json.encodeToString(document))
         assertEquals(DASHBOARD_SCHEMA_VERSION, roundTrip.schemaVersion)
         assertEquals(
             controls,
-            roundTrip.instances
-                .getValue("server")
+            roundTrip.connections
+                .getValue("account")
                 .dashboards
                 .single()
                 .containers
@@ -445,7 +422,7 @@ class DashboardDynamicComposerTest {
         val block = DashboardContainerDefinition("block", rank = 0, dynamicDefinition = configured)
         val document =
             DashboardStoreDocument(
-                instances =
+                connections =
                     mapOf(
                         "server" to
                             InstanceDashboards(
@@ -456,42 +433,7 @@ class DashboardDynamicComposerTest {
             )
         val encoded = Json.encodeToString(document)
         assertFalse(encoded.contains("dynamic:block:"))
-        assertEquals(document.instances, Json.decodeFromString<DashboardStoreDocument>(encoded).instances)
-        val legacyBlock = block.copy(dynamicDefinition = null)
-        val legacyDocument =
-            document.copy(
-                instances =
-                    mapOf(
-                        "server" to
-                            InstanceDashboards(
-                                "dashboard",
-                                listOf(
-                                    DashboardDefinition(
-                                        "dashboard",
-                                        "Home",
-                                        rank = 0,
-                                        containers = listOf(legacyBlock),
-                                    ),
-                                ),
-                            ),
-                    ),
-            )
-        val legacy =
-            Json
-                .encodeToString(
-                    legacyDocument,
-                ).replace("\"schemaVersion\":$DASHBOARD_SCHEMA_VERSION", "\"schemaVersion\":13")
-        val migratedLegacy = Json.decodeFromString<DashboardStoreDocument>(legacy)
-        assertEquals(
-            legacyBlock.copy(rank = 3 * DASHBOARD_RANK_STEP),
-            migratedLegacy.instances
-                .getValue(
-                    "server",
-                ).dashboards
-                .single()
-                .containers
-                .single { it.id == legacyBlock.id },
-        )
+        assertEquals(document.connections, Json.decodeFromString<DashboardStoreDocument>(encoded).connections)
     }
 
     @Test
@@ -632,39 +574,5 @@ class DashboardDynamicComposerTest {
                 containers = listOf(parent),
             ).requireValidDynamicLayoutNesting()
         }
-    }
-
-    @Test
-    fun migratesV14LayoutsByPreviousBehaviorAndDropsShowAllWithoutLosingOverrides() {
-        fun legacy(presentation: String): String =
-            """
-            {"schemaVersion":14,"instances":{"server":{"activeDashboardId":"dashboard","dashboards":[
-              {"id":"dashboard","name":"Home","rank":0,"containers":[{"id":"rooms","rank":0,
-                "dynamicDefinition":{"source":{"kind":"Rooms"},"presentation":"$presentation",
-                  "layout":"HorizontalScroll","showAll":true,"overrides":{"favoriteEntities":["stable"],"hiddenRooms":["garage"]}}}]}]}}}
-            """.trimIndent()
-        val summaries = Json.decodeFromString<DashboardStoreDocument>(legacy("RoomSummaries"))
-        val expanded = Json.decodeFromString<DashboardStoreDocument>(legacy("ExpandedRooms"))
-
-        fun definition(document: DashboardStoreDocument) =
-            document.instances
-                .getValue("server")
-                .dashboards
-                .single()
-                .containers
-                .single { it.id == "rooms" }
-                .dynamicDefinition!!
-        assertEquals(DashboardLayoutFlow.HorizontalScroll, definition(summaries).resolvedRoomLayout().phone.flow)
-        assertEquals(DashboardLayoutFlow.Wrap, definition(summaries).resolvedDeviceLayout().phone.flow)
-        assertEquals(DashboardLayoutFlow.Stack, definition(expanded).resolvedRoomLayout().phone.flow)
-        assertEquals(DashboardLayoutFlow.HorizontalScroll, definition(expanded).resolvedDeviceLayout().phone.flow)
-        assertNull(definition(expanded).showAll)
-        assertNull(definition(expanded).layout)
-        assertEquals(listOf("stable"), definition(expanded).overrides.favoriteEntities)
-        assertEquals(listOf("garage"), definition(expanded).overrides.hiddenRooms)
-        val encoded = Json.encodeToString(expanded)
-        assertFalse(encoded.contains("\"showAll\""))
-        assertFalse(encoded.contains("\"layout\":"))
-        assertEquals(DASHBOARD_SCHEMA_VERSION, expanded.schemaVersion)
     }
 }

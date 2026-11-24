@@ -43,9 +43,11 @@ internal class HomeAssistantRestApi(
     /** Called on 401; returns `true` if a new token was obtained and the call should be retried. */
     private val onUnauthorized: (suspend () -> Boolean)? = null,
     clientProvided: HttpClient? = null,
+    private val onUnauthorizedToken: (suspend (String?) -> Boolean)? = null,
 ) {
     private val client: HttpClient =
         clientProvided ?: HttpClient(provideHttpClientEngine()) {
+            followRedirects = false
             install(ContentNegotiation) {
                 json(HAJson)
             }
@@ -176,12 +178,12 @@ internal class HomeAssistantRestApi(
             val serviceResponse = root["service_response"]?.jsonObject ?: root
             val entityObj = serviceResponse[entityId]?.jsonObject
             if (entityObj == null) {
-                Logger.e("HomeAssistantRestApi", "fetchTodoItems($entityId): entity key missing, root=$root")
+                Logger.e("HomeAssistantRestApi", "To-do response missing entity key")
                 throw Exception("To-do response missing entity key")
             }
             val itemsEl = entityObj["items"]
             if (itemsEl == null) {
-                Logger.e("HomeAssistantRestApi", "fetchTodoItems($entityId): 'items' key missing, entityObj=$entityObj")
+                Logger.e("HomeAssistantRestApi", "To-do response missing items")
                 throw Exception("To-do response missing items")
             }
             val decoded = HAJson.decodeFromJsonElement<List<HATodoItem>>(itemsEl)
@@ -330,7 +332,10 @@ internal class HomeAssistantRestApi(
     private suspend fun retryOn401Lenient(block: suspend () -> HttpResponse): HttpResponse {
         val first = block()
         if (first.status == HttpStatusCode.Unauthorized) {
-            val refreshed = onUnauthorized?.invoke() ?: false
+            val failed =
+                first.call.request.headers["Authorization"]
+                    ?.removePrefix("Bearer ")
+            val refreshed = onUnauthorizedToken?.invoke(failed) ?: onUnauthorized?.invoke() ?: false
             if (refreshed) return block()
             throw ResponseException(first, "Unauthorized — token refresh unavailable or failed.")
         }
@@ -349,7 +354,10 @@ internal class HomeAssistantRestApi(
     private suspend fun retryOn401(block: suspend () -> HttpResponse): HttpResponse {
         val first = block()
         if (first.status == HttpStatusCode.Unauthorized) {
-            val refreshed = onUnauthorized?.invoke() ?: false
+            val failed =
+                first.call.request.headers["Authorization"]
+                    ?.removePrefix("Bearer ")
+            val refreshed = onUnauthorizedToken?.invoke(failed) ?: onUnauthorized?.invoke() ?: false
             if (refreshed) {
                 val retry = block()
                 if (!retry.status.isSuccess()) {

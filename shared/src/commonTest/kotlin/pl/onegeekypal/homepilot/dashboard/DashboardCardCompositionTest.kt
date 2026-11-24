@@ -49,7 +49,7 @@ class DashboardCardCompositionTest {
         factory,
     ).project(listOf(DashboardItem("card", 0, content)), resolved, emptyMap()).single()
 
-    @Test fun allFamiliesRoundTripAndV12MigrationPreservesGeometryAndIds() {
+    @Test fun allFamiliesRoundTripAndCurrentSchemaPreservesGeometryAndIds() {
         val content =
             listOf(
                 DashboardCardContentDefinition.entity("light.one", CardVariant.Brightness),
@@ -89,7 +89,7 @@ class DashboardCardCompositionTest {
             )
         val document =
             DashboardStoreDocument(
-                instances =
+                connections =
                     mapOf(
                         "server" to
                             InstanceDashboards(
@@ -98,26 +98,14 @@ class DashboardCardCompositionTest {
                             ),
                     ),
             )
-        val legacy =
-            Json
-                .encodeToString(
-                    document,
-                ).replace("\"schemaVersion\":$DASHBOARD_SCHEMA_VERSION", "\"schemaVersion\":12")
-        val migrated = Json.decodeFromString<DashboardStoreDocument>(legacy)
-        assertEquals(DASHBOARD_SCHEMA_VERSION, migrated.schemaVersion)
-        val migratedDashboard =
-            migrated.instances
+        val decoded = Json.decodeFromString<DashboardStoreDocument>(Json.encodeToString(document))
+        assertEquals(DASHBOARD_SCHEMA_VERSION, decoded.schemaVersion)
+        val dashboard =
+            decoded.connections
                 .getValue("server")
                 .dashboards
                 .single()
-        assertEquals(
-            DashboardOverviewKind.entries,
-            migratedDashboard.containers.mapNotNull { it.overviewDefinition?.kind },
-        )
-        assertEquals(
-            block.copy(rank = 3 * DASHBOARD_RANK_STEP),
-            migratedDashboard.containers.single { it.id == "grid" },
-        )
+        assertEquals(block, dashboard.containers.single())
     }
 
     @Test fun unionRejectsMissingMismatchedAndExtraPayloads() {

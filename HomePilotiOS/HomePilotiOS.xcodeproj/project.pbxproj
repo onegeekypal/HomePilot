@@ -36,7 +36,7 @@
 		A64B6E13B9164D0F9339328E /* EntitiesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C0BD79860A4EEF968EE9D9 /* EntitiesListView.swift */; };
 		AA0001 /* DiscoveryRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0004 /* DiscoveryRowView.swift */; };
 		AA0002 /* DiscoveryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0005 /* DiscoveryScreen.swift */; };
-		AA0009 /* HAOAuthWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0008 /* HAOAuthWebView.swift */; };
+		AA0009 /* NativeAuthorizationSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0008 /* NativeAuthorizationSession.swift */; };
 		AA0010 /* NotConfiguredView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0011 /* NotConfiguredView.swift */; };
 		AA0012 /* UserProfileSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0013 /* UserProfileSheet.swift */; };
 		AA0018 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = AA0016 /* Nuke */; };
@@ -100,7 +100,6 @@
 		ACB100C00000000000000000 /* SwipeableWeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100C00000000000000000 /* SwipeableWeekView.swift */; };
 		ACB100D00000000000000000 /* TimelineWithOverdue.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100D00000000000000000 /* TimelineWithOverdue.swift */; };
 		ACB100E00000000000000000 /* YearModeWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100E00000000000000000 /* YearModeWrapper.swift */; };
-		ACB100F00000000000000000 /* DiscoveryAuthInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100F00000000000000000 /* DiscoveryAuthInfoSheet.swift */; };
 		ACB101000000000000000000 /* DiscoveryInfoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101000000000000000000 /* DiscoveryInfoRow.swift */; };
 		ACB101100000000000000000 /* HomeAssistantBonjourBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101100000000000000000 /* HomeAssistantBonjourBrowser.swift */; };
 		ACB101200000000000000000 /* ManualServerEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101200000000000000000 /* ManualServerEntryView.swift */; };
@@ -223,7 +222,7 @@
 		95E88B952D95DC9100B52F79 /* FormFocusableField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormFocusableField.swift; sourceTree = "<group>"; };
 		AA0004 /* DiscoveryRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryRowView.swift; sourceTree = "<group>"; };
 		AA0005 /* DiscoveryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryScreen.swift; sourceTree = "<group>"; };
-		AA0008 /* HAOAuthWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HAOAuthWebView.swift; sourceTree = "<group>"; };
+		AA0008 /* NativeAuthorizationSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAuthorizationSession.swift; sourceTree = "<group>"; };
 		AA0011 /* NotConfiguredView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotConfiguredView.swift; sourceTree = "<group>"; };
 		AA0013 /* UserProfileSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileSheet.swift; sourceTree = "<group>"; };
 		AA001B /* ImagePipelineConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePipelineConfig.swift; sourceTree = "<group>"; };
@@ -285,7 +284,6 @@
 		ACF100C00000000000000000 /* SwipeableWeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeableWeekView.swift; sourceTree = "<group>"; };
 		ACF100D00000000000000000 /* TimelineWithOverdue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineWithOverdue.swift; sourceTree = "<group>"; };
 		ACF100E00000000000000000 /* YearModeWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearModeWrapper.swift; sourceTree = "<group>"; };
-		ACF100F00000000000000000 /* DiscoveryAuthInfoSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryAuthInfoSheet.swift; sourceTree = "<group>"; };
 		ACF101000000000000000000 /* DiscoveryInfoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryInfoRow.swift; sourceTree = "<group>"; };
 		ACF101100000000000000000 /* HomeAssistantBonjourBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeAssistantBonjourBrowser.swift; sourceTree = "<group>"; };
 		ACF101200000000000000000 /* ManualServerEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualServerEntryView.swift; sourceTree = "<group>"; };
@@ -503,8 +501,7 @@
 			children = (
 				AA0004 /* DiscoveryRowView.swift */,
 				AA0005 /* DiscoveryScreen.swift */,
-				AA0008 /* HAOAuthWebView.swift */,
-				ACF100F00000000000000000 /* DiscoveryAuthInfoSheet.swift */,
+				AA0008 /* NativeAuthorizationSession.swift */,
 				ACF101000000000000000000 /* DiscoveryInfoRow.swift */,
 				ACF101100000000000000000 /* HomeAssistantBonjourBrowser.swift */,
 				ACF101200000000000000000 /* ManualServerEntryView.swift */,
@@ -875,7 +872,7 @@
 				007DF75363DA46EAAA351BF5 /* DeviceDetailView.swift in Sources */,
 				AA0001 /* DiscoveryRowView.swift in Sources */,
 				AA0002 /* DiscoveryScreen.swift in Sources */,
-				AA0009 /* HAOAuthWebView.swift in Sources */,
+				AA0009 /* NativeAuthorizationSession.swift in Sources */,
 				AA0012 /* UserProfileSheet.swift in Sources */,
 				AA001A /* ImagePipelineConfig.swift in Sources */,
 				AA001C /* AgendaScreen.swift in Sources */,
@@ -922,7 +919,6 @@
 				ACB100C00000000000000000 /* SwipeableWeekView.swift in Sources */,
 				ACB100D00000000000000000 /* TimelineWithOverdue.swift in Sources */,
 				ACB100E00000000000000000 /* YearModeWrapper.swift in Sources */,
-				ACB100F00000000000000000 /* DiscoveryAuthInfoSheet.swift in Sources */,
 				ACB101000000000000000000 /* DiscoveryInfoRow.swift in Sources */,
 				ACB101100000000000000000 /* HomeAssistantBonjourBrowser.swift in Sources */,
 				ACB101200000000000000000 /* ManualServerEntryView.swift in Sources */,
@@ -1155,6 +1151,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Home Pilot";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CODE_SIGN_ENTITLEMENTS = "$(HOMEPILOT_DEBUG_ENTITLEMENTS)";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_ASSET_PATHS = "\"HomePilotiOS/Preview Content\"";
 				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
@@ -1163,7 +1161,7 @@
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 				);
-				INFOPLIST_FILE = HomePilotiOS/Info.plist;
+				INFOPLIST_FILE = "$(HOMEPILOT_DEBUG_INFO_PLIST)";
 				INFOPLIST_KEY_CFBundleDisplayName = "Home Pilot";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
@@ -1176,8 +1174,9 @@
 					"-framework",
 					shared,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = orgIdentifier.HomePilotiOS;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HOMEPILOT_DEBUG_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
@@ -1194,6 +1193,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Home Pilot";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CODE_SIGN_ENTITLEMENTS = HomePilotiOS/HomePilotiOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_ASSET_PATHS = "\"HomePilotiOS/Preview Content\"";
 				DEVELOPMENT_TEAM = 4GMR5RQ78Q;

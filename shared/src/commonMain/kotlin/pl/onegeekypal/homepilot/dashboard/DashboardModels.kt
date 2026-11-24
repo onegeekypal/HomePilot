@@ -17,14 +17,13 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-const val DASHBOARD_SCHEMA_VERSION = 19
+const val DASHBOARD_SCHEMA_VERSION = 20
 const val DASHBOARD_RANK_STEP = 1024L
 
 @Serializable(with = DashboardStoreDocumentSerializer::class)
 data class DashboardStoreDocument(
     val schemaVersion: Int = DASHBOARD_SCHEMA_VERSION,
-    val instances: Map<String, InstanceDashboards> = emptyMap(),
-    internal val migratedFromVersion: Int? = null,
+    val connections: Map<String, InstanceDashboards> = emptyMap(),
 )
 
 @Serializable
@@ -65,10 +64,7 @@ data class DashboardContainerDefinition(
     val isCollapsible: Boolean = false,
     val headerIcon: String? = null,
     val headerItems: List<DashboardHeaderItem> = emptyList(),
-    // Retained only to decode schema v5 and older documents.
-    val headerAction: DashboardHeaderAction? = null,
     val children: List<DashboardContainerDefinition> = emptyList(),
-    // Legacy fields remain decodable for schema v4 and older. Schema v5 never writes them.
     val layoutPreset: ContainerLayoutPreset = ContainerLayoutPreset.AdaptiveGrid,
     val fragmentType: DashboardFragmentType? = null,
     val items: List<DashboardItem> = emptyList(),
@@ -84,16 +80,11 @@ enum class DashboardBlockType {
     FeatureCard,
     VerticalSection,
     HorizontalSection,
-
-    // Retained for decoding existing dashboards.
-    BlockGroup,
-    CollapsibleHeaderSection,
     ;
 
     val isSection: Boolean
         get() =
-            this == VerticalSection || this == HorizontalSection || this == CollapsibleHeaderSection ||
-                this == BlockGroup
+            this == VerticalSection || this == HorizontalSection
 }
 
 @Serializable
@@ -208,13 +199,6 @@ data class DashboardResponsiveLayout(
 }
 
 @Serializable
-data class DashboardHeaderAction(
-    val entityId: String,
-    val action: DashboardHeaderActionType,
-    val label: String? = null,
-)
-
-@Serializable
 data class DashboardHeaderItem(
     val id: String,
     val entityId: String,
@@ -241,21 +225,7 @@ enum class DashboardHeaderItemKind {
 
 const val DASHBOARD_HEADER_ITEM_LIMIT = 5
 
-fun DashboardContainerDefinition.effectiveHeaderItems(): List<DashboardHeaderItem> =
-    headerItems.ifEmpty {
-        headerAction
-            ?.let { action ->
-                listOf(
-                    DashboardHeaderItem(
-                        id = "legacy-header-action",
-                        entityId = action.entityId,
-                        kind = DashboardHeaderItemKind.Action,
-                        action = action.action,
-                        label = action.label,
-                    ),
-                )
-            }.orEmpty()
-    }
+fun DashboardContainerDefinition.effectiveHeaderItems(): List<DashboardHeaderItem> = headerItems
 
 @Serializable
 enum class DashboardHeaderActionType {
@@ -277,8 +247,6 @@ fun DashboardBlockType.displayName(): String =
         DashboardBlockType.FeatureCard -> "Feature Card"
         DashboardBlockType.VerticalSection -> "Vertical Section"
         DashboardBlockType.HorizontalSection -> "Horizontal Section"
-        DashboardBlockType.BlockGroup -> "Section"
-        DashboardBlockType.CollapsibleHeaderSection -> "Section"
     }
 
 fun DashboardContainerDefinition.cardCapacity(): Int? =
@@ -354,9 +322,6 @@ data class DashboardItem(
     val id: String,
     val rank: Long,
     val content: DashboardCardContentDefinition? = null,
-    @SerialName("entityId") private val legacyEntityId: String? = null,
-    @SerialName("variant") private val legacyVariant: CardVariant? = null,
-    @SerialName("options") private val legacyOptions: CardOptions? = null,
 ) {
     constructor(
         id: String,
@@ -374,15 +339,7 @@ data class DashboardItem(
         get() = content?.type ?: DashboardCardContentType.Entity
 
     val entityContent: DashboardEntityCardDefinition?
-        get() =
-            content?.entity
-                ?: legacyEntityId?.let { entityId ->
-                    DashboardEntityCardDefinition(
-                        entityId = entityId,
-                        variant = legacyVariant ?: CardVariant.Status,
-                        options = legacyOptions ?: CardOptions(),
-                    )
-                }
+        get() = content?.entity
 
     val entityId: String
         get() = requireNotNull(entityContent) { "Card is not an entity card" }.entityId
@@ -397,34 +354,17 @@ data class DashboardItem(
         copy(
             content =
                 requireNotNull(
-                    contentOrLegacy(),
+                    content,
                 ).copy(entity = requireNotNull(entityContent).copy(variant = variant)),
-            legacyEntityId = null,
-            legacyVariant = null,
-            legacyOptions = null,
         )
 
     fun withEntityOptions(options: CardOptions): DashboardItem =
         copy(
             content =
                 requireNotNull(
-                    contentOrLegacy(),
+                    content,
                 ).copy(entity = requireNotNull(entityContent).copy(options = options)),
-            legacyEntityId = null,
-            legacyVariant = null,
-            legacyOptions = null,
         )
-
-    internal fun canonicalizedContent(): DashboardItem =
-        copy(
-            content = contentOrLegacy(),
-            legacyEntityId = null,
-            legacyVariant = null,
-            legacyOptions = null,
-        )
-
-    private fun contentOrLegacy(): DashboardCardContentDefinition? =
-        content ?: entityContent?.let { DashboardCardContentDefinition(DashboardCardContentType.Entity, entity = it) }
 }
 
 @Serializable
@@ -504,7 +444,7 @@ enum class DashboardFragmentType {
     ;
 
     companion object {
-        fun fromLegacy(preset: ContainerLayoutPreset): DashboardFragmentType =
+        fun forPreset(preset: ContainerLayoutPreset): DashboardFragmentType =
             when (preset) {
                 ContainerLayoutPreset.ControlRow -> QuickActions
                 ContainerLayoutPreset.AdaptiveGrid, ContainerLayoutPreset.AutoFit -> AtAGlance
@@ -516,7 +456,7 @@ enum class DashboardFragmentType {
 }
 
 fun DashboardContainerDefinition.effectiveFragmentType(): DashboardFragmentType =
-    fragmentType ?: DashboardFragmentType.fromLegacy(layoutPreset)
+    fragmentType ?: DashboardFragmentType.forPreset(layoutPreset)
 
 enum class DashboardWindowClass {
     Narrow,
@@ -540,9 +480,10 @@ val DashboardWindowClass.maxItemsAcross: Int
         }
 
 fun DashboardContainerDefinition.effectiveResponsiveLayout(): DashboardResponsiveLayout =
-    responsiveLayout ?: legacyResponsiveLayout()
+    responsiveLayout ?: defaultResponsiveLayout()
 
-internal fun DashboardContainerDefinition.legacyResponsiveLayout(): DashboardResponsiveLayout =
+/** Defaults also serve newly constructed blocks with no explicit responsive overrides. */
+internal fun DashboardContainerDefinition.defaultResponsiveLayout(): DashboardResponsiveLayout =
     when (blockType) {
         DashboardBlockType.CardGrid -> {
             val phone = DashboardBreakpointLayout(DashboardLayoutFlow.Wrap, gridColumns.coerceIn(1, 2))
@@ -559,8 +500,6 @@ internal fun DashboardContainerDefinition.legacyResponsiveLayout(): DashboardRes
 
         DashboardBlockType.VerticalSection,
         DashboardBlockType.HorizontalSection,
-        DashboardBlockType.CollapsibleHeaderSection,
-        DashboardBlockType.BlockGroup,
         -> {
             val phone =
                 if (sectionAxis == DashboardSectionAxis.Vertical ||
@@ -647,8 +586,6 @@ private fun DashboardBlockType.supports(flow: DashboardLayoutFlow): Boolean =
 
         DashboardBlockType.VerticalSection,
         DashboardBlockType.HorizontalSection,
-        DashboardBlockType.CollapsibleHeaderSection,
-        DashboardBlockType.BlockGroup,
         -> {
             flow in setOf(DashboardLayoutFlow.Stack, DashboardLayoutFlow.Wrap, DashboardLayoutFlow.HorizontalScroll)
         }
@@ -749,8 +686,6 @@ object DashboardResponsiveResolver {
 
             DashboardBlockType.VerticalSection,
             DashboardBlockType.HorizontalSection,
-            DashboardBlockType.CollapsibleHeaderSection,
-            DashboardBlockType.BlockGroup,
             -> {
                 ContainerLayoutSpec(
                     columns = if (profile.flow == DashboardLayoutFlow.Stack) 1 else columns,
@@ -1170,7 +1105,6 @@ data class DashboardContainerUiState(
     val isCollapsible: Boolean = false,
     val headerIcon: String? = null,
     val headerItems: List<DashboardHeaderItemUiState> = emptyList(),
-    val headerAction: DashboardHeaderAction? = null,
     val children: List<DashboardContainerUiState> = emptyList(),
     val cardCapacity: Int? = null,
     val isCardCapacityReached: Boolean = false,
@@ -1243,6 +1177,7 @@ data class DashboardUiState(
     val isConnected: Boolean = false,
     val globalError: String? = null,
     val instanceId: String? = null,
+    val connectionId: String? = null,
     val canSelectDynamicEntities: Boolean = false,
     val discoveryNotice: String? = null,
     val previewRevision: Long = 0,
@@ -1288,425 +1223,55 @@ internal data class CardActionState(
 )
 
 object DashboardStoreDocumentSerializer : KSerializer<DashboardStoreDocument> {
-    override val descriptor: SerialDescriptor = DashboardStoreDocumentV5.serializer().descriptor
+    override val descriptor: SerialDescriptor = DashboardStoreDocumentV20.serializer().descriptor
 
     override fun serialize(
         encoder: Encoder,
         value: DashboardStoreDocument,
     ) {
         val jsonEncoder = encoder as? JsonEncoder ?: throw SerializationException("Dashboard storage requires JSON")
+        if (value.schemaVersion != DASHBOARD_SCHEMA_VERSION) {
+            throw SerializationException("Cannot encode an unsupported dashboard schema")
+        }
         jsonEncoder.encodeSerializableValue(
-            DashboardStoreDocumentV5.serializer(),
-            DashboardStoreDocumentV5(DASHBOARD_SCHEMA_VERSION, value.instances.canonicalizeDynamicBlocks()),
+            DashboardStoreDocumentV20.serializer(),
+            DashboardStoreDocumentV20(
+                connections = value.connections.canonicalizeDynamicBlocks(),
+            ),
         )
     }
 
     override fun deserialize(decoder: Decoder): DashboardStoreDocument {
         val jsonDecoder = decoder as? JsonDecoder ?: throw SerializationException("Dashboard storage requires JSON")
         val element = jsonDecoder.decodeJsonElement()
-        val version = element.jsonObject["schemaVersion"]?.jsonPrimitive?.intOrNull ?: 1
-        val decoded =
-            when (version) {
-                1 -> {
-                    migrateV1(
-                        jsonDecoder.json.decodeFromJsonElement<LegacyDashboardStoreDocument>(element),
-                    ).clearBlocks(1)
-                }
-
-                2 -> {
-                    migrateV2(jsonDecoder.json.decodeFromJsonElement<DashboardStoreDocumentV2>(element)).clearBlocks(2)
-                }
-
-                3 -> {
-                    migrateV3(jsonDecoder.json.decodeFromJsonElement<DashboardStoreDocumentV3>(element)).clearBlocks(3)
-                }
-
-                4 -> {
-                    val document = jsonDecoder.json.decodeFromJsonElement<DashboardStoreDocumentV4>(element)
-                    DashboardStoreDocument(document.schemaVersion, document.instances).clearBlocks(4)
-                }
-
-                5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, DASHBOARD_SCHEMA_VERSION -> {
-                    val document = jsonDecoder.json.decodeFromJsonElement<DashboardStoreDocumentV5>(element)
-                    val migratedGroups = document.instances.migrateLegacyBlockGroups()
-                    val migratedGeometry =
-                        if (document.schemaVersion < 9) migratedGroups.migrateFixedCardGeometry() else migratedGroups
-                    val migratedContent =
-                        if (document.schemaVersion <
-                            10
-                        ) {
-                            migratedGeometry.migrateGenericCardContent()
-                        } else {
-                            migratedGeometry
-                        }
-                    val migratedResponsive =
-                        if (document.schemaVersion < 11) migratedContent.migrateResponsiveLayouts() else migratedContent
-                    val migratedInstances = migratedResponsive.migrateSectionIdentities().canonicalizeDynamicBlocks()
-                    val didMigrate = migratedInstances != document.instances
-                    DashboardStoreDocument(
-                        schemaVersion = DASHBOARD_SCHEMA_VERSION,
-                        instances = migratedInstances,
-                        migratedFromVersion =
-                            document.schemaVersion.takeIf {
-                                it != DASHBOARD_SCHEMA_VERSION || didMigrate
-                            },
-                    )
-                }
-
-                else -> {
-                    DashboardStoreDocument(schemaVersion = version)
+        val version = element.jsonObject["schemaVersion"]?.jsonPrimitive
+        if (version == null || version.isString || version.intOrNull != DASHBOARD_SCHEMA_VERSION) {
+            throw SerializationException(
+                "Unsupported dashboard format; explicitly reset development dashboard data to continue",
+            )
+        }
+        // KStore's decoder may ignore unknown fields. Persisted dashboards must not:
+        // old fields and unknown block identities are rejected instead of silently lost.
+        val strictJson = kotlinx.serialization.json.Json(jsonDecoder.json) { ignoreUnknownKeys = false }
+        val document = strictJson.decodeFromJsonElement<DashboardStoreDocumentV20>(element)
+        val connections = document.connections.canonicalizeDynamicBlocks()
+        connections.values.forEach { instance ->
+            instance.dashboards.forEach { dashboard ->
+                dashboard.allItems().forEach { item ->
+                    requireNotNull(item.content) { "Card content is missing" }.requireValidContent()
                 }
             }
-        return if (version in 1 until 19) decoded.upgradeHomeOverviewSections() else decoded
-    }
-}
-
-internal fun DashboardContainerDefinition.canonicalSectionIdentity(): DashboardContainerDefinition {
-    if (blockType != DashboardBlockType.CollapsibleHeaderSection) return this
-    val layout = effectiveResponsiveLayout()
-    val isHorizontal =
-        DashboardWindowClass.entries.any {
-            layout.resolved(it).flow in setOf(DashboardLayoutFlow.Wrap, DashboardLayoutFlow.HorizontalScroll)
         }
-    return copy(
-        blockType = if (isHorizontal) DashboardBlockType.HorizontalSection else DashboardBlockType.VerticalSection,
-    )
+        return DashboardStoreDocument(connections = connections)
+    }
 }
-
-private fun Map<String, InstanceDashboards>.migrateSectionIdentities(): Map<String, InstanceDashboards> =
-    mapValues { (_, instance) ->
-        instance.copy(
-            dashboards =
-                instance.dashboards.map { dashboard ->
-                    dashboard.copy(containers = dashboard.containers.map(::migrateSectionIdentity))
-                },
-        )
-    }
-
-private fun migrateSectionIdentity(block: DashboardContainerDefinition): DashboardContainerDefinition =
-    block.copy(children = block.children.map(::migrateSectionIdentity)).canonicalSectionIdentity()
-
-private fun Map<String, InstanceDashboards>.migrateLegacyBlockGroups(): Map<String, InstanceDashboards> =
-    mapValues { (_, instance) ->
-        instance.copy(
-            dashboards =
-                instance.dashboards.map { dashboard ->
-                    dashboard.copy(containers = dashboard.containers.map(::migrateLegacyBlockGroups))
-                },
-        )
-    }
-
-private fun migrateLegacyBlockGroups(block: DashboardContainerDefinition): DashboardContainerDefinition {
-    val children = block.children.map(::migrateLegacyBlockGroups)
-    if (block.blockType != DashboardBlockType.BlockGroup) return block.copy(children = children)
-    val count = children.size
-    return block.copy(
-        blockType = DashboardBlockType.CollapsibleHeaderSection,
-        children = children,
-        sectionAxis = DashboardSectionAxis.Horizontal,
-        sectionHorizontalMode =
-            if (count in
-                1..3
-            ) {
-                DashboardSectionHorizontalMode.Fixed
-            } else {
-                DashboardSectionHorizontalMode.Scroll
-            },
-        sectionFixedBlockCount = count.coerceIn(1, 3),
-        sectionNarrowLayout = DashboardSectionNarrowLayout.Stack,
-    )
-}
-
-private fun Map<String, InstanceDashboards>.migrateFixedCardGeometry(): Map<String, InstanceDashboards> =
-    mapValues { (_, instance) ->
-        instance.copy(
-            dashboards =
-                instance.dashboards.map { dashboard ->
-                    dashboard.copy(containers = dashboard.containers.map(::migrateFixedCardGeometry))
-                },
-        )
-    }
-
-private fun migrateFixedCardGeometry(block: DashboardContainerDefinition): DashboardContainerDefinition {
-    val children = block.children.map(::migrateFixedCardGeometry)
-    if (block.blockType != DashboardBlockType.CardGrid) return block.copy(children = children)
-    val columns = block.gridColumns.coerceIn(1, 3)
-    val occupiedRows = ((block.items.size + columns - 1) / columns).coerceIn(1, 3)
-    return block.copy(
-        children = children,
-        gridRows = occupiedRows,
-        cardSize = DashboardCardSize.Small,
-    )
-}
-
-private fun Map<String, InstanceDashboards>.migrateGenericCardContent(): Map<String, InstanceDashboards> =
-    mapValues { (_, instance) ->
-        instance.copy(
-            dashboards =
-                instance.dashboards.map { dashboard ->
-                    dashboard.copy(containers = dashboard.containers.map(::migrateGenericCardContent))
-                },
-        )
-    }
-
-private fun migrateGenericCardContent(block: DashboardContainerDefinition): DashboardContainerDefinition =
-    block.copy(
-        items = block.items.map(DashboardItem::canonicalizedContent),
-        children = block.children.map(::migrateGenericCardContent),
-    )
-
-private fun Map<String, InstanceDashboards>.migrateResponsiveLayouts(): Map<String, InstanceDashboards> =
-    mapValues { (_, instance) ->
-        instance.copy(
-            dashboards =
-                instance.dashboards.map { dashboard ->
-                    dashboard.copy(containers = dashboard.containers.map(::migrateResponsiveLayout))
-                },
-        )
-    }
-
-private fun migrateResponsiveLayout(block: DashboardContainerDefinition): DashboardContainerDefinition =
-    block.copy(
-        responsiveLayout = block.legacyResponsiveLayout(),
-        gridCapacity =
-            if (block.blockType == DashboardBlockType.CardGrid) {
-                block.gridRows.coerceIn(1, 3) * block.gridColumns.coerceIn(1, 3)
-            } else {
-                block.gridCapacity
-            },
-        children = block.children.map(::migrateResponsiveLayout),
-    )
 
 @Serializable
-private data class DashboardStoreDocumentV5(
+private data class DashboardStoreDocumentV20(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     val schemaVersion: Int = DASHBOARD_SCHEMA_VERSION,
-    val instances: Map<String, InstanceDashboards> = emptyMap(),
+    val connections: Map<String, InstanceDashboards> = emptyMap(),
 )
-
-@Serializable
-private data class DashboardStoreDocumentV4(
-    val schemaVersion: Int = 4,
-    val instances: Map<String, InstanceDashboards> = emptyMap(),
-)
-
-@Serializable
-private data class DashboardStoreDocumentV3(
-    val schemaVersion: Int = 3,
-    val instances: Map<String, InstanceDashboardsV3> = emptyMap(),
-)
-
-@Serializable
-private data class InstanceDashboardsV3(
-    val activeDashboardId: String,
-    val dashboards: List<DashboardDefinitionV3>,
-)
-
-@Serializable
-private data class DashboardDefinitionV3(
-    val id: String,
-    val name: String,
-    val scope: DashboardScope = DashboardScope.All,
-    val rank: Long,
-    val header: DashboardHeaderV3,
-    val containers: List<DashboardContainerDefinition> = emptyList(),
-)
-
-@Serializable
-private data class DashboardHeaderV3(
-    val id: String,
-    val rank: Long,
-    val title: String,
-    val subtitle: String? = null,
-    val showStatusChips: Boolean = true,
-)
-
-@Serializable
-private data class DashboardStoreDocumentV2(
-    val schemaVersion: Int = 2,
-    val instances: Map<String, InstanceDashboardsV2> = emptyMap(),
-)
-
-@Serializable
-private data class InstanceDashboardsV2(
-    val activeDashboardId: String,
-    val dashboards: List<DashboardDefinitionV2>,
-)
-
-@Serializable
-private data class DashboardDefinitionV2(
-    val id: String,
-    val name: String,
-    val scope: DashboardScope = DashboardScope.All,
-    val rank: Long,
-    val header: DashboardHeaderV2,
-    val containers: List<DashboardContainerDefinition> = emptyList(),
-)
-
-@Serializable
-private data class DashboardHeaderV2(
-    val title: String,
-    val subtitle: String? = null,
-    val showStatusChips: Boolean = true,
-)
-
-@Serializable
-private data class LegacyDashboardStoreDocument(
-    val schemaVersion: Int = 1,
-    val instances: Map<String, LegacyInstanceDashboards> = emptyMap(),
-)
-
-@Serializable
-private data class LegacyInstanceDashboards(
-    val activeDashboardId: String,
-    val dashboards: List<LegacyDashboardDefinition>,
-)
-
-@Serializable
-private data class LegacyDashboardDefinition(
-    val id: String,
-    val name: String,
-    val scope: DashboardScope = DashboardScope.All,
-    val rank: Long,
-    val items: List<LegacyDashboardItem> = emptyList(),
-)
-
-@Serializable
-private data class LegacyDashboardItem(
-    val id: String,
-    val entityId: String,
-    val variant: CardVariant,
-    val size: LegacyCardSize,
-    val rank: Long,
-    val options: CardOptions = CardOptions(),
-)
-
-@Serializable
-private enum class LegacyCardSize {
-    Compact,
-    Standard,
-    Wide,
-    Hero,
-}
-
-private fun migrateV1(legacy: LegacyDashboardStoreDocument): DashboardStoreDocument =
-    DashboardStoreDocument(
-        instances =
-            legacy.instances.mapValues { (_, instance) ->
-                InstanceDashboards(
-                    activeDashboardId = instance.activeDashboardId,
-                    dashboards = instance.dashboards.map(::migrateDashboard),
-                )
-            },
-        migratedFromVersion = 1,
-    )
-
-private fun migrateV2(legacy: DashboardStoreDocumentV2): DashboardStoreDocument =
-    DashboardStoreDocument(
-        instances =
-            legacy.instances.mapValues { (_, instance) ->
-                InstanceDashboards(
-                    activeDashboardId = instance.activeDashboardId,
-                    dashboards =
-                        instance.dashboards.map { dashboard ->
-                            dashboard.toV3()
-                        },
-                )
-            },
-        migratedFromVersion = 2,
-    )
-
-private fun migrateV3(legacy: DashboardStoreDocumentV3): DashboardStoreDocument =
-    DashboardStoreDocument(
-        instances =
-            legacy.instances.mapValues { (_, instance) ->
-                InstanceDashboards(
-                    activeDashboardId = instance.activeDashboardId,
-                    dashboards =
-                        instance.dashboards.map { dashboard ->
-                            DashboardDefinition(
-                                id = dashboard.id,
-                                name = dashboard.name,
-                                scope = dashboard.scope,
-                                rank = dashboard.rank,
-                                containers =
-                                    dashboard.containers.sortedBy { it.rank }.mapIndexed { index, container ->
-                                        container.copy(rank = index * DASHBOARD_RANK_STEP)
-                                    },
-                            )
-                        },
-                )
-            },
-        migratedFromVersion = 3,
-    )
-
-private fun DashboardDefinitionV2.toV3(): DashboardDefinition =
-    DashboardDefinition(
-        id = id,
-        name = name,
-        scope = scope,
-        rank = rank,
-        containers =
-            containers.sortedBy { it.rank }.mapIndexed { index, container ->
-                container.copy(rank = index * DASHBOARD_RANK_STEP)
-            },
-    )
-
-private fun migrateDashboard(legacy: LegacyDashboardDefinition): DashboardDefinition {
-    val ordered = legacy.items.sortedBy { it.rank }
-    val runs = mutableListOf<Pair<ContainerLayoutPreset, MutableList<LegacyDashboardItem>>>()
-    ordered.forEach { item ->
-        val preset =
-            when (item.size) {
-                LegacyCardSize.Compact, LegacyCardSize.Standard -> ContainerLayoutPreset.AdaptiveGrid
-                LegacyCardSize.Wide -> ContainerLayoutPreset.ControlRow
-                LegacyCardSize.Hero -> ContainerLayoutPreset.FeaturePanel
-            }
-        if (runs.lastOrNull()?.first == preset) {
-            runs.last().second += item
-        } else {
-            runs += preset to mutableListOf(item)
-        }
-    }
-    val containers =
-        if (runs.isEmpty()) {
-            emptyList()
-        } else {
-            runs.mapIndexed { index, (preset, items) ->
-                DashboardContainerDefinition(
-                    id = newDashboardId(),
-                    rank = index * DASHBOARD_RANK_STEP,
-                    layoutPreset = preset,
-                    items =
-                        items.mapIndexed { itemIndex, item ->
-                            DashboardItem(
-                                id = item.id,
-                                entityId = item.entityId,
-                                variant = item.variant,
-                                rank = itemIndex * DASHBOARD_RANK_STEP,
-                                options = item.options,
-                            )
-                        },
-                )
-            }
-        }
-    return DashboardDefinition(
-        id = legacy.id,
-        name = legacy.name,
-        scope = legacy.scope,
-        rank = legacy.rank,
-        containers = containers,
-    )
-}
-
-private fun DashboardStoreDocument.clearBlocks(fromVersion: Int): DashboardStoreDocument =
-    DashboardStoreDocument(
-        instances =
-            instances.mapValues { (_, instance) ->
-                instance.copy(dashboards = instance.dashboards.map { it.copy(containers = emptyList()) })
-            },
-        migratedFromVersion = fromVersion,
-    )
 
 @OptIn(ExperimentalUuidApi::class)
 internal fun newDashboardId(): String = Uuid.random().toString()

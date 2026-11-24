@@ -1,8 +1,10 @@
 # Navigation-Integrated Block Dashboard Architecture
 
 > Historical note: this document describes the schema-4 dashboard generation. The current
-> schema-13 block and card contracts live in [`../Dashboard-Block-System.md`](../Dashboard-Block-System.md),
+> block and card contracts live in [`../Dashboard-Block-System.md`](../Dashboard-Block-System.md),
 > with picker research in [`DASHBOARD_CARD_RESEARCH.md`](DASHBOARD_CARD_RESEARCH.md).
+> Its migration behavior is no longer implemented. Current-only schema 20 and
+> connection ownership are specified in [`CURRENT_FORMAT_POLICY.md`](CURRENT_FORMAT_POLICY.md).
 
 ## Goals
 

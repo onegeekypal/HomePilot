@@ -26,12 +26,6 @@ data class AgendaPreferences(
     val persistShowTodos: Boolean = false,
     /** Last-used todos toggle state; written automatically by [AgendaViewModel]. */
     val lastShowTodos: Boolean = true,
-    /**
-     * Set of calendar IDs that the user has chosen to hide.
-     * Stores both HA entity IDs (e.g. "calendar.personal") and iOS
-     * EKCalendar identifiers so the preference persists across launches.
-     */
-    val hiddenCalendarIds: Set<String> = emptySet(),
 ) {
     /** Resolves the view mode to use on startup. */
     val effectiveViewModeKey: String

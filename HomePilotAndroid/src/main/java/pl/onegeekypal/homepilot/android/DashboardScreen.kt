@@ -123,7 +123,6 @@ import pl.onegeekypal.homepilot.dashboard.DashboardContainerUiState
 import pl.onegeekypal.homepilot.dashboard.DashboardDynamicSourceKind
 import pl.onegeekypal.homepilot.dashboard.DashboardEntityCandidate
 import pl.onegeekypal.homepilot.dashboard.DashboardFragmentType
-import pl.onegeekypal.homepilot.dashboard.DashboardHeaderAction
 import pl.onegeekypal.homepilot.dashboard.DashboardHeaderActionType
 import pl.onegeekypal.homepilot.dashboard.DashboardHeaderItemKind
 import pl.onegeekypal.homepilot.dashboard.DashboardHeadingSize
@@ -139,13 +138,8 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 
 private fun DashboardContainerUiState.deleteDraftMessage(): String =
     when (blockType) {
-        DashboardBlockType.BlockGroup ->
-            "This removes the section, its ${children.size} child blocks, and ${children.sumOf {
-                it.cards.size
-            }} cards from draft."
         DashboardBlockType.VerticalSection,
         DashboardBlockType.HorizontalSection,
-        DashboardBlockType.CollapsibleHeaderSection,
         -> {
             val nestedCards = children.sumOf { child -> child.cards.size + child.children.sumOf { it.cards.size } }
             "This removes the section, its ${children.size} child blocks, and $nestedCards cards from draft."
@@ -513,10 +507,7 @@ fun DashboardScreen(
     }
     if (showCreateContainer) {
         CreateContainerSheet(
-            allowedTypes =
-                DashboardBlockType.entries.filterNot {
-                    it == DashboardBlockType.BlockGroup || it == DashboardBlockType.CollapsibleHeaderSection
-                },
+            allowedTypes = DashboardBlockType.entries,
             onCreate = { type ->
                 scope.launch {
                     val parentSectionId = createParentSectionId
@@ -1387,10 +1378,8 @@ private fun DashboardBlockContent(
                 onOpenRoomDetails = onOpenRoomDetails,
             )
         }
-        DashboardBlockType.BlockGroup,
         DashboardBlockType.VerticalSection,
         DashboardBlockType.HorizontalSection,
-        DashboardBlockType.CollapsibleHeaderSection,
         -> {
             DashboardSection(
                 container = container,
@@ -3921,7 +3910,6 @@ private fun DashboardResponsiveLayoutControls(
                     DashboardLayoutFlow.VerticalScroll,
                 )
             DashboardBlockType.VerticalSection, DashboardBlockType.HorizontalSection,
-            DashboardBlockType.CollapsibleHeaderSection, DashboardBlockType.BlockGroup,
             ->
                 listOf(DashboardLayoutFlow.Stack, DashboardLayoutFlow.Wrap, DashboardLayoutFlow.HorizontalScroll)
             else -> emptyList()
@@ -4472,10 +4460,8 @@ private fun DashboardBlockType.displayName(): String =
         DashboardBlockType.CardGrid -> "Control Grid"
         DashboardBlockType.CardCollection -> "Device Collection"
         DashboardBlockType.FeatureCard -> "Featured Control"
-        DashboardBlockType.BlockGroup -> "Section"
         DashboardBlockType.VerticalSection -> "Section"
         DashboardBlockType.HorizontalSection -> "Section"
-        DashboardBlockType.CollapsibleHeaderSection -> "Section"
     }
 
 private fun DashboardBlockType.description(): String =
@@ -4484,10 +4470,8 @@ private fun DashboardBlockType.description(): String =
         DashboardBlockType.CardGrid -> "A fixed-capacity group of cards, arranged in rows."
         DashboardBlockType.CardCollection -> "A flexible collection of cards that can wrap or scroll."
         DashboardBlockType.FeatureCard -> "One card with more space for its content."
-        DashboardBlockType.BlockGroup,
         DashboardBlockType.VerticalSection,
         DashboardBlockType.HorizontalSection,
-        DashboardBlockType.CollapsibleHeaderSection,
         -> "A group of child blocks. Add cards inside those blocks."
     }
 
@@ -4510,10 +4494,8 @@ private fun DashboardContainerUiState.inspectorLayoutSummary(): String =
         DashboardBlockType.CardGrid -> "$gridCapacity cards • responsive wrap"
         DashboardBlockType.CardCollection -> "Responsive • ${cardSize.displayName()}"
         DashboardBlockType.FeatureCard -> cardSize.displayName()
-        DashboardBlockType.BlockGroup -> "${children.size} blocks"
         DashboardBlockType.Heading -> headingSize.displayName()
         DashboardBlockType.VerticalSection, DashboardBlockType.HorizontalSection,
-        DashboardBlockType.CollapsibleHeaderSection,
         -> "${children.size} blocks"
     }
 
@@ -4559,18 +4541,6 @@ private fun DashboardContainerUiState.acceptsChildBlock(block: DashboardContaine
 
 private fun DashboardContainerUiState.containsBlock(id: String): Boolean =
     this.id == id || children.any { it.containsBlock(id) }
-
-private fun DashboardHeaderAction.displayLabel(): String =
-    label ?: when (action) {
-        DashboardHeaderActionType.Toggle -> "Toggle"
-        DashboardHeaderActionType.TurnOn -> "Turn On"
-        DashboardHeaderActionType.TurnOff -> "Turn Off"
-        DashboardHeaderActionType.Open -> "Open"
-        DashboardHeaderActionType.Close -> "Close"
-        DashboardHeaderActionType.Stop -> "Stop"
-        DashboardHeaderActionType.Lock -> "Lock"
-        DashboardHeaderActionType.Unlock -> "Unlock"
-    }
 
 private val DashboardHeaderActionType.displayName: String
     get() =

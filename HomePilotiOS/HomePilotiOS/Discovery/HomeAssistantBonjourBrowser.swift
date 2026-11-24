@@ -77,7 +77,7 @@ final class HomeAssistantBonjourBrowser: NSObject, ObservableObject {
         let service = NetService(domain: domain, type: serviceType, name: name)
         service.delegate = self
         resolutionServices[serviceKey] = service
-        print("[Discovery] Resolving Bonjour service name=\(name) type=\(serviceType) domain=\(domain)")
+        Logger.shared.d(tag: "HomePilot", message: "Discovery resolving")
         service.resolve(withTimeout: 5)
     }
 
@@ -96,7 +96,7 @@ final class HomeAssistantBonjourBrowser: NSObject, ObservableObject {
         } else {
             servers.append(server)
         }
-        print("[Discovery] Server available name=\(name ?? "unknown") host=\(host) port=\(port)")
+        Logger.shared.d(tag: "HomePilot", message: "Discovery available")
     }
 
     private func removeResolutionService(_ service: NetService) {
@@ -122,14 +122,14 @@ final class HomeAssistantBonjourBrowser: NSObject, ObservableObject {
 extension HomeAssistantBonjourBrowser: @MainActor NetServiceDelegate {
     func netServiceDidResolveAddress(_ sender: NetService) {
         guard let ipv4Address = sender.addresses?.compactMap(HomeAssistantBonjourBrowser.ipv4Address(from:)).first else {
-            print("[Discovery] Bonjour service resolved without an IPv4 address name=\(sender.name)")
+            Logger.shared.w(tag: "HomePilot", message: "Discovery address unavailable")
             error = "\(sender.name) has no usable IPv4 address. Enter its Home Assistant URL manually."
             sender.stop()
             removeResolutionService(sender)
             return
         }
 
-        print("[Discovery] Resolved Bonjour server name=\(sender.name) host=\(ipv4Address) port=\(sender.port)")
+        Logger.shared.d(tag: "HomePilot", message: "Discovery resolved")
         let txt = sender.txtRecordData().map(NetService.dictionary(fromTXTRecord:)) ?? [:]
         let instanceUuid = txt["uuid"].flatMap { String(data: $0, encoding: .utf8) }
         addServer(host: ipv4Address, port: sender.port, name: sender.name, isSecure: false, instanceUuid: instanceUuid)
@@ -138,7 +138,7 @@ extension HomeAssistantBonjourBrowser: @MainActor NetServiceDelegate {
     }
 
     func netService(_ sender: NetService, didNotResolve errorDict: [String: NSNumber]) {
-        print("[Discovery] Bonjour service resolution failed name=\(sender.name) error=\(errorDict)")
+        Logger.shared.e(tag: "HomePilot", message: "Discovery resolution failed")
         error = "Could not resolve \(sender.name). Enter its Home Assistant URL manually."
         removeResolutionService(sender)
     }

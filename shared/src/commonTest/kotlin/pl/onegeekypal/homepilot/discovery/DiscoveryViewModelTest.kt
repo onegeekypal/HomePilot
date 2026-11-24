@@ -2,16 +2,15 @@ package pl.onegeekypal.homepilot.discovery
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import pl.onegeekypal.homepilot.auth.HAOAuthRepository
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -31,8 +30,6 @@ class DiscoveryViewModelTest {
     private val fakeRepository =
         object : DiscoveryRepository {
             override fun startDiscovery() = flow { emit(fakeServer) }
-
-            override fun stopDiscovery() {}
         }
 
     @BeforeTest
@@ -47,7 +44,7 @@ class DiscoveryViewModelTest {
 
     @Test
     fun initialState_isNotScanning_andServersEmpty() {
-        val vm = DiscoveryViewModel(repository = fakeRepository, oAuthRepository = HAOAuthRepository())
+        val vm = DiscoveryViewModel(repository = fakeRepository)
         assertEquals(false, vm.uiState.value.isScanning)
         assertEquals(emptyList(), vm.uiState.value.servers)
         assertNull(vm.uiState.value.error)
@@ -62,7 +59,6 @@ class DiscoveryViewModelTest {
             DiscoveryViewModel(
                 repository = fakeRepository,
                 scanDurationMillis = 5_000L,
-                oAuthRepository = HAOAuthRepository(),
             )
         vm.startScan()
         assertEquals(1, vm.uiState.value.servers.size)
@@ -76,35 +72,24 @@ class DiscoveryViewModelTest {
 
     @Test
     fun stopScan_setsIsScanningFalse() {
-        val vm = DiscoveryViewModel(repository = fakeRepository, oAuthRepository = HAOAuthRepository())
+        var stopped = false
+        val repository =
+            object : DiscoveryRepository {
+                override fun startDiscovery() =
+                    flow {
+                        try {
+                            emit(fakeServer)
+                            awaitCancellation()
+                        } finally {
+                            stopped = true
+                        }
+                    }
+            }
+        val vm = DiscoveryViewModel(repository = repository)
         vm.startScan()
+        assertEquals(true, vm.uiState.value.isScanning)
         vm.stopScan()
         assertEquals(false, vm.uiState.value.isScanning)
-    }
-
-    @Test
-    fun onOAuthCodeReceived_stateMismatch_setsError() {
-        val vm = DiscoveryViewModel(repository = fakeRepository, oAuthRepository = HAOAuthRepository())
-        // No buildAuthorizationUrl called, so _pendingOAuthState is null → mismatch.
-        vm.onOAuthCodeReceived(code = "abc", state = "wrong_state")
-        assertNotNull(vm.uiState.value.error)
-        assertNull(vm.uiState.value.pendingAuthServer)
-    }
-
-    @Test
-    fun buildAuthorizationUrl_setsPendingAuthServer() {
-        val vm = DiscoveryViewModel(repository = fakeRepository, oAuthRepository = HAOAuthRepository())
-        vm.buildAuthorizationUrl(fakeServer)
-        assertEquals(fakeServer, vm.uiState.value.pendingAuthServer)
-        assertNull(vm.uiState.value.error)
-    }
-
-    @Test
-    fun cancelOAuth_clearsPendingAuthServer() {
-        val vm = DiscoveryViewModel(repository = fakeRepository, oAuthRepository = HAOAuthRepository())
-        vm.buildAuthorizationUrl(fakeServer)
-        assertNotNull(vm.uiState.value.pendingAuthServer)
-        vm.cancelOAuth()
-        assertNull(vm.uiState.value.pendingAuthServer)
+        assertEquals(true, stopped)
     }
 }

@@ -22,6 +22,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import org.koin.mp.KoinPlatform
 import pl.onegeekypal.homepilot.Logger
+import pl.onegeekypal.homepilot.homeassistant.ActiveConnectionOwner
 import pl.onegeekypal.homepilot.homeassistant.HomeAssistantRepository
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -314,17 +315,21 @@ open class AgendaViewModel internal constructor(
             // Apply effective show-todos
             _showTodosOnCalendar.value = prefs.effectiveShowTodos
             // Restore hidden calendar IDs
-            _hiddenCalendarIds.value = prefs.hiddenCalendarIds
+            val owner = repository?.activeConnectionOwner?.value
+            val hidden = AgendaVisibilityStore.load(owner?.connectionId)
+            if (repository?.activeConnectionOwner?.value == owner) _hiddenCalendarIds.value = hidden
             restoreCachedWindow(selectedLocalDate)
             Logger.d("AgendaViewModel", "[TIMING] init preferences/cache task done in ${elapsedMs(prefsStartedAt)}ms")
         }
 
         if (repository != null) {
             viewModelScope.launch {
-                repository.isConfigured.collect { isConfigured ->
-                    if (!isConfigured && !repository.canUseCachedSessionData()) {
-                        clearDisplayedSessionData()
-                    }
+                repository.activeConnectionOwner.collect { owner ->
+                    clearDisplayedSessionData()
+                    val hidden = AgendaVisibilityStore.load(owner?.connectionId)
+                    if (repository.activeConnectionOwner.value != owner) return@collect
+                    _hiddenCalendarIds.value = hidden
+                    if (owner != null) restoreCachedWindow(selectedLocalDate)
                 }
             }
 
@@ -470,12 +475,19 @@ open class AgendaViewModel internal constructor(
      * network round-trip.
      */
     fun toggleCalendarVisibility(id: String) {
+        val owner = repository?.activeConnectionOwner?.value
         val current = _hiddenCalendarIds.value.toMutableSet()
         if (!current.add(id)) current.remove(id) // add returns false when already present
         _hiddenCalendarIds.value = current
         updateDerivedState(selectedLocalDate, cachedItems)
         viewModelScope.launch {
-            AgendaPreferencesStore.update { it.copy(hiddenCalendarIds = current) }
+            if (owner != null) {
+                repository?.withActiveConnectionOwner(owner) {
+                    AgendaVisibilityStore.save(owner.connectionId, current)
+                }
+            } else {
+                AgendaVisibilityStore.save(null, current)
+            }
         }
     }
 
@@ -491,7 +503,7 @@ open class AgendaViewModel internal constructor(
         applyDate(pageStep(selectedLocalDate, _viewMode.value, forward = true))
     }
 
-    // ── Legacy day navigation (kept for compatibility) ────────────────────────
+    // ── Date selection and single-day timeline navigation ─────────────────────
 
     // Navigate to a specific date.
     fun selectDate(
@@ -601,10 +613,12 @@ open class AgendaViewModel internal constructor(
         endMinute: Int,
     ) {
         if (repository == null || title.isBlank()) return
+        val owner = repository.activeConnectionOwner.value ?: return
         val endTotalMinutes = endHour * 60 + endMinute
         val startTotalMinutes = startHour * 60 + startMinute
         if (endTotalMinutes <= startTotalMinutes) return
         viewModelScope.launch {
+            if (repository.activeConnectionOwner.value != owner) return@launch
             _isLoading.value = true
             _error.value = null
             try {
@@ -620,8 +634,10 @@ open class AgendaViewModel internal constructor(
                     endHour = endHour,
                     endMinute = endMinute,
                 )
-                fetchForWindow(selectedLocalDate)
+                if (repository.activeConnectionOwner.value == owner) fetchForWindow(selectedLocalDate)
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                if (repository.activeConnectionOwner.value != owner) return@launch
                 Logger.e("AgendaViewModel", "createEvent failed: ${e.message}")
                 _createError.value = e.message ?: "Failed to create event"
                 _isLoading.value = false
@@ -640,7 +656,9 @@ open class AgendaViewModel internal constructor(
         dueMinute: Int = -1,
     ) {
         if (repository == null || title.isBlank()) return
+        val owner = repository.activeConnectionOwner.value ?: return
         viewModelScope.launch {
+            if (repository.activeConnectionOwner.value != owner) return@launch
             _isLoading.value = true
             _error.value = null
             try {
@@ -654,8 +672,10 @@ open class AgendaViewModel internal constructor(
                     dueHour = dueHour,
                     dueMinute = dueMinute,
                 )
-                fetchForWindow(selectedLocalDate)
+                if (repository.activeConnectionOwner.value == owner) fetchForWindow(selectedLocalDate)
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                if (repository.activeConnectionOwner.value != owner) return@launch
                 Logger.e("AgendaViewModel", "createTodo failed: ${e.message}")
                 _createError.value = e.message ?: "Failed to create to-do"
                 _isLoading.value = false
@@ -668,11 +688,15 @@ open class AgendaViewModel internal constructor(
         itemUid: String,
     ) {
         if (repository == null) return
+        val owner = repository.activeConnectionOwner.value ?: return
         viewModelScope.launch {
+            if (repository.activeConnectionOwner.value != owner) return@launch
             try {
                 repository.completeTodoItem(entityId, itemUid)
-                fetchForWindow(selectedLocalDate)
+                if (repository.activeConnectionOwner.value == owner) fetchForWindow(selectedLocalDate)
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                if (repository.activeConnectionOwner.value != owner) return@launch
                 Logger.e("AgendaViewModel", "completeTodo failed: ${e.message}")
                 _createError.value = e.message ?: "Failed to complete to-do"
             }
@@ -733,7 +757,8 @@ open class AgendaViewModel internal constructor(
         explicitWindow: Pair<LocalDate, LocalDate>? = null,
     ) {
         if (repository == null) return
-        if (!repository.canUseCachedSessionData()) {
+        val owner = repository.activeConnectionOwner.value
+        if (owner == null) {
             clearDisplayedSessionData()
             return
         }
@@ -768,11 +793,11 @@ open class AgendaViewModel internal constructor(
                 supervisorScope {
                     val calendarJobs =
                         calendarIds.map { entityId ->
-                            async { fetchCalendarEntity(entityId, windowStart, windowEnd) }
+                            async { fetchCalendarEntity(entityId, windowStart, windowEnd, owner) }
                         }
                     val todoJobs =
                         todoIds.map { entityId ->
-                            async { fetchTodoEntity(entityId) }
+                            async { fetchTodoEntity(entityId, owner) }
                         }
                     (calendarJobs + todoJobs).awaitAll()
                 }
@@ -780,10 +805,7 @@ open class AgendaViewModel internal constructor(
                 "AgendaViewModel",
                 "[TIMING] fetchForWindow network complete results=${results.size} +${elapsedMs(startedAt)}ms",
             )
-            if (!repository.canUseCachedSessionData()) {
-                clearDisplayedSessionData()
-                return
-            }
+            if (repository.activeConnectionOwner.value != owner) return
 
             val failures =
                 results.mapNotNull { result ->
@@ -799,46 +821,52 @@ open class AgendaViewModel internal constructor(
 
             val allItems = results.flatMap { it.items }
 
-            cachedItems = allItems
-            updateDerivedState(centre, allItems)
-            Logger.d(
-                "AgendaViewModel",
-                "[TIMING] fetchForWindow derived state updated items=${allItems.size} +${elapsedMs(startedAt)}ms",
-            )
-            val fetchedAt = Clock.System.now().toEpochMilliseconds()
-            val cacheSaveStartedAt = nowMs()
-            AgendaCacheStore.saveWindow(
-                CachedAgendaWindow(
-                    serverId = cacheServerId(),
-                    modeKey = _viewMode.value.name,
-                    anchorDate = centre.toString(),
-                    windowStart = windowStart.toString(),
-                    windowEnd = windowEnd.toString(),
-                    fetchedAtEpochMillis = fetchedAt,
-                    calendarEntityIds = calendarIds,
-                    todoEntityIds = todoIds,
-                    items = allItems.map { it.toCachedAgendaItem() },
-                ),
-            )
-            Logger.d("AgendaViewModel", "[TIMING] fetchForWindow cache save took ${elapsedMs(cacheSaveStartedAt)}ms")
-            _lastSyncedAtFormatted.value = formatSyncedAt(fetchedAt)
-            _syncState.value = AgendaSyncState.REFRESHED
-            Logger.d(
-                "AgendaViewModel",
-                "[TIMING] fetchForWindow done total=${elapsedMs(
-                    startedAt,
-                )}ms agendaItems=${_agendaItems.value.size} list=${_agendaListItems.value.size}",
-            )
+            repository.withActiveConnectionOwner(owner) {
+                cachedItems = allItems
+                updateDerivedState(centre, allItems)
+                Logger.d(
+                    "AgendaViewModel",
+                    "[TIMING] fetchForWindow derived state updated items=${allItems.size} +${elapsedMs(startedAt)}ms",
+                )
+                val fetchedAt = Clock.System.now().toEpochMilliseconds()
+                val cacheSaveStartedAt = nowMs()
+                repository.privateCaches?.saveAgenda(
+                    CachedAgendaWindow(
+                        connectionId = owner.connectionId,
+                        modeKey = _viewMode.value.name,
+                        anchorDate = centre.toString(),
+                        windowStart = windowStart.toString(),
+                        windowEnd = windowEnd.toString(),
+                        fetchedAtEpochMillis = fetchedAt,
+                        calendarEntityIds = calendarIds,
+                        todoEntityIds = todoIds,
+                        items = allItems.map { it.toCachedAgendaItem() },
+                    ),
+                )
+                Logger.d(
+                    "AgendaViewModel",
+                    "[TIMING] fetchForWindow cache save took ${elapsedMs(cacheSaveStartedAt)}ms",
+                )
+                _lastSyncedAtFormatted.value = formatSyncedAt(fetchedAt)
+                _syncState.value = AgendaSyncState.REFRESHED
+                Logger.d(
+                    "AgendaViewModel",
+                    "[TIMING] fetchForWindow done total=${elapsedMs(
+                        startedAt,
+                    )}ms agendaItems=${_agendaItems.value.size} list=${_agendaListItems.value.size}",
+                )
+            }
         } catch (e: CancellationException) {
             Logger.d("AgendaViewModel", "[TIMING] fetchForWindow cancelled after ${elapsedMs(startedAt)}ms")
             throw e
         } catch (e: Exception) {
+            if (repository.activeConnectionOwner.value != owner) return
             Logger.e("AgendaViewModel", "[TIMING] fetchForWindow failed after ${elapsedMs(startedAt)}ms: ${e.message}")
             _error.value = e.message ?: "Failed to load agenda"
             _syncError.value = e.message ?: "Failed to refresh agenda"
             _syncState.value = AgendaSyncState.REFRESH_FAILED
         } finally {
-            _isLoading.value = false
+            if (repository.activeConnectionOwner.value == owner) _isLoading.value = false
         }
     }
 
@@ -846,13 +874,14 @@ open class AgendaViewModel internal constructor(
         entityId: String,
         windowStart: LocalDate,
         windowEnd: LocalDate,
+        owner: ActiveConnectionOwner,
     ): AgendaEntityFetchResult {
         val startedAt = nowMs()
         Logger.d("AgendaViewModel", "[TIMING] fetchCalendarEntity($entityId) start")
         return try {
             val events =
                 withTimeoutOrNull(ENTITY_REFRESH_TIMEOUT_MS) {
-                    repository?.fetchCalendarEvents(entityId, windowStart, windowEnd)
+                    repository?.fetchCalendarEvents(entityId, windowStart, windowEnd, owner)
                 }
             when (events) {
                 null -> {
@@ -889,13 +918,16 @@ open class AgendaViewModel internal constructor(
         }
     }
 
-    private suspend fun fetchTodoEntity(entityId: String): AgendaEntityFetchResult {
+    private suspend fun fetchTodoEntity(
+        entityId: String,
+        owner: ActiveConnectionOwner,
+    ): AgendaEntityFetchResult {
         val startedAt = nowMs()
         Logger.d("AgendaViewModel", "[TIMING] fetchTodoEntity($entityId) start")
         return try {
             val todos =
                 withTimeoutOrNull(ENTITY_REFRESH_TIMEOUT_MS) {
-                    repository?.fetchTodoItems(entityId)
+                    repository?.fetchTodoItems(entityId, owner)
                 }
             when (todos) {
                 null -> {
@@ -931,60 +963,56 @@ open class AgendaViewModel internal constructor(
     }
 
     private suspend fun restoreCachedWindow(centre: LocalDate) {
-        if (repository != null && !repository.canUseCachedSessionData()) {
-            clearDisplayedSessionData()
-            return
-        }
+        val repo = repository ?: return
+        val owner = repo.activeConnectionOwner.value ?: return
+        repo.withActiveConnectionOwner(owner) {
+            val startedAt = nowMs()
+            val cache = repo.privateCaches?.loadAgenda(owner.connectionId) ?: AgendaCache()
+            val modeKey = _viewMode.value.name
+            val anchorKey = centre.toString()
 
-        val startedAt = nowMs()
-        val serverId = cacheServerId()
-        val cache = AgendaCacheStore.load()
-        val modeKey = _viewMode.value.name
-        val anchorKey = centre.toString()
-
-        val exact =
-            cache.entries.firstOrNull {
-                it.serverId == serverId &&
-                    it.modeKey == modeKey &&
-                    it.anchorDate == anchorKey
-            }
-
-        val overlapping =
-            exact ?: cache.entries
-                .filter { it.serverId == serverId }
-                .firstOrNull { entry ->
-                    val start = runCatching { LocalDate.parse(entry.windowStart) }.getOrNull()
-                    val end = runCatching { LocalDate.parse(entry.windowEnd) }.getOrNull()
-                    start != null && end != null && centre >= start && centre <= end
+            val exact =
+                cache.entries.firstOrNull {
+                    it.connectionId == owner.connectionId &&
+                        it.modeKey == modeKey &&
+                        it.anchorDate == anchorKey
                 }
 
-        if (overlapping == null) {
-            if (_syncState.value == AgendaSyncState.LOADING_CACHE) {
-                _syncState.value = AgendaSyncState.IDLE
+            val overlapping =
+                exact ?: cache.entries
+                    .filter { it.connectionId == owner.connectionId }
+                    .firstOrNull { entry ->
+                        val start = runCatching { LocalDate.parse(entry.windowStart) }.getOrNull()
+                        val end = runCatching { LocalDate.parse(entry.windowEnd) }.getOrNull()
+                        start != null && end != null && centre >= start && centre <= end
+                    }
+
+            if (overlapping == null) {
+                if (_syncState.value == AgendaSyncState.LOADING_CACHE) {
+                    _syncState.value = AgendaSyncState.IDLE
+                }
+                val elapsed = elapsedMs(startedAt)
+                Logger.d(
+                    "AgendaViewModel",
+                    "[TIMING] restoreCachedWindow miss mode=$modeKey anchor=$anchorKey entries=${cache.entries.size} in ${elapsed}ms",
+                )
+                return@withActiveConnectionOwner
             }
+
+            _calendarEntityIds.value = overlapping.calendarEntityIds
+            _todoEntityIds.value = overlapping.todoEntityIds
+            cachedItems = overlapping.items.mapNotNull { it.toAgendaItem() }
+            _lastSyncedAtFormatted.value = formatSyncedAt(overlapping.fetchedAtEpochMillis)
+            _syncError.value = null
+            updateDerivedState(centre, cachedItems)
+            _syncState.value = AgendaSyncState.SHOWING_CACHED_DATA
             val elapsed = elapsedMs(startedAt)
             Logger.d(
                 "AgendaViewModel",
-                "[TIMING] restoreCachedWindow miss mode=$modeKey anchor=$anchorKey entries=${cache.entries.size} in ${elapsed}ms",
+                "[TIMING] restoreCachedWindow hit mode=${overlapping.modeKey} anchor=${overlapping.anchorDate} items=${cachedItems.size} in ${elapsed}ms",
             )
-            return
         }
-
-        _calendarEntityIds.value = overlapping.calendarEntityIds
-        _todoEntityIds.value = overlapping.todoEntityIds
-        cachedItems = overlapping.items.mapNotNull { it.toAgendaItem() }
-        _lastSyncedAtFormatted.value = formatSyncedAt(overlapping.fetchedAtEpochMillis)
-        _syncError.value = null
-        updateDerivedState(centre, cachedItems)
-        _syncState.value = AgendaSyncState.SHOWING_CACHED_DATA
-        val elapsed = elapsedMs(startedAt)
-        Logger.d(
-            "AgendaViewModel",
-            "[TIMING] restoreCachedWindow hit mode=${overlapping.modeKey} anchor=${overlapping.anchorDate} items=${cachedItems.size} in ${elapsed}ms",
-        )
     }
-
-    private fun cacheServerId(): String = repository?.serverBaseUrl ?: "unconfigured"
 
     private fun clearDisplayedSessionData() {
         fetchJob?.cancel()

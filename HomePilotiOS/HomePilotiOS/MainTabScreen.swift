@@ -57,6 +57,7 @@ struct MainTabScreen: View {
     // One stable account item contains profile and connection controls.
     @ToolbarContentBuilder
     private var avatarToolbarItem: some ToolbarContent {
+        connectionToolbarItem
         ToolbarItem(placement: .topBarTrailing) {
             ProfileAvatarButton(
                 name: profileViewModel.currentUser?.name,
@@ -64,6 +65,13 @@ struct MainTabScreen: View {
                 size: 34,
                 action: { showProfileSheet = true }
             )
+        }
+    }
+
+    private var connectionToolbarItem: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Connections") { showProfileSheet = true }
+                .accessibilityHint("Choose a saved account or local and remote address")
         }
     }
 
@@ -90,6 +98,7 @@ struct MainTabScreen: View {
                             }
                         }
                             .toolbar {
+                                if homeAssistantViewModel.isConfigured { connectionToolbarItem }
                                 if !homeAssistantViewModel.isConfigured {
                                     avatarToolbarItem
                                 }
@@ -118,6 +127,7 @@ struct MainTabScreen: View {
                             }
                         }
                         .navigationTitle("Agenda")
+                        .toolbar { connectionToolbarItem }
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbarBackground(.hidden, for: .navigationBar)
                         .containerBackground(for: .navigation) { AppBackgroundView() }
@@ -166,29 +176,15 @@ struct MainTabScreen: View {
                     }
                     .tabViewStyle(.sidebarAdaptable)
         .ignoresSafeArea(edges: .bottom)
-        .onAppear {
-            NSLog("[TIMING] MainTabScreen onAppear selectedTab=\(selectedTab)")
-        }
-        .onChange(of: selectedTab) { _, tab in
-            NSLog("[TIMING] MainTabScreen selectedTab changed to \(tab)")
-        }
         .onChange(of: homeAssistantViewModel.connectionState) { _, state in
             guard state is ConnectionState.Connected else { return }
             Task {
-                let startedAt = CFAbsoluteTimeGetCurrent()
-                NSLog("[TIMING] MainTabScreen profile network refresh start")
                 let _ = try? await asyncFunction(for: profileViewModel.loadProfile())
-                let elapsedMs = Int((CFAbsoluteTimeGetCurrent() - startedAt) * 1000)
-                NSLog("[TIMING] MainTabScreen profile network refresh scheduled elapsed=\(elapsedMs)ms user=\(profileViewModel.currentUser?.name ?? "nil")")
             }
         }
         // ── Hydrate profile first, then let HA data loading start ───────────
         .task {
-            let startedAt = CFAbsoluteTimeGetCurrent()
-            NSLog("[TIMING] MainTabScreen profile cache hydrate task start")
             let _ = try? await asyncFunction(for: profileViewModel.hydrateCachedProfile())
-            let elapsedMs = Int((CFAbsoluteTimeGetCurrent() - startedAt) * 1000)
-            NSLog("[TIMING] MainTabScreen profile cache hydrate task done elapsed=\(elapsedMs)ms user=\(profileViewModel.currentUser?.name ?? "nil")")
             await MainActor.run {
                 homeAssistantViewModel.startSessionRestore()
             }
@@ -249,16 +245,8 @@ struct MainTabScreen: View {
         }
         // ── Re-auth discovery sheet ────────────────────────────────────────
         .sheet(isPresented: $showReauthDiscovery) {
-            DiscoveryScreen(
-                viewModel: reauthDiscoveryViewModel,
-                showsAuthInfoSheet: false
-            ) { server, token in
+            DiscoveryScreen(viewModel: reauthDiscoveryViewModel, appViewModel: appViewModel) {
                 showReauthDiscovery = false
-                let capturedServer = server
-                let capturedToken = token
-                Task { @MainActor in
-                    appViewModel.configure(server: capturedServer, token: capturedToken)
-                }
             }
         }
         // ── Profile sheet ──────────────────────────────────────────────────

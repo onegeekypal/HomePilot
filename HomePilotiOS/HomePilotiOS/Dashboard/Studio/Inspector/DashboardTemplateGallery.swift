@@ -56,7 +56,7 @@ struct DashboardTemplateGallery: View {
                         Button(adding ? "Adding…" : "Add Dashboard", action: add)
                             .bold()
                             .disabled(adding || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
-                                      draft?.instanceId != viewModel.uiState.instanceId)
+                                      draft?.connectionId != viewModel.uiState.instanceId)
                             .accessibilityIdentifier("dashboardTemplateAdd")
                     }
                 }
@@ -85,7 +85,7 @@ struct DashboardTemplateGallery: View {
                     Text("Creates an editable copy. Your existing dashboards stay unchanged.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                if draft.instanceId != viewModel.uiState.instanceId {
+                if draft.connectionId != viewModel.uiState.instanceId {
                     Label("The Home Assistant server changed. Choose a template again.", systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.red)
                 } else if let notice = viewModel.uiState.discoveryNotice {
@@ -102,7 +102,7 @@ struct DashboardTemplateGallery: View {
                             viewModel: viewModel,
                             blockId: "gallery:\(block.id)"
                         )
-                        .disabled(draft.instanceId != viewModel.uiState.instanceId)
+                        .disabled(draft.connectionId != viewModel.uiState.instanceId)
                     }
                 }
                 if let error {

@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,7 +48,10 @@ import pl.onegeekypal.homepilot.profile.ProfileViewModel
 @FlowPreview
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainPageView() {
+fun MainPageView(
+    callbackUrl: String? = null,
+    onCallbackConsumed: () -> Unit = {},
+) {
     val sharedViewModels: AndroidSharedViewModels = viewModel()
     val appViewModel: AuthViewModel = sharedViewModels.appViewModel
     val homeAssistantViewModel: HomeAssistantViewModel = sharedViewModels.homeAssistantViewModel
@@ -55,6 +59,7 @@ fun MainPageView() {
     val discoveryViewModel: DiscoveryViewModel = sharedViewModels.discoveryViewModel
     val profileViewModel: ProfileViewModel = sharedViewModels.profileViewModel
     val agendaViewModel: AgendaViewModel = sharedViewModels.agendaViewModel
+    DisposableEffect(Unit) { onDispose { discoveryViewModel.stopScan() } }
 
     val connectionState by homeAssistantViewModel.connectionState.collectAsState()
     val isConfigured by homeAssistantViewModel.isConfigured.collectAsState()
@@ -63,6 +68,15 @@ fun MainPageView() {
     val dashboardUiState by dashboardViewModel.uiState.collectAsState()
     val dashboardEditorState by dashboardViewModel.editorState.collectAsState()
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(callbackUrl) {
+        val callback = callbackUrl ?: return@LaunchedEffect
+        try {
+            appViewModel.acceptAuthorizationCallback(callback)
+        } finally {
+            onCallbackConsumed()
+        }
+    }
 
     val dashboardNavigation = remember { DashboardNavigationState() }
 
@@ -195,6 +209,7 @@ fun MainPageView() {
                     navigation = dashboardNavigation,
                     onSelectDashboard = ::selectDashboard,
                 ) {
+                    TextButton(onClick = { showProfileSheet = true }) { Text("Connections") }
                     IconButton(onClick = { showProfileSheet = true }) {
                         UserAvatarView(
                             name = currentUser?.name,
@@ -207,6 +222,7 @@ fun MainPageView() {
                 TopAppBar(
                     title = { Text("HomePilot") },
                     actions = {
+                        TextButton(onClick = { showProfileSheet = true }) { Text("Connections") }
                         IconButton(onClick = { showProfileSheet = true }) {
                             UserAvatarView(
                                 name = currentUser?.name,
@@ -284,12 +300,7 @@ fun MainPageView() {
 
                 1 -> AgendaContent(viewModel = agendaViewModel)
                 2 -> RegistriesPlaceholder()
-                3 ->
-                    if (isConfigured) {
-                        ServersView(discoveryViewModel = discoveryViewModel)
-                    } else {
-                        NotConfiguredContent()
-                    }
+                3 -> ServersView(discoveryViewModel = discoveryViewModel, appViewModel = appViewModel)
 
                 4 -> MessagesPlaceholder()
                 else -> {}

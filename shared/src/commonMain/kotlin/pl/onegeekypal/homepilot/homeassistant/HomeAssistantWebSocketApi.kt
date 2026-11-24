@@ -5,6 +5,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.ws
+import io.ktor.http.URLProtocol
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
@@ -51,6 +52,30 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.HATodoItem
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 
+internal interface WebSocketLog {
+    fun d(
+        tag: String,
+        message: String,
+    )
+
+    fun e(
+        tag: String,
+        message: String,
+    )
+}
+
+private object PlatformWebSocketLog : WebSocketLog {
+    override fun d(
+        tag: String,
+        message: String,
+    ) = Logger.d(tag, message)
+
+    override fun e(
+        tag: String,
+        message: String,
+    ) = Logger.e(tag, message)
+}
+
 /**
  * Repository responsible for managing the WebSocket connection with Home Assistant,
  * handling authentication, subscriptions, event processing, and disconnecting.
@@ -61,6 +86,7 @@ internal class HomeAssistantWebSocketApi(
     private val _scope: CoroutineScope,
     private val host: String,
     private val port: Int,
+    private val isSecure: Boolean,
     private val _connectionState: MutableStateFlow<ConnectionState>?,
     httpClientProvided: HttpClient? = null,
     /**
@@ -77,9 +103,21 @@ internal class HomeAssistantWebSocketApi(
      * sessions do not participate in the refresh flow.
      */
     private val onAuthInvalid: (suspend () -> Boolean)? = null,
+    private val log: WebSocketLog = PlatformWebSocketLog,
+    private val onInvalidToken: (suspend (String?) -> Boolean)? = null,
 ) {
     // Use the shared HAJson configuration created in Serialization.kt
     private val json = HAJson
+
+    private suspend fun openSocket(block: suspend DefaultClientWebSocketSession.() -> Unit) {
+        httpClient.ws(
+            host = host,
+            port = port,
+            path = "/api/websocket",
+            request = { url.protocol = if (isSecure) URLProtocol.WSS else URLProtocol.WS },
+            block = block,
+        )
+    }
 
     companion object {
         private const val REGISTRY_FETCH_TIMEOUT_MS = 6_000L
@@ -91,6 +129,7 @@ internal class HomeAssistantWebSocketApi(
     // Centralized HttpClient instance for reuse. If none provided, create one with defaults.
     private val httpClient: HttpClient =
         httpClientProvided ?: HttpClient(provideHttpClientEngine()) {
+            followRedirects = false
             install(ContentNegotiation) {
                 // Use our configured Json instance.
                 json(json)
@@ -249,17 +288,18 @@ internal class HomeAssistantWebSocketApi(
     ): Boolean {
         val startedAt = nowMs()
         val firstMessageText = receiveTextFrame() ?: return false
-        Logger.d("HomeAssistantWebSocketApi", "[TIMING] authenticate auth_required received +${elapsedMs(startedAt)}ms")
+        log.d("HomeAssistantWebSocketApi", "[TIMING] authenticate auth_required received +${elapsedMs(startedAt)}ms")
 
         val authRequiredMessage =
             try {
                 // parse the JSON string into HAAuthMessage
                 json.decodeFromString<HAAuthMessage>(firstMessageText)
             } catch (e: Exception) {
-                Logger.e("HomeAssistantWebSocketApi", "Failed to decode authentication request message: ${e.message}")
+                log.e("HomeAssistantWebSocketApi", "Failed to decode authentication request message: ${e.message}")
                 return false
             }
 
+        val sentToken = tokenProvider()
         if (authRequiredMessage.type == "auth_required") {
             // Send authentication JSON.
             val authJson =
@@ -267,7 +307,7 @@ internal class HomeAssistantWebSocketApi(
                     put("type", "auth")
                     put(
                         "access_token",
-                        requireNotNull(tokenProvider()) {
+                        requireNotNull(sentToken) {
                             "HomeAssistant token is required. Configure the client via the discovery flow."
                         },
                     )
@@ -279,19 +319,19 @@ internal class HomeAssistantWebSocketApi(
 
         // Wait for the post-authentication message.
         val nextMessageText = receiveTextFrame() ?: return false
-        Logger.d("HomeAssistantWebSocketApi", "[TIMING] authenticate auth response received +${elapsedMs(startedAt)}ms")
+        log.d("HomeAssistantWebSocketApi", "[TIMING] authenticate auth response received +${elapsedMs(startedAt)}ms")
 
         val authResultMessage =
             try {
                 json.decodeFromString<HAAuthMessage>(nextMessageText)
             } catch (e: Exception) {
-                Logger.e("HomeAssistantWebSocketApi", "Failed to decode authentication result message: ${e.message}")
+                log.e("HomeAssistantWebSocketApi", "Failed to decode authentication result message: ${e.message}")
                 return false
             }
 
         return when (authResultMessage.type) {
             "auth_ok" -> {
-                Logger.d("HomeAssistantWebSocketApi", "[TIMING] authenticate ok in ${elapsedMs(startedAt)}ms")
+                log.d("HomeAssistantWebSocketApi", "[TIMING] authenticate ok in ${elapsedMs(startedAt)}ms")
                 true
             }
 
@@ -300,7 +340,7 @@ internal class HomeAssistantWebSocketApi(
                 // session. Instead we trigger a token refresh and let the finally-block in
                 // openWebSocketSession() schedule a new connection attempt.
                 if (onAuthInvalid != null) {
-                    val refreshed = onAuthInvalid.invoke()
+                    val refreshed = onInvalidToken?.invoke(sentToken) ?: onAuthInvalid.invoke()
                     if (refreshed) shouldReconnectAfterTokenRefresh = true
                 }
                 false
@@ -343,16 +383,16 @@ internal class HomeAssistantWebSocketApi(
                 connectionEpoch = epoch,
             )
         }
-        Logger.d(
+        log.d(
             "HomeAssistantWebSocketApi",
             "[TIMING] openWebSocketSession start propagateAuthInvalid=$propagateAuthInvalid",
         )
         shouldReconnectAfterTokenRefresh = false
         _connectionState?.value = ConnectionState.Connecting
         try {
-            httpClient.ws(host = host, port = port, path = "/api/websocket") {
+            openSocket {
                 session = this
-                Logger.d("HomeAssistantWebSocketApi", "[TIMING] main websocket opened +${elapsedMs(startedAt)}ms")
+                log.d("HomeAssistantWebSocketApi", "[TIMING] main websocket opened +${elapsedMs(startedAt)}ms")
 
                 val authCallback = if (propagateAuthInvalid) this@HomeAssistantWebSocketApi.onAuthInvalid else null
                 if (!authenticate(onAuthInvalid = authCallback)) {
@@ -371,11 +411,11 @@ internal class HomeAssistantWebSocketApi(
                                 },
                             ),
                         )
-                    return@ws
+                    return@openSocket
                 }
 
                 _connectionState?.value = ConnectionState.DataLoading
-                Logger.d(
+                log.d(
                     "HomeAssistantWebSocketApi",
                     "[TIMING] main websocket authenticated +${elapsedMs(startedAt)}ms",
                 )
@@ -386,12 +426,12 @@ internal class HomeAssistantWebSocketApi(
                 subscribeToEvent("device_registry_updated")
                 subscribeToEvent("entity_registry_updated")
                 subscribeToEvent("core_config_updated")
-                if (_connectionEpoch.value != epoch) return@ws
+                if (_connectionEpoch.value != epoch) return@openSocket
                 requestRegistryRefresh()
                 _connectedEpoch.value = epoch
                 _connectionState?.value = ConnectionState.Connected
                 connected = true
-                Logger.d(
+                log.d(
                     "HomeAssistantWebSocketApi",
                     "[TIMING] main websocket subscribed/connected +${elapsedMs(startedAt)}ms",
                 )
@@ -405,7 +445,7 @@ internal class HomeAssistantWebSocketApi(
         } catch (ex: CancellationException) {
             throw ex
         } catch (ex: Exception) {
-            Logger.e(
+            log.e(
                 "HomeAssistantWebSocketApi",
                 "[TIMING] openWebSocketSession failed after ${elapsedMs(startedAt)}ms: ${ex.message}",
             )
@@ -417,7 +457,7 @@ internal class HomeAssistantWebSocketApi(
                 session = null
                 _connectionState?.value = ConnectionState.Disconnected
             }
-            Logger.d(
+            log.d(
                 "HomeAssistantWebSocketApi",
                 "[TIMING] openWebSocketSession finished after ${elapsedMs(startedAt)}ms",
             )
@@ -492,7 +532,7 @@ internal class HomeAssistantWebSocketApi(
                 try {
                     ws.close() // Use default close reason; customize if needed.
                 } catch (e: Exception) {
-                    Logger.e("HomeAssistantWebSocketApi", "Error closing WebSocket connection: ${e.message}")
+                    log.e("HomeAssistantWebSocketApi", "Error closing WebSocket connection: ${e.message}")
                 }
             }
         }
@@ -513,7 +553,7 @@ internal class HomeAssistantWebSocketApi(
             try {
                 ws.close()
             } catch (e: Exception) {
-                Logger.e(
+                log.e(
                     "HomeAssistantWebSocketApi",
                     "Error closing WebSocket connection in disconnectAndAwait: ${e.message}",
                 )
@@ -575,7 +615,7 @@ internal class HomeAssistantWebSocketApi(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Logger.e("HomeAssistantWebSocketApi", "Failed to handle incoming JSON event: ${e.message}")
+            log.e("HomeAssistantWebSocketApi", "Failed to handle incoming JSON event: ${e.message}")
         }
     }
 
@@ -609,7 +649,7 @@ internal class HomeAssistantWebSocketApi(
                 }
             }
         } catch (e: Exception) {
-            Logger.e("HomeAssistantWebSocketApi", "Failed to parse Home Assistant event: ${e.message}")
+            log.e("HomeAssistantWebSocketApi", "Failed to parse Home Assistant event: ${e.message}")
             null
         }
     }
@@ -621,7 +661,7 @@ internal class HomeAssistantWebSocketApi(
      * Additionally, populate the internal `_allEntities` StateFlow.
      */
 
-    private suspend fun fetchAllStatesOnce(
+    internal suspend fun fetchAllStatesOnce(
         epoch: Long,
         configRevision: Long,
     ) = snapshotMutex.withLock {
@@ -630,7 +670,7 @@ internal class HomeAssistantWebSocketApi(
             it.copy(isRefreshing = true, connectionEpoch = epoch, configRevision = configRevision)
         }
         val startedAt = nowMs()
-        Logger.d("HomeAssistantWebSocketApi", "[TIMING] fetchAllStatesOnce start")
+        log.d("HomeAssistantWebSocketApi", "[TIMING] fetchAllStatesOnce start")
         entityStateMutex.withLock {
             changesDuringSnapshot.clear()
             snapshotPending = true
@@ -643,10 +683,10 @@ internal class HomeAssistantWebSocketApi(
         try {
             val completed =
                 withTimeoutOrNull(INITIAL_STATES_FETCH_TIMEOUT_MS) {
-                    httpClient.ws(host = host, port = port, path = "/api/websocket") {
+                    openSocket {
                         // Short-lived session — no auth_invalid callback; just returns false on failure.
-                        if (!authenticate()) return@ws
-                        Logger.d(
+                        if (!authenticate()) return@openSocket
+                        log.d(
                             "HomeAssistantWebSocketApi",
                             "[TIMING] fetchAllStatesOnce authenticated +${elapsedMs(startedAt)}ms",
                         )
@@ -673,14 +713,14 @@ internal class HomeAssistantWebSocketApi(
                                     val decoded: List<EntityState> = json.decodeFromJsonElement(resultElement)
                                     results.addAll(decoded)
                                     received = true
-                                    Logger.d(
+                                    log.d(
                                         "HomeAssistantWebSocketApi",
                                         "[TIMING] fetchAllStatesOnce decoded size=${decoded.size}",
                                     )
                                     break
                                 }
                             } catch (e: Exception) {
-                                Logger.e(
+                                log.e(
                                     "HomeAssistantWebSocketApi",
                                     "Failed to parse fetchAllStatesOnce frame: ${e.message}",
                                 )
@@ -690,7 +730,7 @@ internal class HomeAssistantWebSocketApi(
                 }
             if (completed == null) {
                 received = false
-                Logger.e(
+                log.e(
                     "HomeAssistantWebSocketApi",
                     "[TIMING] fetchAllStatesOnce timed out after ${elapsedMs(startedAt)}ms",
                 )
@@ -701,7 +741,7 @@ internal class HomeAssistantWebSocketApi(
             throw e
         } catch (e: Exception) {
             received = false
-            Logger.e(
+            log.e(
                 "HomeAssistantWebSocketApi",
                 "[TIMING] Failed to fetch initial entity states after ${elapsedMs(startedAt)}ms: ${e.message}",
             )
@@ -740,7 +780,7 @@ internal class HomeAssistantWebSocketApi(
                 }
             }
         }
-        Logger.d(
+        log.d(
             "HomeAssistantWebSocketApi",
             "[TIMING] fetchAllStatesOnce emitted size=${results.size} total=${elapsedMs(startedAt)}ms",
         )
@@ -752,7 +792,7 @@ internal class HomeAssistantWebSocketApi(
      */
     private suspend fun fetchAreaRegistry(): Boolean {
         val startedAt = nowMs()
-        Logger.d("HomeAssistantWebSocketApi", "[TIMING] fetchAreaRegistry start")
+        log.d("HomeAssistantWebSocketApi", "[TIMING] fetchAreaRegistry start")
         val requestId = nextRequestId()
         val results = mutableListOf<AreaInfo>()
         var received = false
@@ -761,9 +801,9 @@ internal class HomeAssistantWebSocketApi(
         try {
             val completed =
                 withTimeoutOrNull(REGISTRY_FETCH_TIMEOUT_MS) {
-                    httpClient.ws(host = host, port = port, path = "/api/websocket") {
-                        if (!authenticate()) return@ws
-                        Logger.d(
+                    openSocket {
+                        if (!authenticate()) return@openSocket
+                        log.d(
                             "HomeAssistantWebSocketApi",
                             "[TIMING] fetchAreaRegistry authenticated +${elapsedMs(startedAt)}ms",
                         )
@@ -787,7 +827,7 @@ internal class HomeAssistantWebSocketApi(
                                     val decoded: List<AreaInfo> = json.decodeFromJsonElement(resultElement)
                                     results.addAll(decoded)
                                     received = true
-                                    Logger.d(
+                                    log.d(
                                         "HomeAssistantWebSocketApi",
                                         "[TIMING] fetchAreaRegistry result decoded size=${decoded.size} +${elapsedMs(
                                             startedAt,
@@ -797,7 +837,7 @@ internal class HomeAssistantWebSocketApi(
                                 }
                             } catch (e: Exception) {
                                 // Log parsing errors for debugging
-                                Logger.e(
+                                log.e(
                                     "HomeAssistantWebSocketApi",
                                     "Failed to parse area registry response: ${e.message}",
                                 )
@@ -806,7 +846,7 @@ internal class HomeAssistantWebSocketApi(
                     }
                 }
             if (completed == null) {
-                Logger.e(
+                log.e(
                     "HomeAssistantWebSocketApi",
                     "[TIMING] fetchAreaRegistry timed out after ${elapsedMs(startedAt)}ms",
                 )
@@ -815,7 +855,7 @@ internal class HomeAssistantWebSocketApi(
             throw e
         } catch (e: Exception) {
             // Log or handle connection errors
-            Logger.e(
+            log.e(
                 "HomeAssistantWebSocketApi",
                 "[TIMING] Failed to fetch area registry after ${elapsedMs(startedAt)}ms: ${e.message}",
             )
@@ -823,7 +863,7 @@ internal class HomeAssistantWebSocketApi(
 
         if (received) _areas.value = results
         registryFinished("area", received)
-        Logger.d(
+        log.d(
             "HomeAssistantWebSocketApi",
             "[TIMING] fetchAreaRegistry emitted size=${results.size} total=${elapsedMs(startedAt)}ms",
         )
@@ -836,7 +876,7 @@ internal class HomeAssistantWebSocketApi(
      */
     private suspend fun fetchDeviceRegistry(): Boolean {
         val startedAt = nowMs()
-        Logger.d("HomeAssistantWebSocketApi", "[TIMING] fetchDeviceRegistry start")
+        log.d("HomeAssistantWebSocketApi", "[TIMING] fetchDeviceRegistry start")
         val requestId = nextRequestId()
         val results = mutableListOf<DeviceRegistryEntry>()
         var received = false
@@ -845,9 +885,9 @@ internal class HomeAssistantWebSocketApi(
         try {
             val completed =
                 withTimeoutOrNull(REGISTRY_FETCH_TIMEOUT_MS) {
-                    httpClient.ws(host = host, port = port, path = "/api/websocket") {
-                        if (!authenticate()) return@ws
-                        Logger.d(
+                    openSocket {
+                        if (!authenticate()) return@openSocket
+                        log.d(
                             "HomeAssistantWebSocketApi",
                             "[TIMING] fetchDeviceRegistry authenticated +${elapsedMs(startedAt)}ms",
                         )
@@ -871,7 +911,7 @@ internal class HomeAssistantWebSocketApi(
                                     val decoded: List<DeviceRegistryEntry> = json.decodeFromJsonElement(resultElement)
                                     results.addAll(decoded)
                                     received = true
-                                    Logger.d(
+                                    log.d(
                                         "HomeAssistantWebSocketApi",
                                         "[TIMING] fetchDeviceRegistry result decoded size=${decoded.size} +${elapsedMs(
                                             startedAt,
@@ -880,7 +920,7 @@ internal class HomeAssistantWebSocketApi(
                                     break
                                 }
                             } catch (e: Exception) {
-                                Logger.e(
+                                log.e(
                                     "HomeAssistantWebSocketApi",
                                     "Failed to parse fetchDeviceRegistry frame: ${e.message}",
                                 )
@@ -889,7 +929,7 @@ internal class HomeAssistantWebSocketApi(
                     }
                 }
             if (completed == null) {
-                Logger.e(
+                log.e(
                     "HomeAssistantWebSocketApi",
                     "[TIMING] fetchDeviceRegistry timed out after ${elapsedMs(startedAt)}ms",
                 )
@@ -898,7 +938,7 @@ internal class HomeAssistantWebSocketApi(
             throw e
         } catch (e: Exception) {
             // Log or handle connection errors
-            Logger.e(
+            log.e(
                 "HomeAssistantWebSocketApi",
                 "[TIMING] Failed to fetch device registry after ${elapsedMs(startedAt)}ms: ${e.message}",
             )
@@ -906,7 +946,7 @@ internal class HomeAssistantWebSocketApi(
 
         if (received) _devices.value = results
         registryFinished("device", received)
-        Logger.d(
+        log.d(
             "HomeAssistantWebSocketApi",
             "[TIMING] fetchDeviceRegistry emitted size=${results.size} total=${elapsedMs(startedAt)}ms",
         )
@@ -919,7 +959,7 @@ internal class HomeAssistantWebSocketApi(
      */
     private suspend fun fetchEntityRegistry(): Boolean {
         val startedAt = nowMs()
-        Logger.d("HomeAssistantWebSocketApi", "[TIMING] fetchEntityRegistry start")
+        log.d("HomeAssistantWebSocketApi", "[TIMING] fetchEntityRegistry start")
         val requestId = nextRequestId()
         val results = mutableListOf<EntityRegistryEntry>()
         var received = false
@@ -928,9 +968,9 @@ internal class HomeAssistantWebSocketApi(
         try {
             val completed =
                 withTimeoutOrNull(REGISTRY_FETCH_TIMEOUT_MS) {
-                    httpClient.ws(host = host, port = port, path = "/api/websocket") {
-                        if (!authenticate()) return@ws
-                        Logger.d(
+                    openSocket {
+                        if (!authenticate()) return@openSocket
+                        log.d(
                             "HomeAssistantWebSocketApi",
                             "[TIMING] fetchEntityRegistry authenticated +${elapsedMs(startedAt)}ms",
                         )
@@ -954,7 +994,7 @@ internal class HomeAssistantWebSocketApi(
                                     val decoded: List<EntityRegistryEntry> = json.decodeFromJsonElement(resultElement)
                                     results.addAll(decoded)
                                     received = true
-                                    Logger.d(
+                                    log.d(
                                         "HomeAssistantWebSocketApi",
                                         "[TIMING] fetchEntityRegistry result decoded size=${decoded.size} +${elapsedMs(
                                             startedAt,
@@ -963,7 +1003,7 @@ internal class HomeAssistantWebSocketApi(
                                     break
                                 }
                             } catch (e: Exception) {
-                                Logger.e(
+                                log.e(
                                     "HomeAssistantWebSocketApi",
                                     "Failed to parse fetchEntityRegistry frame: ${e.message}",
                                 )
@@ -972,7 +1012,7 @@ internal class HomeAssistantWebSocketApi(
                     }
                 }
             if (completed == null) {
-                Logger.e(
+                log.e(
                     "HomeAssistantWebSocketApi",
                     "[TIMING] fetchEntityRegistry timed out after ${elapsedMs(startedAt)}ms",
                 )
@@ -981,7 +1021,7 @@ internal class HomeAssistantWebSocketApi(
             throw e
         } catch (e: Exception) {
             // Log or handle connection errors
-            Logger.e(
+            log.e(
                 "HomeAssistantWebSocketApi",
                 "[TIMING] Failed to fetch entity registry after ${elapsedMs(startedAt)}ms: ${e.message}",
             )
@@ -989,7 +1029,7 @@ internal class HomeAssistantWebSocketApi(
 
         if (received) _entities.value = results
         registryFinished("entity", received)
-        Logger.d(
+        log.d(
             "HomeAssistantWebSocketApi",
             "[TIMING] fetchEntityRegistry emitted size=${results.size} total=${elapsedMs(startedAt)}ms",
         )
@@ -1004,16 +1044,16 @@ internal class HomeAssistantWebSocketApi(
      */
     suspend fun fetchCurrentUser(): CurrentUser? {
         val startedAt = nowMs()
-        Logger.d("HomeAssistantWebSocketApi", "[TIMING] fetchCurrentUser start")
+        log.d("HomeAssistantWebSocketApi", "[TIMING] fetchCurrentUser start")
         val requestId = nextRequestId()
         var result: CurrentUser? = null
 
         try {
             val completed =
                 withTimeoutOrNull(REGISTRY_FETCH_TIMEOUT_MS) {
-                    httpClient.ws(host = host, port = port, path = "/api/websocket") {
-                        if (!authenticate()) return@ws
-                        Logger.d(
+                    openSocket {
+                        if (!authenticate()) return@openSocket
+                        log.d(
                             "HomeAssistantWebSocketApi",
                             "[TIMING] fetchCurrentUser authenticated +${elapsedMs(startedAt)}ms",
                         )
@@ -1035,14 +1075,14 @@ internal class HomeAssistantWebSocketApi(
                                 if (idElem == requestId && typeElem == "result") {
                                     val resultElement = obj["result"] ?: break
                                     result = json.decodeFromJsonElement<CurrentUser>(resultElement)
-                                    Logger.d(
+                                    log.d(
                                         "HomeAssistantWebSocketApi",
                                         "[TIMING] fetchCurrentUser decoded +${elapsedMs(startedAt)}ms",
                                     )
                                     break
                                 }
                             } catch (e: Exception) {
-                                Logger.e(
+                                log.e(
                                     "HomeAssistantWebSocketApi",
                                     "Failed to parse fetchCurrentUser frame: ${e.message}",
                                 )
@@ -1051,19 +1091,21 @@ internal class HomeAssistantWebSocketApi(
                     }
                 }
             if (completed == null) {
-                Logger.e(
+                log.e(
                     "HomeAssistantWebSocketApi",
                     "[TIMING] fetchCurrentUser timed out after ${elapsedMs(startedAt)}ms",
                 )
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Logger.e(
+            log.e(
                 "HomeAssistantWebSocketApi",
                 "[TIMING] Failed to fetch current user after ${elapsedMs(startedAt)}ms: ${e.message}",
             )
         }
 
-        Logger.d(
+        log.d(
             "HomeAssistantWebSocketApi",
             "[TIMING] fetchCurrentUser done result=${result != null} total=${elapsedMs(startedAt)}ms",
         )

@@ -4,10 +4,185 @@ import Nuke
 import NukeUI
 import SwiftUI
 @preconcurrency import shared
+
+private struct AddressRequest: Identifiable {
+    let id = UUID()
+    let connectionId: String
+    var routeId: String? = nil
+    var endpoint = ""
+}
+
+private enum ProfileModal: Identifiable {
+    case discovery
+    case address(AddressRequest)
+
+    var id: String {
+        switch self {
+        case .discovery: return "discovery"
+        case .address(let request): return request.id.uuidString
+        }
+    }
+}
+
+private struct ConnectionDetail: View {
+    @StateViewModel var model: AuthViewModel
+    let connectionId: String
+    var change: (@escaping () -> Void) -> Void
+    var addAddress: (AddressRequest) -> Void
+    var signIn: () -> Void
+    @State private var editingName = false
+    @State private var removing = false
+    @State private var signingOut = false
+    @State private var name = ""
+
+    private var connection: ConnectionRecord? {
+        model.connections.first { $0.id.value == connectionId }
+    }
+
+    var body: some View {
+        List {
+            if let connection {
+                Section {
+                    LabeledContent("Account", value: connection.accountName)
+                    LabeledContent("Sign-in", value: connection.grant == nil ? "Needed" : "Saved")
+                    Button("Rename connection") { name = connection.displayName; editingName = true }
+                }
+                Section {
+                    ForEach(connection.routes, id: \.id.value) { route in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text(route.endpoint).textSelection(.enabled)
+                                Spacer(minLength: 8)
+                                if model.selectedConnectionId == connectionId,
+                                   connection.selectedRouteId?.value == route.id.value {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(.tint).accessibilityLabel("Current address")
+                                }
+                            }
+                            if route.endpoint.hasPrefix("http://") {
+                                Label("Unencrypted HTTP", systemImage: "exclamationmark.shield")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            HStack {
+                                Button(route.permitsCredentials() ? "Use address" : "Review address") {
+                                    if route.permitsCredentials() {
+                                        let routeId = route.id.value
+                                        change { model.selectConnection(id: connectionId, routeId: routeId) }
+                                    } else {
+                                        addAddress(AddressRequest(connectionId: connectionId, routeId: route.id.value, endpoint: route.endpoint))
+                                    }
+                                }.disabled(connection.grant == nil)
+                                Spacer()
+                                Button("Remove", role: .destructive) {
+                                    let routeId = route.id.value
+                                    change { model.removeRoute(id: connectionId, routeId: routeId) }
+                                }
+                            }.buttonStyle(.borderless)
+                        }.padding(.vertical, 4)
+                    }
+                    Button { addAddress(AddressRequest(connectionId: connectionId)) } label: {
+                        Label("Add address", systemImage: "plus")
+                    }.disabled(connection.grant == nil)
+                } header: {
+                    Text("Addresses")
+                } footer: {
+                    Text("Only one address is used at a time. Adding an address shares this account’s existing sign-in.")
+                }
+                Section {
+                    if connection.grant == nil {
+                        Button("Sign in") { change(signIn) }
+                    } else {
+                        Button("Sign out", role: .destructive) { signingOut = true }
+                    }
+                    Button("Remove connection", role: .destructive) { removing = true }
+                }
+                if let message = model.connectionMessage {
+                    Section {
+                        Text(message).font(.callout)
+                        Button("Dismiss message") { model.clearConnectionMessage() }
+                    }
+                }
+            } else {
+                Text("This connection is no longer saved.").foregroundStyle(.secondary)
+            }
+        }
+        .disabled(model.managingConnection)
+        .navigationTitle(connection?.displayName ?? "Connection")
+        .navigationBarTitleDisplayMode(.inline)
+        .alert("Connection name", isPresented: $editingName) {
+            TextField("Name", text: $name)
+            Button("Save") { model.renameConnection(id: connectionId, name: name) }
+            Button("Cancel", role: .cancel) {}
+        }
+        .confirmationDialog("Remove this connection?", isPresented: $removing, titleVisibility: .visible) {
+            Button("Remove connection", role: .destructive) {
+                change { model.removeConnection(id: connectionId) }
+            }
+        } message: {
+            Text("Removes this saved sign-in and its addresses. Local layouts are retained. Nothing in Home Assistant is deleted.")
+        }
+        .confirmationDialog("Sign out of this connection?", isPresented: $signingOut, titleVisibility: .visible) {
+            Button("Sign out", role: .destructive) {
+                change { model.signOutConnection(id: connectionId) }
+            }
+        } message: {
+            Text("Removes this account’s saved sign-in and private caches. Addresses and layouts are retained. Server revocation may fail offline.")
+        }
+    }
+}
+
+private struct AddressEditor: View {
+    let request: AddressRequest
+    var submit: (String, Bool) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var address: String
+    @State private var local = true
+    @State private var approved = false
+
+    init(request: AddressRequest, submit: @escaping (String, Bool) -> Void) {
+        self.request = request
+        self.submit = submit
+        _address = State(initialValue: request.endpoint)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Home Assistant address") {
+                    TextField("https://home.example:8123", text: $address)
+                        .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .disabled(request.routeId != nil)
+                        .accessibilityIdentifier("connectionAddressField")
+                        .onChange(of: address) { _, _ in approved = false }
+                    Toggle("Local address", isOn: $local).disabled(request.routeId != nil)
+                }
+                Section {
+                    Toggle("I trust this exact address", isOn: $approved)
+                } footer: {
+                    Text("This destination receives your existing sign-in. Approve only an address you trust for the same Home Assistant account. HTTP exposes tokens, data and commands on the network.")
+                }
+            }
+            .navigationTitle(request.routeId == nil ? "Add address" : "Review address")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Approve") {
+                        submit(address.trimmingCharacters(in: .whitespacesAndNewlines), local)
+                    }.disabled(!approved || address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+        .presentationDetents([.large])
+    }
+}
+
 struct UserProfileSheet: View {
     private enum PendingConnectionAction {
         case reconfigure
-        case remove
+        case operation(() -> Void)
     }
 
     @StateViewModel var profileViewModel: ProfileViewModel
@@ -17,11 +192,10 @@ struct UserProfileSheet: View {
     @StateViewModel private var discoveryViewModel: DiscoveryViewModel = DiscoveryViewModel()
     @StateViewModel private var agendaSettingsViewModel: AgendaSettingsViewModel = AgendaSettingsViewModel()
 
-    @State private var isPresentingDiscovery = false
-    @State private var showLogoutConfirmation = false
+    @State private var modal: ProfileModal?
+    @State private var afterModalDismiss: (() -> Void)?
     @State private var pendingConnectionAction: PendingConnectionAction?
     @AppStorage(AppBackgroundPreference.storageKey) private var rawBackgroundPreset = ""
-    @AppStorage(AppBackgroundPreference.legacyStorageKey) private var legacyBackgroundStyle = ""
     @Environment(\.dismiss) private var dismiss
 
     // ── Computed helpers ──────────────────────────────────────────────────────
@@ -134,6 +308,53 @@ struct UserProfileSheet: View {
                 // ── Agenda settings section ───────────────────────────────
                 AgendaSettingsSection(viewModel: agendaSettingsViewModel)
 
+                Section("Connections") {
+                    ForEach(appViewModel.connections, id: \.id.value) { connection in
+                        NavigationLink {
+                            ConnectionDetail(
+                                model: appViewModel,
+                                connectionId: connection.id.value,
+                                change: { requestConnectionChange(.operation($0)) },
+                                addAddress: { request in
+                                    requestConnectionChange(.operation { modal = .address(request) })
+                                },
+                                signIn: { modal = .discovery }
+                            )
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(connection.displayName).font(.body.weight(.medium))
+                                    Text(connection.accountName + (connection.grant == nil ? " · Sign-in needed" : ""))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                if appViewModel.selectedConnectionId == connection.id.value {
+                                    Text("Current").font(.caption).foregroundStyle(.secondary)
+                                }
+                            }.padding(.vertical, 4)
+                        }
+                    }
+                    Button { requestConnectionChange(.reconfigure) } label: {
+                        Label("Add connection", systemImage: "plus")
+                    }.disabled(appViewModel.managingConnection)
+                }
+                if appViewModel.cacheCleanupPending || appViewModel.credentialCleanupPending || appViewModel.connectionMessage != nil {
+                    Section("Connection notices") {
+                        if appViewModel.cacheCleanupPending {
+                            Text("Cached profile or agenda data may remain on this device. Unlock it and retry.")
+                            Button("Retry cached data cleanup") { appViewModel.retryCacheCleanup() }
+                        }
+                        if appViewModel.credentialCleanupPending {
+                            Text("Protected credentials may remain on this device. Unlock it and retry.")
+                            Button("Retry credential cleanup") { appViewModel.retryCredentialCleanup() }
+                        }
+                        if let message = appViewModel.connectionMessage {
+                            Text(message)
+                            Button("Dismiss message") { appViewModel.clearConnectionMessage() }
+                        }
+                    }.disabled(appViewModel.managingConnection)
+                }
+
                 Section("Appearance") {
                     NavigationLink {
                         AppBackgroundPicker()
@@ -155,17 +376,6 @@ struct UserProfileSheet: View {
                             homeAssistantViewModel.restartSession()
                         }
 
-                        Button("Reconfigure") {
-                            requestConnectionChange(.reconfigure)
-                        }
-                    }
-
-                    Section {
-                        Button("Remove Integration", role: .destructive) {
-                            requestConnectionChange(.remove)
-                        }
-                    } footer: {
-                        Text("Removes all saved credentials. You will need to set up the integration again.")
                     }
                 } else {
                     Section("Home Assistant") {
@@ -173,7 +383,7 @@ struct UserProfileSheet: View {
                             .foregroundStyle(.secondary)
 
                         Button("Set Up Home Assistant") {
-                            isPresentingDiscovery = true
+                            requestConnectionChange(.reconfigure)
                         }
                     }
                 }
@@ -186,6 +396,7 @@ struct UserProfileSheet: View {
                 }
             }
         }
+        .task { appViewModel.refreshConnections() }
         .confirmationDialog(
             "Save dashboard changes?",
             isPresented: Binding(
@@ -217,30 +428,28 @@ struct UserProfileSheet: View {
                     ?? "Finish dashboard editing before changing Home Assistant connection."
             )
         }
-        .confirmationDialog(
-            "Remove Integration?",
-            isPresented: $showLogoutConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("Remove", role: .destructive) {
-                profileViewModel.clearProfile()
-                appViewModel.logout()
-                dismiss()
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This will disconnect from Home Assistant and delete all saved credentials.")
-        }
-        .sheet(isPresented: $isPresentingDiscovery) {
-            DiscoveryScreen(
-                viewModel: discoveryViewModel,
-                showsAuthInfoSheet: false
-            ) { server, token in
-                isPresentingDiscovery = false
-                let capturedServer = server
-                let capturedToken = token
-                Task { @MainActor in
-                    appViewModel.configure(server: capturedServer, token: capturedToken)
+        .sheet(item: $modal, onDismiss: {
+            let action = afterModalDismiss
+            afterModalDismiss = nil
+            action?()
+        }) { destination in
+            switch destination {
+            case .discovery:
+                DiscoveryScreen(viewModel: discoveryViewModel, appViewModel: appViewModel) {
+                    modal = nil
+                }
+            case .address(let request):
+                AddressEditor(request: request) { endpoint, local in
+                    // Snapshot the destination before any deferred dashboard-save action.
+                    let action = {
+                        if let routeId = request.routeId {
+                            appViewModel.approveRoute(id: request.connectionId, routeId: routeId, httpConsent: true)
+                        } else {
+                            appViewModel.addRoute(id: request.connectionId, endpoint: endpoint, local: local, httpConsent: true)
+                        }
+                    }
+                    afterModalDismiss = { requestConnectionChange(.operation(action)) }
+                    modal = nil
                 }
             }
         }
@@ -258,16 +467,15 @@ struct UserProfileSheet: View {
     private func performConnectionAction(_ action: PendingConnectionAction) {
         switch action {
         case .reconfigure:
-            isPresentingDiscovery = true
-        case .remove:
-            showLogoutConfirmation = true
+            modal = .discovery
+        case .operation(let action):
+            action()
         }
     }
 
     private var selectedBackground: AppBackgroundPreset {
         AppBackgroundPreference.resolve(
-            rawValue: rawBackgroundPreset,
-            legacyValue: legacyBackgroundStyle
+            rawValue: rawBackgroundPreset
         )
     }
 }

@@ -241,9 +241,11 @@ fun ProfileBottomSheet(
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text("Remove Integration?") },
+            title = { Text("Sign out of this connection?") },
             text = {
-                Text("This will disconnect from Home Assistant and delete all saved credentials.")
+                Text(
+                    "Removes this connection's sign-in from this device and attempts server revocation. Other saved connections and local layouts are retained.",
+                )
             },
             confirmButton = {
                 TextButton(
@@ -257,7 +259,7 @@ fun ProfileBottomSheet(
                         ButtonDefaults.textButtonColors(
                             contentColor = MaterialTheme.colorScheme.error,
                         ),
-                ) { Text("Remove") }
+                ) { Text("Sign out") }
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) { Text("Cancel") }
@@ -379,6 +381,8 @@ fun ProfileBottomSheet(
 
             item { HorizontalDivider() }
 
+            item { ConnectionsPanel(appViewModel, ::requestConnectionChange) { showDiscovery = true } }
+
             // ── Agenda settings ───────────────────────────────────────────────
             item {
                 Text(
@@ -475,7 +479,7 @@ fun ProfileBottomSheet(
                                 containerColor = MaterialTheme.colorScheme.errorContainer,
                                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
                             ),
-                    ) { Text("Remove Integration") }
+                    ) { Text("Sign out") }
                 }
             } else {
                 item {

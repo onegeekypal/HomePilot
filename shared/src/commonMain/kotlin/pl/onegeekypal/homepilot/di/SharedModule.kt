@@ -8,6 +8,12 @@ import kotlinx.coroutines.flow.StateFlow
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import pl.onegeekypal.homepilot.auth.HAOAuthRepository
+import pl.onegeekypal.homepilot.connection.AtomicConnectionFiles
+import pl.onegeekypal.homepilot.connection.ConnectionCredentialStore
+import pl.onegeekypal.homepilot.connection.ConnectionPrivateCaches
+import pl.onegeekypal.homepilot.connection.ConnectionStore
+import pl.onegeekypal.homepilot.connection.RuntimeConnectionStore
+import pl.onegeekypal.homepilot.connection.VaultConnectionSecrets
 import pl.onegeekypal.homepilot.dashboard.DashboardRepository
 import pl.onegeekypal.homepilot.discovery.DiscoveryRepository
 import pl.onegeekypal.homepilot.discovery.DiscoveryRepositoryImpl
@@ -17,8 +23,8 @@ import pl.onegeekypal.homepilot.homeassistant.HomeAssistantRepository
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
 import pl.onegeekypal.homepilot.mainTabs.home.HomeFavouritesHandler
 import pl.onegeekypal.homepilot.profile.ProfileCache
-import pl.onegeekypal.homepilot.store.HASessionCredentialStore
 import pl.onegeekypal.homepilot.store.createSecretStore
+import pl.onegeekypal.homepilot.store.files
 
 /**
  * Koin module shared across all platforms.
@@ -41,13 +47,33 @@ val sharedModule =
         // One platform-backed secret store per app session.
         single { createSecretStore() }
 
-        // Shared credential persistence backed by the platform secret store.
-        single { HASessionCredentialStore(get()) }
+        // The connection catalog is the sole credential persistence authority.
+        single { ConnectionCredentialStore(VaultConnectionSecrets(get())) }
+        single {
+            ConnectionStore(
+                AtomicConnectionFiles(files?.toString() ?: error("App files directory unavailable")),
+                get(),
+            )
+        }
+        single { RuntimeConnectionStore(get()) }
+        single {
+            ConnectionPrivateCaches(
+                AtomicConnectionFiles(files?.toString() ?: error("App files directory unavailable")),
+                get(),
+            )
+        }
 
         // Singleton repository; all ViewModels share the same instance and therefore
         // the same WebSocket connection, state flows, and session credentials.
         // HAOAuthRepository is injected so the repository can silently refresh access tokens.
-        single { HomeAssistantRepository(scope = get(), sessionCredentialStore = get(), oAuthRepository = get()) }
+        single {
+            HomeAssistantRepository(
+                scope = get(),
+                runtimeConnectionStore = get(),
+                oAuthRepository = get(),
+                privateCaches = get(),
+            )
+        }
         single { DashboardRepository(scope = get()) }
 
         // ── Discovery ─────────────────────────────────────────────────────────────
@@ -66,13 +92,12 @@ val sharedModule =
         // Parametrized factory: one new instance per ViewModel, created with runtime
         // parameters (device state flow + coroutine scope) supplied via parametersOf().
         factory { (allDevicesFlow: StateFlow<List<DeviceRegistryEntry>>, scope: ViewModelScope) ->
-            HomeFavouritesHandler(allDevicesFlow, scope)
+            HomeFavouritesHandler(allDevicesFlow, scope, get())
         }
 
         // ── Profile cache ─────────────────────────────────────────────────────────
 
-        // Singleton so ProfileViewModel and AuthViewModel always operate on the same
-        // backing store and a logout clear is immediately visible to both.
+        // Raw delegate owned by ConnectionPrivateCaches in production.
         single { ProfileCache() }
     }
 

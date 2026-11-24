@@ -3,10 +3,12 @@ package pl.onegeekypal.homepilot.homeassistant
 import io.ktor.client.plugins.ResponseException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -20,6 +22,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -33,6 +36,15 @@ import kotlinx.serialization.json.jsonPrimitive
 import pl.onegeekypal.homepilot.Logger
 import pl.onegeekypal.homepilot.auth.HAOAuthRepository
 import pl.onegeekypal.homepilot.auth.HAOAuthToken
+import pl.onegeekypal.homepilot.auth.RefreshFailure
+import pl.onegeekypal.homepilot.auth.RefreshFailureKind
+import pl.onegeekypal.homepilot.connection.ClosedGrantFlights
+import pl.onegeekypal.homepilot.connection.ConnectionId
+import pl.onegeekypal.homepilot.connection.ConnectionPrivateCaches
+import pl.onegeekypal.homepilot.connection.EndedConnection
+import pl.onegeekypal.homepilot.connection.GrantEpochClosed
+import pl.onegeekypal.homepilot.connection.RuntimeConnectionStore
+import pl.onegeekypal.homepilot.connection.RuntimeSession
 import pl.onegeekypal.homepilot.dashboard.ResolvedEntity
 import pl.onegeekypal.homepilot.dashboard.dynamicIdentity
 import pl.onegeekypal.homepilot.discovery.DiscoveredServer
@@ -46,7 +58,7 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.HACalendarEvent
 import pl.onegeekypal.homepilot.homeassistant.dataModels.HATodoItem
 import pl.onegeekypal.homepilot.homeassistant.dataModels.PersonState
 import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaItem
-import pl.onegeekypal.homepilot.store.HASessionCredentialStore
+import pl.onegeekypal.homepilot.store.currentEpochMs
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -55,6 +67,40 @@ internal data class OverviewSessionOwner(
     val generation: Long,
     val connectionEpoch: Long,
     val websocketEpoch: Long,
+)
+
+/** Identifies an activation, not a server: A→B→A always has a different generation. */
+internal data class ActiveConnectionOwner(
+    val connectionId: String,
+    val generation: Long,
+)
+
+/** Keep runtime address ownership and never publish an older or different account grant. */
+internal fun RuntimeSession.withRefreshedGrant(incoming: RuntimeSession): RuntimeSession? {
+    if (connectionId != incoming.connectionId || grant.epoch != incoming.grant.epoch) return null
+    return if (incoming.grant.revision > grant.revision) copy(grant = incoming.grant) else this
+}
+
+/** Shared owner gate; local IO finishes before activation/sign-out can take this mutex. */
+internal suspend fun <T> withConnectionOwner(
+    mutex: Mutex,
+    current: () -> ActiveConnectionOwner?,
+    expected: ActiveConnectionOwner,
+    block: suspend () -> T,
+): T? = mutex.withLock { if (current() == expected) block() else null }
+
+/** The OAuth response remains owned even when the local CAS fails or throws. */
+private class GrantRefreshOutcome(
+    val session: RuntimeSession?,
+    val server: DiscoveredServer,
+    val refreshToken: String?,
+) {
+    override fun toString(): String = "GrantRefreshOutcome(<redacted>)"
+}
+
+private data class GrantCleanupResult(
+    val acknowledged: Boolean,
+    val attempted: Boolean,
 )
 
 internal data class OverviewTemperatureUnitSnapshot(
@@ -88,16 +134,18 @@ internal class OverviewRequestRejectedException : Exception("Request rejected by
  *   flag and guide the user through re-login.
  *
  * @param scope                 App-level [CoroutineScope] (provided by Koin as a singleton).
- * @param sessionCredentialStore Persisted session storage, injected by Koin in production.
+ * @param runtimeConnectionStore Catalog and credential authority, injected by Koin in production.
  * @param oAuthRepository        Used to call `POST /auth/token` with `grant_type=refresh_token`.
  * @param skipSessionRestore     When `true`, suppresses the automatic session-restore on
  *                               init (used by mocks / tests).
  */
 internal class HomeAssistantRepository(
     private val scope: CoroutineScope,
-    private val sessionCredentialStore: HASessionCredentialStore? = null,
+    private val runtimeConnectionStore: RuntimeConnectionStore? = null,
     private val oAuthRepository: HAOAuthRepository? = null,
     internal val skipSessionRestore: Boolean = false,
+    internal val privateCaches: ConnectionPrivateCaches? = null,
+    private val routeProbe: (suspend (DiscoveredServer, String) -> CurrentUser?)? = null,
 ) {
     private var currentClient: HomeAssistantClient? = null
     private var clientOwner: Any? = null
@@ -112,6 +160,8 @@ internal class HomeAssistantRepository(
      * Always accessed through [tokenProvider] so REST/WS clients pick up fresh values.
      */
     private var currentAccessToken: String? = null
+    private var currentSession: RuntimeSession? = null
+    private var lifecycleGeneration: Long = 0
 
     /**
      * Serialises all mutations to [currentClient], [currentServer], [currentAccessToken],
@@ -122,6 +172,137 @@ internal class HomeAssistantRepository(
 
     /** Prevents concurrent token-refresh network calls. */
     private val refreshMutex = Mutex()
+    private val grantRefreshFlights =
+        pl.onegeekypal.homepilot.connection
+            .GrantRefreshFlights<GrantRefreshOutcome?>(scope) { it != null && it.session == null }
+    private val cleanupMutex = Mutex()
+    private val closedGrantCleanups =
+        mutableMapOf<ClosedGrantFlights<GrantRefreshOutcome?>, Deferred<GrantCleanupResult>>()
+
+    internal suspend fun refreshSessionGrant(session: RuntimeSession): RuntimeSession? {
+        val key =
+            pl.onegeekypal.homepilot.connection.GrantRefreshKey(
+                session.connectionId,
+                session.grant.epoch,
+                session.grant.revision,
+            )
+        return try {
+            grantRefreshFlights
+                .run(key) {
+                    val latest = runtimeConnectionStore?.grant(session.connectionId) ?: return@run null
+                    if (latest.epoch != session.grant.epoch) return@run null
+                    if (latest.revision != session.grant.revision) {
+                        return@run GrantRefreshOutcome(
+                            session.copy(grant = latest),
+                            session.server,
+                            latest.refreshToken,
+                        )
+                    }
+                    val refresh = latest.refreshToken ?: return@run null
+                    val oauth = oAuthRepository ?: return@run null
+                    val token =
+                        withTimeout(8_000L) {
+                            oauth.refreshTokenForClient(session.server, refresh, latest.clientId)
+                        }
+                    // Do not lose a rotated token if persistence fails after issuance.
+                    withContext(NonCancellable) {
+                        val updated =
+                            try {
+                                runtimeConnectionStore?.updateGrant(session.copy(grant = latest), token)
+                            } catch (_: Exception) {
+                                null
+                            }
+                        GrantRefreshOutcome(updated, session.server, token.refreshToken ?: refresh)
+                    }
+                }?.session
+        } catch (_: GrantEpochClosed) {
+            null
+        }
+    }
+
+    /** Application-owned: foreground timeout/cancellation never cancels late-token cleanup. */
+    private suspend fun cleanupClosedGrant(
+        ended: EndedConnection?,
+        closed: ClosedGrantFlights<GrantRefreshOutcome?>,
+    ): Deferred<GrantCleanupResult> =
+        cleanupMutex.withLock {
+            val previous = closedGrantCleanups[closed]
+            if (previous != null && ended != null) {
+                // A failed local deletion may have already started flight-only cleanup.
+                // A retry must additionally revoke the credential captured by its successful commit.
+                return@withLock scope.async {
+                    val capturedAcknowledged = revokeRefresh(revocationServer(ended), ended.grant?.refreshToken)
+                    val prior = previous.await()
+                    GrantCleanupResult(
+                        prior.acknowledged && capturedAcknowledged,
+                        prior.attempted || ended.grant?.refreshToken != null,
+                    )
+                }
+            }
+            closedGrantCleanups.getOrPut(closed) {
+                scope.async {
+                    val revoked = mutableSetOf<String>()
+
+                    suspend fun revoke(
+                        server: DiscoveredServer?,
+                        refresh: String?,
+                    ): Boolean {
+                        if (refresh == null) return true
+                        if (!revoked.add(refresh)) return true
+                        return revokeRefresh(server, refresh)
+                    }
+                    val server = ended?.let(::revocationServer)
+                    var acknowledged = !closed.uncertain
+                    try {
+                        if (!revoke(server, ended?.grant?.refreshToken)) acknowledged = false
+                        for (flight in closed.flights) {
+                            try {
+                                val outcome = flight.await()
+                                if (outcome != null &&
+                                    !revoke(outcome.server, outcome.refreshToken)
+                                ) {
+                                    acknowledged = false
+                                }
+                            } catch (_: Exception) {
+                                // Even an acknowledged old-token revoke cannot resolve a lost response.
+                                acknowledged = false
+                            }
+                        }
+                        GrantCleanupResult(acknowledged, attempted = revoked.isNotEmpty())
+                    } finally {
+                        closed.release()
+                    }
+                }
+            }
+        }
+
+    private fun revocationServer(ended: EndedConnection): DiscoveredServer? {
+        val route =
+            ended.record.routes
+                .filter { it.permitsCredentials() }
+                .sortedBy { !it.endpoint.startsWith("https://") }
+                .firstOrNull() ?: return null
+        val url = io.ktor.http.Url(route.endpoint)
+        return DiscoveredServer(
+            id = ended.record.id.value,
+            name = ended.record.displayName,
+            host = url.host,
+            port = url.port,
+            addresses = emptyList(),
+            isSecure = url.protocol.name == "https",
+        )
+    }
+
+    private suspend fun revokeRefresh(
+        server: DiscoveredServer?,
+        refresh: String?,
+    ): Boolean {
+        if (refresh == null) return true
+        val oauth = oAuthRepository ?: return false
+        if (server == null) return false
+        return pl.onegeekypal.homepilot.auth
+            .revokeWithinDeadline { oauth.revoke(server, refresh) }
+    }
 
     // ── State flows ──────────────────────────────────────────────────────────
 
@@ -164,6 +345,14 @@ internal class HomeAssistantRepository(
 
     private val _activeInstanceId = MutableStateFlow<String?>(null)
     val activeInstanceId: StateFlow<String?> = _activeInstanceId.asStateFlow()
+    private val _activeConnectionOwner = MutableStateFlow<ActiveConnectionOwner?>(null)
+    val activeConnectionOwner: StateFlow<ActiveConnectionOwner?> = _activeConnectionOwner.asStateFlow()
+
+    /** Serializes a local scoped-store operation against connection activation. */
+    internal suspend fun <T> withActiveConnectionOwner(
+        expected: ActiveConnectionOwner,
+        block: suspend () -> T,
+    ): T? = withConnectionOwner(sessionMutex, { _activeConnectionOwner.value }, expected, block)
 
     /**
      * The base URL of the currently configured Home Assistant server, or null when not configured.
@@ -172,8 +361,7 @@ internal class HomeAssistantRepository(
     val serverBaseUrl: String?
         get() =
             currentServer?.let { s ->
-                val scheme = if (s.isSecure) "https" else "http"
-                "$scheme://${s.host}:${s.port}"
+                homeAssistantBaseUrl(s.host, s.port, s.isSecure)
             }
 
     /**
@@ -183,10 +371,339 @@ internal class HomeAssistantRepository(
      */
     private val _reauthRequired = MutableStateFlow(false)
     val reauthRequired: StateFlow<Boolean> = _reauthRequired.asStateFlow()
+    private val _credentialCleanupPending = MutableStateFlow(false)
+    private val _securityNotice = MutableStateFlow<String?>(null)
+    val securityNotice = _securityNotice.asStateFlow()
+
+    internal fun clearSecurityNotice() {
+        _securityNotice.value = null
+    }
+
+    val credentialCleanupPending: StateFlow<Boolean> = _credentialCleanupPending.asStateFlow()
+    val cacheCleanupPending: StateFlow<Boolean> =
+        privateCaches?.cleanupPending ?: MutableStateFlow(false).asStateFlow()
+    private val _savedConnections =
+        MutableStateFlow<List<pl.onegeekypal.homepilot.connection.ConnectionRecord>>(emptyList())
+    val savedConnections: StateFlow<List<pl.onegeekypal.homepilot.connection.ConnectionRecord>> =
+        _savedConnections
+            .asStateFlow()
+    private val _selectedConnectionId = MutableStateFlow<String?>(null)
+    val selectedConnectionId: StateFlow<String?> = _selectedConnectionId.asStateFlow()
+
+    internal suspend fun reloadConnections() {
+        privateCaches?.retryPending()
+        val catalog = runtimeConnectionStore?.snapshot() ?: return
+        _credentialCleanupPending.value = runtimeConnectionStore.cleanupPending.value
+        _savedConnections.value = catalog.connections
+        _selectedConnectionId.value = catalog.selectedConnectionId?.value
+    }
+
+    internal suspend fun selectConnection(
+        id: String,
+        routeId: String,
+    ) {
+        sessionMutex.withLock {
+            runtimeConnectionStore?.select(
+                pl.onegeekypal.homepilot.connection
+                    .ConnectionId(id),
+                pl.onegeekypal.homepilot.connection
+                    .RouteId(routeId),
+            )
+                ?: error("Connection storage unavailable")
+            stopRuntimeLocked()
+        }
+        reloadConnections()
+        restorePersistedSession()
+    }
+
+    internal suspend fun renameConnection(
+        id: String,
+        name: String,
+    ) {
+        runtimeConnectionStore?.rename(
+            pl.onegeekypal.homepilot.connection
+                .ConnectionId(id),
+            name,
+        )
+            ?: error("Connection storage unavailable")
+        reloadConnections()
+    }
+
+    internal suspend fun approveConnectionRoute(
+        id: String,
+        routeId: String,
+        httpConsent: Boolean,
+    ) {
+        runtimeConnectionStore?.approveRoute(
+            pl.onegeekypal.homepilot.connection
+                .ConnectionId(id),
+            pl.onegeekypal.homepilot.connection
+                .RouteId(routeId),
+            httpConsent,
+        )
+            ?: error("Connection storage unavailable")
+        reloadConnections()
+    }
+
+    internal suspend fun addConnectionRoute(
+        id: String,
+        endpoint: String,
+        local: Boolean,
+        httpConsent: Boolean,
+    ) {
+        val store = runtimeConnectionStore ?: error("Connection storage unavailable")
+        val parsed = io.ktor.http.Url(endpoint)
+        require(
+            parsed.protocol.name in setOf("http", "https") && parsed.host.isNotBlank() &&
+                parsed.encodedPath in setOf("", "/") && parsed.parameters.isEmpty() && parsed.fragment.isEmpty() &&
+                parsed.user == null && parsed.password == null,
+        ) { "Enter a root HTTP or HTTPS address" }
+        require(parsed.protocol.name == "https" || httpConsent) { "Approve the unencrypted destination first" }
+        val canonical = homeAssistantBaseUrl(parsed.host, parsed.port, parsed.protocol.name == "https")
+        val connectionId =
+            pl.onegeekypal.homepilot.connection
+                .ConnectionId(id)
+        val context = store.routeApprovalContext(connectionId)
+        val record = context.record
+        val original = context.session
+        val expiry = original.grant.expiresAtEpochMs
+        val session =
+            if (original.grant.accessToken != null && expiry != null && expiry > currentEpochMs() + 60_000L) {
+                original
+            } else {
+                val refreshed =
+                    try {
+                        refreshSessionGrant(original)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: RefreshFailure) {
+                        if (e.kind == RefreshFailureKind.INVALID_GRANT && store.invalidateGrant(original)) {
+                            sessionMutex.withLock {
+                                val active = currentSession
+                                if (active?.connectionId == connectionId &&
+                                    active.grant.epoch == original.grant.epoch &&
+                                    active.grant.revision == original.grant.revision
+                                ) {
+                                    signalReauthRequiredLocked()
+                                }
+                            }
+                            reloadConnections()
+                        }
+                        throw e
+                    }
+                refreshed ?: error("Unable to refresh sign-in through an approved address")
+            }
+        currentCoroutineContext().ensureActive()
+        sessionMutex.withLock {
+            currentSession?.withRefreshedGrant(session)?.let { updated ->
+                currentSession = updated
+                currentAccessToken = updated.grant.accessToken
+            }
+        }
+        val server =
+            DiscoveredServer(
+                id = id,
+                name = record.displayName,
+                host = parsed.host,
+                port = parsed.port,
+                addresses = emptyList(),
+                isSecure = parsed.protocol.name == "https",
+            )
+        // The user explicitly approved sending this shared grant to this exact destination.
+        val user =
+            (routeProbe ?: ::probeAccount)(
+                server,
+                session.grant.accessToken ?: error("Reconnect before adding an address"),
+            )
+                ?: error("Could not verify this address; your existing connection was not changed")
+        require(user.id == record.accountId) { "This address belongs to a different account" }
+        currentCoroutineContext().ensureActive()
+        store.addApprovedRoute(
+            connectionId,
+            canonical,
+            if (local) {
+                pl.onegeekypal.homepilot.connection.RouteRole.LOCAL
+            } else {
+                pl.onegeekypal.homepilot.connection.RouteRole.REMOTE
+            },
+            httpConsent,
+            pl.onegeekypal.homepilot.connection
+                .GrantReference(session.grant.epoch, session.grant.revision),
+            record.accountId,
+            user.id,
+            user.name,
+        )
+        reloadConnections()
+    }
+
+    private suspend fun probeAccount(
+        server: DiscoveredServer,
+        token: String,
+    ): CurrentUser? =
+        coroutineScope {
+            val client = HomeAssistantClient(server.host, server.port, server.isSecure, { token }, { false }, this)
+            try {
+                withTimeout(8_000L) { client.ws.fetchCurrentUser() }
+            } finally {
+                client.shutdown()
+            }
+        }
+
+    internal suspend fun removeConnectionRoute(
+        id: String,
+        routeId: String,
+    ) {
+        sessionMutex.withLock {
+            runtimeConnectionStore?.removeRoute(
+                pl.onegeekypal.homepilot.connection
+                    .ConnectionId(id),
+                pl.onegeekypal.homepilot.connection
+                    .RouteId(routeId),
+            )
+                ?: error("Connection storage unavailable")
+            if (currentSession?.connectionId?.value == id &&
+                currentSession?.routeId?.value == routeId
+            ) {
+                stopRuntimeLocked()
+            }
+        }
+        reloadConnections()
+    }
+
+    /** The returned text separates local deletion from best-effort remote revocation. */
+    internal suspend fun endConnection(
+        id: String,
+        remove: Boolean,
+        clearLocalCaches: suspend () -> Unit = {},
+    ): String {
+        val store = runtimeConnectionStore ?: error("Connection storage unavailable")
+        val key =
+            pl.onegeekypal.homepilot.connection
+                .ConnectionId(id)
+        var cachesCleared = true
+        var noticeGeneration = 0L
+        var closed: ClosedGrantFlights<GrantRefreshOutcome?>? = null
+        var cleanup: Deferred<GrantCleanupResult>? = null
+        kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+            val removed =
+                sessionMutex.withLock {
+                    try {
+                        store
+                            .endConnection(key, remove, prepareCleanup = {
+                                privateCaches?.prepareCleanup(id)
+                            }) { epoch ->
+                                closed = grantRefreshFlights.closeEpoch(key, epoch)
+                            }.also { _credentialCleanupPending.value = it.cleanupPending }
+                    } catch (failure: Exception) {
+                        // Keep a failed deletion closed and own any late issued credentials.
+                        closed?.let { cleanupClosedGrant(null, it) }
+                        _securityNotice.value =
+                            "Local removal could not be saved. The connection is paused; unlock storage and retry sign-out."
+                        throw failure
+                    } finally {
+                        if (currentSession?.connectionId == key) {
+                            stopRuntimeLocked()
+                        } else {
+                            // Also invalidate a restore that captured this grant before closure.
+                            lifecycleGeneration++
+                        }
+                        noticeGeneration = lifecycleGeneration
+                    }
+                }
+            try {
+                privateCaches?.retryPending()
+                clearLocalCaches()
+            } catch (_: Exception) {
+                cachesCleared = false
+            }
+            try {
+                reloadConnections()
+            } catch (_: Exception) {
+                // Removal was already committed.
+            }
+            sessionMutex.withLock {
+                if (lifecycleGeneration == noticeGeneration) {
+                    _securityNotice.value = "Removed locally. Server revocation has not yet been confirmed."
+                }
+            }
+            cleanup = cleanupClosedGrant(removed, closed ?: ClosedGrantFlights(emptyList(), false))
+        }
+        val remote =
+            withContext(NonCancellable) {
+                withTimeoutOrNull(3_000L) { cleanup?.await() }
+            }
+        val result =
+            when {
+                remote?.acknowledged == true && !remote.attempted -> {
+                    "Local sign-in removed"
+                }
+
+                remote?.acknowledged == true && remote.attempted -> {
+                    "Removed locally; Home Assistant acknowledged revocation"
+                }
+
+                else -> {
+                    "Removed locally. Server revocation could not be confirmed; " +
+                        "use Home Assistant → Profile → Security."
+                }
+            } +
+                (
+                    if (_credentialCleanupPending.value) {
+                        " Protected credential deletion is pending; unlock and retry cleanup."
+                    } else {
+                        ""
+                    }
+                ) +
+                (
+                    if (!cachesCleared || cacheCleanupPending.value) {
+                        " Cached data cleanup is pending; unlock this device and retry cached data cleanup."
+                    } else {
+                        ""
+                    }
+                )
+        sessionMutex.withLock {
+            // An old drain must not replace a newer sign-in's notice.
+            if (lifecycleGeneration == noticeGeneration) _securityNotice.value = result
+        }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        return result
+    }
+
+    private fun stopRuntimeLocked() {
+        lifecycleGeneration++
+        clearClientBinding()
+        currentClient?.shutdown()
+        currentClient = null
+        currentSession = null
+        currentServer = null
+        currentAccessToken = null
+        _activeConnectionOwner.value = null
+        _activeInstanceId.value = null
+        _isConfigured.value = false
+        _connectionState.value = ConnectionState.Disconnected
+        _areas.value = emptyList()
+        _devices.value = emptyList()
+        _entities.value = emptyList()
+        _allEntities.value = emptyList()
+        _registrySyncState.value = RegistrySyncState()
+    }
+
+    internal suspend fun retryCredentialCleanup() {
+        _credentialCleanupPending.value = true
+        _credentialCleanupPending.value = runtimeConnectionStore?.retryCleanup() ?: false
+        reloadConnections()
+    }
+
+    internal suspend fun retryCacheCleanup() {
+        privateCaches?.retryPending()
+    }
 
     // ── Init / session restore ───────────────────────────────────────────────
 
     init {
+        scope.launch {
+            runtimeConnectionStore?.cleanupPending?.collect { _credentialCleanupPending.value = it }
+        }
         if (!skipSessionRestore) {
             Logger.d("HomeAssistantRepository", "[TIMING] init defer persisted session restore")
         }
@@ -199,41 +716,79 @@ internal class HomeAssistantRepository(
      * Tears down any existing client and establishes a fresh connection.
      * Credentials are persisted automatically so the session survives app restarts.
      */
-    fun configure(
+    internal suspend fun configureConfirmed(
         server: DiscoveredServer,
         token: HAOAuthToken,
+        originalClientId: String,
+        approvedHttpEndpoint: String?,
+        accountId: String,
+        accountName: String,
     ) {
-        _hasCompletedSessionRestore.value = true
-        scope.launch {
-            val startedAt = nowMs()
-            Logger.d("HomeAssistantRepository", "[TIMING] configure start server=${server.host}:${server.port}")
+        var warning: String? = null
+        val configured =
             sessionMutex.withLock {
                 val canonicalId = instanceId(server)
-                sessionCredentialStore?.save(server, token)
-                Logger.d("HomeAssistantRepository", "[TIMING] configure credentials saved +${elapsedMs(startedAt)}ms")
-                currentServer = server
-                currentAccessToken = token.accessToken
-                _reauthRequired.value = false
-                clearClientBinding()
-                currentClient?.shutdown()
-                _areas.value = emptyList()
-                _devices.value = emptyList()
-                _entities.value = emptyList()
-                _allEntities.value = emptyList()
-                _registrySyncState.value = RegistrySyncState()
-                _activeInstanceId.value = canonicalId
-                Logger.d(
-                    "HomeAssistantRepository",
-                    "[TIMING] configure previous client cleared +${elapsedMs(startedAt)}ms",
-                )
-                val client = buildClient(server)
-                currentClient = client
-                _connectionState.value = ConnectionState.Connecting
-                _isConfigured.value = true
-                bindToClient(client)
-                Logger.d("HomeAssistantRepository", "[TIMING] configure done total=${elapsedMs(startedAt)}ms")
+                val result =
+                    runtimeConnectionStore?.configure(
+                        server,
+                        token,
+                        originalClientId,
+                        approvedHttpEndpoint,
+                        accountId,
+                        accountName,
+                    ) ?: error("Connection storage unavailable")
+                val saved = result.session
+                // Everything below is post-commit: failures must not make this grant disposable.
+                try {
+                    lifecycleGeneration++
+                    _activeConnectionOwner.value = null
+                    currentSession = saved
+                    _hasCompletedSessionRestore.value = true
+                    currentServer = server
+                    currentAccessToken = token.accessToken
+                    _reauthRequired.value = false
+                    clearClientBinding()
+                    currentClient?.shutdown()
+                    _areas.value = emptyList()
+                    _devices.value = emptyList()
+                    _entities.value = emptyList()
+                    _allEntities.value = emptyList()
+                    _registrySyncState.value = RegistrySyncState()
+                    _activeInstanceId.value = canonicalId
+                    _activeConnectionOwner.value =
+                        ActiveConnectionOwner(saved.connectionId.value, lifecycleGeneration)
+                    val client = buildClient(server)
+                    currentClient = client
+                    _connectionState.value = ConnectionState.Connecting
+                    _isConfigured.value = true
+                    bindToClient(client)
+                } catch (_: Exception) {
+                    warning =
+                        "Sign-in was saved, but the live connection could not start. Reconnect using the saved address."
+                    try {
+                        stopRuntimeLocked()
+                    } catch (_: Exception) {
+                        // Grant remains durably saved.
+                    }
+                }
+                result
+            }
+        try {
+            reloadConnections()
+        } catch (_: Exception) {
+            warning = "Sign-in was saved. Unlock protected storage and refresh the connection list."
+        }
+        configured.superseded?.let { old ->
+            val acknowledged =
+                pl.onegeekypal.homepilot.auth.revokeWithinDeadline {
+                    checkNotNull(oAuthRepository).revoke(old.server, old.refreshToken)
+                }
+            if (!acknowledged) {
+                warning =
+                    "New sign-in was saved. Revoke the previous session in Home Assistant → Profile → Security."
             }
         }
+        _securityNotice.value = warning
     }
 
     fun startSessionRestore() {
@@ -242,10 +797,25 @@ internal class HomeAssistantRepository(
         Logger.d("HomeAssistantRepository", "[TIMING] startSessionRestore schedule persisted session restore")
         scope.launch {
             try {
+                reloadConnections()
                 restorePersistedSession()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                sessionRestoreStarted = false
+                _securityNotice.value =
+                    "Saved sign-in was retained. Unlock this device and reconnect when protected storage and network access are available."
             } finally {
                 _hasCompletedSessionRestore.value = true
             }
+        }
+    }
+
+    /** Permission loss is a runtime pause, never a sign-out or credential mutation. */
+    suspend fun pauseForNetworkPermission() {
+        sessionMutex.withLock {
+            stopRuntimeLocked()
+            sessionRestoreStarted = false
         }
     }
 
@@ -254,33 +824,7 @@ internal class HomeAssistantRepository(
      * This allows stale-while-revalidate during cold start, but suppresses cache display after
      * logout or after reinstall cleanup has removed persisted credentials.
      */
-    fun canUseCachedSessionData(): Boolean = _isConfigured.value || sessionCredentialStore?.hasSession() == true
-
-    /**
-     * Logs out: tears down the active client, clears persisted credentials,
-     * and resets all state flows to their default values.
-     */
-    fun logout() {
-        scope.launch {
-            sessionMutex.withLock {
-                clearClientBinding()
-                currentClient?.shutdown()
-                currentClient = null
-                currentServer = null
-                _activeInstanceId.value = null
-                currentAccessToken = null
-                sessionCredentialStore?.clear()
-                _isConfigured.value = false
-                _reauthRequired.value = false
-                _connectionState.value = ConnectionState.Disconnected
-                _areas.value = emptyList()
-                _devices.value = emptyList()
-                _registrySyncState.value = RegistrySyncState()
-                _entities.value = emptyList()
-                _allEntities.value = emptyList()
-            }
-        }
-    }
+    fun canUseCachedSessionData(): Boolean = _isConfigured.value
 
     /**
      * Restarts the session from persisted credentials — tears down the current client,
@@ -293,30 +837,21 @@ internal class HomeAssistantRepository(
             val startedAt = nowMs()
             Logger.d("HomeAssistantRepository", "[TIMING] restartSession start")
             sessionMutex.withLock {
+                lifecycleGeneration++
                 clearClientBinding()
                 currentClient?.shutdown()
                 currentClient = null
+                _activeConnectionOwner.value = null
+                currentSession = null
+                currentServer = null
+                currentAccessToken = null
+                _isConfigured.value = false
                 Logger.d(
                     "HomeAssistantRepository",
                     "[TIMING] restartSession old client cleared +${elapsedMs(startedAt)}ms",
                 )
-
-                val (server, token) = sessionCredentialStore?.load() ?: return@withLock
-                Logger.d(
-                    "HomeAssistantRepository",
-                    "[TIMING] restartSession credentials loaded +${elapsedMs(startedAt)}ms",
-                )
-                currentServer = server
-                _activeInstanceId.value = instanceId(server)
-                currentAccessToken = token.accessToken
-                _reauthRequired.value = false
-                val client = buildClient(server)
-                currentClient = client
-                _connectionState.value = ConnectionState.Connecting
-                _isConfigured.value = true
-                bindToClient(client)
-                Logger.d("HomeAssistantRepository", "[TIMING] restartSession done total=${elapsedMs(startedAt)}ms")
             }
+            restorePersistedSession()
         }
     }
 
@@ -337,10 +872,16 @@ internal class HomeAssistantRepository(
         currentClient?.ws?.fetchRegistries()
     }
 
-    internal suspend fun executeService(call: ServiceCall) {
+    internal suspend fun executeService(
+        call: ServiceCall,
+        expected: ActiveConnectionOwner? = _activeConnectionOwner.value,
+    ) {
+        check(_activeConnectionOwner.value == expected) { "Connection changed" }
         check(_connectionState.value is ConnectionState.Connected) { "Home Assistant is offline" }
         val rest = currentClient?.rest ?: error("Home Assistant is not configured")
+        val owner = clientOwner
         withTimeout(10_000L) {
+            check(clientOwner === owner && _activeConnectionOwner.value == expected) { "Connection changed" }
             rest.callService(call.domain, call.service, call.payload)
         }
     }
@@ -606,7 +1147,20 @@ internal class HomeAssistantRepository(
      * Fetches the currently authenticated Home Assistant user.
      * Returns `null` when no client is configured or the request fails.
      */
-    suspend fun fetchCurrentUser(): CurrentUser? = currentClient?.ws?.fetchCurrentUser()
+    suspend fun fetchCurrentUser(expected: ActiveConnectionOwner): CurrentUser? {
+        val client =
+            sessionMutex.withLock {
+                if (_activeConnectionOwner.value != expected) return null
+                currentClient ?: return null
+            }
+        val result = client.ws.fetchCurrentUser()
+        return sessionMutex.withLock {
+            result.takeIf {
+                _activeConnectionOwner.value == expected &&
+                    currentClient === client
+            }
+        }
+    }
 
     fun refreshOverviewTemperatureContext() {
         currentClient?.ws?.refreshOverviewTemperatureContext()
@@ -619,11 +1173,17 @@ internal class HomeAssistantRepository(
      * Uses the cached [allEntities] state flow so no extra network call is made if
      * the entity list has already been loaded; falls back to a REST fetch otherwise.
      */
-    suspend fun fetchPersonForUser(userId: String): PersonState? {
-        val entities =
-            _allEntities.value.ifEmpty {
-                currentClient?.rest?.getStates() ?: return null
+    suspend fun fetchPersonForUser(
+        userId: String,
+        expected: ActiveConnectionOwner,
+    ): PersonState? {
+        val (client, snapshot) =
+            sessionMutex.withLock {
+                if (_activeConnectionOwner.value != expected) return null
+                (currentClient ?: return null) to _allEntities.value
             }
+        val entities = snapshot.ifEmpty { client.rest.getStates() }
+        if (sessionMutex.withLock { _activeConnectionOwner.value != expected || currentClient !== client }) return null
         val person =
             entities.firstOrNull { entity ->
                 entity.entityId.startsWith("person.") &&
@@ -668,6 +1228,7 @@ internal class HomeAssistantRepository(
         entityId: String,
         start: LocalDate,
         end: LocalDate,
+        expected: ActiveConnectionOwner,
     ): List<AgendaItem.Event> {
         val startedAt = nowMs()
         // Convert local date boundaries to true UTC instants so users outside UTC
@@ -682,7 +1243,11 @@ internal class HomeAssistantRepository(
                 "HomeAssistantRepository",
                 "[TIMING] fetchCalendarEvents($entityId) REST start window=$start..$end",
             )
-            val rest = currentClient?.rest ?: throw Exception("Not connected to Home Assistant")
+            val rest =
+                sessionMutex.withLock {
+                    check(_activeConnectionOwner.value == expected) { "Connection changed" }
+                    currentClient?.rest ?: throw Exception("Not connected to Home Assistant")
+                }
             val raw = rest.getCalendarEvents(entityId, startStr, endStr)
             val mapped = raw.flatMap { it.toAgendaItems(entityId) }
             Logger.d(
@@ -707,10 +1272,17 @@ internal class HomeAssistantRepository(
      * @param entityId  The HA entity ID, e.g. `"todo.shopping_list"`.
      * @return Todos mapped to [AgendaItem.Todo]; empty if the entity has no to-do items.
      */
-    suspend fun fetchTodoItems(entityId: String): List<AgendaItem.Todo> =
+    suspend fun fetchTodoItems(
+        entityId: String,
+        expected: ActiveConnectionOwner,
+    ): List<AgendaItem.Todo> =
         try {
             val startedAt = nowMs()
-            val rest = currentClient?.rest
+            val rest =
+                sessionMutex.withLock {
+                    check(_activeConnectionOwner.value == expected) { "Connection changed" }
+                    currentClient?.rest
+                }
             if (rest == null) {
                 Logger.e("HomeAssistantRepository", "fetchTodoItems($entityId): no REST client (not connected)")
                 throw Exception("Not connected to Home Assistant")
@@ -843,16 +1415,22 @@ internal class HomeAssistantRepository(
     private suspend fun restorePersistedSession() {
         val startedAt = nowMs()
         Logger.d("HomeAssistantRepository", "[TIMING] restorePersistedSession start")
-        val (server, token) = sessionCredentialStore?.load() ?: return
+        val expectedGeneration = sessionMutex.withLock { lifecycleGeneration }
+        val selected = runtimeConnectionStore?.selected() ?: return
+        val session = prepareForActivation(selected, expectedGeneration) ?: return
+        val server = session.server
+        val token = session.grant.accessToken ?: return
         Logger.d(
             "HomeAssistantRepository",
             "[TIMING] restorePersistedSession credentials loaded +${elapsedMs(startedAt)}ms",
         )
         sessionMutex.withLock {
-            if (currentClient != null || _isConfigured.value) return
+            if (lifecycleGeneration != expectedGeneration || currentClient != null || _isConfigured.value) return
             currentServer = server
             _activeInstanceId.value = instanceId(server)
-            currentAccessToken = token.accessToken
+            currentAccessToken = token
+            currentSession = session
+            _activeConnectionOwner.value = ActiveConnectionOwner(session.connectionId.value, lifecycleGeneration)
             val client = buildClient(server)
             currentClient = client
             _connectionState.value = ConnectionState.Connecting
@@ -861,6 +1439,47 @@ internal class HomeAssistantRepository(
             Logger.d("HomeAssistantRepository", "[TIMING] restorePersistedSession done total=${elapsedMs(startedAt)}ms")
         }
     }
+
+    private suspend fun prepareForActivation(
+        original: RuntimeSession,
+        expectedGeneration: Long,
+    ): RuntimeSession? =
+        refreshMutex.withLock {
+            val latest = runtimeConnectionStore?.grant(original.connectionId) ?: return@withLock null
+            if (latest.epoch != original.grant.epoch) return@withLock null
+            val session = original.copy(grant = latest)
+            val expiry = session.grant.expiresAtEpochMs
+            if (session.grant.accessToken != null && expiry != null &&
+                expiry > currentEpochMs() + 60_000L
+            ) {
+                return@withLock session
+            }
+            val refresh = session.grant.refreshToken
+            if (refresh == null) {
+                sessionMutex.withLock { if (lifecycleGeneration == expectedGeneration) _reauthRequired.value = true }
+                return@withLock null
+            }
+            try {
+                refreshSessionGrant(session)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: RefreshFailure) {
+                if (e.kind == RefreshFailureKind.INVALID_GRANT) {
+                    runtimeConnectionStore?.invalidateGrant(session)
+                    sessionMutex.withLock {
+                        if (lifecycleGeneration ==
+                            expectedGeneration
+                        ) {
+                            _reauthRequired.value = true
+                        }
+                    }
+                    reloadConnections()
+                }
+                null
+            } catch (_: Exception) {
+                null
+            }
+        }
 
     /**
      * Called by [HomeAssistantClient] on HTTP 401 (REST) or `auth_invalid` (WebSocket).
@@ -871,16 +1490,30 @@ internal class HomeAssistantRepository(
      * @return `true` if a fresh access token was obtained; `false` if the session must be
      *         fully re-established by the user.
      */
-    private suspend fun onUnauthorized(owner: Any): Boolean =
-        refreshMutex.withLock {
-            tryRefreshToken(owner)
+    private suspend fun onUnauthorized(
+        owner: Any,
+        requestToken: String? = null,
+    ): Boolean {
+        val failedToken =
+            sessionMutex.withLock {
+                if (clientOwner !== owner) return false
+                requestToken ?: currentAccessToken
+            }
+        return refreshMutex.withLock {
+            val refreshed =
+                sessionMutex.withLock {
+                    if (clientOwner !== owner) return false
+                    currentAccessToken != failedToken
+                }
+            refreshed || tryRefreshToken(owner)
         }
+    }
 
     /**
      * Attempts a silent token refresh using the stored refresh token.
      *
      * On success: updates [currentAccessToken] (under [sessionMutex]) and persists the new value.
-     * On failure: clears the owned session and notifies the UI.
+     * On an indeterminate failure, retain the persisted credentials for a later retry.
      *
      * Must be called with [refreshMutex] held to prevent concurrent refreshes.
      */
@@ -888,7 +1521,7 @@ internal class HomeAssistantRepository(
         val startedAt = nowMs()
         Logger.d("HomeAssistantRepository", "[TIMING] tryRefreshToken start")
         // Snapshot fields under sessionMutex before making any network call.
-        val (server, credStore, storedRefreshToken) =
+        val (server, session, storedRefreshToken) =
             sessionMutex.withLock {
                 if (clientOwner !== owner) return false
                 val s =
@@ -896,17 +1529,17 @@ internal class HomeAssistantRepository(
                         signalReauthRequiredLocked()
                         return false
                     }
-                val c =
-                    sessionCredentialStore ?: run {
+                val active =
+                    currentSession ?: run {
                         signalReauthRequiredLocked()
                         return false
                     }
                 val refresh =
-                    c.loadRefreshToken() ?: run {
+                    active.grant.refreshToken ?: run {
                         signalReauthRequiredLocked()
                         return false
                     }
-                Triple(s, c, refresh)
+                Triple(s, active, refresh)
             }
         val repo =
             oAuthRepository ?: run {
@@ -915,41 +1548,54 @@ internal class HomeAssistantRepository(
             }
 
         return try {
-            val newToken = repo.refreshToken(server, storedRefreshToken)
+            val updated = refreshSessionGrant(session) ?: return false
             sessionMutex.withLock {
-                if (clientOwner !== owner || currentServer != server) return false
-                credStore.updateAccessToken(
-                    newAccessToken = newToken.accessToken,
-                    newRefreshToken = newToken.refreshToken,
-                )
-                currentAccessToken = newToken.accessToken
+                if (clientOwner !== owner) return false
+                val next = currentSession?.withRefreshedGrant(updated) ?: return false
+                currentSession = next
+                currentAccessToken = next.grant.accessToken
             }
             true
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (e: Exception) {
+        } catch (failure: RefreshFailure) {
+            if (failure.kind == RefreshFailureKind.INVALID_GRANT) {
+                val invalidated = runtimeConnectionStore?.invalidateGrant(session) == true
+                if (invalidated) {
+                    sessionMutex.withLock {
+                        if (currentSession?.connectionId == session.connectionId &&
+                            currentSession?.grant?.epoch == session.grant.epoch
+                        ) {
+                            signalReauthRequiredLocked()
+                        }
+                    }
+                    reloadConnections()
+                }
+            }
+            false
+        } catch (_: Exception) {
             Logger.e(
                 "HomeAssistantRepository",
-                "[TIMING] Token refresh failed after ${elapsedMs(startedAt)}ms: ${e.message}",
+                "[TIMING] Token refresh failed after ${elapsedMs(startedAt)}ms; credentials retained",
             )
-            sessionMutex.withLock { if (clientOwner === owner) signalReauthRequiredLocked() }
             false
         }
     }
 
     /**
      * Clears all session state and signals the UI that the user must log in again.
-     * Called when a refresh token is missing, revoked, or the refresh network call fails.
+     * Called when the local session cannot be refreshed. Persisted credentials are retained
+     * until an explicit destructive operation or a validated terminal grant failure.
      * Call only when [sessionMutex] is already held.
      */
     private fun signalReauthRequiredLocked() {
         clearClientBinding()
         currentClient?.shutdown()
         currentClient = null
+        _activeConnectionOwner.value = null
         currentServer = null
         _activeInstanceId.value = null
         currentAccessToken = null
-        sessionCredentialStore?.clear()
         _isConfigured.value = false
         _connectionState.value = ConnectionState.Disconnected
         _areas.value = emptyList()
@@ -969,8 +1615,10 @@ internal class HomeAssistantRepository(
         return HomeAssistantClient(
             host = server.host,
             port = server.port,
+            isSecure = server.isSecure,
             tokenProvider = { currentAccessToken.takeIf { clientOwner === owner } },
             onUnauthorized = { onUnauthorized(owner) },
+            onUnauthorizedToken = { failed -> onUnauthorized(owner, failed) },
             scope = scope,
         )
     }
@@ -1364,7 +2012,7 @@ private fun HATodoItem.toAgendaItem(entityId: String): AgendaItem.Todo {
         }
 
         // due string present but unparseable — log and fall through to today
-        Logger.e("HomeAssistantRepository", "Unparseable due string '$dueStr' for todo '$summary', pinning to today")
+        Logger.e("HomeAssistantRepository", "To-do due date is invalid")
     }
 
     // 4. No due date (or unparseable) — pin to today for storage, but keep it out of calendar views.

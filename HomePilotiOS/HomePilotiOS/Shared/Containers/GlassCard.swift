@@ -39,19 +39,13 @@ public struct GlassCard<Content: View>: View {
 		}
 		.padding(padding)
 		.background(
-			backgroundSurface
+			GlassSurface(cornerRadius: cornerRadius, interactive: interactive)
 		)
 		.shadow(radius: 2)
 		.accessibilityElement(children: .contain)
 		.accessibilityAddTraits(.isButton, if: interactive)
 	}
 
-	/// Reusable background surface for the card, now backed by `GlassSurface`.
-	/// Kept public for compatibility; prefer using `GlassSurface` directly elsewhere.
-	@ViewBuilder
-	public var backgroundSurface: some View {
-		GlassSurface(cornerRadius: cornerRadius, interactive: interactive)
-	}
 }
 
 // Convenience view modifier for conditional traits
@@ -73,4 +67,3 @@ private extension View {
 		.padding()
     }
 }
-

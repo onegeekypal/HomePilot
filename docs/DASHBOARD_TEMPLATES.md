@@ -33,7 +33,10 @@ Selections use stable entity identities and are retained when an entity is assig
 
 ## Storage compatibility
 
-Dashboard schema **18** adds the unassigned source and selection settings. Schema 17 dashboards migrate without changing their contents, identities, active selection, or empty layouts. Older app versions that do not support schema 18 cannot open the updated dashboard file; they must not overwrite it.
+Only current connection-scoped dashboard schema **20** is supported. Previous
+development schemas and legacy fields are rejected without rewriting the file;
+there is no automatic migration. See [current-format policy](CURRENT_FORMAT_POLICY.md)
+for reset guidance. Existing current empty/custom dashboards remain untouched.
 
 Dashboard storage initialization must complete before any mutation. Room, device, and entity registries are published to the dashboard as a complete batch; live state values remain independently updated. Incomplete or failed discovery must not be treated as proof that devices have no room.
 
@@ -47,4 +50,4 @@ Dashboard storage initialization must complete before any mutation. Room, device
 - Normal sensors included; hidden/disabled/diagnostic/configuration entries excluded.
 - Preview card, bulk, room-detail, retry, and collapse interactions cause no device commands or persisted changes.
 
-Automated tests must only be run when explicitly requested, per the repository agent guide.
+Follow the repository agent guide for authorized tests and the final validation gate.

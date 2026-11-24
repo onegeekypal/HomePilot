@@ -21,11 +21,12 @@ HomePilot is a Kotlin Multiplatform app for controlling and monitoring Home Assi
 `shared/src/commonMain/kotlin/pl/onegeekypal/homepilot/di/SharedModule.kt` defines shared Koin services:
 
 - Application-lifetime `CoroutineScope`
-- Platform secret store and `HASessionCredentialStore`
+- Platform secret store, `ConnectionCredentialStore`, and catalog-backed `RuntimeConnectionStore`
 - `HomeAssistantRepository` singleton
 - `DashboardRepository` singleton
 - mDNS discovery and OAuth repositories
 - `ProfileCache` singleton
+- `ConnectionPrivateCaches` singleton: profile/agenda content-cache IO and durable cleanup intents
 - Per-ViewModel `HomeFavouritesHandler`
 
 ### Home Assistant data flow
@@ -33,6 +34,17 @@ HomePilot is a Kotlin Multiplatform app for controlling and monitoring Home Assi
 `HomeAssistantRepository` is shared connection owner. It restores stored credentials, builds `HomeAssistantClient`, binds REST and WebSocket APIs, exposes state flows, and routes service calls. `HomeAssistantClient`, `HomeAssistantRestApi`, and `HomeAssistantWebSocketApi` live under `shared/.../homeassistant/`.
 
 `DiscoveryRepository` finds servers through mDNS. `HAOAuthRepository` drives Home Assistant OAuth token exchange. Session credentials persist through platform-backed secret storage; do not place tokens in source or `local.properties`.
+
+Authentication requires metadata-advertised S256 PKCE. Legacy session imports and
+dashboard schema migrations are not supported; see `CURRENT_FORMAT_POLICY.md` for
+the current-only persistence contract and explicit development-reset guidance.
+See `SIGN_IN_SECURITY_ARCHITECTURE.md` for the browser/callback flow, credential
+storage, route trust, refresh/sign-out coordination, and security limitations.
+Production profile/agenda cache operations go through `ConnectionPrivateCaches`
+inside the repository's active-owner guard. Its mutex serializes content IO and
+deletion; its separate `connections/cache-cleanup.json` intent survives catalog
+removal. Lock direction is repository session → runtime/preparation → cache
+coordinator → raw delegates; cache operations never call back into the repository.
 
 ### Feature areas
 

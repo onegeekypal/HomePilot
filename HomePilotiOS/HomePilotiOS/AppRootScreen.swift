@@ -1,4 +1,5 @@
 import KMPObservableViewModelSwiftUI
+@preconcurrency import KMPNativeCoroutinesAsync
 import Foundation
 import SwiftUI
 import shared
@@ -17,8 +18,13 @@ struct AppRootScreen: View {
             appViewModel: appViewModel,
             profileViewModel: profileViewModel
         )
-        .onAppear {
-            NSLog("[TIMING] AppRootScreen onAppear root view models constructed")
+        .onOpenURL { url in
+            Task { try? await asyncFunction(for: appViewModel.acceptAuthorizationCallback(url: url.absoluteString)) }
+        }
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+            if let url = activity.webpageURL {
+                Task { try? await asyncFunction(for: appViewModel.acceptAuthorizationCallback(url: url.absoluteString)) }
+            }
         }
     }
 }

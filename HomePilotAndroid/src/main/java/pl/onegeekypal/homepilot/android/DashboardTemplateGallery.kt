@@ -60,7 +60,7 @@ internal fun DashboardTemplateGallery(
     var adding by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val current = draft
-    val sameServer = current == null || current.instanceId == ui.instanceId
+    val sameServer = current == null || current.connectionId == ui.instanceId
 
     ModalBottomSheet(
         onDismissRequest = { if (!adding) onDismiss() },

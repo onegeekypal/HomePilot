@@ -158,7 +158,7 @@ class DashboardDomainTest {
             DashboardContainerDefinition(
                 id = "section",
                 rank = 0,
-                blockType = DashboardBlockType.CollapsibleHeaderSection,
+                blockType = DashboardBlockType.VerticalSection,
                 sectionAxis = DashboardSectionAxis.Horizontal,
                 sectionHorizontalMode = DashboardSectionHorizontalMode.Fixed,
                 sectionFixedBlockCount = 3,

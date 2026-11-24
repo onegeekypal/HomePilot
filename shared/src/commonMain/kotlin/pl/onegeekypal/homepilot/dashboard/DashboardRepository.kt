@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.io.files.Path
+import pl.onegeekypal.homepilot.connection.ConnectionId
 import pl.onegeekypal.homepilot.store.files
 
 internal class DashboardRepository(
@@ -35,9 +36,7 @@ internal class DashboardRepository(
                 store?.get()?.let { document ->
                     when {
                         document.schemaVersion == DASHBOARD_SCHEMA_VERSION -> {
-                            val migrated = document.copy(migratedFromVersion = null)
-                            _document.value = migrated
-                            if (document.migratedFromVersion != null) store.update { migrated }
+                            _document.value = document
                         }
 
                         document.schemaVersion > DASHBOARD_SCHEMA_VERSION -> {
@@ -53,30 +52,38 @@ internal class DashboardRepository(
                 initialized.cancel(error)
                 throw error
             } catch (error: Exception) {
-                _error.value = "Dashboard data could not be loaded or migrated. Existing layouts were preserved."
+                _error.value =
+                    "Dashboard data is invalid or unsupported. Explicitly reset development dashboard data to continue; existing data was not changed."
             } finally {
                 initialized.complete(Unit)
             }
-            store?.updates?.collect { stored ->
-                if (stored != null && stored.schemaVersion == DASHBOARD_SCHEMA_VERSION) {
-                    val migrated = stored.copy(migratedFromVersion = null)
-                    _document.value = migrated
-                    if (stored.migratedFromVersion != null) store.update { migrated }
+            try {
+                store?.updates?.collect { stored ->
+                    if (stored != null) {
+                        check(stored.schemaVersion == DASHBOARD_SCHEMA_VERSION)
+                        _document.value = stored
+                    }
                 }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                _error.value =
+                    "Dashboard data is invalid or unsupported. Explicitly reset development dashboard data to continue; existing data was not changed."
             }
         }
     }
 
-    fun observe(instanceId: String): Flow<InstanceDashboards?> = document.map { it.instances[instanceId] }
+    fun observe(connectionId: ConnectionId): Flow<InstanceDashboards?> =
+        document.map { it.connections[connectionId.value] }
 
     suspend fun awaitReady() {
         initialized.await()
         check(_error.value == null) { _error.value ?: "Dashboard store unavailable" }
     }
 
-    suspend fun ensureDefaultDashboard(instanceId: String) {
+    suspend fun ensureDefaultDashboard(instanceId: ConnectionId) {
         mutate { document ->
-            document.instances[instanceId]?.let { instance ->
+            document.connections[instanceId.value]?.let { instance ->
                 if (instance.dashboards.isNotEmpty()) {
                     val ordered = instance.dashboards.sortedBy { it.rank }
                     val activeId =
@@ -84,19 +91,21 @@ internal class DashboardRepository(
                             ?: ordered.first().id
                     if (activeId == instance.activeDashboardId) return@mutate document
                     return@mutate document.copy(
-                        instances = document.instances + (instanceId to instance.copy(activeDashboardId = activeId)),
+                        connections =
+                            document.connections + (instanceId.value to instance.copy(activeDashboardId = activeId)),
                     )
                 }
             }
             val dashboard = defaultDashboard()
             document.copy(
-                instances = document.instances + (instanceId to InstanceDashboards(dashboard.id, listOf(dashboard))),
+                connections =
+                    document.connections + (instanceId.value to InstanceDashboards(dashboard.id, listOf(dashboard))),
             )
         }
     }
 
     suspend fun selectDashboard(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
     ) = updateInstance(instanceId) { instance ->
         require(instance.dashboards.any { it.id == dashboardId }) { "Dashboard not found" }
@@ -104,20 +113,20 @@ internal class DashboardRepository(
     }
 
     suspend fun createDashboard(
-        instanceId: String,
+        instanceId: ConnectionId,
         name: String,
     ): String = createDashboard(instanceId, dashboardFromTemplate(DashboardTemplate.Blank, name))
 
     /** Insertion and selection are one persisted transaction; first creation has no incidental Home. */
     suspend fun createDashboard(
-        instanceId: String,
+        instanceId: ConnectionId,
         definition: DashboardDefinition,
         validateTarget: () -> Unit = {},
     ): String {
         val normalizedName = validateName(definition.name)
         mutate { document ->
             validateTarget()
-            val instance = document.instances[instanceId] ?: InstanceDashboards("", emptyList())
+            val instance = document.connections[instanceId.value] ?: InstanceDashboards("", emptyList())
             require(instance.dashboards.none { it.name.trim().equals(normalizedName, ignoreCase = true) }) {
                 "Dashboard name already exists"
             }
@@ -132,9 +141,9 @@ internal class DashboardRepository(
                     ),
                 )
             document.copy(
-                instances =
-                    document.instances + (
-                        instanceId to
+                connections =
+                    document.connections + (
+                        instanceId.value to
                             instance.copy(
                                 activeDashboardId = dashboard.id,
                                 dashboards = normalizeDashboards(instance.dashboards + dashboard),
@@ -146,7 +155,7 @@ internal class DashboardRepository(
     }
 
     suspend fun renameDashboard(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         name: String,
     ) {
@@ -171,7 +180,7 @@ internal class DashboardRepository(
     }
 
     suspend fun deleteDashboard(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
     ) = updateInstance(instanceId) { instance ->
         require(instance.dashboards.size > 1) { "At least one dashboard is required" }
@@ -189,7 +198,7 @@ internal class DashboardRepository(
     }
 
     suspend fun moveDashboard(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         beforeDashboardId: String?,
     ) = updateInstance(instanceId) { instance ->
@@ -204,7 +213,7 @@ internal class DashboardRepository(
     }
 
     suspend fun createContainer(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         title: String?,
         layoutPreset: ContainerLayoutPreset,
@@ -230,14 +239,14 @@ internal class DashboardRepository(
     }
 
     suspend fun renameContainer(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         containerId: String,
         title: String?,
     ) = updateContainer(instanceId, dashboardId, containerId) { it.copy(title = normalizeContainerTitle(title)) }
 
     suspend fun deleteContainer(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         containerId: String,
     ) = updateDashboard(instanceId, dashboardId) { dashboard ->
@@ -246,7 +255,7 @@ internal class DashboardRepository(
     }
 
     suspend fun moveContainer(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         containerId: String,
         beforeContainerId: String?,
@@ -255,7 +264,7 @@ internal class DashboardRepository(
     }
 
     suspend fun commitDashboardDraft(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         original: DashboardDefinition,
         draft: DashboardDefinition,
@@ -270,14 +279,14 @@ internal class DashboardRepository(
     }
 
     suspend fun updateContainerLayout(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         containerId: String,
         layoutPreset: ContainerLayoutPreset,
     ) = updateContainer(instanceId, dashboardId, containerId) { it.copy(layoutPreset = layoutPreset) }
 
     suspend fun updateContainerFragment(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         containerId: String,
         fragmentType: DashboardFragmentType,
@@ -286,7 +295,7 @@ internal class DashboardRepository(
     }
 
     suspend fun addEntity(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         containerId: String,
         entityId: String,
@@ -299,7 +308,7 @@ internal class DashboardRepository(
     )
 
     suspend fun addCard(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         containerId: String,
         content: DashboardCardContentDefinition,
@@ -338,7 +347,7 @@ internal class DashboardRepository(
     }
 
     suspend fun removeItem(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         itemId: String,
     ) = updateDashboard(instanceId, dashboardId) { dashboard ->
@@ -352,7 +361,7 @@ internal class DashboardRepository(
     }
 
     suspend fun moveItem(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         itemId: String,
         targetContainerId: String,
@@ -390,21 +399,21 @@ internal class DashboardRepository(
     }
 
     suspend fun changeVariant(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         itemId: String,
         variant: CardVariant,
     ) = updateItem(instanceId, dashboardId, itemId) { it.withEntityVariant(variant) }
 
     suspend fun updateOptions(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         itemId: String,
         options: CardOptions,
     ) = updateItem(instanceId, dashboardId, itemId) { it.withEntityOptions(options) }
 
     private suspend fun updateItem(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         itemId: String,
         transform: (DashboardItem) -> DashboardItem,
@@ -419,7 +428,7 @@ internal class DashboardRepository(
     }
 
     private suspend fun updateContainer(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         containerId: String,
         transform: (DashboardContainerDefinition) -> DashboardContainerDefinition,
@@ -431,7 +440,7 @@ internal class DashboardRepository(
     }
 
     private suspend fun updateDashboard(
-        instanceId: String,
+        instanceId: ConnectionId,
         dashboardId: String,
         transform: (DashboardDefinition) -> DashboardDefinition,
     ) = updateInstance(instanceId) { instance ->
@@ -440,15 +449,15 @@ internal class DashboardRepository(
     }
 
     private suspend fun updateInstance(
-        instanceId: String,
+        instanceId: ConnectionId,
         transform: (InstanceDashboards) -> InstanceDashboards,
     ) = mutate { document ->
         val instance =
-            document.instances[instanceId] ?: run {
+            document.connections[instanceId.value] ?: run {
                 val dashboard = defaultDashboard()
                 InstanceDashboards(dashboard.id, listOf(dashboard))
             }
-        document.copy(instances = document.instances + (instanceId to transform(instance)))
+        document.copy(connections = document.connections + (instanceId.value to transform(instance)))
     }
 
     private suspend fun mutate(transform: (DashboardStoreDocument) -> DashboardStoreDocument) {
@@ -464,9 +473,9 @@ internal class DashboardRepository(
                 check(document.schemaVersion == DASHBOARD_SCHEMA_VERSION) {
                     "Dashboard data uses a newer schema and was left unchanged."
                 }
-                transform(document.copy(migratedFromVersion = null))
+                transform(document)
             }
-            store.get()?.let { _document.value = it.copy(migratedFromVersion = null) }
+            store.get()?.let { _document.value = it }
         }
     }
 
@@ -490,7 +499,7 @@ internal class DashboardRepository(
                     rank = ranks.getValue(block.id),
                     children = normalizeBlockTree(block.children),
                 )
-            normalized.migrateLegacyBlockGroup().canonicalSectionIdentity()
+            normalized
         }
     }
 
@@ -556,13 +565,8 @@ internal class DashboardRepository(
                     require(container.children.isEmpty()) { "Feature Card cannot contain blocks" }
                 }
 
-                DashboardBlockType.BlockGroup -> {
-                    error("Block Group must be migrated to Section before validation")
-                }
-
                 DashboardBlockType.VerticalSection,
                 DashboardBlockType.HorizontalSection,
-                DashboardBlockType.CollapsibleHeaderSection,
                 -> {
                     require(container.items.isEmpty()) { "Section cannot contain cards directly" }
                 }
@@ -571,7 +575,7 @@ internal class DashboardRepository(
                 require(container.items.size <= capacity) { "${container.blockType.displayName()} is full" }
             }
             container.items.forEach { item ->
-                requireNotNull(item.canonicalizedContent().content) { "Card content is missing" }.requireValidContent()
+                requireNotNull(item.content) { "Card content is missing" }.requireValidContent()
             }
             require(
                 !container.isCollapsible || container.blockType != DashboardBlockType.Heading,
@@ -604,7 +608,7 @@ internal class DashboardRepository(
         }
         dashboard.requireNoConflictingNestedSectionScroll()
         dashboard.requireValidDynamicLayoutNesting()
-        // Legacy fragment validation stays for data written before schema v5.
+        // Explicit fragment restrictions apply to programmatically constructed blocks too.
         blocks.filter { it.fragmentType != null }.forEach { container ->
             val fragment = container.effectiveFragmentType()
             require(
@@ -619,34 +623,6 @@ internal class DashboardRepository(
             }
         }
         return dashboard
-    }
-
-    private fun DashboardContainerDefinition.migrateLegacyBlockGroup(): DashboardContainerDefinition {
-        if (blockType != DashboardBlockType.BlockGroup) return this
-        val childCount = children.size
-        return copy(
-            blockType = DashboardBlockType.CollapsibleHeaderSection,
-            sectionAxis = DashboardSectionAxis.Horizontal,
-            sectionHorizontalMode =
-                if (childCount in
-                    1..3
-                ) {
-                    DashboardSectionHorizontalMode.Fixed
-                } else {
-                    DashboardSectionHorizontalMode.Scroll
-                },
-            sectionFixedBlockCount = childCount.coerceIn(1, 3),
-            sectionNarrowLayout = DashboardSectionNarrowLayout.Stack,
-            responsiveLayout =
-                DashboardResponsiveLayout(
-                    phone = DashboardBreakpointLayout(DashboardLayoutFlow.Stack),
-                    smallTablet =
-                        DashboardBreakpointOverride(
-                            flow = DashboardLayoutFlow.Wrap,
-                            itemsAcross = childCount.coerceIn(1, 4),
-                        ),
-                ),
-        )
     }
 
     private fun DashboardDefinition.requireNoConflictingNestedSectionScroll() {

@@ -12,7 +12,8 @@ enum class DashboardTemplate(
 }
 
 data class DashboardTemplateDraft(
-    val instanceId: String,
+    val connectionId: String,
+    val activationGeneration: Long,
     val template: DashboardTemplate,
     val dashboard: DashboardDefinition,
 ) {

@@ -7,8 +7,6 @@ import kotlinx.coroutines.flow.flow
 interface DiscoveryRepository {
     @NativeCoroutines
     fun startDiscovery(): Flow<DiscoveredServer>
-
-    fun stopDiscovery()
 }
 
 class DiscoveryRepositoryImpl(
@@ -22,8 +20,4 @@ class DiscoveryRepositoryImpl(
                 if (seen.add(key)) emit(server)
             }
         }
-
-    override fun stopDiscovery() {
-        service.stop()
-    }
 }

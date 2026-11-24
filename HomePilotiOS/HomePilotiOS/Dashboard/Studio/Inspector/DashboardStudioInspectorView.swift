@@ -518,7 +518,7 @@ struct DashboardStudioInspectorView: View {
         case .cardgrid: return "A fixed-capacity group of cards, arranged in rows."
         case .cardcollection: return "A flexible collection of cards that can wrap or scroll."
         case .featurecard: return "One card with more space for its content."
-        case .blockgroup, .verticalsection, .horizontalsection, .collapsibleheadersection: return "A group of child blocks. Add cards inside those blocks."
+        case .verticalsection, .horizontalsection: return "A group of child blocks. Add cards inside those blocks."
         default: return container.blockType.displayName
         }
     }
@@ -543,9 +543,7 @@ struct DashboardStudioInspectorView: View {
             return "Responsive • \(container.cardSize.displayName)"
         case .featurecard:
             return container.cardSize.displayName
-        case .blockgroup:
-            return "\(container.children.count) blocks"
-        case .verticalsection, .horizontalsection, .collapsibleheadersection:
+        case .verticalsection, .horizontalsection:
             return "\(container.children.count) blocks"
         case .heading:
             return container.headingSize.displayName

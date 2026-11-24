@@ -1,26 +1,43 @@
 package pl.onegeekypal.homepilot
 
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.cstr
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
 import platform.Foundation.NSLog
+
+@OptIn(ExperimentalForeignApi::class)
+private fun logDiagnostic(
+    level: String,
+    tag: String,
+    message: String,
+) {
+    memScoped {
+        NSLog("%s", diagnosticLine(level, tag, message).cstr.ptr)
+    }
+}
 
 actual object Logger {
     actual fun e(
         tag: String,
         message: String,
     ) {
-        NSLog("[ERROR] $tag: $message")
+        logDiagnostic("ERROR", tag, message)
     }
 
     actual fun w(
         tag: String,
         message: String,
     ) {
-        NSLog("[WARN]  $tag: $message")
+        logDiagnostic("WARN", tag, message)
     }
 
     actual fun d(
         tag: String,
         message: String,
     ) {
-        NSLog("[DEBUG] $tag: $message")
+        @OptIn(kotlin.experimental.ExperimentalNativeApi::class)
+        val debug = kotlin.native.Platform.isDebugBinary
+        if (debug) logDiagnostic("DEBUG", tag, message)
     }
 }

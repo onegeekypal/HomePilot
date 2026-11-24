@@ -16,7 +16,7 @@ struct DashboardBlockContentView: View {
         case .heading:
             DashboardBlockHeaderView(container: container, viewModel: viewModel)
                 .dashboardHeaderLane(minHeight: headerLaneHeight)
-        case .verticalsection, .horizontalsection, .blockgroup, .collapsibleheadersection:
+        case .verticalsection, .horizontalsection:
             DashboardCollapsibleSectionView(
                 container: container,
                 widthClass: widthClass,

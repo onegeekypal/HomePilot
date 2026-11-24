@@ -8,5 +8,6 @@ expect object FastTextFileStore {
         text: String,
     )
 
+    /** Missing files are a no-op; failed deletion must throw, never imply success. */
     fun delete(path: String)
 }

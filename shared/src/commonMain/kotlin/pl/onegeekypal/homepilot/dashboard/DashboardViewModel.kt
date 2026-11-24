@@ -23,6 +23,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.koin.mp.KoinPlatform
+import pl.onegeekypal.homepilot.connection.ConnectionId
+import pl.onegeekypal.homepilot.homeassistant.ActiveConnectionOwner
 import pl.onegeekypal.homepilot.homeassistant.HomeAssistantRepository
 import pl.onegeekypal.homepilot.homeassistant.OverviewRequestRejectedException
 import pl.onegeekypal.homepilot.homeassistant.OverviewRoutineUncertainException
@@ -42,9 +44,16 @@ open class DashboardViewModel internal constructor(
     private val factory: DashboardEntityCardFactory = DashboardEntityCardFactory(resolver),
     private val dispatcher: DashboardActionDispatcher = DashboardActionDispatcher(),
     private val activeInstanceId: StateFlow<String?> = homeAssistantRepository.activeInstanceId,
+    private val activeOwner: StateFlow<ActiveConnectionOwner?> = homeAssistantRepository.activeConnectionOwner,
     private val collapseStore: DashboardCollapseStore = DashboardCollapseStore(),
+    private val ownerGuard: suspend (ActiveConnectionOwner, suspend () -> Unit) -> Boolean = { owner, block ->
+        homeAssistantRepository.withActiveConnectionOwner(owner) {
+            block()
+            true
+        } == true
+    },
     private val commitDashboardDraft:
-        suspend (String, String, DashboardDefinition, DashboardDefinition) -> Unit =
+        suspend (ConnectionId, String, DashboardDefinition, DashboardDefinition) -> Unit =
         dashboardRepository::commitDashboardDraft,
 ) : ViewModel() {
     constructor() : this(
@@ -56,6 +65,7 @@ open class DashboardViewModel internal constructor(
     private val dynamicComposer = DashboardDynamicComposer(factory, resolver)
     private val dynamicPreviewProjector = DashboardCardProjector(factory)
     private var dynamicInstance: String? = null
+    private var dynamicOwner: ActiveConnectionOwner? = null
     private var dynamicGeneration: Long = -1
     private var lastPreviewSnapshot: HomeAssistantSnapshot? = null
     private var previewRevision = 0L
@@ -90,7 +100,7 @@ open class DashboardViewModel internal constructor(
     private val groupedEntities = mutableSetOf<String>()
     private val deviceTokens = mutableMapOf<String, Any>()
     private val overviewActionOwners = mutableMapOf<String, OverviewSessionOwner>()
-    private var commandInstance: String? = null
+    private var commandOwner: ActiveConnectionOwner? = null
 
     @NativeCoroutinesState
     open val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
@@ -113,32 +123,32 @@ open class DashboardViewModel internal constructor(
             }
         }
         viewModelScope.launch {
-            activeInstanceId.collectLatest { instanceId ->
+            activeOwner.collectLatest { owner ->
                 initializationError.value = null
-                if (commandInstance != instanceId) {
+                if (commandOwner != owner) {
                     deviceTokens.clear()
                     groupedEntities.clear()
                     deviceJobs.values.toList().forEach { it.cancel() }
                     deviceJobs.clear()
                     retryActions.clear()
                     actions.value = emptyMap()
-                    commandInstance = instanceId
+                    commandOwner = owner
                 }
-                if (instanceId != null) initializeDashboard(instanceId)
+                if (owner != null) initializeDashboard(owner)
             }
         }
 
         viewModelScope.launch {
             combine(
-                activeInstanceId,
+                activeOwner,
                 dashboardRepository.document,
                 editSession,
-            ) { instanceId, document, session ->
-                Triple(instanceId, document, session)
-            }.collect { (instanceId, document, session) ->
+            ) { owner, document, session ->
+                Triple(owner, document, session)
+            }.collect { (owner, document, session) ->
                 session ?: return@collect
-                val instanceChanged = instanceId != session.instanceId
-                val instance = document.instances[session.instanceId]
+                val instanceChanged = owner != session.owner
+                val instance = document.connections[session.owner.connectionId]
                 val dashboardDeleted = instance != null && instance.dashboards.none { it.id == session.dashboardId }
                 if (instanceChanged || dashboardDeleted) {
                     editSession.value = null
@@ -204,11 +214,12 @@ open class DashboardViewModel internal constructor(
         val base =
             combine(
                 activeInstanceId,
+                activeOwner,
                 homeAssistantRepository.connectionState,
                 homeAssistantSnapshot,
                 dashboardRepository.document,
-            ) { instanceId, connectionState, snapshot, document ->
-                DashboardBase(instanceId, connectionState, snapshot, document)
+            ) { instanceId, owner, connectionState, snapshot, document ->
+                DashboardBase(instanceId, owner, connectionState, snapshot, document)
             }
 
         val editorFeedback =
@@ -242,9 +253,9 @@ open class DashboardViewModel internal constructor(
                 homeAssistantRepository.registrySnapshot,
                 scriptRefreshRevision,
             ) { current, session, owner, registry, revision ->
-                val instance = current.instanceId?.let(current.document.instances::get)
+                val instance = current.owner?.connectionId?.let(current.document.connections::get)
                 val dashboard =
-                    session?.draft?.takeIf { session.instanceId == current.instanceId }
+                    session?.draft?.takeIf { session.owner == current.owner }
                         ?: instance?.dashboards?.firstOrNull { it.id == instance.activeDashboardId }
                 val resolved =
                     resolver.resolve(
@@ -306,29 +317,32 @@ open class DashboardViewModel internal constructor(
         }
     }
 
-    private suspend fun initializeDashboard(instanceId: String) {
+    private suspend fun initializeDashboard(owner: ActiveConnectionOwner) {
         initializationError.value = null
         try {
-            dashboardRepository.ensureDefaultDashboard(instanceId)
+            val connectionId = ConnectionId(owner.connectionId)
+            withDashboardOwner(owner) {
+                dashboardRepository.ensureDefaultDashboard(connectionId)
+            }
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            if (activeInstanceId.value == instanceId) {
+            if (activeOwner.value == owner) {
                 initializationError.value = error.message ?: "Dashboard could not be initialized"
             }
         }
     }
 
     fun retryDashboardInitialization() {
-        val instanceId = activeInstanceId.value ?: return
-        viewModelScope.launch { initializeDashboard(instanceId) }
+        val owner = activeOwner.value ?: return
+        viewModelScope.launch { initializeDashboard(owner) }
     }
 
     open fun beginEditing() {
         if (editSession.value != null) return
-        val instanceId = activeInstanceId.value ?: return
+        val owner = activeOwner.value ?: return
         val dashboard = persistedActiveDashboard() ?: return
-        editSession.value = DashboardEditSession(instanceId, dashboard.id, dashboard, dashboard)
+        editSession.value = DashboardEditSession(owner, dashboard.id, dashboard, dashboard)
         operationError.value = null
         saveError.value = null
         sessionNotice.value = null
@@ -354,6 +368,7 @@ open class DashboardViewModel internal constructor(
     open suspend fun saveEditing(): Boolean =
         saveMutex.withLock {
             val session = editSession.value ?: return@withLock true
+            if (activeOwner.value != session.owner) return@withLock false
             if (session.draft == session.original) {
                 cancelEditing()
                 return@withLock true
@@ -362,16 +377,25 @@ open class DashboardViewModel internal constructor(
             operationError.value = null
             saveError.value = null
             try {
-                commitDashboardDraft(
-                    session.instanceId,
-                    session.dashboardId,
-                    session.original,
-                    session.draft,
-                )
+                val committed =
+                    withDashboardOwner(session.owner) {
+                        commitDashboardDraft(
+                            ConnectionId(session.owner.connectionId),
+                            session.dashboardId,
+                            session.original,
+                            session.draft,
+                        )
+                        true
+                    } ?: false
+                if (!committed) return@withLock false
                 if (editSession.value == session) editSession.value = null
                 true
             } catch (error: Exception) {
-                saveError.value = error.message ?: "Dashboard could not be saved"
+                if (activeOwner.value ==
+                    session.owner
+                ) {
+                    saveError.value = error.message ?: "Dashboard could not be saved"
+                }
                 false
             } finally {
                 saving.value = false
@@ -381,7 +405,8 @@ open class DashboardViewModel internal constructor(
     open fun reloadEditing() {
         if (saving.value) return
         val session = editSession.value ?: return
-        val current = persistedDashboard(session.instanceId, session.dashboardId) ?: return
+        if (activeOwner.value != session.owner) return
+        val current = persistedDashboard(session.owner.connectionId, session.dashboardId) ?: return
         editSession.value = session.copy(original = current, draft = current, undoStack = emptyList())
         operationError.value = null
         saveError.value = null
@@ -412,29 +437,39 @@ open class DashboardViewModel internal constructor(
     suspend fun selectDashboard(dashboardId: String) {
         mutate {
             check(editSession.value == null) { "Finish editing before switching dashboards" }
-            dashboardRepository.selectDashboard(requireInstanceId(), dashboardId)
+            val owner = activeOwner.value ?: error("No active connection")
+            withDashboardOwner(owner) {
+                dashboardRepository.selectDashboard(ConnectionId(owner.connectionId), dashboardId)
+            } ?: error("Connection changed")
         }
     }
 
     @NativeCoroutines
     suspend fun createDashboard(name: String): DashboardMutationResult =
         mutateDashboard {
-            val instanceId = requireInstanceId()
+            val owner = activeOwner.value ?: error("No active connection")
             val id =
-                dashboardRepository.createDashboard(instanceId, name)
+                withDashboardOwner(owner) {
+                    dashboardRepository.createDashboard(ConnectionId(owner.connectionId), name)
+                } ?: error("Connection changed")
             initializationError.value = null
             DashboardMutationResult(succeeded = true, createdId = id)
         }
 
     fun newTemplateDraft(template: DashboardTemplate): DashboardTemplateDraft? {
-        val instanceId = activeInstanceId.value ?: return null
+        val owner = activeOwner.value ?: return null
         val names =
-            dashboardRepository.document.value.instances[instanceId]
+            dashboardRepository.document.value.connections[owner.connectionId]
                 ?.dashboards
                 .orEmpty()
                 .map { it.name }
         val name = suggestedDashboardName(template.title, names)
-        return DashboardTemplateDraft(instanceId, template, dashboardFromTemplate(template, name))
+        return DashboardTemplateDraft(
+            owner.connectionId,
+            owner.generation,
+            template,
+            dashboardFromTemplate(template, name),
+        )
     }
 
     @NativeCoroutines
@@ -443,23 +478,28 @@ open class DashboardViewModel internal constructor(
         name: String,
     ): DashboardMutationResult =
         mutateDashboard {
-            check(
-                requireInstanceId() == draft.instanceId,
-            ) { "The Home Assistant server changed. Open the gallery again." }
+            val owner = ActiveConnectionOwner(draft.connectionId, draft.activationGeneration)
+            check(activeOwner.value == owner) { "The connection changed. Open the gallery again." }
             val id =
-                dashboardRepository.createDashboard(draft.instanceId, draft.dashboard.copy(name = name)) {
-                    check(
-                        activeInstanceId.value == draft.instanceId,
-                    ) { "The Home Assistant server changed. Open the gallery again." }
-                    check(editSession.value == null) { "Finish editing before adding a dashboard" }
-                }
+                withDashboardOwner(owner) {
+                    dashboardRepository.createDashboard(
+                        ConnectionId(owner.connectionId),
+                        draft.dashboard.copy(name = name),
+                    ) {
+                        check(editSession.value == null) { "Finish editing before adding a dashboard" }
+                    }
+                } ?: error("Connection changed")
             initializationError.value = null
             DashboardMutationResult(succeeded = true, createdId = id)
         }
 
     /** Preview-only projection: never registers cards as command targets or writes the document. */
     fun previewTemplate(draft: DashboardTemplateDraft): List<DashboardDynamicBlockUiState> {
-        if (draft.instanceId != activeInstanceId.value) return emptyList()
+        if (activeOwner.value !=
+            ActiveConnectionOwner(draft.connectionId, draft.activationGeneration)
+        ) {
+            return emptyList()
+        }
         return draft.dashboard.containers.mapNotNull { block ->
             block.dynamicDefinition?.let { previewDynamicBlock("gallery:${block.id}", it) }
         }
@@ -498,14 +538,14 @@ open class DashboardViewModel internal constructor(
         name: String,
     ): DashboardMutationResult =
         mutateDashboard {
-            dashboardRepository.renameDashboard(requireInstanceId(), dashboardId, name)
+            scopedDashboardMutation { dashboardRepository.renameDashboard(it, dashboardId, name) }
             DashboardMutationResult(succeeded = true)
         }
 
     @NativeCoroutines
     suspend fun deleteDashboard(dashboardId: String): DashboardMutationResult =
         mutateDashboard {
-            dashboardRepository.deleteDashboard(requireInstanceId(), dashboardId)
+            scopedDashboardMutation { dashboardRepository.deleteDashboard(it, dashboardId) }
             DashboardMutationResult(succeeded = true)
         }
 
@@ -515,7 +555,7 @@ open class DashboardViewModel internal constructor(
         beforeDashboardId: String?,
     ): DashboardMutationResult =
         mutateDashboard {
-            dashboardRepository.moveDashboard(requireInstanceId(), dashboardId, beforeDashboardId)
+            scopedDashboardMutation { dashboardRepository.moveDashboard(it, dashboardId, beforeDashboardId) }
             DashboardMutationResult(succeeded = true)
         }
 
@@ -1124,10 +1164,6 @@ open class DashboardViewModel internal constructor(
     }
 
     @NativeCoroutines
-    @Deprecated("Use createSection")
-    suspend fun createCollapsibleHeaderSection(): String = createSection()
-
-    @NativeCoroutines
     suspend fun createSectionBlock(
         sectionId: String,
         type: DashboardBlockType,
@@ -1210,7 +1246,7 @@ open class DashboardViewModel internal constructor(
                     }
                 val updated =
                     dashboard.updateBlock(blockId) {
-                        it.asCanonicalSection().copy(
+                        it.copy(
                             sectionAxis = axis,
                             sectionHorizontalMode = horizontalMode,
                             sectionFixedBlockCount = capacity,
@@ -1329,36 +1365,6 @@ open class DashboardViewModel internal constructor(
 
     private fun DashboardContainerDefinition.isSection(): Boolean = blockType.isSection
 
-    private fun DashboardContainerDefinition.asCanonicalSection(): DashboardContainerDefinition =
-        if (blockType == DashboardBlockType.BlockGroup) {
-            val childCount = children.size
-            copy(
-                blockType = DashboardBlockType.HorizontalSection,
-                sectionAxis = DashboardSectionAxis.Horizontal,
-                sectionHorizontalMode =
-                    if (childCount in
-                        1..3
-                    ) {
-                        DashboardSectionHorizontalMode.Fixed
-                    } else {
-                        DashboardSectionHorizontalMode.Scroll
-                    },
-                sectionFixedBlockCount = childCount.coerceIn(1, 3),
-                sectionNarrowLayout = DashboardSectionNarrowLayout.Stack,
-                responsiveLayout =
-                    DashboardResponsiveLayout(
-                        phone = DashboardBreakpointLayout(DashboardLayoutFlow.Stack),
-                        smallTablet =
-                            DashboardBreakpointOverride(
-                                flow = DashboardLayoutFlow.Wrap,
-                                itemsAcross = childCount.coerceIn(1, 4),
-                            ),
-                    ),
-            )
-        } else {
-            canonicalSectionIdentity()
-        }
-
     @NativeCoroutines
     suspend fun updateBlockCollapsible(
         blockId: String,
@@ -1369,42 +1375,6 @@ open class DashboardViewModel internal constructor(
                 require(block.blockType != DashboardBlockType.Heading) { "Heading cannot collapse" }
                 require(!enabled || !block.title.isNullOrBlank()) { "A collapsible block needs a title" }
                 block.copy(isCollapsible = enabled)
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun updateHeaderAction(
-        blockId: String,
-        entityId: String?,
-        action: DashboardHeaderActionType,
-        label: String?,
-    ) {
-        mutate {
-            updateBlockDraft(blockId) {
-                val headerAction =
-                    entityId?.trim()?.takeIf(String::isNotEmpty)?.let { target ->
-                        require(
-                            action.supports(target.substringBefore('.')),
-                        ) { "Action is not supported by this entity" }
-                        DashboardHeaderAction(target, action, normalizeTitle(label))
-                    }
-                it.copy(
-                    headerItems =
-                        headerAction
-                            ?.let { legacy ->
-                                listOf(
-                                    DashboardHeaderItem(
-                                        newDashboardId(),
-                                        legacy.entityId,
-                                        DashboardHeaderItemKind.Action,
-                                        legacy.action,
-                                        legacy.label,
-                                    ),
-                                )
-                            }.orEmpty(),
-                    headerAction = null,
-                )
             }
         }
     }
@@ -1453,7 +1423,6 @@ open class DashboardViewModel internal constructor(
                             items.map { item ->
                                 item.copy(label = normalizeTitle(item.label))
                             },
-                        headerAction = null,
                     )
                 }
             },
@@ -1552,6 +1521,7 @@ open class DashboardViewModel internal constructor(
 
     fun triggerHeaderAction(blockId: String) {
         if (editSession.value != null) return
+        val owner = activeOwner.value ?: return
         val action =
             activeDashboard()
                 ?.allBlocks()
@@ -1563,6 +1533,7 @@ open class DashboardViewModel internal constructor(
             runCatching {
                 homeAssistantRepository.executeService(
                     dispatcher.serviceCall(action.entityId, requireNotNull(action.action)),
+                    owner,
                 )
             }.onFailure { operationError.value = it.message ?: "Action failed" }
         }
@@ -1573,6 +1544,7 @@ open class DashboardViewModel internal constructor(
         itemId: String,
     ) {
         if (editSession.value != null) return
+        val owner = activeOwner.value ?: return
         val item =
             activeDashboard()
                 ?.allBlocks()
@@ -1584,6 +1556,7 @@ open class DashboardViewModel internal constructor(
             runCatching {
                 homeAssistantRepository.executeService(
                     dispatcher.serviceCall(item.entityId, requireNotNull(item.action)),
+                    owner,
                 )
             }.onFailure { operationError.value = it.message ?: "Action failed" }
         }
@@ -1591,9 +1564,13 @@ open class DashboardViewModel internal constructor(
 
     @NativeCoroutines
     suspend fun isBlockCollapsed(blockId: String): Boolean {
-        val instanceId = activeInstanceId.value ?: return false
+        val owner = activeOwner.value ?: return false
         val dashboardId = activeDashboard()?.id ?: return false
-        return collapseStore.isCollapsed(instanceId, dashboardId, blockId)
+        val result =
+            withDashboardOwner(owner) {
+                collapseStore.isCollapsed(owner.connectionId, dashboardId, blockId)
+            } ?: return false
+        return result == true && activeOwner.value == owner
     }
 
     @NativeCoroutines
@@ -1601,9 +1578,11 @@ open class DashboardViewModel internal constructor(
         blockId: String,
         collapsed: Boolean,
     ) {
-        val instanceId = activeInstanceId.value ?: return
+        val owner = activeOwner.value ?: return
         val dashboardId = activeDashboard()?.id ?: return
-        collapseStore.setCollapsed(instanceId, dashboardId, blockId, collapsed)
+        withDashboardOwner(owner) {
+            collapseStore.setCollapsed(owner.connectionId, dashboardId, blockId, collapsed)
+        }
     }
 
     private suspend fun createBlock(block: DashboardContainerDefinition): String =
@@ -1670,46 +1649,6 @@ open class DashboardViewModel internal constructor(
                 )
             }
 
-            DashboardBlockType.BlockGroup -> {
-                DashboardContainerDefinition(
-                    id = newDashboardId(),
-                    rank = 0,
-                    blockType = DashboardBlockType.HorizontalSection,
-                    sectionAxis = DashboardSectionAxis.Horizontal,
-                    sectionHorizontalMode = DashboardSectionHorizontalMode.Fixed,
-                    sectionFixedBlockCount = 2,
-                    responsiveLayout =
-                        DashboardResponsiveLayout(
-                            phone = DashboardBreakpointLayout(DashboardLayoutFlow.Stack),
-                            smallTablet = DashboardBreakpointOverride(flow = DashboardLayoutFlow.Wrap, itemsAcross = 2),
-                        ),
-                    children =
-                        listOf(
-                            DashboardContainerDefinition(
-                                id = newDashboardId(),
-                                rank = 0,
-                                blockType = DashboardBlockType.CardGrid,
-                                gridColumns = 1,
-                                gridCapacity = 1,
-                                responsiveLayout =
-                                    DashboardResponsiveLayout(
-                                        DashboardBreakpointLayout(DashboardLayoutFlow.Wrap),
-                                    ),
-                            ),
-                            DashboardContainerDefinition(
-                                id = newDashboardId(),
-                                rank = DASHBOARD_RANK_STEP,
-                                blockType = DashboardBlockType.FeatureCard,
-                                gridColumns = 1,
-                                responsiveLayout =
-                                    DashboardResponsiveLayout(
-                                        DashboardBreakpointLayout(DashboardLayoutFlow.Stack),
-                                    ),
-                            ),
-                        ),
-                )
-            }
-
             DashboardBlockType.HorizontalSection -> {
                 DashboardContainerDefinition(
                     id = newDashboardId(),
@@ -1725,7 +1664,6 @@ open class DashboardViewModel internal constructor(
             }
 
             DashboardBlockType.VerticalSection,
-            DashboardBlockType.CollapsibleHeaderSection,
             -> {
                 DashboardContainerDefinition(
                     id = newDashboardId(),
@@ -1753,14 +1691,6 @@ open class DashboardViewModel internal constructor(
 
             DashboardBlockType.FeatureCard -> {
                 createFeatureCard(DashboardCardSize.Medium)
-            }
-
-            DashboardBlockType.BlockGroup -> {
-                createSection()
-            }
-
-            DashboardBlockType.CollapsibleHeaderSection -> {
-                createSection()
             }
 
             DashboardBlockType.VerticalSection, DashboardBlockType.HorizontalSection -> {
@@ -2038,8 +1968,7 @@ open class DashboardViewModel internal constructor(
         activeItems()
             .firstOrNull {
                 it.id == itemId
-            }?.canonicalizedContent()
-            ?.content
+            }?.content
             ?.toDraft()
 
     fun configurationError(
@@ -2289,13 +2218,13 @@ open class DashboardViewModel internal constructor(
                     selection.resolveIds(resolved)
                 }
         if (ids.isEmpty() || ids.any { it.substringBefore('.') !in groupDomains }) return
-        val instanceId = activeInstanceId.value
+        val connectionOwner = activeOwner.value ?: return
         groupRetries.remove(itemId)
         val outcomes = mutableListOf<DashboardCommandResult>()
         actions.value = actions.value + (itemId to CardActionState(CardActionStatus.Pending))
         viewModelScope.launch {
             runGroupCommands(ids, turnOn, eligible = { id ->
-                activeInstanceId.value == instanceId && editSession.value == null &&
+                activeOwner.value == connectionOwner && editSession.value == null &&
                     currentEntities()[id]?.available() == true && !groupedEntities.contains(id) &&
                     deviceJobs["entity:$id"]?.isActive != true
             }, execute = { call ->
@@ -2304,21 +2233,19 @@ open class DashboardViewModel internal constructor(
                         ?: error("Missing entity")
                 groupedEntities.add(id)
                 try {
-                    homeAssistantRepository.executeService(call)
+                    homeAssistantRepository.executeService(call, connectionOwner)
                 } finally {
-                    if (activeInstanceId.value == instanceId) groupedEntities.remove(id)
+                    if (activeOwner.value == connectionOwner) groupedEntities.remove(id)
                 }
             }) { outcome ->
                 outcomes.add(outcome)
-                if (activeInstanceId.value ==
-                    instanceId
-                ) {
+                if (activeOwner.value == connectionOwner) {
                     actions.value =
                         actions.value +
                         (itemId to CardActionState(CardActionStatus.Pending, results = outcomes.toList()))
                 }
             }
-            if (activeInstanceId.value != instanceId) return@launch
+            if (activeOwner.value != connectionOwner) return@launch
             val failed = outcomes.filter { it.status == DashboardCommandStatus.Failed }.map { it.entityId }
             if (failed.isNotEmpty()) groupRetries[itemId] = turnOn to failed
             val incomplete = outcomes.count { it.status != DashboardCommandStatus.Accepted }
@@ -2794,9 +2721,12 @@ open class DashboardViewModel internal constructor(
         repositoryError: String?,
         feedback: EditorFeedback,
     ): Pair<DashboardUiState, DashboardEditorState> {
-        val instance = base.instanceId?.let(base.document.instances::get)
-        if (dynamicInstance != base.instanceId || dynamicGeneration != base.snapshot.generation) {
-            if (dynamicInstance != base.instanceId) cachedSnapshot = null
+        val instance = base.owner?.connectionId?.let(base.document.connections::get)
+        if (dynamicOwner != base.owner || dynamicInstance != base.instanceId ||
+            dynamicGeneration != base.snapshot.generation
+        ) {
+            if (dynamicOwner != base.owner || dynamicInstance != base.instanceId) cachedSnapshot = null
+            dynamicOwner = base.owner
             dynamicInstance = base.instanceId
             dynamicGeneration = base.snapshot.generation
             lastPreviewSnapshot = null
@@ -2861,9 +2791,9 @@ open class DashboardViewModel internal constructor(
             dashboards.firstOrNull { it.id == instance?.activeDashboardId } ?: dashboards.firstOrNull()
         val active =
             session?.draft?.takeIf { draft ->
-                session.instanceId == base.instanceId && dashboards.any { it.id == draft.id }
+                session.owner == base.owner && dashboards.any { it.id == draft.id }
             } ?: persistedActive
-        val isEditing = session != null && active?.id == session.dashboardId && base.instanceId == session.instanceId
+        val isEditing = session != null && active?.id == session.dashboardId && base.owner == session.owner
         val overviewStale =
             base.connectionState !is ConnectionState.Connected || !ownedSnapshot.hasCompleted ||
                 ownedSnapshot.registry.isLoading || ownedSnapshot.registry.error != null
@@ -3021,7 +2951,6 @@ open class DashboardViewModel internal constructor(
                             displayState = entity?.state?.state,
                         )
                     },
-                headerAction = container.headerAction,
                 children =
                     container.children
                         .sortedBy { it.rank }
@@ -3223,17 +3152,17 @@ open class DashboardViewModel internal constructor(
     }
 
     private fun persistedActiveDashboard(): DashboardDefinition? {
-        val instanceId = activeInstanceId.value ?: return null
-        val instance = dashboardRepository.document.value.instances[instanceId] ?: return null
+        val connectionId = activeOwner.value?.connectionId ?: return null
+        val instance = dashboardRepository.document.value.connections[connectionId] ?: return null
         return instance.dashboards.firstOrNull { it.id == instance.activeDashboardId }
             ?: instance.dashboards.minByOrNull(DashboardDefinition::rank)
     }
 
     private fun persistedDashboard(
-        instanceId: String,
+        connectionId: String,
         dashboardId: String,
     ): DashboardDefinition? =
-        dashboardRepository.document.value.instances[instanceId]
+        dashboardRepository.document.value.connections[connectionId]
             ?.dashboards
             ?.firstOrNull { it.id == dashboardId }
 
@@ -3249,7 +3178,25 @@ open class DashboardViewModel internal constructor(
                 }
             )
 
-    private fun requireInstanceId(): String = activeInstanceId.value ?: error("Home Assistant is not configured")
+    private suspend fun <T> withDashboardOwner(
+        owner: ActiveConnectionOwner,
+        block: suspend () -> T,
+    ): T? {
+        var result: T? = null
+        val accepted =
+            ownerGuard(owner) {
+                check(activeOwner.value == owner) { "Connection changed" }
+                result = block()
+            }
+        return if (accepted) result else null
+    }
+
+    private suspend fun <T> scopedDashboardMutation(block: suspend (ConnectionId) -> T): T {
+        val owner = activeOwner.value ?: error("No active connection")
+        return withDashboardOwner(owner) {
+            block(ConnectionId(owner.connectionId))
+        } ?: error("Connection changed")
+    }
 
     private suspend fun <T> mutate(block: suspend () -> T): T? =
         try {
@@ -3275,6 +3222,7 @@ open class DashboardViewModel internal constructor(
     private fun updateDraft(transform: (DashboardDefinition) -> DashboardDefinition) {
         check(!saving.value) { "Wait for the dashboard save to finish" }
         val session = editSession.value ?: error("Dashboard is not being edited")
+        check(activeOwner.value == session.owner) { "Connection changed" }
         val changed = transform(session.draft)
         if (changed == session.draft) return
         val undo = (session.undoStack + session.draft).takeLast(MAX_UNDO_STATES)
@@ -3425,10 +3373,7 @@ open class DashboardViewModel internal constructor(
 
             DashboardBlockType.VerticalSection,
             DashboardBlockType.HorizontalSection,
-            DashboardBlockType.CollapsibleHeaderSection,
             -> Unit
-
-            DashboardBlockType.BlockGroup -> error("Block Group was replaced by Section")
 
             else -> error("Destination block cannot contain child blocks")
         }
@@ -3471,7 +3416,6 @@ open class DashboardViewModel internal constructor(
             id = newDashboardId(),
             items = emptyList(),
             headerItems = block.effectiveHeaderItems().map { it.copy(id = newDashboardId()) },
-            headerAction = null,
             children = block.children.sortedBy { it.rank }.map(::duplicateLayout),
         )
 
@@ -3556,6 +3500,7 @@ open class DashboardViewModel internal constructor(
 
     private data class DashboardBase(
         val instanceId: String?,
+        val owner: ActiveConnectionOwner?,
         val connectionState: ConnectionState,
         val snapshot: HomeAssistantSnapshot,
         val document: DashboardStoreDocument,
@@ -3569,7 +3514,7 @@ open class DashboardViewModel internal constructor(
     )
 
     private data class DashboardEditSession(
-        val instanceId: String,
+        val owner: ActiveConnectionOwner,
         val dashboardId: String,
         val original: DashboardDefinition,
         val draft: DashboardDefinition,

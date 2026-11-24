@@ -6,11 +6,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import pl.onegeekypal.homepilot.connection.ConnectionId
+import pl.onegeekypal.homepilot.homeassistant.ActiveConnectionOwner
 import pl.onegeekypal.homepilot.homeassistant.HomeAssistantRepository
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -727,8 +730,11 @@ class DashboardViewModelEditTest {
         runTest {
             val fixture = fixture()
             fixture.viewModel.beginEditing()
-            val rootId = fixture.viewModel.createDashboardBlock(DashboardBlockType.CollapsibleHeaderSection)
-            val childId = requireNotNull(fixture.viewModel.createSectionBlock(rootId, DashboardBlockType.BlockGroup))
+            val rootId = fixture.viewModel.createDashboardBlock(DashboardBlockType.VerticalSection)
+            val childId =
+                requireNotNull(fixture.viewModel.createSectionBlock(rootId, DashboardBlockType.HorizontalSection))
+            fixture.viewModel.createSectionBlock(childId, DashboardBlockType.CardGrid)
+            fixture.viewModel.createSectionBlock(childId, DashboardBlockType.FeatureCard)
             runCurrent()
 
             val initialState = fixture.viewModel.uiState.value
@@ -885,15 +891,15 @@ class DashboardViewModelEditTest {
         runTest {
             val fixture = fixture()
             fixture.viewModel.beginEditing()
-            val firstSection = fixture.viewModel.createDashboardBlock(DashboardBlockType.CollapsibleHeaderSection)
-            val secondSection = fixture.viewModel.createDashboardBlock(DashboardBlockType.CollapsibleHeaderSection)
+            val firstSection = fixture.viewModel.createDashboardBlock(DashboardBlockType.VerticalSection)
+            val secondSection = fixture.viewModel.createDashboardBlock(DashboardBlockType.VerticalSection)
             val firstGrid =
                 requireNotNull(fixture.viewModel.createSectionBlock(firstSection, DashboardBlockType.CardGrid))
             val secondGrid =
                 requireNotNull(fixture.viewModel.createSectionBlock(secondSection, DashboardBlockType.CardGrid))
             val groupId =
                 requireNotNull(
-                    fixture.viewModel.createSectionBlock(firstSection, DashboardBlockType.CollapsibleHeaderSection),
+                    fixture.viewModel.createSectionBlock(firstSection, DashboardBlockType.VerticalSection),
                 )
             runCurrent()
 
@@ -1028,7 +1034,7 @@ class DashboardViewModelEditTest {
             assertTrue(fixture.viewModel.saveEditing())
             val dashboard = fixture.repository.activeDashboard(fixture.instanceId)
             fixture.repository.addCard(
-                fixture.instanceId,
+                ConnectionId(fixture.instanceId),
                 dashboard.id,
                 containerId,
                 DashboardCardContentDefinition(
@@ -1082,7 +1088,7 @@ class DashboardViewModelEditTest {
             assertEquals("Bedrooms", fixture.repository.activeDashboard(fixture.instanceId).name)
 
             val homeId =
-                fixture.repository.document.value.instances
+                fixture.repository.document.value.connections
                     .getValue(fixture.instanceId)
                     .dashboards
                     .first { it.id != created.createdId }
@@ -1090,7 +1096,7 @@ class DashboardViewModelEditTest {
             assertTrue(fixture.viewModel.moveDashboard(created.createdId, homeId).succeeded)
             assertEquals(
                 created.createdId,
-                fixture.repository.document.value.instances
+                fixture.repository.document.value.connections
                     .getValue(fixture.instanceId)
                     .dashboards
                     .first()
@@ -1105,7 +1111,7 @@ class DashboardViewModelEditTest {
             val fixture = fixture()
             val created = assertNotNull(fixture.viewModel.createDashboard("Upstairs").createdId)
             val before =
-                fixture.repository.document.value.instances
+                fixture.repository.document.value.connections
                     .getValue(fixture.instanceId)
 
             val rename = fixture.viewModel.renameDashboard(created, "Home")
@@ -1113,7 +1119,7 @@ class DashboardViewModelEditTest {
             assertNotNull(rename.errorMessage)
             assertEquals(
                 before,
-                fixture.repository.document.value.instances
+                fixture.repository.document.value.connections
                     .getValue(fixture.instanceId),
             )
             assertEquals(rename.errorMessage, fixture.viewModel.editorState.value.error)
@@ -1123,7 +1129,7 @@ class DashboardViewModelEditTest {
             assertNotNull(move.errorMessage)
             assertEquals(
                 before,
-                fixture.repository.document.value.instances
+                fixture.repository.document.value.connections
                     .getValue(fixture.instanceId),
             )
 
@@ -1194,6 +1200,35 @@ class DashboardViewModelEditTest {
             )
         }
 
+    @Test
+    fun sameInstanceAccountSwitchDiscardsDraftAndKeepsSeparateLayouts() =
+        runTest {
+            val fixture = fixture()
+            fixture.viewModel.beginEditing()
+            fixture.viewModel.createContainer("Private draft", ContainerLayoutPreset.AdaptiveGrid)
+            fixture.owner.value = ActiveConnectionOwner("other-account", 1)
+            runCurrent()
+            assertEquals("first", fixture.activeInstanceId.value)
+            assertFalse(fixture.viewModel.uiState.value.isEditing)
+            assertTrue(
+                fixture.repository.document.value.connections
+                    .containsKey("other-account"),
+            )
+            assertFalse(
+                fixture.viewModel.uiState.value.allContainers
+                    .any { it.title == "Private draft" },
+            )
+            fixture.owner.value = ActiveConnectionOwner("first", 2)
+            runCurrent()
+            assertFalse(fixture.viewModel.uiState.value.isEditing)
+            assertFalse(
+                fixture.repository
+                    .activeDashboard("first")
+                    .containers
+                    .any { it.title == "Private draft" },
+            )
+        }
+
     private suspend fun kotlinx.coroutines.test.TestScope.fixture(
         commit: (suspend (String, String, DashboardDefinition, DashboardDefinition) -> Unit)? = null,
     ): Fixture {
@@ -1205,18 +1240,51 @@ class DashboardViewModelEditTest {
         val instanceId = assertNotNull(activeInstanceId.value)
         val repository = DashboardRepository(fixtureScope, null)
         // Editor unit fixtures deliberately start blank; first-use templates have separate coverage.
-        repository.createDashboard(instanceId, "Home")
-        val actualCommit = commit ?: repository::commitDashboardDraft
+        repository.createDashboard(ConnectionId(instanceId), "Home")
+        val owner = MutableStateFlow<ActiveConnectionOwner?>(ActiveConnectionOwner(instanceId, 0))
+        fixtureScope.launch {
+            activeInstanceId.collect { id ->
+                if (id !=
+                    owner.value?.connectionId
+                ) {
+                    owner.value =
+                        id?.let { ActiveConnectionOwner(it, (owner.value?.generation ?: 0) + 1) }
+                }
+            }
+        }
+        val actualCommit: suspend (
+            ConnectionId,
+            String,
+            DashboardDefinition,
+            DashboardDefinition,
+        ) -> Unit = { id, board, original, draft ->
+            if (commit !=
+                null
+            ) {
+                commit(id.value, board, original, draft)
+            } else {
+                repository.commitDashboardDraft(id, board, original, draft)
+            }
+        }
         val viewModel =
             DashboardViewModel(
                 homeAssistantRepository = homeAssistantRepository,
                 dashboardRepository = repository,
                 activeInstanceId = activeInstanceId,
+                activeOwner = owner,
+                ownerGuard = { expected, block ->
+                    if (owner.value == expected) {
+                        block()
+                        true
+                    } else {
+                        false
+                    }
+                },
                 commitDashboardDraft = actualCommit,
                 collapseStore = DashboardCollapseStore(null),
             )
         runCurrent()
-        return Fixture(repository, viewModel, activeInstanceId, instanceId)
+        return Fixture(repository, viewModel, activeInstanceId, instanceId, owner)
     }
 
     private data class Fixture(
@@ -1224,10 +1292,11 @@ class DashboardViewModelEditTest {
         val viewModel: DashboardViewModel,
         val activeInstanceId: MutableStateFlow<String?>,
         val instanceId: String,
+        val owner: MutableStateFlow<ActiveConnectionOwner?>,
     )
 
     private fun DashboardRepository.activeDashboard(instanceId: String): DashboardDefinition {
-        val instance = document.value.instances.getValue(instanceId)
+        val instance = document.value.connections.getValue(instanceId)
         return instance.dashboards.first { it.id == instance.activeDashboardId }
     }
 }
