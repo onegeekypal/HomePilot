@@ -15,7 +15,6 @@
 		55F72DE890E0439AA040D59A /* RegistriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE133482771C4740BF90C93A /* RegistriesView.swift */; };
 		7555FF83242A565900829871 /* AppRootScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7555FF82242A565900829871 /* AppRootScreen.swift */; };
 		9500C8562EA69F03003C0EC6 /* GlassButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9500C8552EA69F03003C0EC6 /* GlassButton.swift */; };
-		950D439E2CE253F100C77D1A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 950D439D2CE253F100C77D1A /* GoogleService-Info.plist */; };
 		952B0CF42CFD079A00251FE5 /* KMPObservableViewModelCore in Frameworks */ = {isa = PBXBuildFile; productRef = 952B0CF32CFD079A00251FE5 /* KMPObservableViewModelCore */; };
 		952B0CF62CFD079A00251FE5 /* KMPObservableViewModelSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 952B0CF52CFD079A00251FE5 /* KMPObservableViewModelSwiftUI */; };
 		9537C0FF2CE14B5C00661C61 /* KMPObservableViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */; };
@@ -206,7 +205,6 @@
 		7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntityDetailView.swift; sourceTree = "<group>"; };
 		918FB8658076475686C8096D /* AreaDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaDetailView.swift; sourceTree = "<group>"; };
 		9500C8552EA69F03003C0EC6 /* GlassButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassButton.swift; sourceTree = "<group>"; };
-		950D439D2CE253F100C77D1A /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KMPObservableViewModel.swift; sourceTree = "<group>"; };
 		95635DA32E942BAD008C4738 /* GlassSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassSurface.swift; sourceTree = "<group>"; };
 		956F68D1305575CF003A21E7 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
@@ -423,7 +421,6 @@
 				2152FB032600AC8F00CF470E /* iOSApp.swift */,
 				7555FF8C242A565B00829871 /* Info.plist */,
 				058557D7273AAEEB004C7B11 /* Preview Content */,
-				950D439D2CE253F100C77D1A /* GoogleService-Info.plist */,
 				957D1AB42E08374F00ECB5B9 /* Home Pilot.icon */,
 				ACG108000000000000000000 /* Previews */,
 			);
@@ -734,6 +731,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7555FFA5242A565B00829871 /* Build configuration list for PBXNativeTarget "Home Pilot" */;
 			buildPhases = (
+				7555FFB6242A651A00829871 /* Check Release OAuth Settings */,
 				7555FFB5242A651A00829871 /* ShellScript */,
 				7555FF77242A565900829871 /* Sources */,
 				7555FF78242A565900829871 /* Frameworks */,
@@ -818,13 +816,31 @@
 				957D1AB52E08374F00ECB5B9 /* Home Pilot.icon in Resources */,
 				95D136302DF9982D00863161 /* Colors.xcassets in Resources */,
 				058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */,
-				950D439E2CE253F100C77D1A /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		7555FFB6242A651A00829871 /* Check Release OAuth Settings */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Check Release OAuth Settings";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"$CONFIGURATION\" != \"Release\" ]; then\n  exit 0\nfi\nmissing=0\nfor name in HOMEPILOT_OAUTH_CLIENT_ID HOMEPILOT_OAUTH_CALLBACK_BASE HOMEPILOT_OAUTH_DOMAIN; do\n  if [ -z \"$(printenv \"$name\")\" ]; then\n    echo \"error: $name must be set for Release builds. See HomePilotiOS/OAUTH_DEPLOYMENT.md.\"\n    missing=1\n  fi\ndone\nexit $missing\n";
+		};
 		7555FFB5242A651A00829871 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -1215,7 +1231,7 @@
 					"-framework",
 					shared,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = orgIdentifier.HomePilotiOS;
+				PRODUCT_BUNDLE_IDENTIFIER = pl.onegeekypal.homepilot;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -1234,7 +1250,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				PRODUCT_BUNDLE_IDENTIFIER = orgIdentifier.HomePilotiOSUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = pl.onegeekypal.homepilot.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
@@ -1250,7 +1266,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				PRODUCT_BUNDLE_IDENTIFIER = orgIdentifier.HomePilotiOSUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = pl.onegeekypal.homepilot.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;

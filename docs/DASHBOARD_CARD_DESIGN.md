@@ -53,21 +53,15 @@ preview. Release builds do not expose the iOS gallery launch override.
 
 ## Build commands
 
-Run Gradle builds with JDK 27 and the temporary Gradle home. Android output remains targeted to JVM 23:
+Android output remains targeted to JVM 23:
 
 ```bash
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
-GRADLE_USER_HOME=/private/tmp/homepilot-gradle \
-JAVA_HOME="$(/usr/libexec/java_home -v 27)" \
-./gradlew :shared:compileKotlinIosSimulatorArm64 :shared:linkDebugFrameworkIosSimulatorArm64 --no-daemon
+./gradlew :shared:compileKotlinIosSimulatorArm64 :shared:linkDebugFrameworkIosSimulatorArm64
 
-GRADLE_USER_HOME=/private/tmp/homepilot-gradle \
-JAVA_HOME="$(/usr/libexec/java_home -v 27)" \
-./gradlew :HomePilotAndroid:assembleDebug --no-daemon
+./gradlew :HomePilotAndroid:assembleDebug
 
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
-GRADLE_USER_HOME=/private/tmp/homepilot-gradle \
-JAVA_HOME="$(/usr/libexec/java_home -v 27)" \
 xcodebuild -quiet -project HomePilotiOS/HomePilotiOS.xcodeproj \
   -scheme HomePilotiOS -configuration Debug \
   -destination 'platform=iOS Simulator,id=EBB2EA15-9287-4C5E-83E3-D5B2AFB46A05' \

@@ -1,0 +1,4 @@
+# Default ktlint code style for HomePilotAndroid, matching `ktlint { android.set(true) }` in its build file.
+# Passed to the ktlint CLI with --editorconfig; the project .editorconfig still takes precedence.
+[*.{kt,kts}]
+ktlint_code_style = android_studio

@@ -256,17 +256,11 @@ open class AgendaViewModel internal constructor(
 
     /** Start of the currently loaded Agenda window. Extends backward via [loadMoreAgendaPast]. */
     private var agendaWindowStart: LocalDate =
-        Clock.System
-            .todayIn(
-                TimeZone.currentSystemDefault(),
-            ).minus(30, DateTimeUnit.DAY)
+        agendaWindowAround(Clock.System.todayIn(TimeZone.currentSystemDefault())).first
 
     /** End of the currently loaded Agenda window. Extends forward via [loadMoreAgendaFuture]. */
     private var agendaWindowEnd: LocalDate =
-        Clock.System
-            .todayIn(
-                TimeZone.currentSystemDefault(),
-            ).plus(90, DateTimeUnit.DAY)
+        agendaWindowAround(Clock.System.todayIn(TimeZone.currentSystemDefault())).second
 
     private val _isLoadingMorePast = KmpMutableStateFlow(viewModelScope, false)
 
@@ -434,8 +428,9 @@ open class AgendaViewModel internal constructor(
                 _viewModeHeader.value = computeHeader(selectedLocalDate, mode)
                 // Reset agenda window when entering Agenda mode
                 if (mode == CalendarViewMode.AGENDA) {
-                    agendaWindowStart = selectedLocalDate.minus(30, DateTimeUnit.DAY)
-                    agendaWindowEnd = selectedLocalDate.plus(90, DateTimeUnit.DAY)
+                    val (start, end) = agendaWindowAround(selectedLocalDate)
+                    agendaWindowStart = start
+                    agendaWindowEnd = end
                 }
                 // Persist last-used mode if the preference asks for it
                 val prefs = AgendaPreferencesStore.load()
@@ -717,8 +712,9 @@ open class AgendaViewModel internal constructor(
                 _viewModeHeader.value = computeHeader(date, _viewMode.value)
                 // Reset agenda window bounds when navigating to a new date in Agenda mode
                 if (_viewMode.value == CalendarViewMode.AGENDA) {
-                    agendaWindowStart = date.minus(30, DateTimeUnit.DAY)
-                    agendaWindowEnd = date.plus(90, DateTimeUnit.DAY)
+                    val (start, end) = agendaWindowAround(date)
+                    agendaWindowStart = start
+                    agendaWindowEnd = end
                 }
 
                 restoreCachedWindow(date)
@@ -1098,59 +1094,7 @@ open class AgendaViewModel internal constructor(
     private fun windowFor(
         centre: LocalDate,
         mode: CalendarViewMode,
-    ): Pair<LocalDate, LocalDate> =
-        when (mode) {
-            CalendarViewMode.SINGLE_DAY -> {
-                Pair(centre.minus(3, DateTimeUnit.DAY), centre.plus(3, DateTimeUnit.DAY))
-            }
-
-            CalendarViewMode.WEEK -> {
-                // Week starts on Monday (ISO ordinal: Mon=1 … Sun=7, minus 1 → 0-based)
-                val dowIndex = centre.dayOfWeek.ordinal // Mon=0 … Sun=6
-                val weekStart = centre.minus(dowIndex, DateTimeUnit.DAY)
-                val weekEnd = weekStart.plus(6, DateTimeUnit.DAY)
-                Pair(weekStart, weekEnd)
-            }
-
-            CalendarViewMode.MONTH -> {
-                val start = LocalDate(centre.year, centre.month.number, 1)
-                val end = start.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
-                Pair(start, end)
-            }
-
-            CalendarViewMode.YEAR -> {
-                Pair(LocalDate(centre.year, 1, 1), LocalDate(centre.year, 12, 31))
-            }
-
-            CalendarViewMode.AGENDA -> {
-                // Use dynamic window that expands as the user scrolls past/future
-                Pair(agendaWindowStart, agendaWindowEnd)
-            }
-        }
-
-    private fun adjacentWeekWindow(centre: LocalDate): Pair<LocalDate, LocalDate> {
-        val dowIndex = centre.dayOfWeek.ordinal
-        val weekStart = centre.minus(dowIndex, DateTimeUnit.DAY)
-        val weekEnd = weekStart.plus(6, DateTimeUnit.DAY)
-        return Pair(weekStart.minus(7, DateTimeUnit.DAY), weekEnd.plus(7, DateTimeUnit.DAY))
-    }
-
-    // ── Page-step navigation ──────────────────────────────────────────────────
-
-    private fun pageStep(
-        current: LocalDate,
-        mode: CalendarViewMode,
-        forward: Boolean,
-    ): LocalDate {
-        val sign = if (forward) 1 else -1
-        return when (mode) {
-            CalendarViewMode.SINGLE_DAY -> current.plus(sign, DateTimeUnit.DAY)
-            CalendarViewMode.WEEK -> current.plus(sign * 7, DateTimeUnit.DAY)
-            CalendarViewMode.MONTH -> current.plus(sign, DateTimeUnit.MONTH)
-            CalendarViewMode.YEAR -> current.plus(sign, DateTimeUnit.YEAR)
-            CalendarViewMode.AGENDA -> current.plus(sign * 30, DateTimeUnit.DAY)
-        }
-    }
+    ): Pair<LocalDate, LocalDate> = calendarFetchWindow(centre, mode, agendaWindowStart to agendaWindowEnd)
 
     // ── Item filtering + sorting ──────────────────────────────────────────────
 
@@ -1334,6 +1278,74 @@ open class AgendaViewModel internal constructor(
     }
 
     private fun monthName(month: Month): String = month.name.lowercase().replaceFirstChar { it.uppercaseChar() }
+}
+
+// ── Window sizing and page steps (pure; internal for tests) ──────────────────
+
+/** Initial AGENDA-mode window around [anchor]: 30 days back, 90 days forward. */
+internal fun agendaWindowAround(anchor: LocalDate): Pair<LocalDate, LocalDate> =
+    Pair(anchor.minus(30, DateTimeUnit.DAY), anchor.plus(90, DateTimeUnit.DAY))
+
+/**
+ * Inclusive fetch window for [mode] around [centre]. AGENDA uses the caller's dynamic
+ * [agendaWindow], which grows as the user scrolls.
+ */
+internal fun calendarFetchWindow(
+    centre: LocalDate,
+    mode: CalendarViewMode,
+    agendaWindow: Pair<LocalDate, LocalDate>,
+): Pair<LocalDate, LocalDate> =
+    when (mode) {
+        CalendarViewMode.SINGLE_DAY -> {
+            Pair(centre.minus(3, DateTimeUnit.DAY), centre.plus(3, DateTimeUnit.DAY))
+        }
+
+        CalendarViewMode.WEEK -> {
+            // Week starts on Monday (ISO ordinal: Mon=1 … Sun=7, minus 1 → 0-based)
+            val dowIndex = centre.dayOfWeek.ordinal // Mon=0 … Sun=6
+            val weekStart = centre.minus(dowIndex, DateTimeUnit.DAY)
+            val weekEnd = weekStart.plus(6, DateTimeUnit.DAY)
+            Pair(weekStart, weekEnd)
+        }
+
+        CalendarViewMode.MONTH -> {
+            val start = LocalDate(centre.year, centre.month.number, 1)
+            val end = start.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
+            Pair(start, end)
+        }
+
+        CalendarViewMode.YEAR -> {
+            Pair(LocalDate(centre.year, 1, 1), LocalDate(centre.year, 12, 31))
+        }
+
+        CalendarViewMode.AGENDA -> {
+            // Use dynamic window that expands as the user scrolls past/future
+            agendaWindow
+        }
+    }
+
+/** The Monday–Sunday week containing [centre], widened by one week on each side. */
+internal fun adjacentWeekWindow(centre: LocalDate): Pair<LocalDate, LocalDate> {
+    val dowIndex = centre.dayOfWeek.ordinal
+    val weekStart = centre.minus(dowIndex, DateTimeUnit.DAY)
+    val weekEnd = weekStart.plus(6, DateTimeUnit.DAY)
+    return Pair(weekStart.minus(7, DateTimeUnit.DAY), weekEnd.plus(7, DateTimeUnit.DAY))
+}
+
+/** The anchor date one page backward or forward in [mode]. */
+internal fun pageStep(
+    current: LocalDate,
+    mode: CalendarViewMode,
+    forward: Boolean,
+): LocalDate {
+    val sign = if (forward) 1 else -1
+    return when (mode) {
+        CalendarViewMode.SINGLE_DAY -> current.plus(sign, DateTimeUnit.DAY)
+        CalendarViewMode.WEEK -> current.plus(sign * 7, DateTimeUnit.DAY)
+        CalendarViewMode.MONTH -> current.plus(sign, DateTimeUnit.MONTH)
+        CalendarViewMode.YEAR -> current.plus(sign, DateTimeUnit.YEAR)
+        CalendarViewMode.AGENDA -> current.plus(sign * 30, DateTimeUnit.DAY)
+    }
 }
 
 private fun nowMs(): Long = Clock.System.now().toEpochMilliseconds()

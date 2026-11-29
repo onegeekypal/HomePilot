@@ -48,7 +48,7 @@ struct DashboardCardEditorSheet: View {
                     Button("Move Later", systemImage: "arrow.down") {
                         Task { try? await asyncFunction(for: viewModel.moveItemLater(itemId: card.itemId)) }
                     }
-                    Menu("Move to another block") {
+                    Menu {
                         ForEach(cardMoveTargets, id: \.id) { target in
                             Button(target.title ?? target.blockType.displayName) {
                                 guard !isMovingCard else { return }
@@ -69,6 +69,11 @@ struct DashboardCardEditorSheet: View {
                             .accessibilityIdentifier("dashboardCardMoveTarget_\(target.id)")
                             .disabled(isMovingCard)
                         }
+                    } label: {
+                        // Without this only the text opens the menu, not the whole row.
+                        Text("Move to another block")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                 }
                 Section {

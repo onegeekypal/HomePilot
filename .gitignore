@@ -31,3 +31,6 @@ Package.resolved
 
 ### Mac OS ###
 .DS_Store
+
+### Claude Code (personal) ###
+.claude/settings.local.json

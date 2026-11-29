@@ -19,4 +19,40 @@ class DiagnosticPolicyTest {
             diagnosticLine("ERROR", "HomeAssistantRestApi", "To-do response missing items"),
         )
     }
+
+    @Test
+    fun prefixEventsKeepOnlyTheFixedCodeAndDropTheInterpolatedPayload() {
+        val line =
+            diagnosticLine(
+                "ERROR",
+                "HomeAssistantWebSocketApi",
+                "Command auth/current_user failed or timed out: secret-token for private household",
+            )
+        assertEquals("ERROR HomeAssistantWebSocketApi ws_command_failed", line)
+
+        assertEquals(
+            "ERROR HomeAssistantWebSocketApi ws_states_failed",
+            diagnosticLine(
+                "ERROR",
+                "HomeAssistantWebSocketApi",
+                "[TIMING] Failed to fetch initial entity states after 3ms",
+            ),
+        )
+        assertEquals(
+            "ERROR HomeAssistantWebSocketApi ws_registry_failed",
+            diagnosticLine("ERROR", "HomeAssistantWebSocketApi", "[TIMING] Failed to fetch area registry after 3ms: x"),
+        )
+    }
+
+    @Test
+    fun prefixEventsOnlyApplyToTheirOwnModule() {
+        assertEquals(
+            "ERROR HomePilot operation_event",
+            diagnosticLine("ERROR", "SomethingElse", "Command private failed"),
+        )
+        assertEquals(
+            "ERROR AgendaViewModel operation_event",
+            diagnosticLine("ERROR", "AgendaViewModel", "Command private failed"),
+        )
+    }
 }

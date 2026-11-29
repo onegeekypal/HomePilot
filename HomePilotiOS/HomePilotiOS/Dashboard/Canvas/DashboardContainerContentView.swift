@@ -20,6 +20,7 @@ struct DashboardContainerContentView: View {
 
     var body: some View {
         layout
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("dashboardContainer_\(container.id)")
         .task(id: "\(viewModel.uiState.activeDashboardId ?? ""):local=\(usesLocalCollapse)") {
             guard !usesLocalCollapse else { restoreCollapsedState(false); return }

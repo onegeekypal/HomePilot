@@ -407,6 +407,7 @@ struct DashboardStudioInspectorView: View {
                         .lineLimit(2)
                     Spacer(minLength: 0)
                 }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             Image(systemName: "line.3.horizontal")
@@ -433,6 +434,7 @@ struct DashboardStudioInspectorView: View {
         }
         .accessibilityAction(named: "Move Earlier") { moveCardEarlier(card) }
         .accessibilityAction(named: "Move Later") { moveCardLater(card) }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("dashboardInspectorCard_\(card.itemId)")
     }
 

@@ -63,12 +63,13 @@ struct DashboardStudioTreeRow: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, DashboardDesign.spaceS)
+                .frame(minHeight: DashboardDesign.editorRowMinHeight)
+                // Inside the label so the row's empty space selects it too.
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .contentShape(Rectangle())
             .padding(.leading, DashboardDesign.spaceXS)
-            .padding(.vertical, DashboardDesign.spaceS)
-            .frame(minHeight: DashboardDesign.editorRowMinHeight)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier(
                 parentId == nil ? "dashboardStudioBlock_\(container.id)" : "dashboardSectionChild_\(container.id)"

@@ -11,5 +11,5 @@ struct DashboardStudioCardDragPayload: Codable, Identifiable, Transferable {
 }
 
 private extension UTType {
-    static let dashboardStudioCard = UTType(exportedAs: "orgIdentifier.HomePilotiOS.dashboard-studio-card")
+    static let dashboardStudioCard = UTType(exportedAs: "pl.onegeekypal.homepilot.dashboard-studio-card")
 }

@@ -57,7 +57,7 @@ does not revoke server sessions. Do not clear unrelated keychain/vault entries.
 3. Replace migration tests with current-format round trips, unsupported-format
    rejection/preservation, PKCE upgrade guidance, and account-isolation tests.
 4. Review the integrated source/diff; run configured formatting, then the final
-   lint, metadata/Android/iOS builds, and CI test tasks per `AGENT_CI_VALIDATION.md`.
+   lint, metadata/Android/iOS builds, and CI test tasks (`/verify full`).
 
 Callback-domain deployment, signed-device App/Universal Link checks, and live Home
 Assistant verification remain release gates; automated checks do not replace them.

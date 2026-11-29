@@ -19,7 +19,6 @@ struct DashboardBlockView: View {
                 )
             }
         }
-        .accessibilityIdentifier("dashboardBlock_\(block.id)")
     }
 }
 

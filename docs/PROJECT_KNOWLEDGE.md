@@ -76,9 +76,9 @@ New Swift source files require matching `project.pbxproj` entries for build file
 
 - Shared compile: `./gradlew :shared:compileKotlinMetadata`
 - Android debug assemble: `./gradlew :HomePilotAndroid:assembleDebug`
-- iOS build: use the documented `xcodebuild` command in `HomePilotiOS/AGENTS.md` and an arm64 simulator.
+- iOS build: use the documented `xcodebuild` command in `HomePilotiOS/CLAUDE.md`.
 
-Use JDK 27 to run Gradle with wrapper 9.8.1. Android source/target compatibility and `JvmTarget` remain JVM 23; JDK 27 is the Gradle runtime only. Agent-run Gradle commands must set `GRADLE_USER_HOME=/private/tmp/homepilot-gradle` and `JAVA_HOME` to JDK 27. If macOS `/usr/libexec/java_home -v 27` fails, select an installed JDK 27 manually and verify `bin/java -version` reports version 27. Root `AGENTS.md` governs test authorization. Finish implementation/source review before final validation; use `docs/AGENT_CI_VALIDATION.md` for all CI stages and formatter-first repairs.
+Gradle wrapper 9.8.1 runs its daemon on JDK 25, provisioned from `gradle/gradle-daemon-jvm.properties`; any JDK 17+ can launch the wrapper. Android source/target compatibility and `JvmTarget` remain JVM 23. See `docs/TESTING.md` for test commands.
 
 ## Change guide
 
@@ -87,4 +87,4 @@ Use JDK 27 to run Gradle with wrapper 9.8.1. Android source/target compatibility
 3. Preserve Home Assistant connection ownership in `HomeAssistantRepository`; do not create per-screen clients.
 4. Preserve token and credential handling through secret storage.
 5. When shared APIs change, check both Compose and SwiftUI consumers.
-6. Follow root `AGENTS.md` for shared guardrails, `shared/AGENTS.md` and `HomePilotiOS/AGENTS.md` for local rules, and `docs/AGENT_PRE_MERGE.md` only for an explicitly requested pre-merge check.
+6. Follow root `CLAUDE.md` for shared guardrails and `shared/CLAUDE.md` / `HomePilotiOS/CLAUDE.md` for module rules.

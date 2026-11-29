@@ -13,7 +13,7 @@
 ENABLE_USER_SCRIPT_SANDBOXING = NO
 HOMEPILOT_DEBUG_ENTITLEMENTS = HomePilotiOS/HomePilotiOS.entitlements
 HOMEPILOT_DEBUG_INFO_PLIST = HomePilotiOS/Info.plist
-HOMEPILOT_DEBUG_BUNDLE_ID = orgIdentifier.HomePilotiOS
+HOMEPILOT_DEBUG_BUNDLE_ID = pl.onegeekypal.homepilot
 HOMEPILOT_PERSONAL_TEAM = NO
 
 // Optional local overrides; never applies to Release.

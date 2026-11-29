@@ -8,7 +8,7 @@ A Kotlin Multiplatform Mobile (KMM) application for Home Assistant integration, 
 - 📱 Native Android and iOS applications
 - ⚡ Real-time device state updates
 - ⭐ Favorite devices management
-- 🔐 Secure authentication with Supabase
+- 🔐 Secure sign-in with Home Assistant OAuth (PKCE)
 
 ## Project Structure
 
@@ -21,13 +21,12 @@ A Kotlin Multiplatform Mobile (KMM) application for Home Assistant integration, 
 
 ## Prerequisites
 
-- JDK 27 for the Gradle runtime (Gradle wrapper 9.8.1)
+- JDK 17+ to launch Gradle (the wrapper provisions JDK 25 for its daemon)
 - Android Studio (latest stable version)
-- Xcode 15+ (for iOS development, macOS only)
-- Home Assistant instance with access token
-- Supabase account and API credentials
+- Xcode 27+ (for iOS development, macOS only)
+- A Home Assistant instance (sign-in uses Home Assistant OAuth in the app)
 
-Android source and target compatibility remain JVM 23; JDK 27 is the Gradle runtime only.
+Android source and target compatibility remain JVM 23.
 
 ## Setup
 
@@ -37,17 +36,14 @@ Android source and target compatibility remain JVM 23; JDK 27 is the Gradle runt
    cd HomePilot
    ```
 
-2. Create a `local.properties` file in the root directory with the following properties:
-   ```properties
-   supabaseKey=your_supabase_api_key
-   supabaseUrl=your_supabase_url
-   homeAssistantToken=your_home_assistant_token
+2. Make sure `local.properties` points at your Android SDK (`sdk.dir=...`); Android Studio creates it. No tokens go in this file.
+
+3. Build the Android app:
+   ```bash
+   ./gradlew :HomePilotAndroid:assembleDebug
    ```
 
-3. Build the project:
-   ```bash
-   ./gradlew build
-   ```
+   For OAuth sign-in setup see `docs/ANDROID_OAUTH_SETUP.md` (Android) and `HomePilotiOS/OAUTH_DEPLOYMENT.md` (iOS).
 
 ## Running the Applications
 
@@ -71,7 +67,6 @@ Configure the Home Assistant instance from the app's discovery and sign-in flow.
 - **SwiftUI**: Native iOS UI
 - **Ktor**: HTTP and WebSocket client
 - **Kotlinx Serialization**: JSON serialization
-- **Supabase**: Authentication
 - **Home Assistant**: Smart home integration
 
 ## License

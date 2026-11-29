@@ -21,6 +21,9 @@ struct DashboardStudioWorkspaceView: View {
     let onSelectParent: () -> Void
     let onWidthChanged: (CGFloat) -> Void
     @State private var draggedCardId: String?
+    /// The card editor belongs to the studio screen, which can't present while the
+    /// inspector sheet is up on narrow widths. It opens once that sheet has dismissed.
+    @State private var cardAwaitingEditor: String?
 
     init(
         viewModel: DashboardViewModel,
@@ -62,11 +65,10 @@ struct DashboardStudioWorkspaceView: View {
         Group {
             if widthClass == .narrow {
                 tree
-                    .sheet(isPresented: $showInspector) {
+                    .sheet(isPresented: $showInspector, onDismiss: presentAwaitingCardEditor) {
                         inspector
                         .presentationDetents([.medium, .large])
                         .presentationDragIndicator(.visible)
-                        .accessibilityIdentifier("dashboardStudioInspectorSheet")
                     }
             } else {
                 HStack(spacing: 0) {
@@ -94,6 +96,21 @@ struct DashboardStudioWorkspaceView: View {
         }
     }
 
+    private func selectCard(_ cardId: String) {
+        guard widthClass == .narrow else {
+            selectedCardId = cardId
+            return
+        }
+        cardAwaitingEditor = cardId
+        showInspector = false
+    }
+
+    private func presentAwaitingCardEditor() {
+        guard let cardId = cardAwaitingEditor else { return }
+        cardAwaitingEditor = nil
+        selectedCardId = cardId
+    }
+
     private var tree: some View {
         DashboardStudioTreeView(
             blocks: viewModel.uiState.blocks,
@@ -119,7 +136,7 @@ struct DashboardStudioWorkspaceView: View {
                 container: container,
                 viewModel: viewModel,
                 onSelectContainer: { id in onSelect(id, selectedBlockId ?? id) },
-                onSelectCard: { selectedCardId = $0 },
+                onSelectCard: selectCard,
                 onMoveCard: onMoveCard,
                 onAddSectionBlock: { sectionId in
                     createParentSectionId = sectionId

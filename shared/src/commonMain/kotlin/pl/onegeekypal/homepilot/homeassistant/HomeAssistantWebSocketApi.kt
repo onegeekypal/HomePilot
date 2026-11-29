@@ -11,10 +11,13 @@ import io.ktor.websocket.Frame
 import io.ktor.websocket.close
 import io.ktor.websocket.readText
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,14 +26,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -99,8 +103,9 @@ internal class HomeAssistantWebSocketApi(
      * refresh and return `true` if a new access token was obtained (triggering a reconnect),
      * or `false` if the refresh failed (in which case reauthentication is required).
      *
-     * Only used for the long-lived main WebSocket session; short-lived registry / state fetch
-     * sessions do not participate in the refresh flow.
+     * Only used for the long-lived main WebSocket session. Commands normally travel over that
+     * session; the one-shot fallback sockets used when it is absent do not participate in the
+     * refresh flow.
      */
     private val onAuthInvalid: (suspend () -> Boolean)? = null,
     private val log: WebSocketLog = PlatformWebSocketLog,
@@ -120,9 +125,17 @@ internal class HomeAssistantWebSocketApi(
     }
 
     companion object {
-        private const val REGISTRY_FETCH_TIMEOUT_MS = 6_000L
-        private const val INITIAL_STATES_FETCH_TIMEOUT_MS = 6_000L
-        private const val CURRENT_USER_FETCH_TIMEOUT_MS = 4_000L
+        /** One-shot sockets: the budget covers connect, authentication and the response. */
+        private const val ONE_SHOT_COMMAND_TIMEOUT_MS = 6_000L
+
+        /** Main-session commands: the socket is already authenticated, so only the response counts. */
+        private const val SHARED_REGISTRY_TIMEOUT_MS = 15_000L
+        private const val SHARED_STATES_TIMEOUT_MS = 20_000L
+        private const val SHARED_CURRENT_USER_TIMEOUT_MS = 6_000L
+
+        /** Detects half-open connections: without traffic, a dead socket is otherwise only noticed by TCP. */
+        internal const val HEARTBEAT_INTERVAL_MS = 30_000L
+        internal const val HEARTBEAT_TIMEOUT_MS = 10_000L
         internal val RECONNECT_DELAYS_MS = listOf(1_000L, 2_000L, 5_000L, 10_000L, 30_000L)
     }
 
@@ -137,14 +150,26 @@ internal class HomeAssistantWebSocketApi(
             install(WebSockets)
         }
 
-    // Request ID generator.
+    // Request ID generator. Callers run on several threads; HA rejects non-increasing ids on a socket.
     private var currentRequestId = 1
+    private val requestIdMutex = Mutex()
 
-    private fun nextRequestId(): Int = currentRequestId++ // Consider AtomicInteger if needed.
+    private suspend fun nextRequestId(): Int = requestIdMutex.withLock { currentRequestId++ }
 
     // Hold a reference to the active WebSocket session.
     @Volatile
     private var session: DefaultClientWebSocketSession? = null
+
+    /**
+     * Commands are multiplexed over the authenticated main session instead of opening extra
+     * sockets. Its [WebSocketCommandRouter.active] session is `null` while connecting,
+     * reconnecting, or for probe-only clients that never open a main session.
+     */
+    private val commands = WebSocketCommandRouter<DefaultClientWebSocketSession>(::nextRequestId)
+
+    /** Frames read by the main reader loop (its only writer). The heartbeat treats new frames as proof of life. */
+    @Volatile
+    private var framesReceived = 0L
 
     @Volatile
     private var keepConnected = false
@@ -389,9 +414,13 @@ internal class HomeAssistantWebSocketApi(
         )
         shouldReconnectAfterTokenRefresh = false
         _connectionState?.value = ConnectionState.Connecting
+        var openedSession: DefaultClientWebSocketSession? = null
+        var heartbeat: Job? = null
+        val heartbeatAborted = CompletableDeferred<Unit>()
         try {
             openSocket {
                 session = this
+                openedSession = this
                 log.d("HomeAssistantWebSocketApi", "[TIMING] main websocket opened +${elapsedMs(startedAt)}ms")
 
                 val authCallback = if (propagateAuthInvalid) this@HomeAssistantWebSocketApi.onAuthInvalid else null
@@ -419,6 +448,8 @@ internal class HomeAssistantWebSocketApi(
                     "HomeAssistantWebSocketApi",
                     "[TIMING] main websocket authenticated +${elapsedMs(startedAt)}ms",
                 )
+                // Only an authenticated socket may carry commands; sending earlier would break the auth handshake.
+                commands.activate(this)
                 subscribeToEvent("state_changed")
                 val revision = _coreConfigRevision.value
                 initialStatesJob = _scope.launch { fetchAllStatesOnce(epoch, revision) }
@@ -435,15 +466,29 @@ internal class HomeAssistantWebSocketApi(
                     "HomeAssistantWebSocketApi",
                     "[TIMING] main websocket subscribed/connected +${elapsedMs(startedAt)}ms",
                 )
+                heartbeat = startHeartbeat(this, heartbeatAborted)
 
                 for (frame in incoming) {
+                    framesReceived++
                     if (_connectionEpoch.value != epoch) break
                     val text = (frame as? Frame.Text)?.readText() ?: continue
-                    handleIncomingJson(text)
+                    // Parse each frame once; command results and events share this socket.
+                    val message =
+                        try {
+                            json.parseToJsonElement(text).jsonObject
+                        } catch (e: Exception) {
+                            log.e("HomeAssistantWebSocketApi", "Failed to parse incoming frame: ${e.message}")
+                            continue
+                        }
+                    if (commands.complete(message)) continue
+                    handleIncomingJson(message)
                 }
             }
         } catch (ex: CancellationException) {
-            throw ex
+            // A heartbeat abort cancels only the dead session, not this coroutine: end the session
+            // like a dropped socket so the supervisor reconnects. Real cancellation still propagates.
+            if (!heartbeatAborted.isCompleted || !currentCoroutineContext().isActive) throw ex
+            if (_connectionEpoch.value == epoch) _connectionState?.value = ConnectionState.Error(ex)
         } catch (ex: Exception) {
             log.e(
                 "HomeAssistantWebSocketApi",
@@ -451,8 +496,15 @@ internal class HomeAssistantWebSocketApi(
             )
             if (_connectionEpoch.value == epoch) _connectionState?.value = ConnectionState.Error(ex)
         } finally {
+            heartbeat?.cancel()
+            // Cancel this connection's fetches before failing its commands, so a disconnect is not
+            // reported as a failed states or registry refresh. The next connection fetches again.
             if (_connectionEpoch.value == epoch) {
                 initialStatesJob?.cancel()
+                registryRefreshJob?.cancel()
+            }
+            openedSession?.let { closed -> commands.close(closed) }
+            if (_connectionEpoch.value == epoch) {
                 _connectedEpoch.value = 0L
                 session = null
                 _connectionState?.value = ConnectionState.Disconnected
@@ -573,25 +625,140 @@ internal class HomeAssistantWebSocketApi(
      * Subscribes to a given event type on the WebSocket connection.
      */
     private suspend fun DefaultClientWebSocketSession.subscribeToEvent(eventType: String) {
-        val subscribeJson =
-            buildJsonObject {
-                put("id", nextRequestId())
-                put("type", "subscribe_events")
-                put("event_type", eventType)
-            }
-        send(Frame.Text(subscribeJson.toString()))
+        // Ordered with commands: ids on the main socket must reach HA in increasing order.
+        commands.sendOrdered { id ->
+            val subscribeJson =
+                buildJsonObject {
+                    put("id", id)
+                    put("type", "subscribe_events")
+                    put("event_type", eventType)
+                }
+            send(Frame.Text(subscribeJson.toString()))
+        }
     }
+
+    /**
+     * Sends [type] and returns the `result` payload of a successful response, or `null` on an
+     * error response, timeout or closed connection.
+     *
+     * Uses the authenticated main session when there is one; otherwise (while reconnecting, or
+     * for a probe-only client that never opened a main session) falls back to a one-shot socket.
+     */
+    private suspend fun command(
+        type: String,
+        sharedTimeoutMs: Long,
+    ): JsonElement? {
+        val shared = commands.active
+        val response =
+            if (shared != null) {
+                commands.request(shared, sharedTimeoutMs) { id ->
+                    shared.send(
+                        Frame.Text(
+                            buildJsonObject {
+                                put("id", id)
+                                put("type", type)
+                            }.toString(),
+                        ),
+                    )
+                }
+                    // The session closed mid-request (not a timeout): retry once on a dedicated socket.
+                    ?: if (commands.active !== shared) oneShotCommand(type) else null
+            } else {
+                oneShotCommand(type)
+            }
+        if (response == null) {
+            log.e("HomeAssistantWebSocketApi", "Command $type failed or timed out")
+            return null
+        }
+        if (response["success"]?.jsonPrimitive?.content != "true") return null
+        return response["result"]
+    }
+
+    /** Opens a dedicated socket for one command, used only when no main session is available. */
+    private suspend fun oneShotCommand(type: String): JsonObject? {
+        val requestId = nextRequestId()
+        var response: JsonObject? = null
+        try {
+            withTimeoutOrNull(ONE_SHOT_COMMAND_TIMEOUT_MS) {
+                openSocket {
+                    if (!authenticate()) return@openSocket
+                    send(
+                        Frame.Text(
+                            buildJsonObject {
+                                put("id", requestId)
+                                put("type", type)
+                            }.toString(),
+                        ),
+                    )
+                    for (frame in incoming) {
+                        val text = (frame as? Frame.Text)?.readText() ?: continue
+                        val message =
+                            try {
+                                json.parseToJsonElement(text).jsonObject
+                            } catch (e: Exception) {
+                                log.e("HomeAssistantWebSocketApi", "Failed to parse $type frame: ${e.message}")
+                                continue
+                            }
+                        if (message.isResultFor(requestId)) {
+                            response = message
+                            break
+                        }
+                    }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.e("HomeAssistantWebSocketApi", "One-shot $type failed: ${e.message}")
+        }
+        return response
+    }
+
+    /**
+     * Pings HA on [ws] and aborts it when the connection shows no sign of life, so the supervisor
+     * reconnects. Completes [aborted] first so the reader treats the abort as a dropped socket.
+     */
+    private fun startHeartbeat(
+        ws: DefaultClientWebSocketSession,
+        aborted: CompletableDeferred<Unit>,
+    ): Job =
+        _scope.launch {
+            superviseHeartbeat(
+                ping = {
+                    val framesBefore = framesReceived
+                    val answered =
+                        commands.request(ws, HEARTBEAT_TIMEOUT_MS) { id ->
+                            ws.send(
+                                Frame.Text(
+                                    buildJsonObject {
+                                        put("id", id)
+                                        put("type", "ping")
+                                    }.toString(),
+                                ),
+                            )
+                        } != null
+                    heartbeatShowsLife(answered, framesBefore, framesReceived, commands.pendingCount())
+                },
+                onDead = {
+                    log.e("HomeAssistantWebSocketApi", "Heartbeat unanswered; closing connection")
+                    aborted.complete(Unit)
+                    // Abort rather than close: a graceful close waits for a Close reply a dead peer never sends.
+                    ws.cancel(CancellationException("Heartbeat unanswered"))
+                },
+            )
+        }
+
+    private fun JsonObject.isResultFor(requestId: Int): Boolean =
+        this["type"]?.jsonPrimitive?.content == "result" &&
+            this["id"]?.jsonPrimitive?.content?.toIntOrNull() == requestId
 
     /**
      * Processes an incoming JSON message and updates the devices map for state_changed events.
      */
-    private suspend fun handleIncomingJson(jsonText: String) {
+    private suspend fun handleIncomingJson(message: JsonObject) {
         try {
             val eventType =
-                Json
-                    .parseToJsonElement(
-                        jsonText,
-                    ).jsonObject["event"]
+                message["event"]
                     ?.jsonObject
                     ?.get("event_type")
                     ?.jsonPrimitive
@@ -604,7 +771,7 @@ internal class HomeAssistantWebSocketApi(
                 refreshOverviewTemperatureContext()
                 return
             }
-            parseHomeAssistantEvent(jsonText)?.let { change ->
+            parseHomeAssistantEvent(message)?.let { change ->
                 entityStateMutex.withLock {
                     if (snapshotPending) changesDuringSnapshot[change.entityId] = change
                     _allEntities.value = _allEntities.value.applying(change)
@@ -636,12 +803,11 @@ internal class HomeAssistantWebSocketApi(
      * (result, pong, auth_ok, etc.) are silently ignored. This avoids noisy serialization
      * errors when HA sends non-event messages on the same WebSocket connection.
      */
-    private fun parseHomeAssistantEvent(jsonText: String): EntityStateChange? {
+    private fun parseHomeAssistantEvent(message: JsonObject): EntityStateChange? {
         return try {
-            val element = Json.parseToJsonElement(jsonText)
-            val type = element.jsonObject["type"]?.jsonPrimitive?.content
+            val type = message["type"]?.jsonPrimitive?.content
             if (type != "event") return null // not an event message — ignore silently
-            val wrapper = json.decodeFromString<HAEventWrapper>(jsonText)
+            val wrapper = json.decodeFromJsonElement<HAEventWrapper>(message)
             when (val event = wrapper.event) {
                 is HAEventMessage.StateChanged -> {
                     event.data.newState?.let(EntityStateChange::Upsert)
@@ -655,7 +821,8 @@ internal class HomeAssistantWebSocketApi(
     }
 
     /**
-     * Suspends and fetches all entity states once using a short-lived WebSocket session.
+     * Suspends and fetches all entity states once (`get_states`), over the main session when
+     * connected or a one-shot socket otherwise.
      * This is used to obtain the initial list of all entities without relying on the REST API.
      *
      * Additionally, populate the internal `_allEntities` StateFlow.
@@ -675,65 +842,17 @@ internal class HomeAssistantWebSocketApi(
             changesDuringSnapshot.clear()
             snapshotPending = true
         }
-        val requestId = nextRequestId()
         val results = mutableListOf<EntityState>()
         var received = false
         var cancelled = false
 
         try {
-            val completed =
-                withTimeoutOrNull(INITIAL_STATES_FETCH_TIMEOUT_MS) {
-                    openSocket {
-                        // Short-lived session — no auth_invalid callback; just returns false on failure.
-                        if (!authenticate()) return@openSocket
-                        log.d(
-                            "HomeAssistantWebSocketApi",
-                            "[TIMING] fetchAllStatesOnce authenticated +${elapsedMs(startedAt)}ms",
-                        )
-
-                        // Send the get_states request.
-                        val requestJson =
-                            buildJsonObject {
-                                put("id", requestId)
-                                put("type", "get_states")
-                            }
-                        send(Frame.Text(requestJson.toString()))
-
-                        // Listen until we receive the result for our request id.
-                        for (frame in incoming) {
-                            val text = (frame as? Frame.Text)?.readText() ?: continue
-                            try {
-                                val element: JsonElement = Json.parseToJsonElement(text)
-                                val obj = element.jsonObject
-                                val idElem = obj["id"]?.jsonPrimitive?.content?.toIntOrNull()
-                                val typeElem = obj["type"]?.jsonPrimitive?.content
-                                if (idElem == requestId && typeElem == "result") {
-                                    if (obj["success"]?.jsonPrimitive?.content != "true") break
-                                    val resultElement = obj["result"] ?: break
-                                    val decoded: List<EntityState> = json.decodeFromJsonElement(resultElement)
-                                    results.addAll(decoded)
-                                    received = true
-                                    log.d(
-                                        "HomeAssistantWebSocketApi",
-                                        "[TIMING] fetchAllStatesOnce decoded size=${decoded.size}",
-                                    )
-                                    break
-                                }
-                            } catch (e: Exception) {
-                                log.e(
-                                    "HomeAssistantWebSocketApi",
-                                    "Failed to parse fetchAllStatesOnce frame: ${e.message}",
-                                )
-                            }
-                        }
-                    }
-                }
-            if (completed == null) {
-                received = false
-                log.e(
-                    "HomeAssistantWebSocketApi",
-                    "[TIMING] fetchAllStatesOnce timed out after ${elapsedMs(startedAt)}ms",
-                )
+            val result = command("get_states", SHARED_STATES_TIMEOUT_MS)
+            if (result != null) {
+                val decoded: List<EntityState> = json.decodeFromJsonElement(result)
+                results.addAll(decoded)
+                received = true
+                log.d("HomeAssistantWebSocketApi", "[TIMING] fetchAllStatesOnce decoded size=${decoded.size}")
             }
         } catch (e: CancellationException) {
             received = false
@@ -786,330 +905,73 @@ internal class HomeAssistantWebSocketApi(
         )
     }
 
-    /**
-     * Fetches the Area Registry from Home Assistant via websocket.
-     * Uses the config/area_registry/list command.
-     */
-    private suspend fun fetchAreaRegistry(): Boolean {
+    /** Fetches the area registry (`config/area_registry/list`) into [areas]. */
+    private suspend fun fetchAreaRegistry(): Boolean =
+        fetchRegistry<AreaInfo>("area", "config/area_registry/list") { _areas.value = it }
+
+    /** Fetches the device registry (`config/device_registry/list`) into [devices]. */
+    private suspend fun fetchDeviceRegistry(): Boolean =
+        fetchRegistry<DeviceRegistryEntry>("device", "config/device_registry/list") { _devices.value = it }
+
+    /** Fetches the entity registry (`config/entity_registry/list`) into [entities]. */
+    private suspend fun fetchEntityRegistry(): Boolean =
+        fetchRegistry<EntityRegistryEntry>("entity", "config/entity_registry/list") { _entities.value = it }
+
+    private suspend inline fun <reified T> fetchRegistry(
+        name: String,
+        type: String,
+        publish: (List<T>) -> Unit,
+    ): Boolean {
         val startedAt = nowMs()
-        log.d("HomeAssistantWebSocketApi", "[TIMING] fetchAreaRegistry start")
-        val requestId = nextRequestId()
-        val results = mutableListOf<AreaInfo>()
+        registryStarted(name)
         var received = false
-        registryStarted("area")
-
         try {
-            val completed =
-                withTimeoutOrNull(REGISTRY_FETCH_TIMEOUT_MS) {
-                    openSocket {
-                        if (!authenticate()) return@openSocket
-                        log.d(
-                            "HomeAssistantWebSocketApi",
-                            "[TIMING] fetchAreaRegistry authenticated +${elapsedMs(startedAt)}ms",
-                        )
-
-                        val requestJson =
-                            buildJsonObject {
-                                put("id", requestId)
-                                put("type", "config/area_registry/list")
-                            }
-                        send(Frame.Text(requestJson.toString()))
-
-                        for (frame in incoming) {
-                            val text = (frame as? Frame.Text)?.readText() ?: continue
-                            try {
-                                val element: JsonElement = Json.parseToJsonElement(text)
-                                val obj = element.jsonObject
-                                val idElem = obj["id"]?.jsonPrimitive?.content?.toIntOrNull()
-                                val typeElem = obj["type"]?.jsonPrimitive?.content
-                                if (idElem == requestId && typeElem == "result") {
-                                    val resultElement = obj["result"] ?: break
-                                    val decoded: List<AreaInfo> = json.decodeFromJsonElement(resultElement)
-                                    results.addAll(decoded)
-                                    received = true
-                                    log.d(
-                                        "HomeAssistantWebSocketApi",
-                                        "[TIMING] fetchAreaRegistry result decoded size=${decoded.size} +${elapsedMs(
-                                            startedAt,
-                                        )}ms",
-                                    )
-                                    break
-                                }
-                            } catch (e: Exception) {
-                                // Log parsing errors for debugging
-                                log.e(
-                                    "HomeAssistantWebSocketApi",
-                                    "Failed to parse area registry response: ${e.message}",
-                                )
-                            }
-                        }
-                    }
-                }
-            if (completed == null) {
-                log.e(
+            val result = command(type, SHARED_REGISTRY_TIMEOUT_MS)
+            if (result != null) {
+                val decoded: List<T> = json.decodeFromJsonElement(result)
+                publish(decoded)
+                received = true
+                log.d(
                     "HomeAssistantWebSocketApi",
-                    "[TIMING] fetchAreaRegistry timed out after ${elapsedMs(startedAt)}ms",
+                    "[TIMING] $name registry decoded size=${decoded.size} +${elapsedMs(startedAt)}ms",
                 )
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // Log or handle connection errors
             log.e(
                 "HomeAssistantWebSocketApi",
-                "[TIMING] Failed to fetch area registry after ${elapsedMs(startedAt)}ms: ${e.message}",
+                "[TIMING] Failed to fetch $name registry after ${elapsedMs(startedAt)}ms: ${e.message}",
             )
         }
-
-        if (received) _areas.value = results
-        registryFinished("area", received)
-        log.d(
-            "HomeAssistantWebSocketApi",
-            "[TIMING] fetchAreaRegistry emitted size=${results.size} total=${elapsedMs(startedAt)}ms",
-        )
+        registryFinished(name, received)
         return received
     }
 
     /**
-     * Fetches the Device Registry from Home Assistant via websocket.
-     * Uses the config/device_registry/list command.
-     */
-    private suspend fun fetchDeviceRegistry(): Boolean {
-        val startedAt = nowMs()
-        log.d("HomeAssistantWebSocketApi", "[TIMING] fetchDeviceRegistry start")
-        val requestId = nextRequestId()
-        val results = mutableListOf<DeviceRegistryEntry>()
-        var received = false
-        registryStarted("device")
-
-        try {
-            val completed =
-                withTimeoutOrNull(REGISTRY_FETCH_TIMEOUT_MS) {
-                    openSocket {
-                        if (!authenticate()) return@openSocket
-                        log.d(
-                            "HomeAssistantWebSocketApi",
-                            "[TIMING] fetchDeviceRegistry authenticated +${elapsedMs(startedAt)}ms",
-                        )
-
-                        val requestJson =
-                            buildJsonObject {
-                                put("id", requestId)
-                                put("type", "config/device_registry/list")
-                            }
-                        send(Frame.Text(requestJson.toString()))
-
-                        for (frame in incoming) {
-                            val text = (frame as? Frame.Text)?.readText() ?: continue
-                            try {
-                                val element: JsonElement = Json.parseToJsonElement(text)
-                                val obj = element.jsonObject
-                                val idElem = obj["id"]?.jsonPrimitive?.content?.toIntOrNull()
-                                val typeElem = obj["type"]?.jsonPrimitive?.content
-                                if (idElem == requestId && typeElem == "result") {
-                                    val resultElement = obj["result"] ?: break
-                                    val decoded: List<DeviceRegistryEntry> = json.decodeFromJsonElement(resultElement)
-                                    results.addAll(decoded)
-                                    received = true
-                                    log.d(
-                                        "HomeAssistantWebSocketApi",
-                                        "[TIMING] fetchDeviceRegistry result decoded size=${decoded.size} +${elapsedMs(
-                                            startedAt,
-                                        )}ms",
-                                    )
-                                    break
-                                }
-                            } catch (e: Exception) {
-                                log.e(
-                                    "HomeAssistantWebSocketApi",
-                                    "Failed to parse fetchDeviceRegistry frame: ${e.message}",
-                                )
-                            }
-                        }
-                    }
-                }
-            if (completed == null) {
-                log.e(
-                    "HomeAssistantWebSocketApi",
-                    "[TIMING] fetchDeviceRegistry timed out after ${elapsedMs(startedAt)}ms",
-                )
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Log or handle connection errors
-            log.e(
-                "HomeAssistantWebSocketApi",
-                "[TIMING] Failed to fetch device registry after ${elapsedMs(startedAt)}ms: ${e.message}",
-            )
-        }
-
-        if (received) _devices.value = results
-        registryFinished("device", received)
-        log.d(
-            "HomeAssistantWebSocketApi",
-            "[TIMING] fetchDeviceRegistry emitted size=${results.size} total=${elapsedMs(startedAt)}ms",
-        )
-        return received
-    }
-
-    /**
-     * Fetches the Entity Registry from Home Assistant via websocket.
-     * Uses the config/entity_registry/list command.
-     */
-    private suspend fun fetchEntityRegistry(): Boolean {
-        val startedAt = nowMs()
-        log.d("HomeAssistantWebSocketApi", "[TIMING] fetchEntityRegistry start")
-        val requestId = nextRequestId()
-        val results = mutableListOf<EntityRegistryEntry>()
-        var received = false
-        registryStarted("entity")
-
-        try {
-            val completed =
-                withTimeoutOrNull(REGISTRY_FETCH_TIMEOUT_MS) {
-                    openSocket {
-                        if (!authenticate()) return@openSocket
-                        log.d(
-                            "HomeAssistantWebSocketApi",
-                            "[TIMING] fetchEntityRegistry authenticated +${elapsedMs(startedAt)}ms",
-                        )
-
-                        val requestJson =
-                            buildJsonObject {
-                                put("id", requestId)
-                                put("type", "config/entity_registry/list")
-                            }
-                        send(Frame.Text(requestJson.toString()))
-
-                        for (frame in incoming) {
-                            val text = (frame as? Frame.Text)?.readText() ?: continue
-                            try {
-                                val element: JsonElement = Json.parseToJsonElement(text)
-                                val obj = element.jsonObject
-                                val idElem = obj["id"]?.jsonPrimitive?.content?.toIntOrNull()
-                                val typeElem = obj["type"]?.jsonPrimitive?.content
-                                if (idElem == requestId && typeElem == "result") {
-                                    val resultElement = obj["result"] ?: break
-                                    val decoded: List<EntityRegistryEntry> = json.decodeFromJsonElement(resultElement)
-                                    results.addAll(decoded)
-                                    received = true
-                                    log.d(
-                                        "HomeAssistantWebSocketApi",
-                                        "[TIMING] fetchEntityRegistry result decoded size=${decoded.size} +${elapsedMs(
-                                            startedAt,
-                                        )}ms",
-                                    )
-                                    break
-                                }
-                            } catch (e: Exception) {
-                                log.e(
-                                    "HomeAssistantWebSocketApi",
-                                    "Failed to parse fetchEntityRegistry frame: ${e.message}",
-                                )
-                            }
-                        }
-                    }
-                }
-            if (completed == null) {
-                log.e(
-                    "HomeAssistantWebSocketApi",
-                    "[TIMING] fetchEntityRegistry timed out after ${elapsedMs(startedAt)}ms",
-                )
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Log or handle connection errors
-            log.e(
-                "HomeAssistantWebSocketApi",
-                "[TIMING] Failed to fetch entity registry after ${elapsedMs(startedAt)}ms: ${e.message}",
-            )
-        }
-
-        if (received) _entities.value = results
-        registryFinished("entity", received)
-        log.d(
-            "HomeAssistantWebSocketApi",
-            "[TIMING] fetchEntityRegistry emitted size=${results.size} total=${elapsedMs(startedAt)}ms",
-        )
-        return received
-    }
-
-    /**
-     * Fetches the currently authenticated user from Home Assistant via a short-lived
-     * WebSocket session using the `auth/current_user` command.
+     * Fetches the currently authenticated user (`auth/current_user`).
+     *
+     * Uses the main session when connected; a probe-only client falls back to a one-shot socket.
      *
      * @return [CurrentUser] on success, or `null` if the request fails or times out.
      */
     suspend fun fetchCurrentUser(): CurrentUser? {
         val startedAt = nowMs()
-        log.d("HomeAssistantWebSocketApi", "[TIMING] fetchCurrentUser start")
-        val requestId = nextRequestId()
-        var result: CurrentUser? = null
-
-        try {
-            val completed =
-                withTimeoutOrNull(REGISTRY_FETCH_TIMEOUT_MS) {
-                    openSocket {
-                        if (!authenticate()) return@openSocket
-                        log.d(
-                            "HomeAssistantWebSocketApi",
-                            "[TIMING] fetchCurrentUser authenticated +${elapsedMs(startedAt)}ms",
-                        )
-
-                        val requestJson =
-                            buildJsonObject {
-                                put("id", requestId)
-                                put("type", "auth/current_user")
-                            }
-                        send(Frame.Text(requestJson.toString()))
-
-                        for (frame in incoming) {
-                            val text = (frame as? Frame.Text)?.readText() ?: continue
-                            try {
-                                val element: JsonElement = Json.parseToJsonElement(text)
-                                val obj = element.jsonObject
-                                val idElem = obj["id"]?.jsonPrimitive?.content?.toIntOrNull()
-                                val typeElem = obj["type"]?.jsonPrimitive?.content
-                                if (idElem == requestId && typeElem == "result") {
-                                    val resultElement = obj["result"] ?: break
-                                    result = json.decodeFromJsonElement<CurrentUser>(resultElement)
-                                    log.d(
-                                        "HomeAssistantWebSocketApi",
-                                        "[TIMING] fetchCurrentUser decoded +${elapsedMs(startedAt)}ms",
-                                    )
-                                    break
-                                }
-                            } catch (e: Exception) {
-                                log.e(
-                                    "HomeAssistantWebSocketApi",
-                                    "Failed to parse fetchCurrentUser frame: ${e.message}",
-                                )
-                            }
-                        }
-                    }
-                }
-            if (completed == null) {
-                log.e(
-                    "HomeAssistantWebSocketApi",
-                    "[TIMING] fetchCurrentUser timed out after ${elapsedMs(startedAt)}ms",
-                )
+        val user =
+            try {
+                command("auth/current_user", SHARED_CURRENT_USER_TIMEOUT_MS)
+                    ?.let { json.decodeFromJsonElement<CurrentUser>(it) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log.e("HomeAssistantWebSocketApi", "Failed to decode current user: ${e.message}")
+                null
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            log.e(
-                "HomeAssistantWebSocketApi",
-                "[TIMING] Failed to fetch current user after ${elapsedMs(startedAt)}ms: ${e.message}",
-            )
-        }
-
         log.d(
             "HomeAssistantWebSocketApi",
-            "[TIMING] fetchCurrentUser done result=${result != null} total=${elapsedMs(startedAt)}ms",
+            "[TIMING] fetchCurrentUser done result=${user != null} total=${elapsedMs(startedAt)}ms",
         )
-        return result
+        return user
     }
 }
 
@@ -1125,6 +987,39 @@ internal suspend fun superviseHomeAssistantConnection(
         if (!shouldContinue()) return
         val retryDelay = retryDelaysMs.getOrNull(retryIndex++) ?: return
         wait(retryDelay)
+    }
+}
+
+/**
+ * Whether a heartbeat round shows the connection is alive.
+ *
+ * A pong queues behind result frames already on the socket, so a slow pong alone is not proof of
+ * death: any frame read during the wait, or another command still awaiting its (possibly large)
+ * response, keeps the connection. [otherPending] excludes the ping itself.
+ */
+internal fun heartbeatShowsLife(
+    answered: Boolean,
+    framesBefore: Long,
+    framesAfter: Long,
+    otherPending: Int,
+): Boolean = answered || framesAfter != framesBefore || otherPending > 0
+
+/**
+ * Sends a ping every [intervalMs]; on the first unanswered ping calls [onDead] once and stops.
+ * Runs until cancelled with its session.
+ */
+internal suspend fun superviseHeartbeat(
+    ping: suspend () -> Boolean,
+    onDead: suspend () -> Unit,
+    intervalMs: Long = HomeAssistantWebSocketApi.HEARTBEAT_INTERVAL_MS,
+    wait: suspend (Long) -> Unit = { delay(it) },
+) {
+    while (true) {
+        wait(intervalMs)
+        if (!ping()) {
+            onDead()
+            return
+        }
     }
 }
 

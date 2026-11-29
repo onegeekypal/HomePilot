@@ -21,6 +21,9 @@ struct DashboardContainerCardsView: View {
         }
         .dashboardRoomDesign(container.roomDesign ?? roomDesign)
         .dashboardGeneratedRoomEntityCards(generatedRoomCardPresentation != nil)
+        .accessibilityElement(children: .contain)
+        // The region covers its reserved rows, not only the cards currently in them.
+        .contentShape(.accessibility, Rectangle())
         .accessibilityIdentifier("dashboardCardRegion_\(container.id)")
     }
 

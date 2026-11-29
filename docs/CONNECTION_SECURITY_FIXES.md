@@ -71,8 +71,8 @@
 Regression coverage includes Keychain status/initialization with an injected native
 driver, deletion journals, ambiguous writes, superseded grants, remote timeout with
 local cleanup, authorization timeout/cancellation/commit ownership, diagnostic
-sentinels, sign-out/rotating-refresh interleavings and Android permission policy. Use `AGENT_CI_VALIDATION.md` for the final
-lint/build/test commands.
+sentinels, sign-out/rotating-refresh interleavings and Android permission policy. The final lint/build/test commands are listed in
+`CLAUDE.md` and `docs/TESTING.md`.
 
 Signed physical-device checks remain necessary for real Keychain access/lock state,
 fresh install and reinstall, permission deny/retry/settings/resume on Android 17,

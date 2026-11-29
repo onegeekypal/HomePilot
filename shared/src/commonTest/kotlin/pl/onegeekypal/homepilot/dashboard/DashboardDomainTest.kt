@@ -65,6 +65,44 @@ class DashboardDomainTest {
     }
 
     @Test
+    fun basicCandidatesAreCatalogCandidatesWithoutAdvancedEntriesInSameOrder() {
+        val resolved =
+            resolver.resolve(
+                listOf(
+                    EntityState("sensor.kitchen_signal", "-60"),
+                    EntityState("light.kitchen", "off"),
+                    EntityState("switch.office_config", "on"),
+                    EntityState("light.office", "on"),
+                    EntityState("sensor.hall", "21"),
+                ),
+                listOf(
+                    EntityRegistryEntry(
+                        "sensor.kitchen_signal",
+                        "signal",
+                        "test",
+                        areaId = "kitchen",
+                        entityCategory = "diagnostic",
+                    ),
+                    EntityRegistryEntry("light.kitchen", "kitchen", "test", areaId = "kitchen"),
+                    EntityRegistryEntry(
+                        "switch.office_config",
+                        "config",
+                        "test",
+                        areaId = "office",
+                        entityCategory = "config",
+                    ),
+                    EntityRegistryEntry("light.office", "office", "test", areaId = "office"),
+                ),
+                emptyList(),
+                listOf(AreaInfo("office", "Office"), AreaInfo("kitchen", "Kitchen")),
+            )
+
+        val catalog = resolver.candidates(resolved, includeAdvanced = true)
+        assertTrue(catalog.any(DashboardEntityCandidate::isAdvanced))
+        assertEquals(resolver.candidates(resolved), catalog.filterNot(DashboardEntityCandidate::isAdvanced))
+    }
+
+    @Test
     fun factoryParsesAttributesAndFallsBackSafely() {
         val state =
             EntityState(

@@ -20,8 +20,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import org.koin.mp.KoinPlatform
 import pl.onegeekypal.homepilot.connection.ConnectionId
 import pl.onegeekypal.homepilot.homeassistant.ActiveConnectionOwner
@@ -30,11 +28,7 @@ import pl.onegeekypal.homepilot.homeassistant.OverviewRequestRejectedException
 import pl.onegeekypal.homepilot.homeassistant.OverviewRoutineUncertainException
 import pl.onegeekypal.homepilot.homeassistant.OverviewSessionOwner
 import pl.onegeekypal.homepilot.homeassistant.ScriptFieldEligibility
-import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
-import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
-import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityRegistryEntry
-import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
 open class DashboardViewModel internal constructor(
@@ -61,27 +55,7 @@ open class DashboardViewModel internal constructor(
         dashboardRepository = KoinPlatform.getKoin().get(),
     )
 
-    private val projector = DashboardCardProjector(factory)
-    private val dynamicComposer = DashboardDynamicComposer(factory, resolver)
-    private val dynamicPreviewProjector = DashboardCardProjector(factory)
-    private var dynamicInstance: String? = null
-    private var dynamicOwner: ActiveConnectionOwner? = null
-    private var dynamicGeneration: Long = -1
-    private var lastPreviewSnapshot: HomeAssistantSnapshot? = null
-    private var previewRevision = 0L
-    private var cachedSnapshot: HomeAssistantSnapshot? = null
-    private var dynamicResolved: Map<String, ResolvedEntity> = emptyMap()
-    private var dynamicItems: List<DashboardItem> = emptyList()
-
-    private data class FavouriteOrigin(
-        val dashboardId: String,
-        val blockId: String,
-        val identity: String,
-        val entityId: String,
-    )
-
-    private var favouriteOrigins: Map<String, FavouriteOrigin> = emptyMap()
-    private val dynamicDetailItems = mutableMapOf<String, List<DashboardItem>>()
+    private val projection = DashboardProjection(factory, resolver)
     private val _uiState = KmpMutableStateFlow(viewModelScope, DashboardUiState())
     private val _editorState = KmpMutableStateFlow(viewModelScope, DashboardEditorState())
     private val editSession = MutableStateFlow<DashboardEditSession?>(null)
@@ -172,42 +146,22 @@ open class DashboardViewModel internal constructor(
                 homeAssistantRepository.overviewOwner,
                 homeAssistantRepository.overviewTemperatureUnit,
             ) { live, registry, owner, temperatureUnit ->
-                val sameOwner =
-                    live.instanceId == registry.instanceId && live.generation == registry.generation &&
-                        live.connectionEpoch == registry.connectionEpoch
-                val complete =
-                    sameOwner && live.hasCompleted && registry.hasCompleted && !live.isRefreshing &&
-                        !registry.isRefreshing &&
-                        live.error == null && registry.error == null && owner != null &&
-                        owner.instanceId == live.instanceId &&
-                        owner.generation == live.generation && owner.websocketEpoch == live.connectionEpoch
+                val readiness = dashboardSnapshotReadiness(live, registry, owner)
                 HomeAssistantSnapshot(
-                    if (sameOwner) live.states else emptyList(),
+                    if (readiness.sameOwner) live.states else emptyList(),
                     registry.entities,
                     registry.devices,
                     registry.areas,
                     pl.onegeekypal.homepilot.homeassistant.RegistrySyncState(
-                        pending =
-                            if (registry.isRefreshing || live.isRefreshing ||
-                                !complete
-                            ) {
-                                setOf("rooms and devices")
-                            } else {
-                                emptySet()
-                            },
-                        failures =
-                            if (registry.error != null ||
-                                live.error != null
-                            ) {
-                                setOf("rooms and devices")
-                            } else {
-                                emptySet()
-                            },
+                        pending = if (readiness.isLoading) setOf("rooms and devices") else emptySet(),
+                        failures = if (readiness.hasBlockingFailure) setOf("rooms and devices") else emptySet(),
                     ),
                     registry.instanceId,
                     registry.generation,
-                    complete,
+                    readiness.displayReady,
                     temperatureUnit?.takeIf { it.owner == owner && it.revision == live.configRevision }?.unit,
+                    commandsReady = readiness.commandsReady,
+                    refreshNotice = readiness.refreshNotice,
                 )
             }
 
@@ -301,7 +255,7 @@ open class DashboardViewModel internal constructor(
                     repositoryError to feedback
                 },
             ) { current, actionData, session, isSaving, feedback ->
-                buildStates(
+                projection.project(
                     current,
                     actionData.first,
                     actionData.second,
@@ -515,19 +469,19 @@ open class DashboardViewModel internal constructor(
         if (!uiState.value.canSelectDynamicEntities || registry.isRefreshing || live.isRefreshing ||
             registry.error != null || live.error != null || !registry.hasCompleted || !live.hasCompleted ||
             registry.instanceId != activeInstanceId.value || live.instanceId != registry.instanceId ||
-            live.generation != registry.generation || registry.generation != dynamicGeneration
+            live.generation != registry.generation || registry.generation != projection.dynamicGeneration
         ) {
             return definition
         }
         // A newly published snapshot may not have reached the UI/composer yet. Never select against an older list.
-        val presented = lastPreviewSnapshot ?: return definition
+        val presented = projection.lastPreviewSnapshot ?: return definition
         if (presented.states != live.states || presented.entities != registry.entities ||
             presented.devices != registry.devices || presented.areas != registry.areas
         ) {
             return definition
         }
         require(definition.source.kind == DashboardDynamicSourceKind.Unassigned)
-        val options = dynamicComposer.compose("preview:selection", definition).entities
+        val options = projection.dynamicComposer.compose("preview:selection", definition).entities
         if (options.none { it.identity == identity }) return definition
         return definition.withEntityVisible(identity, visible, options.map { it.identity })
     }
@@ -722,7 +676,7 @@ open class DashboardViewModel internal constructor(
     }
 
     private fun overviewReference(entityId: String): DashboardOverviewEntityRef {
-        val entity = dynamicResolved[entityId] ?: error("Entity is not available for selection")
+        val entity = projection.dynamicResolved[entityId] ?: error("Entity is not available for selection")
         return DashboardOverviewEntityRef(entity.dynamicIdentity(), entityId)
     }
 
@@ -845,7 +799,7 @@ open class DashboardViewModel internal constructor(
             val ref = entityId?.let(::overviewReference)
             if (ref != null) {
                 val sourceId = requireNotNull(entityId)
-                val entity = requireNotNull(dynamicResolved[sourceId])
+                val entity = requireNotNull(projection.dynamicResolved[sourceId])
                 require(entity.area?.id == areaId) { "Temperature source must be in the room" }
                 require(
                     sourceId.startsWith("climate.") ||
@@ -954,8 +908,9 @@ open class DashboardViewModel internal constructor(
         coverId: String,
     ) {
         mutate {
-            require(dynamicResolved[contactId]?.state?.let(::overviewOpeningKind) == OverviewOpeningKind.Contact)
-            require(dynamicResolved[coverId]?.state?.let(::overviewOpeningKind) == OverviewOpeningKind.Cover)
+            val resolved = projection.dynamicResolved
+            require(resolved[contactId]?.state?.let(::overviewOpeningKind) == OverviewOpeningKind.Contact)
+            require(resolved[coverId]?.state?.let(::overviewOpeningKind) == OverviewOpeningKind.Cover)
             val pair = DashboardOpeningPair(newDashboardId(), overviewReference(contactId), overviewReference(coverId))
             updateDraft { dashboard ->
                 val prefs = dashboard.overviewPreferences
@@ -1019,7 +974,7 @@ open class DashboardViewModel internal constructor(
             val reconciled =
                 if (existing != null && existing.dynamicDefinition?.source != definition.source) {
                     val matching =
-                        dynamicComposer.compose(
+                        projection.dynamicComposer.compose(
                             "reconcile:$blockId",
                             definition.copy(overrides = DashboardDynamicOverrides()),
                         )
@@ -1062,7 +1017,7 @@ open class DashboardViewModel internal constructor(
                     definition
                 }
             val canonical = reconciled.canonicalized()
-            val title = dynamicComposer.compose(blockId ?: "preview", canonical).title
+            val title = projection.dynamicComposer.compose(blockId ?: "preview", canonical).title
             if (blockId == null) {
                 createBlock(
                     DashboardContainerDefinition(
@@ -1090,18 +1045,18 @@ open class DashboardViewModel internal constructor(
         blockId: String,
         definition: DashboardDynamicBlockDefinition,
     ): DashboardDynamicBlockUiState {
-        val structure = dynamicComposer.compose("preview:$blockId", definition)
+        val structure = projection.dynamicComposer.compose("preview:$blockId", definition)
         val cards =
-            dynamicPreviewProjector
+            projection.dynamicPreviewProjector
                 .project(
                     structure.items,
-                    dynamicResolved,
+                    projection.dynamicResolved,
                     emptyMap(),
                 ).associateBy { it.itemId }
-        return dynamicComposer.present(
+        return projection.dynamicComposer.present(
             structure,
             cards,
-            dynamicResolved,
+            projection.dynamicResolved,
             homeAssistantRepository.connectionState.value !is ConnectionState.Connected,
             activeDashboard()?.allBlocks()?.firstOrNull { it.id == blockId }?.cardSize ?: DashboardCardSize.Small,
         )
@@ -1123,19 +1078,19 @@ open class DashboardViewModel internal constructor(
                 source = DashboardDynamicSource(DashboardDynamicSourceKind.Room, areaId),
                 presentation = DashboardDynamicPresentation.Detailed,
             )
-        val structure = dynamicComposer.compose("details:$blockId:$areaId", details)
-        dynamicDetailItems[blockId] = structure.items
+        val structure = projection.dynamicComposer.compose("details:$blockId:$areaId", details)
+        projection.dynamicDetailItems[blockId] = structure.items
         val cards =
-            dynamicPreviewProjector
+            projection.dynamicPreviewProjector
                 .project(
                     structure.items,
-                    dynamicResolved,
+                    projection.dynamicResolved,
                     actions.value,
                 ).associateBy { it.itemId }
-        return dynamicComposer.present(
+        return projection.dynamicComposer.present(
             structure,
             cards,
-            dynamicResolved,
+            projection.dynamicResolved,
             homeAssistantRepository.connectionState.value !is ConnectionState.Connected,
             block.cardSize,
         )
@@ -1154,7 +1109,7 @@ open class DashboardViewModel internal constructor(
             return
         }
         val entities = currentEntities()
-        dynamicComposer
+        projection.dynamicComposer
             .compose(blockId, definition)
             .items
             .filter {
@@ -1595,84 +1550,6 @@ open class DashboardViewModel internal constructor(
             }
             block.id
         } ?: ""
-
-    private fun defaultBlock(type: DashboardBlockType): DashboardContainerDefinition =
-        when (type) {
-            DashboardBlockType.Heading -> {
-                DashboardContainerDefinition(
-                    id = newDashboardId(),
-                    title = "Heading",
-                    rank = 0,
-                    blockType = type,
-                    headingSize = DashboardHeadingSize.Medium,
-                )
-            }
-
-            DashboardBlockType.CardGrid -> {
-                DashboardContainerDefinition(
-                    id = newDashboardId(),
-                    rank = 0,
-                    blockType = type,
-                    gridRows = 1,
-                    gridColumns = 2,
-                    gridCapacity = 2,
-                    responsiveLayout =
-                        DashboardResponsiveLayout(
-                            DashboardBreakpointLayout(DashboardLayoutFlow.Wrap, 2),
-                        ),
-                )
-            }
-
-            DashboardBlockType.CardCollection -> {
-                DashboardContainerDefinition(
-                    id = newDashboardId(),
-                    rank = 0,
-                    blockType = type,
-                    collectionFlow = DashboardCollectionFlow.Expand,
-                    cardSize = DashboardCardSize.Small,
-                    gridColumns = 2,
-                    visibleRows = 2,
-                    responsiveLayout =
-                        DashboardResponsiveLayout(
-                            DashboardBreakpointLayout(DashboardLayoutFlow.Wrap, 2),
-                        ),
-                )
-            }
-
-            DashboardBlockType.FeatureCard -> {
-                DashboardContainerDefinition(
-                    id = newDashboardId(),
-                    rank = 0,
-                    blockType = type,
-                    cardSize = DashboardCardSize.Medium,
-                    responsiveLayout = DashboardResponsiveLayout(DashboardBreakpointLayout(DashboardLayoutFlow.Stack)),
-                )
-            }
-
-            DashboardBlockType.HorizontalSection -> {
-                DashboardContainerDefinition(
-                    id = newDashboardId(),
-                    rank = 0,
-                    blockType = type,
-                    sectionAxis = DashboardSectionAxis.Horizontal,
-                    sectionHorizontalMode = DashboardSectionHorizontalMode.Fixed,
-                    responsiveLayout =
-                        DashboardResponsiveLayout(
-                            DashboardBreakpointLayout(DashboardLayoutFlow.Wrap, 2),
-                        ),
-                )
-            }
-
-            DashboardBlockType.VerticalSection,
-            -> {
-                DashboardContainerDefinition(
-                    id = newDashboardId(),
-                    rank = 0,
-                    blockType = DashboardBlockType.VerticalSection,
-                    responsiveLayout = DashboardResponsiveLayout(DashboardBreakpointLayout(DashboardLayoutFlow.Stack)),
-                )
-            }
-        }
 
     @NativeCoroutines
     suspend fun createDashboardBlock(type: DashboardBlockType): String =
@@ -2449,7 +2326,7 @@ open class DashboardViewModel internal constructor(
         val key = "entity:$id"
         if (actions.value[key]?.canRetry != true) return
         favouriteRetryOwners[key]?.let { (owner, origin) ->
-            if (homeAssistantRepository.overviewOwner.value != owner || favouriteOrigins[itemId] != origin ||
+            if (homeAssistantRepository.overviewOwner.value != owner || projection.favouriteOrigins[itemId] != origin ||
                 activeDashboard()?.id != origin.dashboardId
             ) {
                 return
@@ -2500,7 +2377,7 @@ open class DashboardViewModel internal constructor(
         }
         val instance = activeInstanceId.value ?: return
         val item = activeItems().firstOrNull { it.id == itemId } ?: return
-        val favourite = favouriteOrigins[itemId]
+        val favourite = projection.favouriteOrigins[itemId]
         if (itemId.startsWith("overview:") && favourite == null) return
         val favouriteOwner = if (favourite != null) homeAssistantRepository.overviewOwner.value ?: return else null
         val entities = currentEntities()
@@ -2712,440 +2589,6 @@ open class DashboardViewModel internal constructor(
         job.start()
     }
 
-    private fun buildStates(
-        base: DashboardBase,
-        actionStates: Map<String, CardActionState>,
-        eligibility: Map<String, ScriptFieldEligibility>,
-        session: DashboardEditSession?,
-        isSaving: Boolean,
-        repositoryError: String?,
-        feedback: EditorFeedback,
-    ): Pair<DashboardUiState, DashboardEditorState> {
-        val instance = base.owner?.connectionId?.let(base.document.connections::get)
-        if (dynamicOwner != base.owner || dynamicInstance != base.instanceId ||
-            dynamicGeneration != base.snapshot.generation
-        ) {
-            if (dynamicOwner != base.owner || dynamicInstance != base.instanceId) cachedSnapshot = null
-            dynamicOwner = base.owner
-            dynamicInstance = base.instanceId
-            dynamicGeneration = base.snapshot.generation
-            lastPreviewSnapshot = null
-            dynamicComposer.clear()
-            dynamicResolved = emptyMap()
-            dynamicItems = emptyList()
-            favouriteOrigins = emptyMap()
-            dynamicDetailItems.clear()
-        }
-        val ownedSnapshot =
-            base.snapshot.takeIf { it.instanceId == base.instanceId }
-                ?: HomeAssistantSnapshot(emptyList(), emptyList(), emptyList(), emptyList())
-        val snapshot =
-            if (base.connectionState !is ConnectionState.Connected || !ownedSnapshot.hasCompleted ||
-                ownedSnapshot.registry.isLoading || ownedSnapshot.registry.error != null
-            ) {
-                cachedSnapshot ?: ownedSnapshot
-            } else {
-                ownedSnapshot
-            }
-        if (snapshot.hasCompleted && !snapshot.registry.isLoading &&
-            snapshot.registry.error == null
-        ) {
-            cachedSnapshot = snapshot
-        }
-        if (lastPreviewSnapshot != snapshot) {
-            lastPreviewSnapshot = snapshot
-            previewRevision++
-        }
-        val resolved =
-            resolver.resolve(
-                snapshot.states +
-                    snapshot.entities
-                        .filter { entry -> snapshot.states.none { it.entityId == entry.entityId } }
-                        .mapNotNull { entry ->
-                            val deviceClass = entry.deviceClass ?: entry.originalDeviceClass
-                            if (deviceClass == null && !entry.entityId.startsWith("light.")) return@mapNotNull null
-                            EntityState(
-                                entry.entityId,
-                                "unavailable",
-                                buildJsonObject {
-                                    if (deviceClass !=
-                                        null
-                                    ) {
-                                        put("device_class", deviceClass)
-                                    }
-                                },
-                            )
-                        },
-                snapshot.entities,
-                snapshot.devices,
-                snapshot.areas,
-            )
-        dynamicResolved = resolved
-        dynamicComposer.update(
-            resolved,
-            snapshot.areas,
-            !snapshot.hasCompleted || ownedSnapshot.registry.isLoading || ownedSnapshot.registry.error != null,
-        )
-        val dashboards = instance?.dashboards.orEmpty().sortedBy { it.rank }
-        val persistedActive =
-            dashboards.firstOrNull { it.id == instance?.activeDashboardId } ?: dashboards.firstOrNull()
-        val active =
-            session?.draft?.takeIf { draft ->
-                session.owner == base.owner && dashboards.any { it.id == draft.id }
-            } ?: persistedActive
-        val isEditing = session != null && active?.id == session.dashboardId && base.owner == session.owner
-        val overviewStale =
-            base.connectionState !is ConnectionState.Connected || !ownedSnapshot.hasCompleted ||
-                ownedSnapshot.registry.isLoading || ownedSnapshot.registry.error != null
-        val overview =
-            active?.let { dashboard ->
-                val scoped =
-                    resolved.values.filter { entity ->
-                        when (val scope = dashboard.scope) {
-                            DashboardScope.All -> true
-                            is DashboardScope.Area -> entity.area?.id == scope.areaId
-                        }
-                    }
-                val scopedAreas =
-                    when (val scope = dashboard.scope) {
-                        DashboardScope.All -> {
-                            snapshot.areas
-                        }
-
-                        is DashboardScope.Area -> {
-                            listOf(
-                                snapshot.areas.firstOrNull { it.id == scope.areaId }
-                                    ?: AreaInfo(scope.areaId, scope.areaId),
-                            )
-                        }
-                    }
-                projectDashboardOverview(
-                    scoped,
-                    dashboard.overviewPreferences,
-                    overviewStale && cachedSnapshot != null,
-                    overviewStale && cachedSnapshot == null,
-                    resolved.values,
-                    scopedAreas,
-                    dashboard.scope is DashboardScope.Area,
-                    snapshot.systemTemperatureUnit,
-                )
-            }
-        val summaries =
-            dashboards.map { dashboard ->
-                DashboardSummary(
-                    id = dashboard.id,
-                    name = dashboard.name,
-                    rank = dashboard.rank,
-                    itemCount = dashboard.allItems().size,
-                )
-            }
-        val dynamicBlocks = active?.allBlocks().orEmpty().filter { it.dynamicDefinition != null }
-        dynamicComposer.retain(dynamicBlocks.mapTo(mutableSetOf()) { it.id })
-        dynamicDetailItems.keys.retainAll(dynamicBlocks.mapTo(mutableSetOf()) { it.id })
-        val structures =
-            dynamicBlocks.associate {
-                it.id to
-                    dynamicComposer.compose(it.id, requireNotNull(it.dynamicDefinition))
-            }
-        val favouriteBlocks =
-            active?.allBlocks().orEmpty().filter {
-                it.overviewDefinition?.kind ==
-                    DashboardOverviewKind.Favourites
-            }
-        val entitiesByIdentity = resolved.values.groupBy { it.dynamicIdentity() }
-        val favouriteEntries =
-            favouriteBlocks.associate { block ->
-                block.id to
-                    active!!.overviewPreferences.favourites.mapIndexed { index, ref ->
-                        val entity = entitiesByIdentity[ref.identity]?.singleOrNull()
-                        val entityId = entity?.state?.entityId ?: ref.entityId
-                        val routine = entityId.startsWith("scene.") || entityId.startsWith("script.")
-                        val item =
-                            if (!routine && entity != null && factory.canRender(entityId)) {
-                                DashboardItem(
-                                    "overview:${block.id}:${ref.identity}",
-                                    entityId,
-                                    factory.richestVariant(entityId, entity),
-                                    index.toLong(),
-                                )
-                            } else {
-                                null
-                            }
-                        Triple(ref, entity, item)
-                    }
-            }
-        favouriteOrigins =
-            favouriteEntries
-                .flatMap { (blockId, entries) ->
-                    entries.mapNotNull { (ref, entity, item) ->
-                        if (item == null || entity == null || active == null) {
-                            null
-                        } else {
-                            item.id to
-                                FavouriteOrigin(active.id, blockId, ref.identity, entity.state.entityId)
-                        }
-                    }
-                }.toMap()
-        dynamicItems =
-            structures.values.flatMap { it.items } + favouriteEntries.values.flatten().mapNotNull { it.third }
-        val allItems = (active?.allItems().orEmpty() + dynamicItems).sortedBy { it.rank }
-        val cards = projector.project(allItems, resolved, actionStates)
-        val cardsById = cards.associateBy(DashboardCard::itemId)
-        val dynamicStates =
-            structures.mapValues { (id, structure) ->
-                dynamicComposer.present(
-                    structure,
-                    cardsById,
-                    resolved,
-                    base.connectionState !is ConnectionState.Connected,
-                    dynamicBlocks.first { it.id == id }.cardSize,
-                )
-            }
-
-        fun isHidden(container: DashboardContainerDefinition): Boolean =
-            dynamicStates[container.id]?.definition?.isHiddenBySelection == true ||
-                (
-                    container.overviewDefinition?.kind == DashboardOverviewKind.NeedsAttention &&
-                        overview?.hideAttention == true
-                )
-
-        fun stateFor(container: DashboardContainerDefinition): DashboardContainerUiState =
-            DashboardContainerUiState(
-                id = container.id,
-                title = dynamicStates[container.id]?.title ?: container.title,
-                rank = container.rank,
-                layoutPreset = container.layoutPreset,
-                fragmentType = container.effectiveFragmentType(),
-                responsiveLayouts = DashboardResponsiveResolver.resolve(container),
-                responsiveLayout = container.effectiveResponsiveLayout(),
-                cards = container.items.sortedBy { it.rank }.mapNotNull { cardsById[it.id] },
-                blockType = container.blockType,
-                subtitle = container.subtitle,
-                headingSize = container.headingSize,
-                gridRows = container.gridRows,
-                gridColumns = container.gridColumns,
-                gridCapacity = container.cardCapacity() ?: 1,
-                collectionFlow = container.collectionFlow,
-                cardSize = container.cardSize,
-                visibleRows = container.visibleRows,
-                sectionAxis = container.sectionAxis,
-                sectionHorizontalMode = container.sectionHorizontalMode,
-                sectionFixedBlockCount = container.sectionFixedBlockCount,
-                sectionNarrowLayout = container.sectionNarrowLayout,
-                isCollapsible = container.isCollapsible,
-                headerIcon = container.headerIcon,
-                headerItems =
-                    container.effectiveHeaderItems().map { item ->
-                        val entity = resolved[item.entityId]
-                        DashboardHeaderItemUiState(
-                            id = item.id,
-                            entityId = item.entityId,
-                            kind = item.kind,
-                            action = item.action,
-                            label =
-                                if (item.kind == DashboardHeaderItemKind.Status) {
-                                    item.label ?: entity?.let { resolver.title(it, null) }
-                                } else {
-                                    item.label
-                                },
-                            displayState = entity?.state?.state,
-                        )
-                    },
-                children =
-                    container.children
-                        .sortedBy { it.rank }
-                        .filter { isEditing || !isHidden(it) }
-                        .map(::stateFor),
-                cardCapacity = container.cardCapacity(),
-                isCardCapacityReached = container.cardCapacity()?.let { container.items.size >= it } ?: false,
-                sectionChildCapacity = null,
-                isSectionChildCapacityReached = false,
-                hasBlockingWarning = container.hasBlockingWarning(),
-                dynamicBlock = dynamicStates[container.id],
-                overviewKind = container.overviewDefinition?.kind,
-                overview = overview.takeIf { container.overviewDefinition != null },
-                overviewFavourites =
-                    favouriteEntries[container.id].orEmpty().map { (ref, entity, item) ->
-                        val entityId = entity?.state?.entityId ?: ref.entityId
-                        val routine = entityId.startsWith("scene.") || entityId.startsWith("script.")
-                        val scriptStatus = if (entityId.startsWith("script.")) eligibility[ref.identity] else null
-                        val routineState = actionStates[routineActionKey(active!!.id, ref.identity)]
-                        val eligibilityMessage =
-                            when (scriptStatus) {
-                                ScriptFieldEligibility.RequiresInputs -> {
-                                    "This script requires supplied inputs"
-                                }
-
-                                ScriptFieldEligibility.Unknown, null -> {
-                                    if (entityId.startsWith(
-                                            "script.",
-                                        )
-                                    ) {
-                                        "Script input requirements are unknown"
-                                    } else {
-                                        null
-                                    }
-                                }
-
-                                ScriptFieldEligibility.Eligible -> {
-                                    null
-                                }
-                            }
-                        DashboardOverviewFavourite(
-                            ref.identity,
-                            entityId,
-                            entity?.let { resolver.title(it, null) } ?: ref.entityId,
-                            item?.let { cardsById[it.id] },
-                            routine,
-                            entity != null && overviewFavouriteAvailable(entity) && !overviewStale &&
-                                base.connectionState is ConnectionState.Connected &&
-                                (!entityId.startsWith("script.") || scriptStatus == ScriptFieldEligibility.Eligible),
-                            when {
-                                entity == null -> "Unavailable: entity not found"
-                                !overviewFavouriteAvailable(entity) -> "Unavailable"
-                                base.connectionState !is ConnectionState.Connected -> "Offline"
-                                else -> routineState?.message ?: eligibilityMessage
-                            },
-                            routineState?.status == CardActionStatus.Pending,
-                        )
-                    },
-            )
-        val rootContainerStates =
-            active
-                ?.containers
-                .orEmpty()
-                .sortedBy { it.rank }
-                .filter { isEditing || !isHidden(it) }
-                .map(::stateFor)
-
-        fun flatten(container: DashboardContainerUiState): List<DashboardContainerUiState> =
-            listOf(container) + container.children.flatMap(::flatten)
-        val allContainerStates = rootContainerStates.flatMap(::flatten)
-        val blocks =
-            rootContainerStates
-                .map { container ->
-                    DashboardBlockUiState(
-                        id = container.id,
-                        rank = container.rank,
-                        kind = DashboardBlockKind.Container,
-                        typeLabel =
-                            container.dynamicBlock?.let {
-                                when (it.definition.source.kind) {
-                                    DashboardDynamicSourceKind.Room -> "Room"
-                                    DashboardDynamicSourceKind.Rooms -> "Rooms"
-                                    DashboardDynamicSourceKind.Category -> "Category"
-                                    DashboardDynamicSourceKind.Unassigned -> "Unassigned devices"
-                                }
-                            } ?: container.blockType.displayName(),
-                        container = container,
-                        blockType = container.blockType,
-                    )
-                }.sortedBy(DashboardBlockUiState::rank)
-        val candidates =
-            active
-                ?.let { dashboard ->
-                    resolver.candidates(resolved)
-                }.orEmpty()
-        return DashboardUiState(
-            dashboards = summaries,
-            activeDashboardId = active?.id,
-            activeDashboardName = active?.name ?: "Home",
-            rootContainers = rootContainerStates,
-            allContainers = allContainerStates,
-            blocks = blocks,
-            cards = cards,
-            isLoading =
-                base.instanceId != null && instance == null && repositoryError == null &&
-                    feedback.initializationError == null,
-            isEditing = isEditing,
-            hasDraftChanges = session?.let { isEditing && it.draft != it.original } ?: false,
-            canUndo = session?.let { isEditing && it.undoStack.isNotEmpty() } ?: false,
-            isSaving = isSaving,
-            isConnected = base.connectionState is ConnectionState.Connected,
-            globalError = repositoryError ?: feedback.initializationError,
-            canRetryInitialization = feedback.initializationError != null && repositoryError == null,
-            overviewPreferences = active?.overviewPreferences ?: DashboardOverviewPreferences(),
-            previewRevision = previewRevision,
-            instanceId = base.instanceId,
-            canSelectDynamicEntities =
-                base.connectionState is ConnectionState.Connected && ownedSnapshot.hasCompleted &&
-                    !ownedSnapshot.registry.isLoading && ownedSnapshot.registry.error == null,
-            discoveryNotice =
-                when {
-                    base.connectionState !is ConnectionState.Connected -> {
-                        "Offline. Preview data may be unavailable or stale. Dashboards will populate when connected."
-                    }
-
-                    ownedSnapshot.registry.error != null -> {
-                        ownedSnapshot.registry.error
-                    }
-
-                    !ownedSnapshot.hasCompleted || ownedSnapshot.registry.isLoading -> {
-                        "Loading room and device information…"
-                    }
-
-                    else -> {
-                        null
-                    }
-                },
-        ) to
-            DashboardEditorState(
-                candidates = candidates,
-                catalogCandidates = resolver.candidates(resolved, includeAdvanced = true),
-                registryLoading = base.snapshot.registry.isLoading,
-                registryError = base.snapshot.registry.error,
-                devices =
-                    base.snapshot.devices
-                        .filter { !it.disabled && it.disabledBy == null }
-                        .map { device ->
-                            DashboardDeviceCandidate(
-                                device.id,
-                                device.nameByUser ?: device.name ?: device.id,
-                                resolved.values
-                                    .filter {
-                                        it.device?.id ==
-                                            device.id &&
-                                            it.discoverable()
-                                    }.map { it.state.entityId },
-                            )
-                        }.sortedBy { it.title },
-                areas =
-                    base.snapshot.areas
-                        .map {
-                            DashboardAreaOption(
-                                it.id,
-                                it.name,
-                            )
-                        }.sortedBy(DashboardAreaOption::name),
-                domains = candidates.map(DashboardEntityCandidate::domain).distinct().sorted(),
-                usedEntityIds =
-                    active
-                        ?.allItems()
-                        ?.flatMap {
-                            it.content
-                                ?.dependencyIds(
-                                    resolved,
-                                ).orEmpty()
-                        }?.distinct()
-                        .orEmpty(),
-                error = feedback.operationError ?: repositoryError,
-                saveError = feedback.saveError,
-                sessionNotice = feedback.sessionNotice,
-            )
-    }
-
-    private fun overviewFavouriteAvailable(entity: ResolvedEntity): Boolean =
-        entity.available() || (
-            entity.state.entityId.startsWith("scene.") && entity.state.state == "unknown" &&
-                entity.registry?.disabled != true && entity.registry?.disabledBy == null &&
-                entity.device?.disabled != true && entity.device?.disabledBy == null
-        )
-
-    private fun routineActionKey(
-        dashboardId: String,
-        identity: String,
-    ): String = "routine:${dashboardId.length}:$dashboardId$identity"
-
     private fun activeDashboard(): DashboardDefinition? {
         editSession.value?.let { return it.draft }
         return persistedActiveDashboard()
@@ -3169,10 +2612,10 @@ open class DashboardViewModel internal constructor(
     private fun activeItems(): List<DashboardItem> =
         activeDashboard()?.allItems().orEmpty() +
             (
-                if (dynamicInstance ==
+                if (projection.dynamicInstance ==
                     activeInstanceId.value
                 ) {
-                    dynamicItems + dynamicDetailItems.values.flatten()
+                    projection.dynamicItems + projection.dynamicDetailItems.values.flatten()
                 } else {
                     emptyList()
                 }
@@ -3256,282 +2699,7 @@ open class DashboardViewModel internal constructor(
         }
     }
 
-    private fun moveDraftItem(
-        dashboard: DashboardDefinition,
-        itemId: String,
-        targetContainerId: String,
-        beforeItemId: String?,
-    ): DashboardDefinition {
-        val item = dashboard.allItems().firstOrNull { it.id == itemId } ?: error("Card not found")
-        val targetContainer =
-            dashboard.allBlocks().firstOrNull { it.id == targetContainerId } ?: error("Container not found")
-        val targetItems = targetContainer.items.filterNot { it.id == itemId }
-        require(targetContainer.acceptsCards()) { "This block cannot contain cards" }
-        beforeItemId?.let { targetId ->
-            require(targetId != itemId) { "Card cannot be moved before itself" }
-            require(targetItems.any { it.id == targetId }) { "Drop target not found" }
-        }
-        targetContainer.cardCapacity()?.let { capacity ->
-            require(targetItems.size < capacity) { "${targetContainer.blockType.displayName()} is full" }
-        }
-        return dashboard.mapBlocks { container ->
-            val remaining = container.items.filterNot { it.id == itemId }.toMutableList()
-            if (container.id == targetContainerId) {
-                val target = beforeItemId?.let { id -> remaining.indexOfFirst { it.id == id } } ?: remaining.size
-                remaining.add(target.coerceAtLeast(0), item)
-            }
-            container.copy(items = normalizeItems(remaining))
-        }
-    }
-
-    private fun reorderBlocks(
-        dashboard: DashboardDefinition,
-        blockId: String,
-        beforeBlockId: String?,
-    ): DashboardDefinition {
-        if (blockId == beforeBlockId) return dashboard
-        require(dashboard.allBlocks().any { it.id == blockId }) { "Block not found" }
-        val parentId = dashboard.directParentId(blockId)
-        beforeBlockId?.let { targetId ->
-            require(dashboard.directParentId(targetId) == parentId) { "Drop target must be in the same block list" }
-        }
-        return dashboard.updateSiblingBlocks(parentId) { siblings ->
-            val ordered = siblings.toMutableList()
-            val moving = ordered.firstOrNull { it.id == blockId } ?: error("Block not found")
-            ordered.remove(moving)
-            val target = beforeBlockId?.let { id -> ordered.indexOfFirst { it.id == id } } ?: ordered.size
-            require(target >= 0) { "Drop target not found" }
-            ordered.add(target, moving)
-            ordered
-        }
-    }
-
-    private fun normalizeBlocks(dashboard: DashboardDefinition): DashboardDefinition {
-        val ordered =
-            dashboard.containers
-                .map { it.id to it.rank }
-                .sortedBy { it.second }
-        val ranks = ordered.mapIndexed { index, item -> item.first to index * DASHBOARD_RANK_STEP }.toMap()
-        return dashboard.copy(
-            containers = dashboard.containers.map { it.copy(rank = ranks.getValue(it.id)) },
-        )
-    }
-
-    private fun normalizeItems(items: List<DashboardItem>): List<DashboardItem> =
-        items.mapIndexed { index, item -> item.copy(rank = index * DASHBOARD_RANK_STEP) }
-
-    private fun normalizeBlockList(blocks: List<DashboardContainerDefinition>): List<DashboardContainerDefinition> =
-        blocks.mapIndexed { index, block -> block.copy(rank = index * DASHBOARD_RANK_STEP) }
-
-    private fun DashboardDefinition.directParentId(blockId: String): String? =
-        allBlocks().firstOrNull { parent -> parent.children.any { it.id == blockId } }?.id
-
-    private fun requireEditableSiblingParent(
-        dashboard: DashboardDefinition,
-        parentId: String?,
-    ) {
-        if (parentId == null) return
-        val parent = dashboard.allBlocks().firstOrNull { it.id == parentId } ?: error("Parent block not found")
-        require(parent.blockType.isSection) {
-            "Parent block cannot contain child blocks"
-        }
-    }
-
-    private fun DashboardDefinition.updateSiblingBlocks(
-        parentId: String?,
-        transform: (List<DashboardContainerDefinition>) -> List<DashboardContainerDefinition>,
-    ): DashboardDefinition =
-        if (parentId == null) {
-            copy(containers = normalizeBlockList(transform(containers.sortedBy { it.rank })))
-        } else {
-            updateBlock(parentId) { parent ->
-                require(parent.blockType.isSection) {
-                    "Parent block cannot contain child blocks"
-                }
-                parent.copy(children = normalizeBlockList(transform(parent.children.sortedBy { it.rank })))
-            }
-        }
-
-    private fun DashboardDefinition.moveBlockToParent(
-        blockId: String,
-        destinationParentId: String?,
-        beforeBlockId: String?,
-    ): DashboardDefinition {
-        val block = allBlocks().firstOrNull { it.id == blockId } ?: error("Block not found")
-        val sourceParentId = directParentId(blockId)
-        if (sourceParentId == destinationParentId && blockId == beforeBlockId) return this
-
-        val destinationParent =
-            destinationParentId?.let { id ->
-                allBlocks().firstOrNull { it.id == id } ?: error("Destination block not found")
-            }
-        require(destinationParentId !in block.allBlocks().map { it.id }) {
-            "A block cannot be moved into itself or a descendant"
-        }
-        when (destinationParent?.blockType) {
-            null -> Unit
-
-            DashboardBlockType.VerticalSection,
-            DashboardBlockType.HorizontalSection,
-            -> Unit
-
-            else -> error("Destination block cannot contain child blocks")
-        }
-        beforeBlockId?.let { targetId ->
-            require(targetId != blockId) { "Drop target cannot be moved block" }
-            require(directParentId(targetId) == destinationParentId) { "Drop target is not in destination block list" }
-        }
-
-        val withoutSource = updateSiblingBlocks(sourceParentId) { siblings -> siblings.filterNot { it.id == blockId } }
-        val updated =
-            withoutSource.updateSiblingBlocks(destinationParentId) { siblings ->
-                val target = beforeBlockId?.let { id -> siblings.indexOfFirst { it.id == id } } ?: siblings.size
-                require(target >= 0) { "Drop target not found" }
-                siblings.toMutableList().apply { add(target, block) }
-            }
-        updated.requireNoConflictingNestedSectionScroll()
-        return updated
-    }
-
-    private fun DashboardDefinition.requireNoConflictingNestedSectionScroll() {
-        requireValidDynamicLayoutNesting()
-        allBlocks().filter { it.blockType.isSection }.forEach { parent ->
-            parent.children
-                .filter { it.blockType.isSection }
-                .forEach { child ->
-                    DashboardWindowClass.entries.forEach { windowClass ->
-                        val parentFlow = parent.effectiveResponsiveLayout().resolved(windowClass).flow
-                        val childFlow = child.effectiveResponsiveLayout().resolved(windowClass).flow
-                        require(
-                            parentFlow != DashboardLayoutFlow.HorizontalScroll ||
-                                childFlow != DashboardLayoutFlow.HorizontalScroll,
-                        ) { "Nested Sections cannot scroll horizontally at the same width" }
-                    }
-                }
-        }
-    }
-
-    private fun duplicateLayout(block: DashboardContainerDefinition): DashboardContainerDefinition =
-        block.copy(
-            id = newDashboardId(),
-            items = emptyList(),
-            headerItems = block.effectiveHeaderItems().map { it.copy(id = newDashboardId()) },
-            children = block.children.sortedBy { it.rank }.map(::duplicateLayout),
-        )
-
-    private fun DashboardDefinition.updateBlock(
-        blockId: String,
-        transform: (DashboardContainerDefinition) -> DashboardContainerDefinition,
-    ): DashboardDefinition = copy(containers = updateBlocks(containers, blockId, transform))
-
-    private fun DashboardDefinition.mapBlocks(
-        transform: (DashboardContainerDefinition) -> DashboardContainerDefinition,
-    ): DashboardDefinition = copy(containers = mapBlockTree(containers, transform))
-
-    private fun updateBlocks(
-        blocks: List<DashboardContainerDefinition>,
-        blockId: String,
-        transform: (DashboardContainerDefinition) -> DashboardContainerDefinition,
-    ): List<DashboardContainerDefinition> =
-        blocks.map { block ->
-            when {
-                block.id == blockId -> transform(block)
-                block.children.isNotEmpty() -> block.copy(children = updateBlocks(block.children, blockId, transform))
-                else -> block
-            }
-        }
-
-    private fun mapBlockTree(
-        blocks: List<DashboardContainerDefinition>,
-        transform: (DashboardContainerDefinition) -> DashboardContainerDefinition,
-    ): List<DashboardContainerDefinition> =
-        blocks.map { block ->
-            transform(block).let { updated ->
-                updated.copy(children = mapBlockTree(updated.children, transform))
-            }
-        }
-
-    private fun normalizeTitle(title: String?): String? =
-        title?.trim()?.takeIf(String::isNotEmpty)?.also {
-            require(it.length <= 50) { "Container title must contain at most 50 characters" }
-        }
-
-    private fun DashboardFragmentType.canonicalLayoutPreset(): ContainerLayoutPreset =
-        when (this) {
-            DashboardFragmentType.QuickActions -> ContainerLayoutPreset.ControlRow
-            DashboardFragmentType.AtAGlance -> ContainerLayoutPreset.AdaptiveGrid
-            DashboardFragmentType.DeviceSpotlight -> ContainerLayoutPreset.FeaturePanel
-            DashboardFragmentType.Metrics -> ContainerLayoutPreset.StatusList
-            DashboardFragmentType.Browse -> ContainerLayoutPreset.HorizontalStrip
-        }
-
-    private fun DashboardFragmentType.typeLabel(): String =
-        when (this) {
-            DashboardFragmentType.QuickActions -> "Quick Actions"
-            DashboardFragmentType.AtAGlance -> "At a Glance"
-            DashboardFragmentType.DeviceSpotlight -> "Device Spotlight"
-            DashboardFragmentType.Metrics -> "Metrics"
-            DashboardFragmentType.Browse -> "Browse"
-        }
-
-    private fun ContainerLayoutPreset.typeLabel(): String =
-        when (this) {
-            ContainerLayoutPreset.AdaptiveGrid -> "Adaptive Grid"
-            ContainerLayoutPreset.ControlRow -> "Control Row"
-            ContainerLayoutPreset.HorizontalStrip -> "Horizontal Strip"
-            ContainerLayoutPreset.StatusList -> "Status List"
-            ContainerLayoutPreset.FeaturePanel -> "Feature Panel"
-            ContainerLayoutPreset.AutoFit -> "Auto Fit"
-        }
-
-    private data class HomeAssistantSnapshot(
-        val states: List<EntityState>,
-        val entities: List<EntityRegistryEntry>,
-        val devices: List<DeviceRegistryEntry>,
-        val areas: List<AreaInfo>,
-        val registry: pl.onegeekypal.homepilot.homeassistant.RegistrySyncState =
-            pl.onegeekypal.homepilot.homeassistant
-                .RegistrySyncState(),
-        val instanceId: String? = null,
-        val generation: Long = -1,
-        val hasCompleted: Boolean = false,
-        val systemTemperatureUnit: String? = null,
-    )
-
-    private data class DashboardBase(
-        val instanceId: String?,
-        val owner: ActiveConnectionOwner?,
-        val connectionState: ConnectionState,
-        val snapshot: HomeAssistantSnapshot,
-        val document: DashboardStoreDocument,
-    )
-
-    private data class EditorFeedback(
-        val operationError: String?,
-        val saveError: String?,
-        val sessionNotice: String?,
-        val initializationError: String?,
-    )
-
-    private data class DashboardEditSession(
-        val owner: ActiveConnectionOwner,
-        val dashboardId: String,
-        val original: DashboardDefinition,
-        val draft: DashboardDefinition,
-        val undoStack: List<DashboardDefinition> = emptyList(),
-    )
-
     private companion object {
         const val MAX_UNDO_STATES = 50
     }
 }
-
-private fun DashboardCollectionFlow.asDashboardLayoutFlow(): DashboardLayoutFlow =
-    when (this) {
-        DashboardCollectionFlow.Expand -> DashboardLayoutFlow.Wrap
-        DashboardCollectionFlow.VerticalScroll -> DashboardLayoutFlow.VerticalScroll
-        DashboardCollectionFlow.HorizontalScroll -> DashboardLayoutFlow.HorizontalScroll
-    }
-
-private fun DashboardLayoutFlow.normalizedAcross(itemsAcross: Int): Int =
-    if (this == DashboardLayoutFlow.Stack || this == DashboardLayoutFlow.VerticalScroll) 1 else itemsAcross

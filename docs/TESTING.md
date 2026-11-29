@@ -1,53 +1,34 @@
-# Running tests locally
+# Running tests and checks locally
 
-## Prerequisites
+No Home Assistant token or other secret is needed. `local.properties` only needs `sdk.dir` for the Android SDK.
+Gradle provisions its own daemon JDK (25) from `gradle/gradle-daemon-jvm.properties`. Set `DEVELOPER_DIR`
+(for example `/Applications/Xcode.app/Contents/Developer`) for iOS/native tasks so `xcrun` finds Xcode.
 
-`BuildKonfig` can read `homeAssistantToken` from `local.properties` at the repository root.
-Create or update that file if you want to run the app against a real Home Assistant instance:
+## Commands
 
-```
-homeAssistantToken=your_token_here
-```
-
-If `local.properties` is absent, you can still compile and run unit tests using a safe
-placeholder token by passing `-PallowPlaceholderHomeAssistantToken=true` to your Gradle
-command. You only need a real token for app runs or integration-style validation.
-
----
-
-## Test commands
-
-| What to run | Command |
+| What | Command |
 |---|---|
-| All shared & Android unit tests | `./gradlew :shared:check :HomePilotAndroid:testDebugUnitTest` |
-| Shared (common + Android) tests only | `./gradlew :shared:check` |
-| Android unit tests only | `./gradlew :HomePilotAndroid:testDebugUnitTest` |
-| iOS simulator tests (macOS only) | `./gradlew :shared:iosSimulatorArm64Test` |
-| A single test class | `./gradlew :shared:check --tests "pl.onegeekypal.homepilot.discovery.DiscoveryViewModelTest"` |
+| Shared tests: JVM host + iOS simulator | `./gradlew :shared:check` |
+| Shared JVM host tests only (fastest) | `./gradlew :shared:testAndroidHostTest` |
+| Shared iOS simulator tests only | `./gradlew :shared:iosSimulatorArm64Test` |
+| A single test class | `./gradlew :shared:testAndroidHostTest --tests "pl.onegeekypal.homepilot.discovery.DiscoveryViewModelTest"` |
+| Android unit tests | `./gradlew :HomePilotAndroid:testDebugUnitTest` |
+| Kotlin style | `./gradlew :shared:ktlintCheck :HomePilotAndroid:ktlintCheck` (auto-fix: `ktlintFormat`) |
+| Android Lint | `./gradlew :HomePilotAndroid:lintDebug` |
+| iOS compile check | `xcodebuild` command in `HomePilotiOS/CLAUDE.md` |
 
----
+Not run in CI: Android instrumented tests (`HomePilotAndroid/src/androidTest`, needs an emulator:
+`./gradlew :HomePilotAndroid:connectedDebugAndroidTest`) and iOS UI tests (`HomePilotiOS/HomePilotiOSUITests`, run from Xcode).
 
-## CI notes
+## CI
 
-The `.github/workflows/test.yml` workflow runs automatically only for pull requests targeting `main`
-when the PR is first opened. It does not currently run on `push`, and it does not automatically
-re-run for later PR updates unless you trigger it manually.
+Both workflows run on pushes to `main`, on pull requests to `main` (opened, synchronized, reopened) and on
+manual dispatch, in a single macOS job each:
 
-* **`validate-and-test`** (ubuntu-latest) – validates the Gradle wrapper, warms the Gradle cache,
-  runs `:shared:compileKotlinMetadata`, `:shared:check`, and `:HomePilotAndroid:testDebugUnitTest`,
-  then uploads test reports.
-* **`ios-tests`** (macos-latest) – runs `:shared:iosSimulatorArm64Test` after the Linux job
-  passes.
+- **`lint.yml`**: ktlint (shared, Android), Android Lint, and the Xcode simulator compiler build.
+- **`test.yml`**: `:shared:check`, `:HomePilotAndroid:testDebugUnitTest` and `:shared:iosSimulatorArm64Test`, then
+  publishes JUnit results.
 
-You can also run the workflow manually with **Run workflow** in GitHub Actions using
-`workflow_dispatch`. Manual runs support boolean toggles so you can choose which parts to execute:
+Manual runs have boolean inputs to skip individual stages.
 
-* **`run_shared_tests`** – runs `:shared:compileKotlinMetadata` and `:shared:check`
-* **`run_android_tests`** – runs `:HomePilotAndroid:testDebugUnitTest`
-* **`run_ios_tests`** – runs `:shared:iosSimulatorArm64Test`
-
-The workflow writes `local.properties` automatically using the `HOME_ASSISTANT_TOKEN` repository
-secret. Add that secret in **Settings → Secrets and variables → Actions** if you want CI to use a
-real token. If the secret is absent a placeholder value is used, which is sufficient for the
-current unit-test suite because the workflow passes
-`-PallowPlaceholderHomeAssistantToken=true` to the dedicated test tasks.
+In Claude Code, `/verify` runs the stages that match your changes, and `/verify full` runs everything CI runs.

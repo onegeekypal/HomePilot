@@ -74,4 +74,34 @@ class HomeAssistantConnectionTest {
 
             assertEquals("Home Assistant is offline", error.message)
         }
+
+    @Test
+    fun heartbeatClosesTheConnectionOnceOnTheFirstUnansweredPing() =
+        runTest {
+            val answers = ArrayDeque(listOf(true, true, false, true))
+            val waits = mutableListOf<Long>()
+            var dead = 0
+
+            superviseHeartbeat(
+                ping = { answers.removeFirst() },
+                onDead = { dead += 1 },
+                wait = { waits += it },
+            )
+
+            assertEquals(1, dead)
+            assertEquals(List(3) { HomeAssistantWebSocketApi.HEARTBEAT_INTERVAL_MS }, waits)
+            assertEquals(listOf(true), answers.toList())
+        }
+
+    @Test
+    fun aSlowPongIsNotDeathWhileTheSocketIsStillDelivering() {
+        // Answered in time.
+        assertEquals(true, heartbeatShowsLife(answered = true, framesBefore = 5, framesAfter = 5, otherPending = 0))
+        // Pong queued behind other frames that did arrive during the wait.
+        assertEquals(true, heartbeatShowsLife(answered = false, framesBefore = 5, framesAfter = 9, otherPending = 0))
+        // Pong queued behind a large result that is still downloading.
+        assertEquals(true, heartbeatShowsLife(answered = false, framesBefore = 5, framesAfter = 5, otherPending = 1))
+        // Nothing arrived and nothing is outstanding: the connection is half-open.
+        assertEquals(false, heartbeatShowsLife(answered = false, framesBefore = 5, framesAfter = 5, otherPending = 0))
+    }
 }
