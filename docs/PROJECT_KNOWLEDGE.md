@@ -23,7 +23,7 @@ HomePilot is a Kotlin Multiplatform app for controlling and monitoring Home Assi
 - Application-lifetime `CoroutineScope`
 - Platform secret store, `ConnectionCredentialStore`, and catalog-backed `RuntimeConnectionStore`
 - `HomeAssistantRepository` singleton
-- `DashboardRepository` singleton
+- `HomeLayoutRepository` singleton (dashboard page layouts)
 - mDNS discovery and OAuth repositories
 - `ProfileCache` singleton
 - `ConnectionPrivateCaches` singleton: profile/agenda content-cache IO and durable cleanup intents
@@ -51,7 +51,7 @@ coordinator → raw delegates; cache operations never call back into the reposit
 - `auth/`: authentication state and OAuth flow.
 - `discovery/`: mDNS server discovery and selection.
 - `homeassistant/`: protocol clients, repository, service calls, HA data models.
-- `dashboard/`: dashboard schema, persistence, layout rules, editing, and dashboard state.
+- `dashboard/`: dashboard pages, widget grid, page layout persistence, in-place editing, and device commands (`docs/DASHBOARD_ARCHITECTURE.md`).
 - `mainTabs/agenda/`: agenda data, preferences, cache, and state.
 - `profile/`: user profile and cached profile data.
 - `store/`: platform storage, cache paths, and secret storage.

@@ -94,6 +94,10 @@ dependencies {
     testImplementation(kotlin("test-junit"))
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.runner)
+    // Newer than what Compose's test artifact pulls in; see libs.versions.toml.
+    androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }
 
 tasks.withType<KotlinCompile>().configureEach {

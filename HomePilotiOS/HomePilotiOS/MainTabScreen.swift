@@ -81,7 +81,7 @@ struct MainTabScreen: View {
                     NavigationStack {
                         Group {
                             if homeAssistantViewModel.isConfigured {
-                                DashboardScreen(
+                                DashboardPagesScreen(
                                     dashboardViewModel: dashboardViewModel,
                                     profileName: profileViewModel.currentUser?.name,
                                     profileAvatarUrl: avatarUrl,
@@ -198,10 +198,10 @@ struct MainTabScreen: View {
         .alert("Session Expired", isPresented: $showReauthAlert) {
             Button("Log In Again") {
                 showReauthAlert = false
-                if dashboardViewModel.uiState.isEditing && dashboardViewModel.uiState.hasDraftChanges {
+                if dashboardViewModel.pageState.isEditing && dashboardViewModel.pageState.canUndo {
                     confirmReauthDashboardChanges = true
                 } else {
-                    dashboardViewModel.cancelEditing()
+                    dashboardViewModel.cancelPageEditing()
                     openReauthDiscovery()
                 }
             }
@@ -222,7 +222,7 @@ struct MainTabScreen: View {
         ) {
             Button("Save and Continue") {
                 Task {
-                    let saved = (try? await asyncFunction(for: dashboardViewModel.saveEditing())) == true
+                    let saved = (try? await asyncFunction(for: dashboardViewModel.finishPageEditing())) == true
                     if saved {
                         confirmReauthDashboardChanges = false
                         openReauthDiscovery()
@@ -230,7 +230,7 @@ struct MainTabScreen: View {
                 }
             }
             Button("Discard and Continue", role: .destructive) {
-                dashboardViewModel.cancelEditing()
+                dashboardViewModel.cancelPageEditing()
                 confirmReauthDashboardChanges = false
                 openReauthDiscovery()
             }
@@ -239,7 +239,7 @@ struct MainTabScreen: View {
             }
         } message: {
             Text(
-                dashboardViewModel.editorState.saveError
+                dashboardViewModel.pageState.error
                     ?? "Finish dashboard editing before logging in again."
             )
         }

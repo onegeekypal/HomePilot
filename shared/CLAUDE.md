@@ -28,7 +28,7 @@ UI → shared ViewModel → repository → data source (REST/WebSocket/store). T
 
 ## Concurrency and hot paths
 
-- `liveEntitySnapshot` / `allEntities` change on every HA `state_changed` event. Anything that `combine`s them (for example `DashboardViewModel.buildStates`) runs per event on the main thread: keep that work roughly linear in entity count, using maps/sets instead of nested `filter`/`any`/`none` scans.
+- `liveEntitySnapshot` / `allEntities` change on every HA `state_changed` event. Anything that `combine`s them (for example `DashboardViewModel`'s page composition) runs per event on the main thread: keep that work roughly linear in entity count, using maps/sets instead of nested `filter`/`any`/`none` scans.
 - Respect the connection owner/generation/epoch checks in `HomeAssistantRepository` and the dashboard ViewModel. They prevent stale data from a previous connection or account from showing up.
 
 ## Tests

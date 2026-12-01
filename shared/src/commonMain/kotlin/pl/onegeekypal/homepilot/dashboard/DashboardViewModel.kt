@@ -6,2216 +6,663 @@ import com.rickclephas.kmp.observableviewmodel.ViewModel
 import com.rickclephas.kmp.observableviewmodel.launch
 import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withTimeout
-import kotlinx.serialization.json.JsonPrimitive
 import org.koin.mp.KoinPlatform
 import pl.onegeekypal.homepilot.connection.ConnectionId
 import pl.onegeekypal.homepilot.homeassistant.ActiveConnectionOwner
 import pl.onegeekypal.homepilot.homeassistant.HomeAssistantRepository
 import pl.onegeekypal.homepilot.homeassistant.OverviewRequestRejectedException
-import pl.onegeekypal.homepilot.homeassistant.OverviewRoutineUncertainException
-import pl.onegeekypal.homepilot.homeassistant.OverviewSessionOwner
-import pl.onegeekypal.homepilot.homeassistant.ScriptFieldEligibility
+import pl.onegeekypal.homepilot.homeassistant.ServiceCall
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
+import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 import com.rickclephas.kmp.observableviewmodel.MutableStateFlow as KmpMutableStateFlow
 
+/**
+ * The Dashboard tab: Home, Room, Category and custom pages, in-place page editing, and device
+ * commands with honest pending, failed and unconfirmed states.
+ */
 open class DashboardViewModel internal constructor(
     private val homeAssistantRepository: HomeAssistantRepository,
-    private val dashboardRepository: DashboardRepository,
+    private val homeLayoutRepository: HomeLayoutRepository =
+        HomeLayoutRepository(CoroutineScope(SupervisorJob()), store = null),
     private val resolver: DashboardEntityResolver = DashboardEntityResolver(),
     private val factory: DashboardEntityCardFactory = DashboardEntityCardFactory(resolver),
     private val dispatcher: DashboardActionDispatcher = DashboardActionDispatcher(),
     private val activeInstanceId: StateFlow<String?> = homeAssistantRepository.activeInstanceId,
     private val activeOwner: StateFlow<ActiveConnectionOwner?> = homeAssistantRepository.activeConnectionOwner,
-    private val collapseStore: DashboardCollapseStore = DashboardCollapseStore(),
-    private val ownerGuard: suspend (ActiveConnectionOwner, suspend () -> Unit) -> Boolean = { owner, block ->
-        homeAssistantRepository.withActiveConnectionOwner(owner) {
-            block()
-            true
-        } == true
-    },
-    private val commitDashboardDraft:
-        suspend (ConnectionId, String, DashboardDefinition, DashboardDefinition) -> Unit =
-        dashboardRepository::commitDashboardDraft,
+    /** Replaces live Home Assistant data for pages; previews and UI tests pass the sample home. */
+    private val pageSourceOverride: Flow<DashboardPageSource>? = null,
+    // The command path's view of Home Assistant. Tests replace these; the app uses the repository.
+    private val connectionState: StateFlow<ConnectionState> = homeAssistantRepository.connectionState,
+    private val entityStates: StateFlow<List<EntityState>> = homeAssistantRepository.allEntities,
+    private val executeService: suspend (ServiceCall) -> Unit = { homeAssistantRepository.executeService(it) },
+    private val historyRepository: EntityHistoryRepository = EntityHistoryRepository(homeAssistantRepository),
+    /** Fixed histories instead of fetching them; previews and UI tests pass the sample home's. */
+    private val historyOverride: Map<String, WidgetHistory>? = null,
 ) : ViewModel() {
     constructor() : this(
         homeAssistantRepository = KoinPlatform.getKoin().get(),
-        dashboardRepository = KoinPlatform.getKoin().get(),
+        homeLayoutRepository = KoinPlatform.getKoin().get(),
+        historyRepository = KoinPlatform.getKoin().get(),
     )
 
-    private val projection = DashboardProjection(factory, resolver)
-    private val _uiState = KmpMutableStateFlow(viewModelScope, DashboardUiState())
-    private val _editorState = KmpMutableStateFlow(viewModelScope, DashboardEditorState())
-    private val editSession = MutableStateFlow<DashboardEditSession?>(null)
-    private val saving = MutableStateFlow(false)
-    private val actions = MutableStateFlow<Map<String, CardActionState>>(emptyMap())
-    private val scriptEligibility = MutableStateFlow<Map<String, ScriptFieldEligibility>>(emptyMap())
-    private val scriptRefreshRevision = MutableStateFlow(0L)
+    private val pagesComposer = DashboardPagesComposer(factory, resolver)
+
+    /** Composes pages other than the visible one (seeding a new dashboard, materialising Home pins). */
+    private val offscreenComposer = DashboardPagesComposer(factory, resolver)
+    private val route = MutableStateFlow(DashboardRoute.home)
+    private val layoutDraft = MutableStateFlow<HomeLayout?>(null)
+    private val layoutUndo = MutableStateFlow<List<HomeLayout>>(emptyList())
     private val operationError = MutableStateFlow<String?>(null)
-    private val saveError = MutableStateFlow<String?>(null)
-    private val sessionNotice = MutableStateFlow<String?>(null)
-    private val initializationError = MutableStateFlow<String?>(null)
-    private val saveMutex = Mutex()
+    private val actions = MutableStateFlow<Map<String, CardActionState>>(emptyMap())
     private val retryActions = mutableMapOf<String, DashboardAction>()
-    private val favouriteRetryOwners = mutableMapOf<String, Pair<OverviewSessionOwner, FavouriteOrigin>>()
     private val deviceJobs = mutableMapOf<String, Job>()
-    private val groupedEntities = mutableSetOf<String>()
     private val deviceTokens = mutableMapOf<String, Any>()
-    private val overviewActionOwners = mutableMapOf<String, OverviewSessionOwner>()
     private var commandOwner: ActiveConnectionOwner? = null
 
-    @NativeCoroutinesState
-    open val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
+    /** Items behind bulk commands for devices that have no widget on the current page. */
+    private var commandItems: List<DashboardItem> = emptyList()
+    private val _pageState = KmpMutableStateFlow(viewModelScope, DashboardPageUiState())
+    private var pageSource = DashboardPageSource(null, emptyMap(), emptyList(), isLoading = true)
 
+    /** The current Dashboard tab page: Home, a Room, a Category or a custom dashboard. */
     @NativeCoroutinesState
-    open val editorState: StateFlow<DashboardEditorState> = _editorState.asStateFlow()
+    open val pageState: StateFlow<DashboardPageUiState> = _pageState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            homeAssistantRepository.overviewOwner.collect { owner ->
-                val obsolete = overviewActionOwners.filterValues { it != owner }.keys.toList()
-                obsolete.forEach { key ->
-                    overviewActionOwners.remove(key)
-                    deviceTokens.remove(key)
-                    deviceJobs.remove(key)?.cancel()
-                    retryActions.remove(key)
-                    favouriteRetryOwners.remove(key)
-                }
-                if (obsolete.isNotEmpty()) actions.value = actions.value - obsolete.toSet()
-            }
-        }
-        viewModelScope.launch {
-            activeOwner.collectLatest { owner ->
-                initializationError.value = null
-                if (commandOwner != owner) {
-                    deviceTokens.clear()
-                    groupedEntities.clear()
-                    deviceJobs.values.toList().forEach { it.cancel() }
-                    deviceJobs.clear()
-                    retryActions.clear()
-                    actions.value = emptyMap()
-                    commandOwner = owner
-                }
-                if (owner != null) initializeDashboard(owner)
+            activeOwner.collect { owner ->
+                if (commandOwner == owner) return@collect
+                commandOwner = owner
+                deviceTokens.clear()
+                deviceJobs.values.toList().forEach { it.cancel() }
+                deviceJobs.clear()
+                retryActions.clear()
+                actions.value = emptyMap()
+                // Edits belong to one connection; never carry a draft over to another.
+                layoutDraft.value = null
+                layoutUndo.value = emptyList()
+                route.value = DashboardRoute.home
             }
         }
 
-        viewModelScope.launch {
-            combine(
-                activeOwner,
-                dashboardRepository.document,
-                editSession,
-            ) { owner, document, session ->
-                Triple(owner, document, session)
-            }.collect { (owner, document, session) ->
-                session ?: return@collect
-                val instanceChanged = owner != session.owner
-                val instance = document.connections[session.owner.connectionId]
-                val dashboardDeleted = instance != null && instance.dashboards.none { it.id == session.dashboardId }
-                if (instanceChanged || dashboardDeleted) {
-                    editSession.value = null
-                    saving.value = false
-                    operationError.value = null
-                    saveError.value = null
-                    sessionNotice.value =
-                        if (instanceChanged) {
-                            "Dashboard changes were discarded because the Home Assistant instance changed."
-                        } else {
-                            "Dashboard changes were discarded because the dashboard no longer exists."
-                        }
-                }
-            }
-        }
-
-        val homeAssistantSnapshot =
-            combine(
-                homeAssistantRepository.liveEntitySnapshot,
-                homeAssistantRepository.registrySnapshot,
-                homeAssistantRepository.overviewOwner,
-                homeAssistantRepository.overviewTemperatureUnit,
-            ) { live, registry, owner, temperatureUnit ->
-                val readiness = dashboardSnapshotReadiness(live, registry, owner)
-                HomeAssistantSnapshot(
-                    if (readiness.sameOwner) live.states else emptyList(),
-                    registry.entities,
-                    registry.devices,
-                    registry.areas,
-                    pl.onegeekypal.homepilot.homeassistant.RegistrySyncState(
-                        pending = if (readiness.isLoading) setOf("rooms and devices") else emptySet(),
-                        failures = if (readiness.hasBlockingFailure) setOf("rooms and devices") else emptySet(),
-                    ),
-                    registry.instanceId,
-                    registry.generation,
-                    readiness.displayReady,
-                    temperatureUnit?.takeIf { it.owner == owner && it.revision == live.configRevision }?.unit,
-                    commandsReady = readiness.commandsReady,
-                    refreshNotice = readiness.refreshNotice,
-                )
-            }
-
-        val base =
-            combine(
+        val pageSources =
+            pageSourceOverride ?: combine(
+                combine(
+                    homeAssistantRepository.liveEntitySnapshot,
+                    homeAssistantRepository.registrySnapshot,
+                    homeAssistantRepository.overviewOwner,
+                ) { live, registry, owner -> Triple(live, registry, owner) },
                 activeInstanceId,
                 activeOwner,
-                homeAssistantRepository.connectionState,
-                homeAssistantSnapshot,
-                dashboardRepository.document,
-            ) { instanceId, owner, connectionState, snapshot, document ->
-                DashboardBase(instanceId, owner, connectionState, snapshot, document)
-            }
-
-        val editorFeedback =
-            combine(
-                operationError,
-                saveError,
-                sessionNotice,
-                initializationError,
-            ) { error, saveFailure, notice, initialization ->
-                EditorFeedback(error, saveFailure, notice, initialization)
-            }
-
-        viewModelScope.launch {
-            combine(
-                homeAssistantRepository.overviewOwner,
-                homeAssistantRepository.overviewConfigRevision,
-            ) { owner, revision ->
-                owner to
-                    revision
-            }.distinctUntilChanged()
-                .collectLatest { (owner, revision) ->
-                    if (owner != null) homeAssistantRepository.fetchOverviewTemperatureUnit(owner, revision)
-                }
-        }
-
-        viewModelScope.launch {
-            combine(
-                base,
-                editSession,
-                homeAssistantRepository.overviewOwner,
-                homeAssistantRepository.registrySnapshot,
-                scriptRefreshRevision,
-            ) { current, session, owner, registry, revision ->
-                val instance = current.owner?.connectionId?.let(current.document.connections::get)
-                val dashboard =
-                    session?.draft?.takeIf { session.owner == current.owner }
-                        ?: instance?.dashboards?.firstOrNull { it.id == instance.activeDashboardId }
-                val resolved =
-                    resolver.resolve(
-                        current.snapshot.states,
-                        current.snapshot.entities,
-                        current.snapshot.devices,
-                        current.snapshot.areas,
-                    )
-                val byIdentity = resolved.values.groupBy { it.dynamicIdentity() }
-                val scripts =
-                    dashboard?.overviewPreferences?.favourites.orEmpty().mapNotNull { ref ->
-                        val entity = byIdentity[ref.identity]?.singleOrNull() ?: return@mapNotNull null
-                        if (entity.state.entityId.startsWith("script.")) ref.identity to entity.state.entityId else null
-                    }
-                Triple(owner, registry, scripts) to revision
-            }.distinctUntilChanged().collectLatest { (key, _) ->
-                val (owner, _, scripts) = key
-                scriptEligibility.value = emptyMap()
-                if (owner == null) return@collectLatest
-                for ((identity, entityId) in scripts) {
-                    val result =
-                        try {
-                            homeAssistantRepository.checkScriptFields(entityId, owner)
-                        } catch (
-                            cancelled: CancellationException,
-                        ) {
-                            throw cancelled
-                        } catch (_: Exception) {
-                            ScriptFieldEligibility.Unknown
-                        }
-                    scriptEligibility.value = scriptEligibility.value + (identity to result)
-                }
-            }
-        }
-
-        viewModelScope.launch {
-            combine(
-                base,
-                combine(actions, scriptEligibility) { actionStates, eligibility -> actionStates to eligibility },
-                editSession,
-                saving,
-                combine(dashboardRepository.error, editorFeedback) { repositoryError, feedback ->
-                    repositoryError to feedback
-                },
-            ) { current, actionData, session, isSaving, feedback ->
-                projection.project(
-                    current,
-                    actionData.first,
-                    actionData.second,
-                    session,
-                    isSaving,
-                    feedback.first,
-                    feedback.second,
+                connectionState,
+            ) { (live, registry, owner), instanceId, connectionOwner, connection ->
+                val readiness = dashboardSnapshotReadiness(live, registry, owner)
+                DashboardPageSource(
+                    connectionId = connectionOwner?.connectionId,
+                    resolved =
+                        resolver.resolve(
+                            if (readiness.sameOwner) live.states else emptyList(),
+                            registry.entities,
+                            registry.devices,
+                            registry.areas,
+                        ),
+                    areas = registry.areas,
+                    isLoading = instanceId != null && !readiness.displayReady,
+                    isConnected = instanceId != null && connection is ConnectionState.Connected,
                 )
-            }.collect { (ui, editor) ->
-                _uiState.value = ui
-                _editorState.value = editor
+            }
+
+        val histories = historyOverride?.let { MutableStateFlow(it) } ?: historyRepository.histories
+        viewModelScope.launch {
+            combine(
+                pageSources,
+                combine(actions, histories) { actionStates, loaded -> actionStates to loaded },
+                route,
+                combine(layoutDraft, layoutUndo) { draft, undo -> draft to undo.isNotEmpty() },
+                combine(
+                    homeLayoutRepository.document,
+                    homeLayoutRepository.error,
+                    operationError,
+                ) { document, stored, operation -> Triple(document, operation ?: stored, stored != null) },
+            ) { source, (actionStates, loaded), currentRoute, (draft, canUndo), (document, error, unsupported) ->
+                pageSource = source
+                val layout = draft ?: source.connectionId?.let(document.connections::get) ?: HomeLayout()
+                pagesComposer
+                    .compose(
+                        DashboardPagesComposer.Input(
+                            resolved = source.resolved,
+                            areas = source.areas,
+                            layout = layout,
+                            route = currentRoute,
+                            actions = actionStates,
+                            isEditing = draft != null,
+                            canUndo = canUndo,
+                            isLoading = source.isLoading,
+                            histories = loaded,
+                        ),
+                    ).copy(isConnected = source.isConnected, error = error, layoutUnsupported = unsupported)
+            }.collect { _pageState.value = it }
+        }
+
+        // Graphs: fetch history for what the visible page draws. Re-checked on every page update,
+        // which the repository answers from cache until its entries go stale.
+        if (historyOverride == null) {
+            viewModelScope.launch {
+                // Each request runs to completion (a busy home updates the page faster than history
+                // loads); page updates that arrive meanwhile are conflated into the next request.
+                _pageState
+                    .map { page ->
+                        page.sections
+                            .flatMap { it.widgets }
+                            .filter { it.content.needsHistory }
+                            .map { it.card.entityId }
+                            .toSet()
+                    }.conflate()
+                    .collect { needed -> historyRepository.request(needed, activeOwner.value) }
             }
         }
     }
 
-    private suspend fun initializeDashboard(owner: ActiveConnectionOwner) {
-        initializationError.value = null
-        try {
-            val connectionId = ConnectionId(owner.connectionId)
-            withDashboardOwner(owner) {
-                dashboardRepository.ensureDefaultDashboard(connectionId)
-            }
+    // MARK: - Pages (Home, Room, Category, custom dashboards)
+
+    open fun navigate(route: DashboardRoute) {
+        if (layoutDraft.value != null) return
+        this.route.value = route
+    }
+
+    /** Enters in-place editing ("jiggle mode") for the current page. */
+    open fun beginPageEditing() {
+        if (layoutDraft.value != null || pageSource.connectionId == null) return
+        layoutDraft.value = currentLayout()
+        layoutUndo.value = emptyList()
+        operationError.value = null
+    }
+
+    open fun undoPageEditing() {
+        val previous = layoutUndo.value.lastOrNull() ?: return
+        layoutDraft.value = previous
+        layoutUndo.value = layoutUndo.value.dropLast(1)
+    }
+
+    open fun cancelPageEditing() {
+        layoutDraft.value = null
+        layoutUndo.value = emptyList()
+        operationError.value = null
+    }
+
+    /** Done: saves the edited layout. Returns false (and stays editing) when it could not be saved. */
+    @NativeCoroutines
+    open suspend fun finishPageEditing(): Boolean {
+        val draft = layoutDraft.value ?: return true
+        val connectionId = pageSource.connectionId ?: return false
+        return try {
+            homeLayoutRepository.save(ConnectionId(connectionId), draft)
+            layoutDraft.value = null
+            layoutUndo.value = emptyList()
+            operationError.value = null
+            true
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            if (activeOwner.value == owner) {
-                initializationError.value = error.message ?: "Dashboard could not be initialized"
-            }
+            operationError.value = error.message ?: "Layout could not be saved"
+            false
         }
     }
 
-    fun retryDashboardInitialization() {
-        val owner = activeOwner.value ?: return
-        viewModelScope.launch { initializeDashboard(owner) }
-    }
-
-    open fun beginEditing() {
-        if (editSession.value != null) return
-        val owner = activeOwner.value ?: return
-        val dashboard = persistedActiveDashboard() ?: return
-        editSession.value = DashboardEditSession(owner, dashboard.id, dashboard, dashboard)
-        operationError.value = null
-        saveError.value = null
-        sessionNotice.value = null
-    }
-
-    open fun cancelEditing() {
-        if (saving.value) return
-        editSession.value = null
-        operationError.value = null
-        saveError.value = null
-    }
-
-    open fun undoEditingChange() {
-        if (saving.value) return
-        val session = editSession.value ?: return
-        val previous = session.undoStack.lastOrNull() ?: return
-        editSession.value = session.copy(draft = previous, undoStack = session.undoStack.dropLast(1))
-        operationError.value = null
-        saveError.value = null
-    }
-
-    @NativeCoroutines
-    open suspend fun saveEditing(): Boolean =
-        saveMutex.withLock {
-            val session = editSession.value ?: return@withLock true
-            if (activeOwner.value != session.owner) return@withLock false
-            if (session.draft == session.original) {
-                cancelEditing()
-                return@withLock true
-            }
-            saving.value = true
-            operationError.value = null
-            saveError.value = null
-            try {
-                val committed =
-                    withDashboardOwner(session.owner) {
-                        commitDashboardDraft(
-                            ConnectionId(session.owner.connectionId),
-                            session.dashboardId,
-                            session.original,
-                            session.draft,
-                        )
-                        true
-                    } ?: false
-                if (!committed) return@withLock false
-                if (editSession.value == session) editSession.value = null
-                true
-            } catch (error: Exception) {
-                if (activeOwner.value ==
-                    session.owner
-                ) {
-                    saveError.value = error.message ?: "Dashboard could not be saved"
-                }
-                false
-            } finally {
-                saving.value = false
-            }
-        }
-
-    open fun reloadEditing() {
-        if (saving.value) return
-        val session = editSession.value ?: return
-        if (activeOwner.value != session.owner) return
-        val current = persistedDashboard(session.owner.connectionId, session.dashboardId) ?: return
-        editSession.value = session.copy(original = current, draft = current, undoStack = emptyList())
-        operationError.value = null
-        saveError.value = null
-    }
-
-    open fun dismissEditingError() {
+    open fun dismissError() {
         operationError.value = null
     }
 
-    open fun dismissSaveError() {
-        saveError.value = null
-    }
-
-    open fun dismissSessionNotice() {
-        sessionNotice.value = null
-    }
-
-    open fun moveBlock(
-        blockId: String,
-        beforeBlockId: String?,
-    ) {
-        runCatching {
-            updateDraft { dashboard -> reorderBlocks(dashboard, blockId, beforeBlockId) }
-        }.onFailure { operationError.value = it.message ?: "Dashboard operation failed" }
-    }
-
-    @NativeCoroutines
-    suspend fun selectDashboard(dashboardId: String) {
-        mutate {
-            check(editSession.value == null) { "Finish editing before switching dashboards" }
-            val owner = activeOwner.value ?: error("No active connection")
-            withDashboardOwner(owner) {
-                dashboardRepository.selectDashboard(ConnectionId(owner.connectionId), dashboardId)
-            } ?: error("Connection changed")
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun createDashboard(name: String): DashboardMutationResult =
-        mutateDashboard {
-            val owner = activeOwner.value ?: error("No active connection")
-            val id =
-                withDashboardOwner(owner) {
-                    dashboardRepository.createDashboard(ConnectionId(owner.connectionId), name)
-                } ?: error("Connection changed")
-            initializationError.value = null
-            DashboardMutationResult(succeeded = true, createdId = id)
-        }
-
-    fun newTemplateDraft(template: DashboardTemplate): DashboardTemplateDraft? {
-        val owner = activeOwner.value ?: return null
-        val names =
-            dashboardRepository.document.value.connections[owner.connectionId]
-                ?.dashboards
-                .orEmpty()
-                .map { it.name }
-        val name = suggestedDashboardName(template.title, names)
-        return DashboardTemplateDraft(
-            owner.connectionId,
-            owner.generation,
-            template,
-            dashboardFromTemplate(template, name),
-        )
-    }
-
-    @NativeCoroutines
-    suspend fun addTemplateDashboard(
-        draft: DashboardTemplateDraft,
-        name: String,
-    ): DashboardMutationResult =
-        mutateDashboard {
-            val owner = ActiveConnectionOwner(draft.connectionId, draft.activationGeneration)
-            check(activeOwner.value == owner) { "The connection changed. Open the gallery again." }
-            val id =
-                withDashboardOwner(owner) {
-                    dashboardRepository.createDashboard(
-                        ConnectionId(owner.connectionId),
-                        draft.dashboard.copy(name = name),
-                    ) {
-                        check(editSession.value == null) { "Finish editing before adding a dashboard" }
+    /**
+     * Devices the Add sheet offers for the current page: everything on Home and custom dashboards,
+     * the room's devices on a Room page, matching kinds on a Category page.
+     */
+    open fun addCandidates(): List<DashboardEntityCandidate> {
+        val current = route.value
+        val category = DashboardCategory.entries.firstOrNull { it.name == current.id }
+        return resolver
+            .candidates(pageSource.resolved)
+            .filter { factory.canRender(it.entityId) && !it.isGroup }
+            .filter { candidate ->
+                when (current.kind) {
+                    DashboardRouteKind.Room -> {
+                        candidate.areaId == current.id
                     }
-                } ?: error("Connection changed")
-            initializationError.value = null
-            DashboardMutationResult(succeeded = true, createdId = id)
-        }
 
-    /** Preview-only projection: never registers cards as command targets or writes the document. */
-    fun previewTemplate(draft: DashboardTemplateDraft): List<DashboardDynamicBlockUiState> {
-        if (activeOwner.value !=
-            ActiveConnectionOwner(draft.connectionId, draft.activationGeneration)
-        ) {
-            return emptyList()
-        }
-        return draft.dashboard.containers.mapNotNull { block ->
-            block.dynamicDefinition?.let { previewDynamicBlock("gallery:${block.id}", it) }
+                    DashboardRouteKind.Category -> {
+                        val entity = pageSource.resolved[candidate.entityId]
+                        category != null && entity != null && category.includes(entity)
+                    }
+
+                    else -> {
+                        true
+                    }
+                }
+            }
+    }
+
+    open fun moveWidget(
+        sectionId: String,
+        widgetId: String,
+        toIndex: Int,
+    ) = changeLayout { layout ->
+        val section = pageSection(sectionId) ?: return@changeLayout layout
+        val from = section.widgets.indexOfFirst { it.id == widgetId }
+        if (from < 0) return@changeLayout layout
+        val ordered = DashboardGridEngine.moved(section.widgets, from, toIndex)
+        val current = _pageState.value.route
+        when (current.kind) {
+            DashboardRouteKind.Home, DashboardRouteKind.Custom -> {
+                // Reorder the stored pins: pins not shown right now (device not loaded) keep their
+                // slot, and every pin keeps the size the user chose.
+                val stored = storedPins(layout, sectionId) ?: return@changeLayout layout
+                val queue = ArrayDeque(ordered.map { it.id })
+                val visible = queue.toSet()
+                val byId = stored.associateBy { it.identity }
+                val next =
+                    stored.map { pin ->
+                        if (pin.identity in visible) byId[queue.removeFirst()] ?: pin else pin
+                    }
+                withStoredPins(layout, sectionId, next)
+            }
+
+            else -> {
+                withSectionWidgets(layout, section, ordered)
+            }
         }
     }
 
-    fun setUnassignedEntityVisible(
-        definition: DashboardDynamicBlockDefinition,
-        identity: String,
-        visible: Boolean,
-    ): DashboardDynamicBlockDefinition {
-        val registry = homeAssistantRepository.registrySnapshot.value
-        val live = homeAssistantRepository.liveEntitySnapshot.value
-        if (!uiState.value.canSelectDynamicEntities || registry.isRefreshing || live.isRefreshing ||
-            registry.error != null || live.error != null || !registry.hasCompleted || !live.hasCompleted ||
-            registry.instanceId != activeInstanceId.value || live.instanceId != registry.instanceId ||
-            live.generation != registry.generation || registry.generation != projection.dynamicGeneration
-        ) {
-            return definition
+    open fun setWidgetSize(
+        sectionId: String,
+        widgetId: String,
+        size: WidgetSize,
+    ) = changeLayout { layout ->
+        val section = pageSection(sectionId) ?: return@changeLayout layout
+        val widget = section.widgets.firstOrNull { it.id == widgetId } ?: return@changeLayout layout
+        if (size !in widget.supportedSizes) return@changeLayout layout
+        val current = _pageState.value.route
+        when (current.kind) {
+            DashboardRouteKind.Room, DashboardRouteKind.Category -> {
+                layout.withOverrides(current) { it.copy(sizes = it.sizes + (widgetId to size)) }
+            }
+
+            else -> {
+                val stored = storedPins(layout, sectionId) ?: return@changeLayout layout
+                withStoredPins(
+                    layout,
+                    sectionId,
+                    stored.map {
+                        if (it.identity ==
+                            widgetId
+                        ) {
+                            it.copy(size = size)
+                        } else {
+                            it
+                        }
+                    },
+                )
+            }
         }
-        // A newly published snapshot may not have reached the UI/composer yet. Never select against an older list.
-        val presented = projection.lastPreviewSnapshot ?: return definition
-        if (presented.states != live.states || presented.entities != registry.entities ||
-            presented.devices != registry.devices || presented.areas != registry.areas
-        ) {
-            return definition
-        }
-        require(definition.source.kind == DashboardDynamicSourceKind.Unassigned)
-        val options = projection.dynamicComposer.compose("preview:selection", definition).entities
-        if (options.none { it.identity == identity }) return definition
-        return definition.withEntityVisible(identity, visible, options.map { it.identity })
     }
 
+    /** Removes a widget: unpins it from Home or a custom section, hides it on a Room or Category page. */
+    open fun removeWidget(
+        sectionId: String,
+        widgetId: String,
+    ) = changeLayout { layout ->
+        val section = pageSection(sectionId) ?: return@changeLayout layout
+        val current = _pageState.value.route
+        when (current.kind) {
+            DashboardRouteKind.Room, DashboardRouteKind.Category -> {
+                layout.withOverrides(current) { it.copy(hidden = (it.hidden + widgetId).distinct()) }
+            }
+
+            else -> {
+                val stored = storedPins(layout, sectionId) ?: return@changeLayout layout
+                withStoredPins(layout, sectionId, stored.filterNot { it.identity == widgetId })
+            }
+        }
+    }
+
+    /** Adds devices to a section; on generated pages this brings hidden devices back. */
+    open fun addWidgets(
+        sectionId: String,
+        entityIds: List<String>,
+    ) = changeLayout { layout ->
+        val entities = pageSource.resolved
+        val refs = entityIds.mapNotNull { id -> entities[id]?.let { PinnedWidget(it.dynamicIdentity(), id) } }
+        if (refs.isEmpty()) return@changeLayout layout
+        val identities = refs.map { it.identity }.toSet()
+        val current = _pageState.value.route
+        when (current.kind) {
+            DashboardRouteKind.Home -> {
+                val pins = pinnedFavourites(layout)
+                layout.copy(favourites = pins + refs.filter { ref -> pins.none { it.identity == ref.identity } })
+            }
+
+            DashboardRouteKind.Room, DashboardRouteKind.Category -> {
+                // Bring hidden devices back, and remember the rest so the page shows them too.
+                val shown =
+                    _pageState.value.sections
+                        .flatMap { it.widgets }
+                        .map { it.id }
+                        .toSet()
+                layout.withOverrides(current) {
+                    it.copy(
+                        hidden = it.hidden - identities,
+                        added = (it.added + identities.filterNot { id -> id in shown || id in it.hidden }).distinct(),
+                    )
+                }
+            }
+
+            DashboardRouteKind.Custom -> {
+                updateCustomSection(layout, current.id, sectionId) { section ->
+                    section.copy(
+                        widgets =
+                            section.widgets +
+                                refs.filter { ref -> section.widgets.none { it.identity == ref.identity } },
+                    )
+                }
+            }
+        }
+    }
+
+    /** Pins or unpins a device on Home from anywhere (detail sheet, context menu). Saved at once outside editing. */
+    open fun setOnHome(
+        entityId: String,
+        onHome: Boolean,
+    ) = changeLayout { layout ->
+        val entity = pageSource.resolved[entityId] ?: return@changeLayout layout
+        val identity = entity.dynamicIdentity()
+        val pins = pinnedFavourites(layout)
+        layout.copy(
+            favourites =
+                if (onHome) {
+                    if (pins.any { it.identity == identity }) pins else pins + PinnedWidget(identity, entityId)
+                } else {
+                    pins.filterNot { it.identity == identity }
+                },
+        )
+    }
+
+    /** Creates a custom dashboard, optionally starting from a Room or Category page's devices. */
     @NativeCoroutines
-    suspend fun renameDashboard(
+    open suspend fun createCustomDashboard(
+        name: String,
+        icon: String?,
+        startFrom: DashboardRoute?,
+    ): String? {
+        val connectionId = pageSource.connectionId ?: return null
+        val trimmed = name.trim().take(MAX_NAME_LENGTH)
+        if (trimmed.isEmpty()) return null
+        val seed =
+            startFrom
+                ?.let { route ->
+                    val page = offscreenComposer.compose(pageInput(route))
+                    page.sections.flatMap { it.widgets }.map { PinnedWidget(it.id, it.card.entityId, it.size) }
+                }.orEmpty()
+        val dashboard =
+            CustomDashboard(
+                id = newDashboardId(),
+                name = trimmed,
+                icon = icon,
+                sections = listOf(CustomSection(newDashboardId(), null, seed)),
+            )
+        val layout = currentLayout()
+        return try {
+            homeLayoutRepository.save(
+                ConnectionId(connectionId),
+                layout.copy(dashboards = layout.dashboards + dashboard),
+            )
+            route.value = DashboardRoute.custom(dashboard.id)
+            dashboard.id
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            operationError.value = error.message ?: "Dashboard could not be created"
+            null
+        }
+    }
+
+    open fun renameCustomDashboard(
         dashboardId: String,
         name: String,
-    ): DashboardMutationResult =
-        mutateDashboard {
-            scopedDashboardMutation { dashboardRepository.renameDashboard(it, dashboardId, name) }
-            DashboardMutationResult(succeeded = true)
+    ) = changeLayout { layout ->
+        val trimmed = name.trim().take(MAX_NAME_LENGTH)
+        if (trimmed.isEmpty()) return@changeLayout layout
+        layout.copy(dashboards = layout.dashboards.map { if (it.id == dashboardId) it.copy(name = trimmed) else it })
+    }
+
+    open fun deleteCustomDashboard(dashboardId: String) {
+        if (route.value == DashboardRoute.custom(dashboardId)) {
+            layoutDraft.value = null
+            layoutUndo.value = emptyList()
+            route.value = DashboardRoute.home
+        }
+        changeLayout { layout -> layout.copy(dashboards = layout.dashboards.filterNot { it.id == dashboardId }) }
+    }
+
+    open fun addCustomSection(title: String?) =
+        changeLayout { layout ->
+            val current = _pageState.value.route
+            if (current.kind != DashboardRouteKind.Custom) return@changeLayout layout
+            val section = CustomSection(newDashboardId(), title?.trim()?.takeIf(String::isNotEmpty))
+            layout.copy(
+                dashboards =
+                    layout.dashboards.map {
+                        if (it.id == current.id) it.copy(sections = it.sections + section) else it
+                    },
+            )
         }
 
-    @NativeCoroutines
-    suspend fun deleteDashboard(dashboardId: String): DashboardMutationResult =
-        mutateDashboard {
-            scopedDashboardMutation { dashboardRepository.deleteDashboard(it, dashboardId) }
-            DashboardMutationResult(succeeded = true)
-        }
-
-    @NativeCoroutines
-    suspend fun moveDashboard(
-        dashboardId: String,
-        beforeDashboardId: String?,
-    ): DashboardMutationResult =
-        mutateDashboard {
-            scopedDashboardMutation { dashboardRepository.moveDashboard(it, dashboardId, beforeDashboardId) }
-            DashboardMutationResult(succeeded = true)
-        }
-
-    @NativeCoroutines
-    suspend fun createContainer(
+    open fun renameCustomSection(
+        sectionId: String,
         title: String?,
-        layoutPreset: ContainerLayoutPreset,
-    ): String =
-        mutate {
-            val id = newDashboardId()
-            updateDraft { dashboard ->
-                val rank =
-                    dashboard.containers.maxOfOrNull { it.rank }?.plus(DASHBOARD_RANK_STEP) ?: 0L
-                dashboard.copy(
-                    containers =
-                        dashboard.containers +
-                            DashboardContainerDefinition(
-                                id = id,
-                                title = normalizeTitle(title),
-                                rank = rank,
-                                layoutPreset = layoutPreset,
-                            ),
-                )
-            }
-            id
-        } ?: ""
-
-    @NativeCoroutines
-    suspend fun createFragment(
-        title: String?,
-        fragmentType: DashboardFragmentType,
-    ): String =
-        mutate {
-            val id = newDashboardId()
-            updateDraft { dashboard ->
-                val rank =
-                    dashboard.containers.maxOfOrNull { it.rank }?.plus(DASHBOARD_RANK_STEP) ?: 0L
-                dashboard.copy(
-                    containers =
-                        dashboard.containers +
-                            DashboardContainerDefinition(
-                                id = id,
-                                title = normalizeTitle(title),
-                                rank = rank,
-                                layoutPreset = fragmentType.canonicalLayoutPreset(),
-                                fragmentType = fragmentType,
-                            ),
-                )
-            }
-            id
-        } ?: ""
-
-    @NativeCoroutines
-    suspend fun createHeading(
-        title: String,
-        subtitle: String?,
-        size: DashboardHeadingSize,
-    ): String =
-        createBlock(
-            DashboardContainerDefinition(
-                id = newDashboardId(),
-                title = title.trim().ifBlank { "Heading" },
-                subtitle = normalizeTitle(subtitle),
-                rank = 0,
-                blockType = DashboardBlockType.Heading,
-                headingSize = size,
-            ),
-        )
-
-    @NativeCoroutines
-    suspend fun createCardGrid(
-        title: String?,
-        rows: Int,
-        columns: Int,
-    ): String =
-        createBlock(
-            DashboardContainerDefinition(
-                id = newDashboardId(),
-                title = normalizeTitle(title),
-                rank = 0,
-                blockType = DashboardBlockType.CardGrid,
-                gridRows = rows.coerceIn(1, 3),
-                gridColumns = columns.coerceIn(1, 3),
-                gridCapacity = rows.coerceIn(1, 3) * columns.coerceIn(1, 3),
-                responsiveLayout =
-                    DashboardResponsiveLayout(
-                        DashboardBreakpointLayout(DashboardLayoutFlow.Wrap, columns.coerceIn(1, 2)),
-                    ),
-            ),
-        )
-
-    @NativeCoroutines
-    suspend fun createCardCollection(
-        title: String?,
-        flow: DashboardCollectionFlow,
-        cardSize: DashboardCardSize,
-        columns: Int,
-        visibleRows: Int,
-    ): String =
-        createBlock(
-            DashboardContainerDefinition(
-                id = newDashboardId(),
-                title = normalizeTitle(title),
-                rank = 0,
-                blockType = DashboardBlockType.CardCollection,
-                collectionFlow = flow,
-                cardSize = cardSize,
-                gridColumns = columns.coerceIn(1, 3),
-                visibleRows = visibleRows.coerceIn(1, 3),
-                responsiveLayout =
-                    DashboardResponsiveLayout(
-                        DashboardBreakpointLayout(
-                            flow.asDashboardLayoutFlow(),
-                            flow.asDashboardLayoutFlow().normalizedAcross(columns.coerceIn(1, 2)),
-                        ),
-                    ),
-            ),
-        )
-
-    @NativeCoroutines
-    suspend fun createFeatureCard(size: DashboardCardSize): String =
-        createBlock(
-            DashboardContainerDefinition(
-                id = newDashboardId(),
-                rank = 0,
-                blockType = DashboardBlockType.FeatureCard,
-                cardSize = size,
-                responsiveLayout = DashboardResponsiveLayout(DashboardBreakpointLayout(DashboardLayoutFlow.Stack)),
-            ),
-        )
-
-    @NativeCoroutines
-    suspend fun createSection(): String = createBlock(defaultBlock(DashboardBlockType.VerticalSection))
-
-    @NativeCoroutines
-    suspend fun createOverviewSection(kind: DashboardOverviewKind): String =
-        createBlock(overviewBlock(kind, newDashboardId()))
-
-    @NativeCoroutines
-    suspend fun saveOverviewPreferences(
-        preferences: DashboardOverviewPreferences,
-        confirmSafetyExclusions: Boolean,
-    ) {
-        mutate {
-            preferences.requireValid()
-            val old = activeDashboard()?.overviewPreferences ?: error("Dashboard not found")
-            val previous = old.attention
-            val next = preferences.attention
-            val newlyExcludedCategories = next.excludedCategories - previous.excludedCategories.toSet()
-            val newlyExcludedEntities =
-                next.excludedEntities.map { it.identity }.toSet() -
-                    previous.excludedEntities.map { it.identity }.toSet()
-            require(
-                confirmSafetyExclusions ||
-                    (
-                        newlyExcludedCategories.all { it == DashboardAttentionCategory.LowBattery } &&
-                            newlyExcludedEntities.isEmpty()
-                    ),
-            ) {
-                "Confirm that excluded safety alerts will not be shown"
-            }
-            updateDraft { it.copy(overviewPreferences = preferences) }
+    ) = changeLayout { layout ->
+        updateCustomSection(layout, _pageState.value.route.id, sectionId) {
+            it.copy(title = title?.trim()?.takeIf(String::isNotEmpty))
         }
     }
 
-    private fun overviewReference(entityId: String): DashboardOverviewEntityRef {
-        val entity = projection.dynamicResolved[entityId] ?: error("Entity is not available for selection")
-        return DashboardOverviewEntityRef(entity.dynamicIdentity(), entityId)
-    }
-
-    @NativeCoroutines
-    suspend fun addOverviewFavourite(entityId: String) {
-        mutate {
-            val ref = overviewReference(entityId)
-            require(factory.canRender(entityId) || entityId.startsWith("scene.") || entityId.startsWith("script.")) {
-                "This entity cannot be added to favourites"
-            }
-            updateDraft { dashboard ->
-                val prefs = dashboard.overviewPreferences
-                if (prefs.favourites.any { it.identity == ref.identity }) {
-                    dashboard
-                } else {
-                    dashboard.copy(overviewPreferences = prefs.copy(favourites = prefs.favourites + ref))
-                }
-            }
+    open fun removeCustomSection(sectionId: String) =
+        changeLayout { layout ->
+            val current = _pageState.value.route
+            layout.copy(
+                dashboards =
+                    layout.dashboards.map { dashboard ->
+                        if (dashboard.id == current.id) {
+                            dashboard.copy(sections = dashboard.sections.filterNot { it.id == sectionId })
+                        } else {
+                            dashboard
+                        }
+                    },
+            )
         }
+
+    /** Explicit reset of every saved page layout (the way out of an unsupported layout file). */
+    @NativeCoroutines
+    open suspend fun resetPageLayouts() {
+        layoutDraft.value = null
+        layoutUndo.value = emptyList()
+        operationError.value = null
+        homeLayoutRepository.reset()
     }
 
-    @NativeCoroutines
-    suspend fun removeOverviewFavourite(identity: String) {
-        mutate {
-            updateDraft { dashboard ->
-                dashboard.copy(
-                    overviewPreferences =
-                        dashboard.overviewPreferences.copy(
-                            favourites = dashboard.overviewPreferences.favourites.filterNot { it.identity == identity },
-                        ),
-                )
-            }
-        }
-    }
+    // MARK: - Room cards
 
-    @NativeCoroutines
-    suspend fun moveOverviewFavourite(
-        identity: String,
-        direction: Int,
-    ) {
-        mutate {
-            updateDraft { dashboard ->
-                val prefs = dashboard.overviewPreferences
-                val list = prefs.favourites.toMutableList()
-                val index = list.indexOfFirst { it.identity == identity }
-                val target = index + direction.coerceIn(-1, 1)
-                if (index < 0 || target !in list.indices || target == index) {
-                    dashboard
-                } else {
-                    val item = list.removeAt(index)
-                    list.add(target, item)
-                    dashboard.copy(overviewPreferences = prefs.copy(favourites = list))
-                }
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun setOverviewBatteryThreshold(value: Double) {
-        require(value.isFinite() && value in 0.0..100.0)
-        mutate {
-            updateDraft { dashboard ->
-                val prefs = dashboard.overviewPreferences
-                dashboard.copy(
-                    overviewPreferences =
-                        prefs.copy(
-                            attention = prefs.attention.copy(lowBatteryThresholdPercent = value),
-                        ),
-                )
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun setOverviewGlanceCategoryExcluded(
-        category: DashboardGlanceCategory,
-        excluded: Boolean,
-    ) {
-        mutate {
-            updateDraft { dashboard ->
-                val prefs = dashboard.overviewPreferences
-                val categories =
-                    prefs.glance.excludedCategories.filterNot { it == category } +
-                        if (excluded) listOf(category) else emptyList()
-                dashboard.copy(
-                    overviewPreferences = prefs.copy(glance = prefs.glance.copy(excludedCategories = categories)),
-                )
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun setOverviewAttentionCategoryExcluded(
-        category: DashboardAttentionCategory,
-        excluded: Boolean,
-        confirmed: Boolean,
-    ) {
-        mutate {
-            require(!excluded || category == DashboardAttentionCategory.LowBattery || confirmed) {
-                "Confirm that excluded safety alerts will not be shown"
-            }
-            updateDraft { dashboard ->
-                val prefs = dashboard.overviewPreferences
-                val categories =
-                    prefs.attention.excludedCategories.filterNot { it == category } +
-                        if (excluded) listOf(category) else emptyList()
-                dashboard.copy(
-                    overviewPreferences = prefs.copy(attention = prefs.attention.copy(excludedCategories = categories)),
-                )
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun setOverviewTemperatureSource(
+    /** Moves a room card on Home. The order covers every room, hidden ones included. */
+    open fun moveRoom(
         areaId: String,
+        toIndex: Int,
+    ) = changeLayout { layout ->
+        val visible = _pageState.value.rooms.map { it.areaId }
+        val from = visible.indexOf(areaId)
+        if (from < 0) return@changeLayout layout
+        val moved = DashboardGridEngine.moved(visible, from, toIndex)
+        layout.copy(roomOrder = moved + _pageState.value.hiddenRooms.map { it.areaId })
+    }
+
+    open fun setRoomHidden(
+        areaId: String,
+        hidden: Boolean,
+    ) = changeLayout { layout ->
+        layout.copy(
+            hiddenRooms = if (hidden) (layout.hiddenRooms + areaId).distinct() else layout.hiddenRooms - areaId,
+        )
+    }
+
+    open fun setRoomCardSize(
+        areaId: String,
+        size: WidgetSize,
+    ) = changeRoomCard(areaId) { it.copy(size = size.takeIf { size in ROOM_CARD_SIZES }) }
+
+    /** Sets the room's icon (an `mdi:` name), or null for the Home Assistant area icon. */
+    open fun setRoomCardIcon(
+        areaId: String,
+        icon: String?,
+    ) = changeRoomCard(areaId) { it.copy(icon = icon?.takeIf(String::isNotBlank)) }
+
+    open fun setRoomCardAccent(
+        areaId: String,
+        accent: RoomAccent?,
+    ) = changeRoomCard(areaId) { it.copy(accent = accent) }
+
+    /** Picks the sensor shown as the room's temperature or humidity; null is automatic. */
+    open fun setRoomSensor(
+        areaId: String,
+        kind: RoomSensorKind,
         entityId: String?,
     ) {
-        mutate {
-            val ref = entityId?.let(::overviewReference)
-            if (ref != null) {
-                val sourceId = requireNotNull(entityId)
-                val entity = requireNotNull(projection.dynamicResolved[sourceId])
-                require(entity.area?.id == areaId) { "Temperature source must be in the room" }
-                require(
-                    sourceId.startsWith("climate.") ||
-                        (
-                            sourceId.startsWith("sensor.") &&
-                                (entity.state.attributes["device_class"] as? JsonPrimitive)?.content == "temperature"
-                        ),
-                ) {
-                    "Select a temperature sensor or thermostat"
-                }
-            }
-            updateDraft { dashboard ->
-                val prefs = dashboard.overviewPreferences
-                val sources =
-                    if (ref == null) {
-                        prefs.glance.temperatureSourcesByArea - areaId
-                    } else {
-                        prefs.glance.temperatureSourcesByArea + (areaId to ref)
-                    }
-                dashboard.copy(
-                    overviewPreferences = prefs.copy(glance = prefs.glance.copy(temperatureSourcesByArea = sources)),
-                )
+        val identity = entityId?.let { pageSource.resolved[it]?.dynamicIdentity() ?: return }
+        changeRoomCard(areaId) {
+            when (kind) {
+                RoomSensorKind.Temperature -> it.copy(temperatureSensor = identity)
+                RoomSensorKind.Humidity -> it.copy(humiditySensor = identity)
             }
         }
     }
 
-    @NativeCoroutines
-    suspend fun setOverviewGlanceEntityExcluded(
-        entityId: String,
-        excluded: Boolean,
-    ) {
-        mutate {
-            val ref = overviewReference(entityId)
-            updateDraft { dashboard ->
-                val prefs = dashboard.overviewPreferences
-                val refs =
-                    prefs.glance.excludedEntities.filterNot { it.identity == ref.identity } +
-                        if (excluded) listOf(ref) else emptyList()
-                dashboard.copy(overviewPreferences = prefs.copy(glance = prefs.glance.copy(excludedEntities = refs)))
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun setOverviewAttentionEntityExcluded(
-        entityId: String,
-        excluded: Boolean,
-        confirmed: Boolean,
-    ) {
-        mutate {
-            require(!excluded || confirmed) { "Confirm that excluded alerts will not be shown" }
-            val ref = overviewReference(entityId)
-            updateDraft { dashboard ->
-                val prefs = dashboard.overviewPreferences
-                val refs =
-                    prefs.attention.excludedEntities.filterNot { it.identity == ref.identity } +
-                        if (excluded) listOf(ref) else emptyList()
-                dashboard.copy(
-                    overviewPreferences = prefs.copy(attention = prefs.attention.copy(excludedEntities = refs)),
-                )
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun removeOverviewEntityExclusion(
-        identity: String,
-        attention: Boolean,
-    ) {
-        mutate {
-            updateDraft { dashboard ->
-                val prefs = dashboard.overviewPreferences
-                dashboard.copy(
-                    overviewPreferences =
-                        if (attention) {
-                            prefs.copy(
-                                attention =
-                                    prefs.attention.copy(
-                                        excludedEntities =
-                                            prefs.attention.excludedEntities.filterNot {
-                                                it.identity ==
-                                                    identity
-                                            },
-                                    ),
-                            )
-                        } else {
-                            prefs.copy(
-                                glance =
-                                    prefs.glance.copy(
-                                        excludedEntities =
-                                            prefs.glance.excludedEntities.filterNot {
-                                                it.identity ==
-                                                    identity
-                                            },
-                                    ),
-                            )
-                        },
-                )
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun addOverviewOpeningPair(
-        contactId: String,
-        coverId: String,
-    ) {
-        mutate {
-            val resolved = projection.dynamicResolved
-            require(resolved[contactId]?.state?.let(::overviewOpeningKind) == OverviewOpeningKind.Contact)
-            require(resolved[coverId]?.state?.let(::overviewOpeningKind) == OverviewOpeningKind.Cover)
-            val pair = DashboardOpeningPair(newDashboardId(), overviewReference(contactId), overviewReference(coverId))
-            updateDraft { dashboard ->
-                val prefs = dashboard.overviewPreferences
-                val changed = prefs.copy(glance = prefs.glance.copy(openingPairs = prefs.glance.openingPairs + pair))
-                changed.requireValid()
-                dashboard.copy(overviewPreferences = changed)
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun removeOverviewOpeningPair(pairId: String) {
-        mutate {
-            updateDraft { dashboard ->
-                val prefs = dashboard.overviewPreferences
-                dashboard.copy(
-                    overviewPreferences =
-                        prefs.copy(
-                            glance =
-                                prefs.glance.copy(
-                                    openingPairs =
-                                        prefs.glance.openingPairs.filterNot {
-                                            it.id ==
-                                                pairId
-                                        },
-                                ),
-                        ),
-                )
-            }
-        }
-    }
-
-    fun newDynamicBlock(
-        kind: DashboardDynamicSourceKind,
-        areaId: String?,
-    ): DashboardDynamicBlockDefinition =
-        DashboardDynamicBlockDefinition(
-            source = DashboardDynamicSource(kind, if (kind == DashboardDynamicSourceKind.Room) areaId else null),
-            presentation =
-                if (kind ==
-                    DashboardDynamicSourceKind.Rooms
-                ) {
-                    DashboardDynamicPresentation.RoomSummaries
-                } else {
-                    DashboardDynamicPresentation.Standard
-                },
-            roomDesign = DashboardRoomDesign.Ledger,
-            roomLayout = if (kind == DashboardDynamicSourceKind.Rooms) defaultDynamicRoomLayout() else null,
-        )
-
-    @NativeCoroutines
-    suspend fun saveDynamicBlock(
-        blockId: String?,
-        definition: DashboardDynamicBlockDefinition,
-    ): String =
-        mutate {
-            definition.requireValid()
-            // Reconcile source-specific choices without discarding edits made after choosing the new source.
-            val existing = blockId?.let { id -> activeDashboard()?.allBlocks()?.firstOrNull { it.id == id } }
-            require(blockId == null || existing?.dynamicDefinition != null) { "Dynamic block not found" }
-            val reconciled =
-                if (existing != null && existing.dynamicDefinition?.source != definition.source) {
-                    val matching =
-                        projection.dynamicComposer.compose(
-                            "reconcile:$blockId",
-                            definition.copy(overrides = DashboardDynamicOverrides()),
-                        )
-                    val identities = matching.entities.flatMap { listOf(it.identity, it.entityId) }.toSet()
-                    val rooms =
-                        when (definition.source.kind) {
-                            DashboardDynamicSourceKind.Rooms -> matching.rooms.mapTo(mutableSetOf()) { it.areaId }
-                            DashboardDynamicSourceKind.Room -> setOfNotNull(definition.source.areaId)
-                            DashboardDynamicSourceKind.Category -> emptySet()
-                            DashboardDynamicSourceKind.Unassigned -> emptySet()
-                        }
-                    val overrides = definition.overrides
-                    definition.copy(
-                        overrides =
-                            overrides.copy(
-                                favoriteEntities = overrides.favoriteEntities.filter { it in identities },
-                                hiddenEntities = overrides.hiddenEntities.filter { it in identities },
-                                entityOrder = overrides.entityOrder.filter { it in identities },
-                                presentationOverrides = overrides.presentationOverrides.filterKeys { it in identities },
-                                roomOverrides = overrides.roomOverrides.filterKeys { it in rooms },
-                                hiddenRooms =
-                                    if (definition.source.kind ==
-                                        DashboardDynamicSourceKind.Rooms
-                                    ) {
-                                        overrides.hiddenRooms.filter { it in rooms }
-                                    } else {
-                                        emptyList()
-                                    },
-                                roomOrder =
-                                    if (definition.source.kind ==
-                                        DashboardDynamicSourceKind.Rooms
-                                    ) {
-                                        overrides.roomOrder.filter { it in rooms }
-                                    } else {
-                                        emptyList()
-                                    },
-                            ),
-                    )
-                } else {
-                    definition
-                }
-            val canonical = reconciled.canonicalized()
-            val title = projection.dynamicComposer.compose(blockId ?: "preview", canonical).title
-            if (blockId == null) {
-                createBlock(
-                    DashboardContainerDefinition(
-                        id = newDashboardId(),
-                        title = title,
-                        rank = 0,
-                        dynamicDefinition = canonical,
-                        responsiveLayout =
-                            DashboardResponsiveLayout(
-                                DashboardBreakpointLayout(DashboardLayoutFlow.Wrap, 2),
-                            ),
-                    ),
-                )
-            } else {
-                updateDraft { dashboard ->
-                    dashboard
-                        .updateBlock(blockId) { it.copy(title = title, dynamicDefinition = canonical) }
-                        .also { it.requireValidDynamicLayoutNesting() }
-                }
-                blockId
-            }
-        } ?: ""
-
-    fun previewDynamicBlock(
-        blockId: String,
-        definition: DashboardDynamicBlockDefinition,
-    ): DashboardDynamicBlockUiState {
-        val structure = projection.dynamicComposer.compose("preview:$blockId", definition)
-        val cards =
-            projection.dynamicPreviewProjector
-                .project(
-                    structure.items,
-                    projection.dynamicResolved,
-                    emptyMap(),
-                ).associateBy { it.itemId }
-        return projection.dynamicComposer.present(
-            structure,
-            cards,
-            projection.dynamicResolved,
-            homeAssistantRepository.connectionState.value !is ConnectionState.Connected,
-            activeDashboard()?.allBlocks()?.firstOrNull { it.id == blockId }?.cardSize ?: DashboardCardSize.Small,
-        )
-    }
-
-    fun roomDetails(
-        blockId: String,
+    /** Sets the card's one-tap buttons: entity IDs, or [ROOM_LIGHTS_BUTTON]. At most four. */
+    open fun setRoomButtons(
         areaId: String,
-    ): DashboardDynamicBlockUiState? {
-        val block = activeDashboard()?.allBlocks()?.firstOrNull { it.id == blockId } ?: return null
-        val definition = block.dynamicDefinition ?: return null
-        if (definition.source.kind == DashboardDynamicSourceKind.Rooms &&
-            areaId in definition.overrides.hiddenRooms
-        ) {
-            return null
-        }
-        val details =
-            definition.copy(
-                source = DashboardDynamicSource(DashboardDynamicSourceKind.Room, areaId),
-                presentation = DashboardDynamicPresentation.Detailed,
-            )
-        val structure = projection.dynamicComposer.compose("details:$blockId:$areaId", details)
-        projection.dynamicDetailItems[blockId] = structure.items
-        val cards =
-            projection.dynamicPreviewProjector
-                .project(
-                    structure.items,
-                    projection.dynamicResolved,
-                    actions.value,
-                ).associateBy { it.itemId }
-        return projection.dynamicComposer.present(
-            structure,
-            cards,
-            projection.dynamicResolved,
-            homeAssistantRepository.connectionState.value !is ConnectionState.Connected,
-            block.cardSize,
-        )
-    }
-
-    fun turnOffDynamicLights(blockId: String) {
-        if (editSession.value != null ||
-            homeAssistantRepository.connectionState.value !is ConnectionState.Connected
-        ) {
-            return
-        }
-        val definition = activeDashboard()?.allBlocks()?.firstOrNull { it.id == blockId }?.dynamicDefinition ?: return
-        if (!definition.aggregateActions || definition.source.kind != DashboardDynamicSourceKind.Category ||
-            definition.source.domain != "light"
-        ) {
-            return
-        }
-        val entities = currentEntities()
-        projection.dynamicComposer
-            .compose(blockId, definition)
-            .items
-            .filter {
-                domain(it.entityId) == "light" &&
-                    entities[it.entityId]?.state?.state == "on"
-            }.forEach { setPower(it.id, false) }
-    }
-
-    @NativeCoroutines
-    suspend fun createSectionBlock(
-        sectionId: String,
-        type: DashboardBlockType,
-    ): String? =
-        mutate {
-            val child = defaultBlock(type)
-            updateDraft { dashboard ->
-                dashboard.updateBlock(sectionId) { section ->
-                    require(section.blockType.isSection) { "Block is not a Section" }
-                    val ordered = section.children.sortedBy { it.rank }
-                    section.copy(children = normalizeBlockList(ordered + child))
-                }
-            }
-            child.id
-        }
-
-    @NativeCoroutines
-    suspend fun updateBlockSettings(
-        blockId: String,
-        title: String?,
-        subtitle: String?,
-        rows: Int,
-        columns: Int,
-        flow: DashboardCollectionFlow,
-        cardSize: DashboardCardSize,
-        visibleRows: Int,
-        headingSize: DashboardHeadingSize,
-    ): Boolean =
-        mutate {
-            updateBlockDraft(blockId) {
-                val normalizedTitle = normalizeTitle(title)
-                require(!it.isCollapsible || normalizedTitle != null) { "A collapsible block needs a title" }
-                it.copy(
-                    title = normalizedTitle,
-                    subtitle = normalizeTitle(subtitle),
-                    gridRows = rows.coerceIn(1, 3),
-                    gridColumns = columns.coerceIn(1, 3),
-                    collectionFlow = flow,
-                    cardSize = cardSize,
-                    visibleRows = visibleRows.coerceIn(1, 3),
-                    headingSize = headingSize,
-                    isCollapsible = it.isCollapsible,
-                )
-            }
-            true
-        } ?: false
-
-    @NativeCoroutines
-    suspend fun updateSectionLayout(
-        blockId: String,
-        axis: DashboardSectionAxis,
-        horizontalMode: DashboardSectionHorizontalMode,
-        fixedBlockCount: Int,
-        narrowLayout: DashboardSectionNarrowLayout,
-    ): Boolean =
-        mutate {
-            updateDraft { dashboard ->
-                val section = dashboard.allBlocks().firstOrNull { it.id == blockId } ?: error("Section not found")
-                require(section.isSection()) { "Block is not a Section" }
-                val capacity = fixedBlockCount.coerceIn(1, 3)
-                val phone =
-                    if (axis == DashboardSectionAxis.Vertical || narrowLayout == DashboardSectionNarrowLayout.Stack) {
-                        DashboardBreakpointLayout(DashboardLayoutFlow.Stack)
-                    } else {
-                        DashboardBreakpointLayout(DashboardLayoutFlow.HorizontalScroll, capacity.coerceIn(1, 2))
-                    }
-                val tablet =
-                    if (axis == DashboardSectionAxis.Vertical) {
-                        DashboardBreakpointLayout(DashboardLayoutFlow.Stack)
-                    } else {
-                        DashboardBreakpointLayout(
-                            flow =
-                                if (horizontalMode == DashboardSectionHorizontalMode.Scroll) {
-                                    DashboardLayoutFlow.HorizontalScroll
-                                } else {
-                                    DashboardLayoutFlow.Wrap
-                                },
-                            itemsAcross = capacity,
-                        )
-                    }
-                val updated =
-                    dashboard.updateBlock(blockId) {
-                        it.copy(
-                            sectionAxis = axis,
-                            sectionHorizontalMode = horizontalMode,
-                            sectionFixedBlockCount = capacity,
-                            sectionNarrowLayout = narrowLayout,
-                            responsiveLayout =
-                                DashboardResponsiveLayout(
-                                    phone = phone,
-                                    smallTablet = phone.overrideTo(tablet),
-                                ),
-                        )
-                    }
-                updated.requireNoConflictingNestedSectionScroll()
-                updated
-            }
-            true
-        } ?: false
-
-    @NativeCoroutines
-    suspend fun updateBreakpointLayout(
-        blockId: String,
-        windowClass: DashboardWindowClass,
-        flow: DashboardLayoutFlow?,
-        itemsAcross: Int?,
-    ): Boolean =
-        mutate {
-            updateDraft { dashboard ->
-                val updated =
-                    dashboard.updateBlock(blockId) { block ->
-                        val current = block.effectiveResponsiveLayout()
-                        val next =
-                            when (windowClass) {
-                                DashboardWindowClass.Narrow -> {
-                                    val requiredFlow = requireNotNull(flow) { "Phone flow is required" }
-                                    val requiredAcross =
-                                        requireNotNull(itemsAcross) { "Phone items across is required" }
-                                    current.copy(
-                                        phone =
-                                            DashboardBreakpointLayout(
-                                                requiredFlow,
-                                                requiredFlow.normalizedAcross(requiredAcross),
-                                            ),
-                                    )
-                                }
-
-                                DashboardWindowClass.Regular -> {
-                                    current.copy(
-                                        smallTablet =
-                                            DashboardBreakpointOverride(
-                                                flow = flow,
-                                                itemsAcross = itemsAcross,
-                                            ).takeUnless { it.flow == null && it.itemsAcross == null },
-                                    )
-                                }
-
-                                DashboardWindowClass.Wide -> {
-                                    current.copy(
-                                        largeTablet =
-                                            DashboardBreakpointOverride(
-                                                flow = flow,
-                                                itemsAcross = itemsAcross,
-                                            ).takeUnless { it.flow == null && it.itemsAcross == null },
-                                    )
-                                }
-                            }
-                        block
-                            .copy(
-                                responsiveLayout = next,
-                            ).also(DashboardContainerDefinition::requireValidResponsiveLayout)
-                    }
-                updated.requireNoConflictingNestedSectionScroll()
-                updated
-            }
-            true
-        } ?: false
-
-    @NativeCoroutines
-    suspend fun resetBreakpointLayoutOverride(
-        blockId: String,
-        windowClass: DashboardWindowClass,
-    ): Boolean =
-        mutate {
-            require(windowClass != DashboardWindowClass.Narrow) { "Phone layout cannot inherit" }
-            updateDraft { dashboard ->
-                val updated =
-                    dashboard.updateBlock(blockId) { block ->
-                        val current = block.effectiveResponsiveLayout()
-                        block
-                            .copy(
-                                responsiveLayout =
-                                    when (windowClass) {
-                                        DashboardWindowClass.Regular -> current.copy(smallTablet = null)
-                                        DashboardWindowClass.Wide -> current.copy(largeTablet = null)
-                                        DashboardWindowClass.Narrow -> current
-                                    },
-                            ).also(DashboardContainerDefinition::requireValidResponsiveLayout)
-                    }
-                updated.requireNoConflictingNestedSectionScroll()
-                updated
-            }
-            true
-        } ?: false
-
-    @NativeCoroutines
-    suspend fun updateGridCapacity(
-        blockId: String,
-        capacity: Int,
-    ): Boolean =
-        mutate {
-            require(capacity in 1..9) { "Card Grid capacity must be between 1 and 9" }
-            updateBlockDraft(blockId) { block ->
-                require(block.blockType == DashboardBlockType.CardGrid) { "Block is not a Card Grid" }
-                block.copy(gridCapacity = capacity)
-            }
-            true
-        } ?: false
-
-    private fun DashboardContainerDefinition.isSection(): Boolean = blockType.isSection
-
-    @NativeCoroutines
-    suspend fun updateBlockCollapsible(
-        blockId: String,
-        enabled: Boolean,
+        entityIds: List<String>,
     ) {
-        mutate {
-            updateBlockDraft(blockId) { block ->
-                require(block.blockType != DashboardBlockType.Heading) { "Heading cannot collapse" }
-                require(!enabled || !block.title.isNullOrBlank()) { "A collapsible block needs a title" }
-                block.copy(isCollapsible = enabled)
+        val identities =
+            entityIds
+                .mapNotNull { id ->
+                    if (id == ROOM_LIGHTS_BUTTON) id else pageSource.resolved[id]?.dynamicIdentity()
+                }.distinct()
+                .take(MAX_ROOM_BUTTONS)
+        changeRoomCard(areaId) { it.copy(quickButtons = identities) }
+    }
+
+    /** Back to automatic choices for this room's card. */
+    open fun resetRoomCard(areaId: String) =
+        changeLayout { layout -> layout.copy(roomCards = layout.roomCards - areaId) }
+
+    /** What the Customise Room sheet offers for [areaId], with the current choices. */
+    open fun roomCustomisation(areaId: String): DashboardRoomCustomisationUiState? {
+        val area = pageSource.areas.firstOrNull { it.id == areaId } ?: return null
+        val options = currentLayout().roomCards[areaId] ?: RoomCardOptions()
+        val members =
+            pageSource.resolved.values
+                .filter { it.area?.id == areaId && it.discoverable() && !it.advanced() }
+        val byIdentity = members.associateBy { it.dynamicIdentity() }
+        val candidates =
+            resolver.candidates(members.associateBy { it.state.entityId }).filter { !it.isGroup }
+
+        fun sensors(deviceClass: String) =
+            candidates.filter {
+                it.domain == "sensor" && it.deviceClass == deviceClass &&
+                    pageSource.resolved[it.entityId]
+                        ?.state
+                        ?.state
+                        ?.toDoubleOrNull() != null
             }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun updateHeaderPresentation(
-        blockId: String,
-        icon: String?,
-    ) {
-        mutate {
-            updateBlockDraft(blockId) {
-                it.copy(headerIcon = normalizeTitle(icon))
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun updateHeaderItems(
-        blockId: String,
-        items: List<DashboardHeaderItem>,
-    ) {
-        require(items.size <= DASHBOARD_HEADER_ITEM_LIMIT) {
-            "A block supports at most $DASHBOARD_HEADER_ITEM_LIMIT header items"
-        }
-        require(items.map(DashboardHeaderItem::id).distinct().size == items.size) { "Header item IDs must be unique" }
-        items.forEach { item ->
-            require(item.entityId.isNotBlank()) { "Header item entity is required" }
-            when (item.kind) {
-                DashboardHeaderItemKind.Status -> {
-                    require(item.action == null) { "Status items cannot perform actions" }
-                }
-
-                DashboardHeaderItemKind.Action -> {
-                    val action = requireNotNull(item.action) { "Action items require an action" }
-                    require(
-                        action.supports(item.entityId.substringBefore('.')),
-                    ) { "Action is not supported by this entity" }
-                }
-            }
-        }
-        checkNotNull(
-            mutate {
-                updateBlockDraft(blockId) {
-                    it.copy(
-                        headerItems =
-                            items.map { item ->
-                                item.copy(label = normalizeTitle(item.label))
-                            },
-                    )
-                }
-            },
-        ) { operationError.value ?: "Header controls could not be updated" }
-    }
-
-    @NativeCoroutines
-    suspend fun addHeaderItem(
-        blockId: String,
-        entityId: String,
-        kind: DashboardHeaderItemKind,
-        action: DashboardHeaderActionType? = null,
-        label: String? = null,
-    ) {
-        val current =
-            activeDashboard()
-                ?.allBlocks()
-                ?.firstOrNull { it.id == blockId }
-                ?.effectiveHeaderItems()
-                .orEmpty()
-        updateHeaderItems(
-            blockId,
-            current +
-                DashboardHeaderItem(
-                    id = newDashboardId(),
-                    entityId = entityId,
-                    kind = kind,
-                    action = action,
-                    label = label,
-                ),
-        )
-    }
-
-    @NativeCoroutines
-    suspend fun updateHeaderItem(
-        blockId: String,
-        itemId: String,
-        entityId: String,
-        kind: DashboardHeaderItemKind,
-        action: DashboardHeaderActionType? = null,
-        label: String? = null,
-    ) {
-        val items =
-            activeDashboard()
-                ?.allBlocks()
-                ?.firstOrNull { it.id == blockId }
-                ?.effectiveHeaderItems()
-                .orEmpty()
-        require(items.any { it.id == itemId }) { "Header item not found" }
-        updateHeaderItems(
-            blockId,
-            items.map { item ->
-                if (item.id ==
-                    itemId
-                ) {
-                    item.copy(entityId = entityId, kind = kind, action = action, label = label)
-                } else {
-                    item
-                }
-            },
-        )
-    }
-
-    @NativeCoroutines
-    suspend fun removeHeaderItem(
-        blockId: String,
-        itemId: String,
-    ) {
-        val items =
-            activeDashboard()
-                ?.allBlocks()
-                ?.firstOrNull { it.id == blockId }
-                ?.effectiveHeaderItems()
-                .orEmpty()
-        updateHeaderItems(blockId, items.filterNot { it.id == itemId })
-    }
-
-    @NativeCoroutines
-    suspend fun moveHeaderItem(
-        blockId: String,
-        itemId: String,
-        offset: Int,
-    ) {
-        val items =
-            activeDashboard()
-                ?.allBlocks()
-                ?.firstOrNull { it.id == blockId }
-                ?.effectiveHeaderItems()
-                .orEmpty()
-                .toMutableList()
-        val from = items.indexOfFirst { it.id == itemId }
-        require(from >= 0) { "Header item not found" }
-        val to = (from + offset).coerceIn(0, items.lastIndex)
-        if (from != to) updateHeaderItems(blockId, items.apply { add(to, removeAt(from)) })
-    }
-
-    fun triggerHeaderAction(blockId: String) {
-        if (editSession.value != null) return
-        val owner = activeOwner.value ?: return
-        val action =
-            activeDashboard()
-                ?.allBlocks()
-                ?.firstOrNull { it.id == blockId }
-                ?.effectiveHeaderItems()
-                ?.firstOrNull { it.kind == DashboardHeaderItemKind.Action }
-                ?: return
-        viewModelScope.launch {
-            runCatching {
-                homeAssistantRepository.executeService(
-                    dispatcher.serviceCall(action.entityId, requireNotNull(action.action)),
-                    owner,
-                )
-            }.onFailure { operationError.value = it.message ?: "Action failed" }
-        }
-    }
-
-    fun triggerHeaderItem(
-        blockId: String,
-        itemId: String,
-    ) {
-        if (editSession.value != null) return
-        val owner = activeOwner.value ?: return
-        val item =
-            activeDashboard()
-                ?.allBlocks()
-                ?.firstOrNull { it.id == blockId }
-                ?.effectiveHeaderItems()
-                ?.firstOrNull { it.id == itemId && it.kind == DashboardHeaderItemKind.Action }
-                ?: return
-        viewModelScope.launch {
-            runCatching {
-                homeAssistantRepository.executeService(
-                    dispatcher.serviceCall(item.entityId, requireNotNull(item.action)),
-                    owner,
-                )
-            }.onFailure { operationError.value = it.message ?: "Action failed" }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun isBlockCollapsed(blockId: String): Boolean {
-        val owner = activeOwner.value ?: return false
-        val dashboardId = activeDashboard()?.id ?: return false
-        val result =
-            withDashboardOwner(owner) {
-                collapseStore.isCollapsed(owner.connectionId, dashboardId, blockId)
-            } ?: return false
-        return result == true && activeOwner.value == owner
-    }
-
-    @NativeCoroutines
-    suspend fun setBlockCollapsed(
-        blockId: String,
-        collapsed: Boolean,
-    ) {
-        val owner = activeOwner.value ?: return
-        val dashboardId = activeDashboard()?.id ?: return
-        withDashboardOwner(owner) {
-            collapseStore.setCollapsed(owner.connectionId, dashboardId, blockId, collapsed)
-        }
-    }
-
-    private suspend fun createBlock(block: DashboardContainerDefinition): String =
-        mutate {
-            updateDraft { dashboard ->
-                val rank = dashboard.containers.maxOfOrNull { it.rank }?.plus(DASHBOARD_RANK_STEP) ?: 0L
-                dashboard.copy(containers = dashboard.containers + block.copy(rank = rank)).also {
-                    it.requireValidDynamicLayoutNesting()
-                }
-            }
-            block.id
-        } ?: ""
-
-    @NativeCoroutines
-    suspend fun createDashboardBlock(type: DashboardBlockType): String =
-        when (type) {
-            DashboardBlockType.Heading -> {
-                createHeading("Heading", null, DashboardHeadingSize.Medium)
-            }
-
-            DashboardBlockType.CardGrid -> {
-                createCardGrid(null, 1, 2)
-            }
-
-            DashboardBlockType.CardCollection -> {
-                createCardCollection(null, DashboardCollectionFlow.Expand, DashboardCardSize.Small, 2, 2)
-            }
-
-            DashboardBlockType.FeatureCard -> {
-                createFeatureCard(DashboardCardSize.Medium)
-            }
-
-            DashboardBlockType.VerticalSection, DashboardBlockType.HorizontalSection -> {
-                createBlock(defaultBlock(type))
-            }
-        }
-
-    @NativeCoroutines
-    suspend fun duplicateContainerLayout(containerId: String): String =
-        mutate {
-            var duplicateId = ""
-            updateDraft { dashboard ->
-                val original =
-                    dashboard.allBlocks().firstOrNull { it.id == containerId } ?: error("Container not found")
-                val parentId = dashboard.directParentId(containerId)
-                requireEditableSiblingParent(dashboard, parentId)
-                val duplicate = duplicateLayout(original)
-                duplicateId = duplicate.id
-                dashboard.updateSiblingBlocks(parentId) { siblings ->
-                    val index = siblings.indexOfFirst { it.id == containerId }
-                    require(index >= 0) { "Container not found" }
-                    siblings.toMutableList().apply { add(index + 1, duplicate) }
-                }
-            }
-            duplicateId
-        } ?: ""
-
-    @NativeCoroutines
-    suspend fun renameContainer(
-        containerId: String,
-        title: String?,
-    ) {
-        mutate {
-            updateContainerDraft(containerId) {
-                val normalizedTitle = normalizeTitle(title)
-                require(!it.isCollapsible || normalizedTitle != null) { "A collapsible block needs a title" }
-                it.copy(title = normalizedTitle)
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun deleteContainer(containerId: String) {
-        mutate {
-            updateDraft { dashboard ->
-                require(dashboard.allBlocks().any { it.id == containerId }) { "Container not found" }
-                val parentId = dashboard.directParentId(containerId)
-                dashboard.updateSiblingBlocks(parentId) { siblings -> siblings.filterNot { it.id == containerId } }
-            }
-        }
-    }
-
-    /** Moves a block into a root or Section position. */
-    @NativeCoroutines
-    open suspend fun moveBlockToParent(
-        blockId: String,
-        parentId: String?,
-        beforeBlockId: String?,
-    ) {
-        mutate {
-            updateDraft { dashboard ->
-                dashboard.moveBlockToParent(blockId, parentId, beforeBlockId)
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun moveBlockIntoSection(
-        blockId: String,
-        sectionId: String,
-    ) {
-        moveBlockToParent(blockId, sectionId, null)
-    }
-
-    @NativeCoroutines
-    suspend fun moveBlockOutOfSection(blockId: String) {
-        mutate {
-            updateDraft { dashboard ->
-                val sectionId = dashboard.directParentId(blockId) ?: error("Block is not inside a section")
-                val section = dashboard.allBlocks().firstOrNull { it.id == sectionId } ?: error("Section not found")
-                require(section.blockType.isSection) { "Block is not inside a Section" }
-                val block = section.children.firstOrNull { it.id == blockId } ?: error("Block not found")
-                val withoutChild =
-                    dashboard.updateBlock(sectionId) { target ->
-                        target.copy(children = normalizeBlockList(target.children.filterNot { it.id == blockId }))
-                    }
-                val sectionIndex = withoutChild.containers.sortedBy { it.rank }.indexOfFirst { it.id == sectionId }
-                require(sectionIndex >= 0) { "Section must be a top-level block" }
-                val ordered = withoutChild.containers.sortedBy { it.rank }.toMutableList()
-                ordered.add(sectionIndex + 1, block)
-                withoutChild.copy(containers = normalizeBlockList(ordered))
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun moveContainer(
-        containerId: String,
-        beforeContainerId: String?,
-    ) {
-        mutate {
-            updateDraft { dashboard -> reorderBlocks(dashboard, containerId, beforeContainerId) }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun updateContainerLayout(
-        containerId: String,
-        layoutPreset: ContainerLayoutPreset,
-    ) {
-        mutate {
-            updateContainerDraft(containerId) { it.copy(layoutPreset = layoutPreset) }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun updateContainerFragment(
-        containerId: String,
-        fragmentType: DashboardFragmentType,
-    ) {
-        mutate {
-            updateContainerDraft(containerId) {
-                it.copy(layoutPreset = fragmentType.canonicalLayoutPreset(), fragmentType = fragmentType)
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun addEntity(
-        containerId: String,
-        entityId: String,
-    ): Unit =
-        addCard(
-            containerId,
-            DashboardCardContentDefinition.entity(entityId, factory.defaultVariant(entityId)),
-        )
-
-    @NativeCoroutines
-    suspend fun addCard(
-        containerId: String,
-        content: DashboardCardContentDefinition,
-    ) {
-        mutate {
-            validateConfiguration(content)
-            updateDraft { dashboard ->
-                val target = dashboard.allBlocks().firstOrNull { it.id == containerId } ?: error("Container not found")
-                require(target.acceptsCards()) { "This block cannot contain cards" }
-                target.cardCapacity()?.let { capacity ->
-                    require(target.items.size < capacity) { "${target.blockType.displayName()} is full" }
-                }
-                dashboard.updateBlock(containerId) {
-                    it.copy(
-                        items =
-                            it.items +
-                                DashboardItem(
-                                    id = newDashboardId(),
-                                    rank = it.items.size * DASHBOARD_RANK_STEP,
-                                    content = content,
-                                ),
-                    )
-                }
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun removeItem(itemId: String) {
-        mutate {
-            updateDraft { dashboard ->
-                require(dashboard.allItems().any { it.id == itemId }) {
-                    "Card not found"
-                }
-                dashboard.mapBlocks { container ->
-                    container.copy(items = normalizeItems(container.items.filterNot { it.id == itemId }))
-                }
-            }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun moveItem(
-        itemId: String,
-        targetContainerId: String,
-        beforeItemId: String?,
-    ) {
-        mutate {
-            updateDraft { dashboard -> moveDraftItem(dashboard, itemId, targetContainerId, beforeItemId) }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun moveItemWithResult(
-        itemId: String,
-        targetContainerId: String,
-        beforeItemId: String?,
-    ): DashboardMutationResult =
-        mutateDashboard {
-            updateDraft { dashboard -> moveDraftItem(dashboard, itemId, targetContainerId, beforeItemId) }
-            DashboardMutationResult(succeeded = true)
-        }
-
-    @NativeCoroutines
-    suspend fun moveItemEarlier(itemId: String) {
-        val container =
-            activeDashboard()?.allBlocks()?.firstOrNull { it.items.any { item -> item.id == itemId } } ?: return
-        val ordered = container.items.sortedBy { it.rank }
-        val index = ordered.indexOfFirst { it.id == itemId }
-        if (index > 0) moveItem(itemId, container.id, ordered[index - 1].id)
-    }
-
-    @NativeCoroutines
-    suspend fun moveItemLater(itemId: String) {
-        val container =
-            activeDashboard()?.allBlocks()?.firstOrNull { it.items.any { item -> item.id == itemId } } ?: return
-        val ordered = container.items.sortedBy { it.rank }
-        val index = ordered.indexOfFirst { it.id == itemId }
-        if (index >= 0 && index < ordered.lastIndex) {
-            moveItem(itemId, container.id, ordered.getOrNull(index + 2)?.id)
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun changeVariant(
-        itemId: String,
-        variant: CardVariant,
-    ) {
-        mutate {
-            val item = activeItems().firstOrNull { it.id == itemId } ?: error("Card not found")
-            require(factory.supports(item.entityId, variant)) { "Variant is not supported for this entity" }
-            updateItemDraft(itemId) { it.withEntityVariant(variant) }
-        }
-    }
-
-    @NativeCoroutines
-    suspend fun updateTitle(
-        itemId: String,
-        title: String?,
-    ) {
-        mutate {
-            val item = activeItems().firstOrNull { it.id == itemId } ?: error("Card not found")
-            val options = item.options.copy(titleOverride = title?.trim()?.takeIf(String::isNotEmpty))
-            updateItemDraft(itemId) { it.withEntityOptions(options) }
-        }
-    }
-
-    fun supportedVariants(itemId: String): List<CardVariant> {
-        val entityId = activeItems().firstOrNull { it.id == itemId }?.entityContent?.entityId ?: return emptyList()
-        return entityVariants(entityId)
-    }
-
-    private fun currentEntities(): Map<String, ResolvedEntity> {
-        val registry = homeAssistantRepository.registrySnapshot.value
-        val live = homeAssistantRepository.liveEntitySnapshot.value
-        if (registry.instanceId != activeInstanceId.value || live.instanceId != registry.instanceId ||
-            live.generation != registry.generation || !registry.hasCompleted || !live.hasCompleted
-        ) {
-            return emptyMap()
-        }
-        return resolver.resolve(live.states, registry.entities, registry.devices, registry.areas)
-    }
-
-    fun refreshCardSources() {
-        viewModelScope.launch { homeAssistantRepository.fetchRegistries() }
-    }
-
-    fun refreshOverviewScriptEligibility() {
-        scriptRefreshRevision.value++
-    }
-
-    fun refreshOverviewTemperatureUnits() {
-        homeAssistantRepository.refreshOverviewTemperatureContext()
-    }
-
-    fun cardDraft(itemId: String): DashboardCardDraft? =
-        activeItems()
-            .firstOrNull {
-                it.id == itemId
-            }?.content
-            ?.toDraft()
-
-    fun configurationError(
-        draft: DashboardCardDraft,
-        itemId: String,
-    ): String? =
-        runCatching {
-            validateConfiguration(draft.content(), itemId)
-        }.exceptionOrNull()?.message
-
-    fun previewCard(draft: DashboardCardDraft): DashboardCard? =
-        runCatching {
-            val content = draft.content()
-            DashboardCardProjector(
-                factory,
-            ).project(listOf(DashboardItem("preview", 0, content)), currentEntities(), emptyMap()).single()
-        }.getOrNull()
-
-    fun configurationMembers(draft: DashboardCardDraft): List<String> =
-        runCatching {
-            val content = draft.content()
-            content.selection()?.resolveIds(currentEntities()) ?: content.dependencyIds(currentEntities())
-        }.getOrDefault(emptyList())
-
-    fun entityVariants(entityId: String): List<CardVariant> =
-        factory.capabilityVariants(entityId, currentEntities()[entityId])
-
-    private fun validateConfiguration(
-        content: DashboardCardContentDefinition,
-        itemId: String = "",
-    ) {
-        content.requireValidContent()
-        val resolved = currentEntities()
-        val previous = activeItems().firstOrNull { it.id == itemId }?.content
-        val previousIds = previous?.dependencyIds(resolved).orEmpty()
-
-        fun known(id: String) =
-            require(id in resolved || id in previousIds) {
-                "Entity $id is unavailable; choose another source"
-            }
-        content.dependencyIds(resolved).forEach(::known)
-        content.deviceOverview?.let { device ->
-            require(
-                homeAssistantRepository.devices.value.any { it.id == device.deviceId } ||
-                    previous?.deviceOverview?.deviceId == device.deviceId,
-            ) { "Choose an available device" }
-            (listOf(device.primaryEntityId) + device.supportingEntityIds).forEach { id ->
-                require(resolved[id]?.device?.id == device.deviceId || (resolved[id] == null && id in previousIds)) {
-                    "Selected entities must belong to this device"
-                }
-            }
-        }
-        content.groupControl?.let { group ->
-            val ids =
-                if (group.selection.mode ==
-                    DashboardSelectionMode.HomeAssistantGroup
-                ) {
-                    listOfNotNull(group.selection.groupEntityId)
-                } else {
-                    group.selection.resolveIds(resolved)
-                }
-            require(
-                ids.all {
-                    it.substringBefore('.') in groupDomains
+        val buttonDomains = setOf("light", "switch", "input_boolean", "fan", "cover", "lock")
+        return DashboardRoomCustomisationUiState(
+            areaId = areaId,
+            title = area.name,
+            options = options,
+            temperatureSensors = sensors("temperature"),
+            humiditySensors = sensors("humidity"),
+            buttonDevices = candidates.filter { it.domain in buttonDomains && factory.canRender(it.entityId) },
+            temperatureSensorEntityId = options.temperatureSensor?.let { byIdentity[it]?.state?.entityId },
+            humiditySensorEntityId = options.humiditySensor?.let { byIdentity[it]?.state?.entityId },
+            buttonEntityIds =
+                (options.quickButtons ?: listOf(ROOM_LIGHTS_BUTTON)).mapNotNull { id ->
+                    if (id == ROOM_LIGHTS_BUTTON) id else byIdentity[id]?.state?.entityId
                 },
-            ) { "Group controls support lights, switches and fans; use Entities List for other domains" }
-        }
-        content.selection()?.takeIf { it.mode == DashboardSelectionMode.HomeAssistantGroup }?.let {
-            require(
-                resolved[it.groupEntityId]?.groupMembers() != null ||
-                    resolved[it.groupEntityId]?.registry?.platform == "group" ||
-                    previous?.selection()?.groupEntityId == it.groupEntityId,
-            ) { "Choose a Home Assistant group" }
-        }
-        content.gauge?.let { gauge ->
-            val entity = resolved[gauge.entityId]
-            require(
-                entity
-                    ?.state
-                    ?.state
-                    ?.toDoubleOrNull()
-                    ?.isFinite() == true ||
-                    entity?.state?.attributes?.containsKey("unit_of_measurement") == true ||
-                    previous?.gauge?.entityId == gauge.entityId,
-            ) { "Gauge requires a numeric entity" }
-        }
-        content.entity?.let {
-            require(
-                it.variant in factory.capabilityVariants(it.entityId, resolved[it.entityId]) ||
-                    previous?.entity?.variant == it.variant,
-            ) { "Control is not supported by this entity" }
-        }
+            hasLights = members.any { domain(it.state.entityId) == "light" },
+        )
     }
 
-    /** One configured card adds exactly one dashboard undo snapshot. Errors retain the editor. */
-    @NativeCoroutines
-    suspend fun saveConfiguredCard(
-        containerId: String,
-        itemId: String,
-        draft: DashboardCardDraft,
-    ): String? =
-        mutate {
-            val content = draft.content()
-            validateConfiguration(content, itemId)
-            val id = itemId.takeIf { it.isNotEmpty() } ?: newDashboardId()
-            updateDraft { dashboard ->
-                val target =
-                    dashboard.allBlocks().firstOrNull { it.id == containerId }
-                        ?: error("Destination block no longer exists")
-                require(target.acceptsCards()) { "This block cannot contain cards" }
-                if (itemId.isEmpty()) {
-                    target.cardCapacity()?.let { require(target.items.size < it) { "Destination block is full" } }
-                    dashboard.updateBlock(containerId) {
-                        it.copy(
-                            items =
-                                it.items + DashboardItem(id, it.items.size * DASHBOARD_RANK_STEP, content),
-                        )
-                    }
-                } else {
-                    require(target.items.any { it.id == itemId }) { "Card is no longer in this block" }
-                    dashboard.updateBlock(containerId) {
-                        it.copy(
-                            items =
-                                it.items.map { item ->
-                                    if (item.id ==
-                                        itemId
-                                    ) {
-                                        item.copy(content = content)
-                                    } else {
-                                        item
-                                    }
-                                },
-                        )
-                    }
-                }
-            }
-            id
-        }
-
-    /** Adds a source-first multi-selection atomically and records one dashboard undo snapshot. */
-    @NativeCoroutines
-    suspend fun saveConfiguredCards(
-        containerId: String,
-        drafts: List<DashboardCardDraft>,
-    ): List<String>? =
-        mutate {
-            require(drafts.isNotEmpty()) { "Choose at least one entity" }
-            val contents = drafts.map { draft -> draft.content().also { validateConfiguration(it) } }
-            val ids = contents.map { newDashboardId() }
-            updateDraft { dashboard ->
-                val target =
-                    dashboard.allBlocks().firstOrNull { it.id == containerId }
-                        ?: error("Destination block no longer exists")
-                require(target.acceptsCards()) { "This block cannot contain cards" }
-                target.cardCapacity()?.let { capacity ->
-                    require(
-                        target.items.size + contents.size <= capacity,
-                    ) { "Destination block does not have enough space" }
-                }
-                dashboard.updateBlock(containerId) {
-                    val start = it.items.size
-                    it.copy(
-                        items =
-                            it.items +
-                                contents.mapIndexed { index, content ->
-                                    DashboardItem(ids[index], (start + index) * DASHBOARD_RANK_STEP, content)
-                                },
-                    )
-                }
-            }
-            ids
-        }
-
-    fun memberPrimaryAction(
-        itemId: String,
-        entityId: String,
-    ) = performMemberAction(itemId, entityId, DashboardAction.Primary)
-
-    fun memberPercentage(
-        itemId: String,
-        entityId: String,
-        value: Int,
-    ) = performMemberAction(itemId, entityId, DashboardAction.SetPercentage(value))
-
-    fun memberTemperature(
-        itemId: String,
-        entityId: String,
-        value: Double,
-    ) = performMemberAction(itemId, entityId, DashboardAction.SetTemperature(value))
-
-    fun memberHvacMode(
-        itemId: String,
-        entityId: String,
-        mode: String,
-    ) = performMemberAction(itemId, entityId, DashboardAction.SetHvacMode(mode))
-
-    fun memberCover(
-        itemId: String,
-        entityId: String,
-        command: String,
-    ) {
-        val action =
-            when (command) {
-                "open" -> DashboardAction.Open
-                "close" -> DashboardAction.Close
-                "stop" -> DashboardAction.Stop
-                else -> return
-            }
-        performMemberAction(itemId, entityId, action)
-    }
-
-    private fun performMemberAction(
-        itemId: String,
-        entityId: String,
-        action: DashboardAction,
-    ) {
-        performDeviceAction(itemId, entityId, action)
-    }
-
-    private val groupRetries = mutableMapOf<String, Pair<Boolean, List<String>>>()
-
-    fun setGroupOn(
-        itemId: String,
-        turnOn: Boolean,
-    ) = dispatchGroup(itemId, turnOn, null)
-
-    private fun dispatchGroup(
-        itemId: String,
-        turnOn: Boolean,
-        retryIds: List<String>?,
-    ) {
-        if (editSession.value != null || actions.value[itemId]?.status == CardActionStatus.Pending) return
-        val selection =
-            activeItems()
-                .firstOrNull { it.id == itemId }
-                ?.content
-                ?.groupControl
-                ?.selection ?: return
-        val resolved = currentEntities()
-        val ids =
-            retryIds
-                ?: if (selection.mode ==
-                    DashboardSelectionMode.HomeAssistantGroup
+    private fun changeRoomCard(
+        areaId: String,
+        transform: (RoomCardOptions) -> RoomCardOptions,
+    ) = changeLayout { layout ->
+        if (pageSource.areas.none { it.id == areaId }) return@changeLayout layout
+        val next = transform(layout.roomCards[areaId] ?: RoomCardOptions())
+        layout.copy(
+            roomCards =
+                if (next ==
+                    RoomCardOptions()
                 ) {
-                    listOfNotNull(selection.groupEntityId)
+                    layout.roomCards - areaId
                 } else {
-                    selection.resolveIds(resolved)
-                }
-        if (ids.isEmpty() || ids.any { it.substringBefore('.') !in groupDomains }) return
-        val connectionOwner = activeOwner.value ?: return
-        groupRetries.remove(itemId)
-        val outcomes = mutableListOf<DashboardCommandResult>()
-        actions.value = actions.value + (itemId to CardActionState(CardActionStatus.Pending))
-        viewModelScope.launch {
-            runGroupCommands(ids, turnOn, eligible = { id ->
-                activeOwner.value == connectionOwner && editSession.value == null &&
-                    currentEntities()[id]?.available() == true && !groupedEntities.contains(id) &&
-                    deviceJobs["entity:$id"]?.isActive != true
-            }, execute = { call ->
-                val id =
-                    (call.payload["entity_id"] as? kotlinx.serialization.json.JsonPrimitive)?.content
-                        ?: error("Missing entity")
-                groupedEntities.add(id)
-                try {
-                    homeAssistantRepository.executeService(call, connectionOwner)
-                } finally {
-                    if (activeOwner.value == connectionOwner) groupedEntities.remove(id)
-                }
-            }) { outcome ->
-                outcomes.add(outcome)
-                if (activeOwner.value == connectionOwner) {
-                    actions.value =
-                        actions.value +
-                        (itemId to CardActionState(CardActionStatus.Pending, results = outcomes.toList()))
-                }
-            }
-            if (activeOwner.value != connectionOwner) return@launch
-            val failed = outcomes.filter { it.status == DashboardCommandStatus.Failed }.map { it.entityId }
-            if (failed.isNotEmpty()) groupRetries[itemId] = turnOn to failed
-            val incomplete = outcomes.count { it.status != DashboardCommandStatus.Accepted }
-            actions.value = actions.value + (
-                itemId to
-                    CardActionState(
-                        if (incomplete > 0) CardActionStatus.Failed else CardActionStatus.Idle,
-                        if (incomplete >
-                            0
-                        ) {
-                            "$incomplete of ${outcomes.size} commands incomplete. " +
-                                "Open details; uncertain commands are not retried."
-                        } else {
-                            null
-                        },
-                        outcomes.toList(),
-                    )
-            )
-        }
+                    layout.roomCards + (areaId to next)
+                },
+        )
     }
 
-    fun primaryAction(itemId: String) = performAction(itemId, DashboardAction.Primary)
+    // MARK: - Commands
 
-    fun runOverviewRoutine(identity: String) {
-        if (editSession.value != null ||
-            homeAssistantRepository.connectionState.value !is ConnectionState.Connected
-        ) {
+    /**
+     * Activates a scene from the Home scenes row. Scenes only: scripts can require inputs, which
+     * the scenes row has no way to ask for.
+     */
+    open fun activateScene(identity: String) {
+        if (connectionState.value !is ConnectionState.Connected || layoutDraft.value != null) {
             return
         }
         val instance = activeInstanceId.value ?: return
         val owner = homeAssistantRepository.overviewOwner.value ?: return
         if (owner.instanceId != instance) return
-        val dashboardId = activeDashboard()?.id ?: return
-        if (activeDashboard()?.overviewPreferences?.favourites?.none { it.identity == identity } != false) return
-        val entity = currentEntities().values.filter { it.dynamicIdentity() == identity }.singleOrNull() ?: return
-        val entityId = entity.state.entityId
-        if (!entityId.startsWith("scene.") && !entityId.startsWith("script.")) return
-        if (!overviewFavouriteAvailable(entity) ||
-            (entityId.startsWith("script.") && scriptEligibility.value[identity] != ScriptFieldEligibility.Eligible)
-        ) {
-            return
-        }
-        val key = routineActionKey(dashboardId, identity)
+        val scene =
+            _pageState.value.scenes.firstOrNull { it.identity == identity && !it.isScript && it.isAvailable } ?: return
+        val key = sceneActionKey(identity)
         if (deviceJobs[key]?.isActive == true) return
         val token = Any()
         deviceTokens[key] = token
-        overviewActionOwners[key] = owner
 
         fun current() =
             activeInstanceId.value == instance && homeAssistantRepository.overviewOwner.value == owner &&
-                activeDashboard()?.id == dashboardId && deviceTokens[key] === token
+                deviceTokens[key] === token
 
-        fun authorized() =
-            current() && editSession.value == null && activeDashboard()?.id == dashboardId &&
-                activeDashboard()?.overviewPreferences?.favourites?.any { it.identity == identity } == true
-        actions.value =
-            actions.value +
-            (
-                key to
-                    CardActionState(CardActionStatus.Pending, "Sending request", phase = DashboardCommandPhase.Sending)
-            )
+        actions.value = actions.value +
+            (key to CardActionState(CardActionStatus.Pending, "Sending request", phase = DashboardCommandPhase.Sending))
         val job =
             viewModelScope.launch(start = CoroutineStart.LAZY) {
                 try {
-                    homeAssistantRepository.executeOverviewRoutine(owner, identity, entityId, ::authorized)
-                    if (current()) {
-                        actions.value =
-                            actions.value + (key to CardActionState(message = "Request accepted"))
+                    homeAssistantRepository.executeOverviewRoutine(owner, identity, scene.entityId) {
+                        current() && layoutDraft.value == null
                     }
-                } catch (timeout: OverviewRoutineUncertainException) {
-                    if (current()) {
-                        actions.value = actions.value + (
-                            key to
-                                CardActionState(
-                                    CardActionStatus.Failed,
-                                    "Request outcome is uncertain; it was not retried",
-                                    phase = DashboardCommandPhase.Unconfirmed,
-                                )
-                        )
-                    }
+                    if (current()) actions.value = actions.value - key
                 } catch (cancelled: CancellationException) {
-                    if (activeInstanceId.value == instance && homeAssistantRepository.overviewOwner.value == owner &&
-                        deviceTokens[key] === token
-                    ) {
-                        actions.value = actions.value + (
-                            key to
-                                CardActionState(
-                                    CardActionStatus.Failed,
-                                    "Request outcome is uncertain; it was not retried",
-                                    phase = DashboardCommandPhase.Unconfirmed,
-                                )
-                        )
-                    }
                     throw cancelled
                 } catch (error: Exception) {
                     if (current()) {
@@ -2223,25 +670,61 @@ open class DashboardViewModel internal constructor(
                             key to
                                 CardActionState(
                                     CardActionStatus.Failed,
-                                    error.message ?: "Request failed",
+                                    error.message ?: "Scene did not start",
                                     phase = DashboardCommandPhase.Failed,
                                 )
                         )
                     }
                 } finally {
-                    if (deviceTokens[key] === token) {
-                        deviceJobs.remove(key)
-                        if (!authorized() &&
-                            actions.value[key]?.status == CardActionStatus.Pending
-                        ) {
-                            actions.value = actions.value - key
-                        }
-                    }
+                    if (deviceTokens[key] === token) deviceJobs.remove(key)
                 }
             }
         deviceJobs[key] = job
         job.start()
     }
+
+    /** Turns off every light in a room straight from its Home room card. */
+    open fun turnOffRoomLights(areaId: String) = setRoomLights(areaId, false)
+
+    /** Turns every light in a room on or off from its room card. */
+    open fun setRoomLights(
+        areaId: String,
+        on: Boolean,
+    ) {
+        // The room's own lights, including ones hidden on its page: hiding is a layout choice,
+        // and the room card counts them. Devices added from other rooms are not included.
+        val lights = pagesComposer.roomLights(pageSource.resolved, areaId).map { it.state.entityId }
+        setEntitiesPower("room:$areaId", lights, on)
+    }
+
+    /** Runs a section's bulk action, e.g. turning off every light in a room. */
+    open fun runBulkAction(sectionId: String) {
+        val section = pageSection(sectionId) ?: return
+        val action = section.bulkAction ?: return
+        // Every device the label counts, including ones hidden on this page.
+        setEntitiesPower(sectionId, action.entityIds, action.turnOn)
+    }
+
+    /** Switches devices that may have no widget on the current page (hidden, or on another page). */
+    private fun setEntitiesPower(
+        scope: String,
+        entityIds: List<String>,
+        on: Boolean,
+    ) {
+        if (layoutDraft.value != null) return
+        val targets =
+            entityIds.mapNotNull { id ->
+                val entity = pageSource.resolved[id] ?: return@mapNotNull null
+                if ((entity.state.state == "on") == on) return@mapNotNull null
+                DashboardItem("bulk:$scope:$id", id, factory.richestVariant(id, entity), 0)
+            }
+        // Kept (bounded) so Retry still finds the items of earlier bulk commands.
+        commandItems =
+            (commandItems.filterNot { old -> targets.any { it.id == old.id } } + targets).takeLast(MAX_COMMAND_ITEMS)
+        targets.forEach { setPower(it.id, on) }
+    }
+
+    fun primaryAction(itemId: String) = performAction(itemId, DashboardAction.Primary)
 
     fun setPercentage(
         itemId: String,
@@ -2267,22 +750,19 @@ open class DashboardViewModel internal constructor(
     fun setPower(
         itemId: String,
         on: Boolean,
-        entityId: String? = null,
-    ) = performDeviceAction(itemId, entityId, DashboardAction.SetPower(on))
+    ) = performAction(itemId, DashboardAction.SetPower(on))
 
     fun setLightColor(
         itemId: String,
         hue: Double,
         saturation: Double,
-        entityId: String? = null,
-    ) = performDeviceAction(itemId, entityId, DashboardAction.SetLightColor(hue, saturation))
+    ) = performAction(itemId, DashboardAction.SetLightColor(hue, saturation))
 
     fun setLightRGB(
         itemId: String,
         red: Double,
         green: Double,
         blue: Double,
-        entityId: String? = null,
     ) {
         if (listOf(red, green, blue).any { !it.isFinite() || it !in 0.0..1.0 }) return
         val top = maxOf(red, green, blue)
@@ -2294,98 +774,47 @@ open class DashboardViewModel internal constructor(
                 top == green -> 60 * ((blue - red) / delta + 2)
                 else -> 60 * ((red - green) / delta + 4)
             }
-        setLightColor(itemId, (hue + 360) % 360, if (top == 0.0) 0.0 else delta / top * 100, entityId)
+        setLightColor(itemId, (hue + 360) % 360, if (top == 0.0) 0.0 else delta / top * 100)
     }
 
     fun setLightTemperature(
         itemId: String,
         kelvin: Double,
-        entityId: String? = null,
-    ) = performDeviceAction(itemId, entityId, DashboardAction.SetLightTemperature(kelvin))
+    ) = performAction(itemId, DashboardAction.SetLightTemperature(kelvin))
 
     fun setTemperatureRange(
         itemId: String,
         low: Double,
         high: Double,
-        entityId: String? = null,
-    ) = performDeviceAction(itemId, entityId, DashboardAction.SetTemperatureRange(low, high))
+    ) = performAction(itemId, DashboardAction.SetTemperatureRange(low, high))
 
     fun retryAction(itemId: String) {
-        groupRetries[itemId]?.let { (on, ids) ->
-            dispatchGroup(itemId, on, ids)
-            return
-        }
-        retryDeviceAction(itemId, null)
-    }
-
-    fun retryDeviceAction(
-        itemId: String,
-        entityId: String?,
-    ) {
-        val id = entityId ?: activeItems().firstOrNull { it.id == itemId }?.entityId ?: return
+        val id = activeItems().firstOrNull { it.id == itemId }?.entityId ?: return
         val key = "entity:$id"
         if (actions.value[key]?.canRetry != true) return
-        favouriteRetryOwners[key]?.let { (owner, origin) ->
-            if (homeAssistantRepository.overviewOwner.value != owner || projection.favouriteOrigins[itemId] != origin ||
-                activeDashboard()?.id != origin.dashboardId
-            ) {
-                return
-            }
-        }
-        retryActions[key]?.let { performDeviceAction(itemId, id, it) }
+        retryActions[key]?.let { performAction(itemId, it) }
     }
 
     fun dismissActionError(itemId: String) {
-        dismissDeviceError(itemId, null)
-        val action = actions.value[itemId] ?: return
-        if (action.status == CardActionStatus.Failed) {
-            actions.value = actions.value + (itemId to action.copy(status = CardActionStatus.Idle, message = null))
-        }
-    }
-
-    fun dismissDeviceError(
-        itemId: String,
-        entityId: String?,
-    ) {
-        val id =
-            entityId
-                ?: activeItems()
-                    .firstOrNull { it.id == itemId && it.contentType == DashboardCardContentType.Entity }
-                    ?.entityId
-                ?: return
+        val id = activeItems().firstOrNull { it.id == itemId }?.entityId ?: return
         val key = "entity:$id"
         if (actions.value[key]?.status != CardActionStatus.Failed) return
         retryActions.remove(key)
-        favouriteRetryOwners.remove(key)
         actions.value = actions.value - key
     }
 
     private fun performAction(
         itemId: String,
-        action: DashboardAction,
-    ) = performDeviceAction(itemId, null, action)
-
-    private fun performDeviceAction(
-        itemId: String,
-        memberId: String?,
         requested: DashboardAction,
     ) {
-        if (editSession.value != null ||
-            homeAssistantRepository.connectionState.value !is ConnectionState.Connected
-        ) {
+        if (layoutDraft.value != null || connectionState.value !is ConnectionState.Connected) {
             return
         }
         val instance = activeInstanceId.value ?: return
         val item = activeItems().firstOrNull { it.id == itemId } ?: return
-        val favourite = projection.favouriteOrigins[itemId]
-        if (itemId.startsWith("overview:") && favourite == null) return
-        val favouriteOwner = if (favourite != null) homeAssistantRepository.overviewOwner.value ?: return else null
-        val entities = currentEntities()
-        val id = memberId ?: item.entityId
-        if (id !in item.content?.dependencyIds(entities).orEmpty()) return
-        val entity = entities[id] ?: return
+        val id = item.entityId
+        val entity = pageSource.resolved[id] ?: return
         val key = "entity:$id"
-        if (groupedEntities.contains(id)) return
         if (deviceJobs[key]?.isActive == true && requested != DashboardAction.Stop) return
         val action =
             runCatching {
@@ -2399,7 +828,6 @@ open class DashboardViewModel internal constructor(
         if (requested != DashboardAction.Stop && action.confirmedBy(entity)) {
             actions.value = actions.value - key
             retryActions.remove(key)
-            favouriteRetryOwners.remove(key)
             return
         }
         val card =
@@ -2410,25 +838,10 @@ open class DashboardViewModel internal constructor(
             )
         val token = Any()
         deviceTokens[key] = token
-        if (favouriteOwner != null) overviewActionOwners[key] = favouriteOwner else overviewActionOwners.remove(key)
         deviceJobs.remove(key)?.cancel()
         retryActions.remove(key)
-        favouriteRetryOwners.remove(key)
 
-        fun current() =
-            activeInstanceId.value == instance && deviceTokens[key] === token &&
-                (favouriteOwner == null || homeAssistantRepository.overviewOwner.value == favouriteOwner)
-
-        fun favouriteAuthorized(): Boolean =
-            favourite != null && current() && editSession.value == null &&
-                activeDashboard()?.id == favourite.dashboardId &&
-                activeDashboard()?.allBlocks()?.any {
-                    it.id == favourite.blockId &&
-                        it.overviewDefinition?.kind == DashboardOverviewKind.Favourites
-                } ==
-                true &&
-                activeDashboard()?.overviewPreferences?.favourites?.any { it.identity == favourite.identity } == true &&
-                currentEntities()[favourite.entityId]?.dynamicIdentity() == favourite.identity
+        fun current() = activeInstanceId.value == instance && deviceTokens[key] === token
 
         fun update(
             phase: DashboardCommandPhase,
@@ -2453,84 +866,27 @@ open class DashboardViewModel internal constructor(
         val job =
             viewModelScope.launch(start = CoroutineStart.LAZY) {
                 try {
-                    val call = dispatcher.serviceCall(card, action)
-                    if (favourite != null && favouriteOwner != null) {
-                        homeAssistantRepository.executeOverviewDeviceService(
-                            favouriteOwner,
-                            favourite.identity,
-                            id,
-                            call,
-                            requested == DashboardAction.Stop,
-                            ::favouriteAuthorized,
-                        )
-                    } else {
-                        homeAssistantRepository.executeService(call)
-                    }
+                    executeService(dispatcher.serviceCall(card, action))
                     if (!current()) return@launch
                     update(DashboardCommandPhase.AwaitingDevice)
                     val confirmed =
-                        withTimeout(10_000L) {
-                            if (favouriteOwner == null) {
-                                combine(
-                                    homeAssistantRepository.allEntities,
-                                    homeAssistantRepository.connectionState,
-                                    activeInstanceId,
-                                ) { states, connection, active ->
-                                    val latest =
-                                        states.firstOrNull { it.entityId == id }?.let {
-                                            entity.copy(
-                                                state = it,
-                                            )
-                                        }
-                                    when {
-                                        active != instance || connection !is ConnectionState.Connected ||
-                                            latest?.available() != true -> false
+                        withTimeout(CONFIRMATION_TIMEOUT_MS) {
+                            combine(
+                                entityStates,
+                                connectionState,
+                                activeInstanceId,
+                            ) { states, connection, active ->
+                                val latest = states.firstOrNull { it.entityId == id }?.let { entity.copy(state = it) }
+                                when {
+                                    active != instance || connection !is ConnectionState.Connected ||
+                                        latest?.available() != true -> false
 
-                                        (action != DashboardAction.Stop || latest.state != entity.state) &&
-                                            action.confirmedBy(latest) -> true
+                                    (action != DashboardAction.Stop || latest.state != entity.state) &&
+                                        action.confirmedBy(latest) -> true
 
-                                        else -> null
-                                    }
-                                }.first { it != null } == true
-                            } else {
-                                combine(
-                                    homeAssistantRepository.liveEntitySnapshot,
-                                    homeAssistantRepository.connectionState,
-                                    activeInstanceId,
-                                    homeAssistantRepository.overviewOwner,
-                                ) { snapshot, connection, active, owner ->
-                                    val latest =
-                                        snapshot.states.firstOrNull { it.entityId == id }?.let {
-                                            entity.copy(
-                                                state = it,
-                                            )
-                                        }
-                                    when {
-                                        active != instance || connection !is ConnectionState.Connected ||
-                                            (
-                                                owner != favouriteOwner ||
-                                                    snapshot.instanceId != favouriteOwner.instanceId ||
-                                                    snapshot.generation != favouriteOwner.generation ||
-                                                    snapshot.connectionEpoch != favouriteOwner.websocketEpoch ||
-                                                    snapshot != homeAssistantRepository.liveEntitySnapshot.value ||
-                                                    !snapshot.hasCompleted ||
-                                                    snapshot.isRefreshing || snapshot.error != null ||
-                                                    !homeAssistantRepository.isOverviewTargetCurrent(
-                                                        favourite!!.identity,
-                                                        id,
-                                                        favouriteOwner,
-                                                    ) ||
-                                                    !favouriteAuthorized()
-                                            ) ||
-                                            latest?.available() != true -> false
-
-                                        (action != DashboardAction.Stop || latest.state != entity.state) &&
-                                            action.confirmedBy(latest) -> true
-
-                                        else -> null
-                                    }
-                                }.first { it != null } == true
-                            }
+                                    else -> null
+                                }
+                            }.first { it != null } == true
                         }
                     if (confirmed) {
                         update(DashboardCommandPhase.Idle)
@@ -2540,35 +896,17 @@ open class DashboardViewModel internal constructor(
                             "Outcome unknown. Check the device before trying again.",
                         )
                     }
-                } catch (error: TimeoutCancellationException) {
+                } catch (_: TimeoutCancellationException) {
                     update(DashboardCommandPhase.Unconfirmed, "Device did not confirm. Outcome unknown.")
                 } catch (error: CancellationException) {
-                    if (favourite != null && activeInstanceId.value == instance &&
-                        homeAssistantRepository.overviewOwner.value == favouriteOwner && deviceTokens[key] === token
-                    ) {
-                        actions.value = actions.value + (
-                            key to
-                                CardActionState(
-                                    CardActionStatus.Failed,
-                                    "Outcome unknown. Check the device before trying again.",
-                                    phase = DashboardCommandPhase.Unconfirmed,
-                                )
-                        )
-                    }
                     throw error
                 } catch (error: Exception) {
                     val rejected =
                         error is OverviewRequestRejectedException ||
-                            (error is ClientRequestException && error.response.status.value != 408)
+                            (error is ClientRequestException && error.response.status.value != HTTP_TIMEOUT)
+                    // A rejected lock command is never offered for retry: locks are confirmed each time.
                     val retry = rejected && !id.startsWith("lock.")
-                    if (current() && retry) {
-                        retryActions[key] = action
-                        if (favourite != null &&
-                            favouriteOwner != null
-                        ) {
-                            favouriteRetryOwners[key] = favouriteOwner to favourite
-                        }
-                    }
+                    if (current() && retry) retryActions[key] = action
                     update(
                         if (rejected) DashboardCommandPhase.Failed else DashboardCommandPhase.Unconfirmed,
                         if (rejected) {
@@ -2589,117 +927,188 @@ open class DashboardViewModel internal constructor(
         job.start()
     }
 
-    private fun activeDashboard(): DashboardDefinition? {
-        editSession.value?.let { return it.draft }
-        return persistedActiveDashboard()
-    }
+    // MARK: - Layout helpers
 
-    private fun persistedActiveDashboard(): DashboardDefinition? {
-        val connectionId = activeOwner.value?.connectionId ?: return null
-        val instance = dashboardRepository.document.value.connections[connectionId] ?: return null
-        return instance.dashboards.firstOrNull { it.id == instance.activeDashboardId }
-            ?: instance.dashboards.minByOrNull(DashboardDefinition::rank)
-    }
+    private fun activeItems(): List<DashboardItem> = pagesComposer.items + offscreenComposer.items + commandItems
 
-    private fun persistedDashboard(
-        connectionId: String,
-        dashboardId: String,
-    ): DashboardDefinition? =
-        dashboardRepository.document.value.connections[connectionId]
-            ?.dashboards
-            ?.firstOrNull { it.id == dashboardId }
+    private fun currentLayout(): HomeLayout =
+        layoutDraft.value
+            ?: pageSource.connectionId?.let { homeLayoutRepository.layout(ConnectionId(it)) }
+            ?: HomeLayout()
 
-    private fun activeItems(): List<DashboardItem> =
-        activeDashboard()?.allItems().orEmpty() +
-            (
-                if (projection.dynamicInstance ==
-                    activeInstanceId.value
-                ) {
-                    projection.dynamicItems + projection.dynamicDetailItems.values.flatten()
-                } else {
-                    emptyList()
-                }
-            )
+    private fun pageInput(route: DashboardRoute): DashboardPagesComposer.Input =
+        DashboardPagesComposer.Input(
+            resolved = pageSource.resolved,
+            areas = pageSource.areas,
+            layout = currentLayout(),
+            route = route,
+            actions = actions.value,
+            isEditing = false,
+            canUndo = false,
+            isLoading = pageSource.isLoading,
+        )
 
-    private suspend fun <T> withDashboardOwner(
-        owner: ActiveConnectionOwner,
-        block: suspend () -> T,
-    ): T? {
-        var result: T? = null
-        val accepted =
-            ownerGuard(owner) {
-                check(activeOwner.value == owner) { "Connection changed" }
-                result = block()
+    private fun pageSection(sectionId: String): DashboardPageSectionUiState? =
+        _pageState.value.sections.firstOrNull { it.id == sectionId }
+
+    /** While editing, changes join the draft and its undo stack; otherwise they are saved at once. */
+    private fun changeLayout(transform: (HomeLayout) -> HomeLayout) {
+        val draft = layoutDraft.value
+        if (draft != null) {
+            val next = transform(draft)
+            if (next == draft) return
+            layoutUndo.value = (layoutUndo.value + draft).takeLast(MAX_UNDO_STATES)
+            layoutDraft.value = next
+            return
+        }
+        val connectionId = pageSource.connectionId ?: return
+        val current = currentLayout()
+        val next = transform(current)
+        if (next == current) return
+        viewModelScope.launch {
+            try {
+                homeLayoutRepository.save(ConnectionId(connectionId), next)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                operationError.value = error.message ?: "Layout could not be saved"
             }
-        return if (accepted) result else null
-    }
-
-    private suspend fun <T> scopedDashboardMutation(block: suspend (ConnectionId) -> T): T {
-        val owner = activeOwner.value ?: error("No active connection")
-        return withDashboardOwner(owner) {
-            block(ConnectionId(owner.connectionId))
-        } ?: error("Connection changed")
-    }
-
-    private suspend fun <T> mutate(block: suspend () -> T): T? =
-        try {
-            block().also { operationError.value = null }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            operationError.value = error.message ?: "Dashboard operation failed"
-            null
-        }
-
-    private suspend fun mutateDashboard(block: suspend () -> DashboardMutationResult): DashboardMutationResult =
-        try {
-            block().also { operationError.value = null }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            val message = error.message ?: "Dashboard operation failed"
-            operationError.value = message
-            DashboardMutationResult(succeeded = false, errorMessage = message)
-        }
-
-    private fun updateDraft(transform: (DashboardDefinition) -> DashboardDefinition) {
-        check(!saving.value) { "Wait for the dashboard save to finish" }
-        val session = editSession.value ?: error("Dashboard is not being edited")
-        check(activeOwner.value == session.owner) { "Connection changed" }
-        val changed = transform(session.draft)
-        if (changed == session.draft) return
-        val undo = (session.undoStack + session.draft).takeLast(MAX_UNDO_STATES)
-        editSession.value = session.copy(draft = changed, undoStack = undo)
-        operationError.value = null
-        saveError.value = null
-    }
-
-    private fun updateContainerDraft(
-        containerId: String,
-        transform: (DashboardContainerDefinition) -> DashboardContainerDefinition,
-    ) = updateBlockDraft(containerId, transform)
-
-    private fun updateBlockDraft(
-        blockId: String,
-        transform: (DashboardContainerDefinition) -> DashboardContainerDefinition,
-    ) = updateDraft { dashboard ->
-        require(dashboard.allBlocks().any { it.id == blockId }) { "Block not found" }
-        dashboard.updateBlock(blockId, transform)
-    }
-
-    private fun updateItemDraft(
-        itemId: String,
-        transform: (DashboardItem) -> DashboardItem,
-    ) = updateDraft { dashboard ->
-        require(dashboard.allItems().any { it.id == itemId }) {
-            "Card not found"
-        }
-        dashboard.mapBlocks { container ->
-            container.copy(items = container.items.map { if (it.id == itemId) transform(it) else it })
         }
     }
+
+    /** Applies [transform] to the overrides of a Room or Category page. */
+    private fun HomeLayout.withOverrides(
+        route: DashboardRoute,
+        transform: (PageOverrides) -> PageOverrides,
+    ): HomeLayout =
+        when (route.kind) {
+            DashboardRouteKind.Room -> {
+                val areaId = route.id ?: return this
+                copy(rooms = rooms + (areaId to transform(rooms[areaId] ?: PageOverrides())))
+            }
+
+            DashboardRouteKind.Category -> {
+                val category = DashboardCategory.entries.firstOrNull { it.name == route.id } ?: return this
+                copy(categories = categories + (category to transform(categories[category] ?: PageOverrides())))
+            }
+
+            else -> {
+                this
+            }
+        }
+
+    private fun pinnedFavourites(layout: HomeLayout): List<PinnedWidget> {
+        layout.favourites?.let { return it }
+        val home =
+            if (_pageState.value.route.kind == DashboardRouteKind.Home) {
+                _pageState.value
+            } else {
+                offscreenComposer.compose(pageInput(DashboardRoute.home))
+            }
+        return home.sections
+            .firstOrNull { it.id == FAVOURITES_SECTION }
+            ?.widgets
+            .orEmpty()
+            .map { PinnedWidget(it.id, it.card.entityId) }
+    }
+
+    /** Writes a Room or Category page's widget order to its overrides. */
+    private fun withSectionWidgets(
+        layout: HomeLayout,
+        section: DashboardPageSectionUiState,
+        widgets: List<DashboardWidgetUiState>,
+    ): HomeLayout {
+        val current = _pageState.value.route
+        val pins = widgets.map { widget -> PinnedWidget(widget.id, widget.card.entityId, widget.size) }
+        return when (current.kind) {
+            DashboardRouteKind.Room -> {
+                layout.withOverrides(current) { it.copy(order = pins.map(PinnedWidget::identity)) }
+            }
+
+            DashboardRouteKind.Category -> {
+                // One order for the whole category: other room groups keep their place.
+                val order =
+                    _pageState.value.sections.flatMap {
+                        if (it.id == section.id) pins.map(PinnedWidget::identity) else it.widgets.map { w -> w.id }
+                    }
+                layout.withOverrides(current) { it.copy(order = order) }
+            }
+
+            // Home and custom sections edit their stored pins directly (storedPins).
+            DashboardRouteKind.Home, DashboardRouteKind.Custom -> {
+                layout
+            }
+        }
+    }
+
+    /**
+     * The saved pins behind a Home or custom section, including pins whose device is not shown
+     * right now. Home's suggestions become real pins on the first change. Null for other pages.
+     */
+    private fun storedPins(
+        layout: HomeLayout,
+        sectionId: String,
+    ): List<PinnedWidget>? {
+        val route = _pageState.value.route
+        return when (route.kind) {
+            DashboardRouteKind.Home -> {
+                pinnedFavourites(layout)
+            }
+
+            DashboardRouteKind.Custom -> {
+                layout.dashboards
+                    .firstOrNull { it.id == route.id }
+                    ?.sections
+                    ?.firstOrNull { it.id == sectionId }
+                    ?.widgets
+            }
+
+            else -> {
+                null
+            }
+        }
+    }
+
+    private fun withStoredPins(
+        layout: HomeLayout,
+        sectionId: String,
+        pins: List<PinnedWidget>,
+    ): HomeLayout {
+        val route = _pageState.value.route
+        return when (route.kind) {
+            DashboardRouteKind.Home -> layout.copy(favourites = pins)
+            DashboardRouteKind.Custom -> updateCustomSection(layout, route.id, sectionId) { it.copy(widgets = pins) }
+            else -> layout
+        }
+    }
+
+    private fun updateCustomSection(
+        layout: HomeLayout,
+        dashboardId: String?,
+        sectionId: String,
+        transform: (CustomSection) -> CustomSection,
+    ): HomeLayout =
+        layout.copy(
+            dashboards =
+                layout.dashboards.map { dashboard ->
+                    if (dashboard.id != dashboardId) {
+                        dashboard
+                    } else {
+                        dashboard.copy(
+                            sections = dashboard.sections.map { if (it.id == sectionId) transform(it) else it },
+                        )
+                    }
+                },
+        )
 
     private companion object {
         const val MAX_UNDO_STATES = 50
+        const val MAX_COMMAND_ITEMS = 100
+        const val MAX_NAME_LENGTH = 50
+        const val CONFIRMATION_TIMEOUT_MS = 10_000L
+        const val HTTP_TIMEOUT = 408
+        const val FAVOURITES_SECTION = "favourites"
+        const val MAX_ROOM_BUTTONS = 4
+        val ROOM_CARD_SIZES = setOf(WidgetSize.Small, WidgetSize.Wide, WidgetSize.Large)
     }
 }

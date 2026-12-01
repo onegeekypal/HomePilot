@@ -14,7 +14,8 @@ import pl.onegeekypal.homepilot.connection.ConnectionPrivateCaches
 import pl.onegeekypal.homepilot.connection.ConnectionStore
 import pl.onegeekypal.homepilot.connection.RuntimeConnectionStore
 import pl.onegeekypal.homepilot.connection.VaultConnectionSecrets
-import pl.onegeekypal.homepilot.dashboard.DashboardRepository
+import pl.onegeekypal.homepilot.dashboard.EntityHistoryRepository
+import pl.onegeekypal.homepilot.dashboard.HomeLayoutRepository
 import pl.onegeekypal.homepilot.discovery.DiscoveryRepository
 import pl.onegeekypal.homepilot.discovery.DiscoveryRepositoryImpl
 import pl.onegeekypal.homepilot.discovery.MdnsDiscoveryService
@@ -74,7 +75,8 @@ val sharedModule =
                 privateCaches = get(),
             )
         }
-        single { DashboardRepository(scope = get()) }
+        single { HomeLayoutRepository(scope = get()) }
+        single { EntityHistoryRepository(get<HomeAssistantRepository>()) }
 
         // ── Discovery ─────────────────────────────────────────────────────────────
 

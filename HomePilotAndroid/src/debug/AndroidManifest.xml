@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <activity
-            android:name="pl.onegeekypal.homepilot.android.DashboardRoomGalleryActivity"
+            android:name="pl.onegeekypal.homepilot.android.DashboardPagesPreviewActivity"
             android:exported="true" />
     </application>
 </manifest>

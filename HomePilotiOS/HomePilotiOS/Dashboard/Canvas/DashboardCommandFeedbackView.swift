@@ -5,7 +5,6 @@ import shared
 struct DashboardCommandFeedbackView: View {
     let card: DashboardCard
     @StateViewModel var viewModel: DashboardViewModel
-    var memberEntityId: String? = nil
     var detailed = false
 
     private var phase: DashboardCommandPhase { card.entityCard?.commandPhase ?? .idle }
@@ -21,7 +20,7 @@ struct DashboardCommandFeedbackView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if !viewModel.uiState.isConnected {
+            if !viewModel.pageState.isConnected {
                 Label("Offline", systemImage: "wifi.slash").font(.caption)
             } else if !message.isEmpty {
                 Label(message, systemImage: card.actionStatus == .pending ? "clock" : "exclamationmark.circle")
@@ -31,10 +30,10 @@ struct DashboardCommandFeedbackView: View {
                 Text(error).font(.subheadline)
                 HStack {
                     if card.entityCard?.canRetry == true {
-                        Button("Retry") { viewModel.retryDeviceAction(itemId: card.itemId, entityId: memberEntityId) }
-                            .disabled(!viewModel.uiState.isConnected)
+                        Button("Retry") { viewModel.retryAction(itemId: card.itemId) }
+                            .disabled(!viewModel.pageState.isConnected)
                     }
-                    Button("Dismiss") { viewModel.dismissDeviceError(itemId: card.itemId, entityId: memberEntityId) }
+                    Button("Dismiss") { viewModel.dismissActionError(itemId: card.itemId) }
                 }.frame(minHeight: 44)
             }
         }

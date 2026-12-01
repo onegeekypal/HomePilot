@@ -4,18 +4,19 @@ import shared
 
 struct DashboardCardControlsView: View {
     let card: DashboardCard
-    let size: DashboardCardSize
     @StateViewModel var viewModel: DashboardViewModel
-    var memberEntityId: String? = nil
     var inDetails = false
     var primaryOnly = false
+    /// Shows only the one adjustment a card offers (level, target temperature or cover buttons).
+    /// Used by the Control face, whose identity row already carries the primary action.
+    var secondaryOnly = false
     @State private var confirmUnlock = false
     @State private var showColor = false
 
     private var busy: Bool { card.actionStatus == .pending }
     private var canUnlock: Bool {
-        viewModel.uiState.isConnected && !viewModel.uiState.isEditing && !busy &&
-            DashboardCardPresentationPolicy.shared.resolve(card: card, size: size).primaryAction?.label == "Unlock"
+        viewModel.pageState.isConnected && !viewModel.pageState.isEditing && !busy &&
+            WidgetSpecs.shared.spec(card: card).quickAction?.label == "Unlock"
     }
     private var supportsLightColor: Bool {
         card.entityCard?.light?.supportsColor == true || card.entityCard?.light?.supportsTemperature == true
@@ -31,6 +32,30 @@ struct DashboardCardControlsView: View {
     }
 
     var body: some View {
+        if secondaryOnly {
+            secondaryBody
+        } else {
+            fullBody
+        }
+    }
+
+    @ViewBuilder private var secondaryBody: some View {
+        Group {
+            if showLevel {
+                DashboardLevelControl(title: levelTitle, value: card.percentage?.doubleValue,
+                                      step: card.kind == .fan ? card.entityCard?.speedStep ?? 1 : 1,
+                                      tint: card.dashboardControlTint) { setPercentage(Int32($0.rounded())) }
+                    .disabled(busy)
+            } else if card.kind == .climate {
+                temperatureControls.disabled(busy)
+            } else if card.kind == .cover {
+                coverControls
+            }
+        }
+        .disabled(!viewModel.pageState.isConnected || viewModel.pageState.isEditing)
+    }
+
+    private var fullBody: some View {
         VStack(spacing: DashboardDesign.spaceS) {
             if showLevel {
                 DashboardLevelControl(title: levelTitle, value: card.percentage?.doubleValue,
@@ -40,10 +65,10 @@ struct DashboardCardControlsView: View {
             }
             if card.kind == .climate, !primaryOnly {
                 temperatureControls.disabled(busy)
-                if (size == .large || inDetails), !card.modes.isEmpty { hvacControl }
+                if inDetails, !card.modes.isEmpty { hvacControl }
             }
             if card.kind == .cover {
-                if size == .large || inDetails || !showLevel || busy || card.entityCard?.reportedState == "opening" || card.entityCard?.reportedState == "closing" {
+                if inDetails || !showLevel || busy || card.entityCard?.reportedState == "opening" || card.entityCard?.reportedState == "closing" {
                     coverControls
                 }
             } else if card.kind == .toggle {
@@ -53,14 +78,7 @@ struct DashboardCardControlsView: View {
                 .disabled(busy || card.isOn == nil)
                 .accessibilityIdentifier("dashboardCardPrimary_\(card.itemId)")
             } else if card.kind == .light {
-                if size == .medium, supportsLightColor {
-                    HStack(spacing: DashboardDesign.spaceS) {
-                        powerButton
-                        colorButton
-                    }
-                } else {
-                    powerButton
-                }
+                powerButton
             } else if card.kind == .fan {
                 powerButton
             } else if card.kind == .lock {
@@ -74,20 +92,20 @@ struct DashboardCardControlsView: View {
                 .disabled(busy)
                 .accessibilityIdentifier("dashboardCardPrimary_\(card.itemId)")
             }
-            if card.kind == .light, !primaryOnly, (size == .large || inDetails), supportsLightColor {
+            if card.kind == .light, !primaryOnly, inDetails, supportsLightColor {
                 colorButton
             }
         }
-        .disabled(!viewModel.uiState.isConnected || viewModel.uiState.isEditing)
-        .accessibilityHint(viewModel.uiState.isConnected ? "" : "Offline. Controls unavailable.")
+        .disabled(!viewModel.pageState.isConnected || viewModel.pageState.isEditing)
+        .accessibilityHint(viewModel.pageState.isConnected ? "" : "Offline. Controls unavailable.")
         .alert("Unlock \(card.semanticTitle)?", isPresented: $confirmUnlock) {
             Button("Cancel", role: .cancel) {}
             Button("Unlock", role: .destructive) { if canUnlock { setPower(false) } }
                 .disabled(!canUnlock)
         }
         .sheet(isPresented: $showColor) {
-            DashboardLightColorSheet(card: card, viewModel: viewModel, memberEntityId: memberEntityId)
-                .disabled(!viewModel.uiState.isConnected || viewModel.uiState.isEditing || busy)
+            DashboardLightColorSheet(card: card, viewModel: viewModel)
+                .disabled(!viewModel.pageState.isConnected || viewModel.pageState.isEditing || busy)
         }
     }
 
@@ -100,11 +118,11 @@ struct DashboardCardControlsView: View {
         if let climate, climate.supportsRange && (card.selectedMode == "heat_cool" || !climate.supportsTarget) {
             DashboardTemperatureControl(title: "Heat below", value: climate.low?.doubleValue, unit: card.unit ?? "°",
                 minimum: climate.minimum?.doubleValue, maximum: climate.high.map { $0.doubleValue - climate.step }, step: climate.step, tint: card.dashboardTint) { low in
-                    if let high = climate.high?.doubleValue { viewModel.setTemperatureRange(itemId: card.itemId, low: low, high: high, entityId: memberEntityId) }
+                    if let high = climate.high?.doubleValue { viewModel.setTemperatureRange(itemId: card.itemId, low: low, high: high) }
                 }
             DashboardTemperatureControl(title: "Cool above", value: climate.high?.doubleValue, unit: card.unit ?? "°",
                 minimum: climate.low.map { $0.doubleValue + climate.step }, maximum: climate.maximum?.doubleValue, step: climate.step, tint: card.dashboardTint) { high in
-                    if let low = climate.low?.doubleValue { viewModel.setTemperatureRange(itemId: card.itemId, low: low, high: high, entityId: memberEntityId) }
+                    if let low = climate.low?.doubleValue { viewModel.setTemperatureRange(itemId: card.itemId, low: low, high: high) }
                 }
         } else {
             DashboardTemperatureControl(title: "Target", value: climate?.target?.doubleValue ?? card.value?.doubleValue,
@@ -162,24 +180,22 @@ struct DashboardCardControlsView: View {
     }
 
     private func setPower(_ on: Bool) {
-        viewModel.setPower(itemId: card.itemId, on: on, entityId: memberEntityId)
+        viewModel.setPower(itemId: card.itemId, on: on)
     }
     private func setPercentage(_ value: Int32) {
-        if let memberEntityId { viewModel.memberPercentage(itemId: card.itemId, entityId: memberEntityId, value: value) }
-        else { viewModel.setPercentage(itemId: card.itemId, value: value) }
+        viewModel.setPercentage(itemId: card.itemId, value: value)
     }
     private func setTemperature(_ value: Double) {
-        if let memberEntityId { viewModel.memberTemperature(itemId: card.itemId, entityId: memberEntityId, value: value) }
-        else { viewModel.setTargetTemperature(itemId: card.itemId, value: value) }
+        viewModel.setTargetTemperature(itemId: card.itemId, value: value)
     }
     private func setMode(_ value: String) {
-        if let memberEntityId { viewModel.memberHvacMode(itemId: card.itemId, entityId: memberEntityId, mode: value) }
-        else { viewModel.setHvacMode(itemId: card.itemId, mode: value) }
+        viewModel.setHvacMode(itemId: card.itemId, mode: value)
     }
     private func cover(_ command: String) {
-        if let memberEntityId { viewModel.memberCover(itemId: card.itemId, entityId: memberEntityId, command: command) }
-        else {
-            switch command { case "open": viewModel.openCover(itemId: card.itemId); case "close": viewModel.closeCover(itemId: card.itemId); default: viewModel.stopCover(itemId: card.itemId) }
+        switch command {
+        case "open": viewModel.openCover(itemId: card.itemId)
+        case "close": viewModel.closeCover(itemId: card.itemId)
+        default: viewModel.stopCover(itemId: card.itemId)
         }
     }
 

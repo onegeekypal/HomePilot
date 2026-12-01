@@ -1,5 +1,8 @@
 # Dashboard Card Research
 
+> Research record. The dashboard it fed into is described in
+> [`DASHBOARD_ARCHITECTURE.md`](DASHBOARD_ARCHITECTURE.md) and [`../DESIGN.md`](../DESIGN.md).
+
 Research refreshed on 2026-09-15. This document records the product evidence behind HomePilot's card picker and interaction model. It is intentionally a design record, not a list of features to copy.
 
 ## Sources and observations

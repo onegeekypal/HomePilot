@@ -28,6 +28,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import pl.onegeekypal.homepilot.Logger
@@ -1170,6 +1171,25 @@ internal class HomeAssistantRepository(
             "[TIMING] fetchEntityIdsViaRest got ${ids.size} ids in ${elapsedMs(startedAt)}ms",
         )
         return ids
+    }
+
+    /**
+     * Raw state history since [start] for [entityIds], for the dashboard's 24-hour graphs.
+     * Returns null when [expected] is no longer the active connection.
+     */
+    @OptIn(kotlin.time.ExperimentalTime::class)
+    internal suspend fun fetchHistory(
+        entityIds: List<String>,
+        start: kotlin.time.Instant,
+        withAttributes: Boolean,
+        expected: ActiveConnectionOwner,
+    ): JsonArray? {
+        val rest =
+            sessionMutex.withLock {
+                if (_activeConnectionOwner.value != expected) return null
+                currentClient?.rest
+            } ?: return null
+        return rest.getHistory(entityIds, start.toString(), withAttributes)
     }
 
     /**

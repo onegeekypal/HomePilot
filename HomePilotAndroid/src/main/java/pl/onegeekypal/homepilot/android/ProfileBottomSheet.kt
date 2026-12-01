@@ -58,7 +58,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
-import kotlinx.coroutines.launch
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.dashboard.DashboardViewModel
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
@@ -177,63 +176,30 @@ fun ProfileBottomSheet(
     val isLoading by profileViewModel.isLoading.collectAsState()
     val isConfigured by homeAssistantViewModel.isConfigured.collectAsState()
     val connectionState by homeAssistantViewModel.connectionState.collectAsState()
-    val dashboardUiState by dashboardViewModel.uiState.collectAsState()
-    val dashboardEditorState by dashboardViewModel.editorState.collectAsState()
+    val dashboardPage by dashboardViewModel.pageState.collectAsState()
     val scope = rememberCoroutineScope()
 
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showDiscovery by remember { mutableStateOf(false) }
-    var pendingConnectionAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val agendaSettingsViewModel = remember { AgendaSettingsViewModel() }
     val agendaPrefs by agendaSettingsViewModel.preferences.collectAsState()
 
+    // A connection change ends layout editing, so unfinished edits are saved or discarded first.
+    var pendingConnectionChange by remember { mutableStateOf<(() -> Unit)?>(null) }
+
     fun requestConnectionChange(action: () -> Unit) {
-        when {
-            !dashboardUiState.isEditing -> action()
-            dashboardUiState.hasDraftChanges -> pendingConnectionAction = action
-            else -> {
-                dashboardViewModel.cancelEditing()
-                action()
-            }
-        }
+        if (!dashboardPage.isEditing) action() else pendingConnectionChange = action
     }
 
-    pendingConnectionAction?.let { action ->
-        AlertDialog(
-            onDismissRequest = { pendingConnectionAction = null },
-            title = { Text("Save dashboard changes?") },
-            text = {
-                Text(
-                    dashboardEditorState.saveError
-                        ?: "Finish dashboard editing before changing Home Assistant connection.",
-                )
+    pendingConnectionChange?.let { action ->
+        DashboardEditExitDialog(
+            viewModel = dashboardViewModel,
+            message = "Finish dashboard editing before changing connection.",
+            onContinue = {
+                pendingConnectionChange = null
+                action()
             },
-            confirmButton = {
-                TextButton(
-                    enabled = !dashboardUiState.isSaving,
-                    onClick = {
-                        scope.launch {
-                            if (dashboardViewModel.saveEditing()) {
-                                pendingConnectionAction = null
-                                action()
-                            }
-                        }
-                    },
-                ) { Text(if (dashboardUiState.isSaving) "Saving…" else "Save and continue") }
-            },
-            dismissButton = {
-                Row {
-                    TextButton(
-                        enabled = !dashboardUiState.isSaving,
-                        onClick = {
-                            dashboardViewModel.cancelEditing()
-                            pendingConnectionAction = null
-                            action()
-                        },
-                    ) { Text("Discard and continue") }
-                    TextButton(onClick = { pendingConnectionAction = null }) { Text("Keep editing") }
-                }
-            },
+            onDismiss = { pendingConnectionChange = null },
         )
     }
 

@@ -1,96 +1,18 @@
+@file:OptIn(kotlin.time.ExperimentalTime::class)
+
 package pl.onegeekypal.homepilot.dashboard
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
-import pl.onegeekypal.homepilot.homeassistant.dataModels.AreaInfo
 import pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState
 
 /** Local preview fixtures use the production capability projection; they never send commands. */
 object DashboardDevicePreviewFixtures {
-    /** Synthetic room metadata projected through the same composer as production. */
-    fun roomBlock(
-        design: DashboardRoomDesign,
-        summary: Boolean,
-    ): DashboardDynamicBlockUiState {
-        val bedroom = AreaInfo("fixture-bedroom", "Bedroom")
-        val kitchen = AreaInfo("fixture-kitchen", "Kitchen")
-        val living = AreaInfo("fixture-living", "Living Room")
-
-        fun entity(
-            id: String,
-            title: String,
-            state: String,
-            area: AreaInfo,
-            attributes: String,
-        ): ResolvedEntity {
-            val values =
-                Json.parseToJsonElement(attributes).jsonObject +
-                    ("friendly_name" to kotlinx.serialization.json.JsonPrimitive(title))
-            return ResolvedEntity(
-                EntityState(id, state, kotlinx.serialization.json.JsonObject(values)),
-                null,
-                null,
-                area,
-            )
-        }
-        val entities =
-            listOf(
-                entity("light.desk", "Govee desk lamp", "off", bedroom, """{"supported_color_modes":["onoff"]}"""),
-                entity(
-                    "fan.bedroom",
-                    "Bedroom fan",
-                    "on",
-                    bedroom,
-                    """{"percentage":40,"percentage_step":20,"supported_features":1}""",
-                ),
-                entity(
-                    "sensor.temperature",
-                    "Temperature",
-                    "22.5",
-                    bedroom,
-                    """{"unit_of_measurement":"°C","device_class":"temperature"}""",
-                ),
-                entity("media_player.monitor", "32″ Smart Monitor M9", "idle", living, "{}"),
-                entity(
-                    "light.pendant",
-                    "Pendant",
-                    "on",
-                    living,
-                    """{"brightness":184,"supported_color_modes":["brightness"]}""",
-                ),
-            ).associateBy { it.state.entityId }
-        val factory = DashboardEntityCardFactory(DashboardEntityResolver())
-        val composer = DashboardDynamicComposer(factory, DashboardEntityResolver())
-        composer.update(entities, listOf(bedroom, kitchen, living), false)
-        val definition =
-            DashboardDynamicBlockDefinition(
-                source = DashboardDynamicSource(DashboardDynamicSourceKind.Rooms),
-                presentation =
-                    if (summary) {
-                        DashboardDynamicPresentation.RoomSummaries
-                    } else {
-                        DashboardDynamicPresentation.ExpandedRooms
-                    },
-                roomPresentation = DashboardDynamicPresentation.Compact,
-                roomDesign = design,
-                roomsCollapsible = true,
-                roomLayout =
-                    DashboardResponsiveLayout(
-                        phone = DashboardBreakpointLayout(DashboardLayoutFlow.Stack, 1),
-                        smallTablet = DashboardBreakpointOverride(DashboardLayoutFlow.Wrap, 2),
-                    ),
-                deviceLayout = dynamicLayout(DashboardDynamicLayout.List),
-            ).withFavorite("sensor.temperature", true)
-        val structure = composer.compose("fixture-rooms", definition)
-        val cards =
-            DashboardCardProjector(
-                factory,
-            ).project(structure.items, entities, emptyMap()).associateBy { it.itemId }
-        return composer.present(structure, cards, entities, false, DashboardCardSize.Small)
-    }
-
     fun cards(phase: DashboardCommandPhase): List<DashboardCard> {
         val factory = DashboardEntityCardFactory(DashboardEntityResolver())
+        val changedAt =
+            kotlin.time.Clock.System
+                .now() - kotlin.time.Duration.parse("2h 14m")
 
         fun card(
             id: String,
@@ -100,7 +22,18 @@ object DashboardDevicePreviewFixtures {
             attributes: String,
         ): DashboardCard {
             val entity =
-                ResolvedEntity(EntityState(id, state, Json.parseToJsonElement(attributes).jsonObject), null, null, null)
+                ResolvedEntity(
+                    EntityState(
+                        id,
+                        state,
+                        Json.parseToJsonElement(attributes).jsonObject,
+                        changedAt,
+                        changedAt,
+                    ),
+                    null,
+                    null,
+                    null,
+                )
             val status =
                 when (phase) {
                     DashboardCommandPhase.Idle -> CardActionStatus.Idle
@@ -208,5 +141,35 @@ object DashboardDevicePreviewFixtures {
             ),
             card("binary_sensor.door", "Patio contact", "on", CardVariant.Status, """{"device_class":"door"}"""),
         )
+    }
+
+    /** A plausible 24-hour history for a preview card, so graphs show in the gallery. */
+    fun history(card: DashboardCard): WidgetHistory? {
+        val buckets = HistoryShaping.BUCKETS
+        return when (card.kind) {
+            DashboardCardKind.Sensor, DashboardCardKind.Climate -> {
+                val base = card.value ?: card.entityCard?.climate?.current ?: return null
+                val points =
+                    (0 until buckets).map { i ->
+                        val t = i.toDouble() / buckets
+                        kotlin.math.round((base - 1.2 + 1.6 * kotlin.math.sin(2 * kotlin.math.PI * t + 0.6)) * 10) / 10
+                    } + base
+                WidgetHistory(points.drop(1), points.min(), points.max(), emptyList())
+            }
+
+            DashboardCardKind.BinarySensor -> {
+                WidgetHistory(
+                    emptyList(),
+                    null,
+                    null,
+                    listOf(HistorySpan(0.18, 0.21), HistorySpan(0.52, 0.6), HistorySpan(0.81, 0.83)) +
+                        if (card.isOn == true) listOf(HistorySpan(0.97, 1.0)) else emptyList(),
+                )
+            }
+
+            else -> {
+                null
+            }
+        }
     }
 }

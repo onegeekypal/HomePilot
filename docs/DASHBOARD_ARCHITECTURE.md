@@ -1,88 +1,222 @@
-# Navigation-Integrated Block Dashboard Architecture
+# Dashboard architecture
 
-> Historical note: this document describes the schema-4 dashboard generation. The current
-> block and card contracts live in [`../Dashboard-Block-System.md`](../Dashboard-Block-System.md),
-> with picker research in [`DASHBOARD_CARD_RESEARCH.md`](DASHBOARD_CARD_RESEARCH.md).
-> Its migration behavior is no longer implemented. Current-only schema 20 and
-> connection ownership are specified in [`CURRENT_FORMAT_POLICY.md`](CURRENT_FORMAT_POLICY.md).
+The Dashboard tab shows the home as **pages of widgets**: Home, one page per room, one
+page per category, and any custom dashboards the user makes. Pages are generated from
+Home Assistant areas and devices; the user only stores what they changed. Editing happens
+in place, like the iPhone home screen. Visual rules are in [`../DESIGN.md`](../DESIGN.md).
 
-## Goals
+Code lives in `shared/src/commonMain/kotlin/pl/onegeekypal/homepilot/dashboard/`.
 
-The Dashboard tab hosts multiple locally persisted Home Assistant dashboards. Each dashboard is an ordered vertical sequence of editable card-container blocks. Containers—not individual cards—own layout and responsive behavior.
+## Pages
 
-This produces predictable Android/iOS parity, removes masonry gaps and card-size choices, and keeps every template editable.
+| Page | Route | Content |
+| --- | --- | --- |
+| Home | `DashboardRoute.home` | Status chips, attention banner, scenes row, Favourites, customisable room cards, custom dashboard links |
+| Room | `DashboardRoute.room(areaId)` | Every primary device in that area, as widgets |
+| Category | `DashboardRoute.category(c)` | Matching devices from every room in one grid, each labelled with its room, plus a bulk action (Lights: turn off all) |
+| Custom | `DashboardRoute.custom(id)` | User-made titled sections of widgets |
 
-## Shared model
+The page title is a menu that reaches every page (`DashboardPageUiState.navigation`).
+Status chips double as the way into Category pages.
 
-`dashboard_definitions.json` uses schema version 4 and stores data per Home Assistant instance ID:
+**Categories** (`DashboardCategory.includes`):
+- Lights: `light`
+- Climate: `climate`, plus temperature and humidity sensors
+- Blinds: `cover`
+- Security: `lock`, plus door, window and garage-door contact sensors
+- Switches: `switch`, `input_boolean`, `fan`
 
-```kotlin
-DashboardStoreDocument(
-    schemaVersion = 4,
-    instances = Map<String, InstanceDashboards>,
-)
+A chip is shown only when its category has devices. The Climate chip shows the average
+indoor temperature; sensors without an area (usually outdoor) are left out of it.
 
-DashboardDefinition(
-    id,
-    name,
-    scope, // legacy persistence compatibility only
-    rank,
-    containers = List<DashboardContainerDefinition>,
-)
+**What appears on generated pages.** Discoverable, non-diagnostic entities that the card
+factory can render and that `DashboardEntityRelevancePolicy` classifies as Primary, plus
+sensors with useful readings. Disabled and hidden registry entries never appear.
 
-DashboardContainerDefinition(
-    id,
-    title,
-    rank,
-    layoutPreset,
-    items = List<DashboardItem>,
-)
-```
+**What the user places.** Pins, custom sections, devices added to a Room or Category page
+(`PageOverrides.added`) and room-card buttons resolve against every discoverable,
+renderable entity, so anything the Add sheet offers can be shown.
 
-Dashboards may contain zero blocks. Containers may be empty while editing and are hidden during normal viewing. Containers cannot nest. An entity may occur once per dashboard and may occur on other dashboards.
+**Home details.**
+- **Favourites:** until the user arranges them, Home suggests the first thermostat, the
+  first light in each room (rooms alphabetical) and the first lock, at most 8. The
+  suggestion is deterministic: no usage tracking.
+- **Attention:** active smoke, gas, moisture or safety sensors, then batteries below 20%.
+- **Scenes:** by default the first 6 scenes alphabetically. A saved `scenes` choice can
+  also include scripts; those are shown but disabled, because they can need inputs the
+  row cannot ask for.
+- **Room cards:** see [Room cards](#room-cards). Rooms without devices are hidden.
 
-Every dashboard can use every entity. Old `All` / `Area(areaId)` values remain decode-compatible only; they no longer filter candidates or appear in management UI.
+## Widgets
 
-## Dashboard creation and responsive containers
+Every widget has a fixed size on one shared grid (`DashboardWidgets.kt`):
 
-New dashboards—including the initial Home dashboard—start completely empty. Users add, remove, duplicate, and reorder blocks in Dashboard Studio.
+| Size | Grid units | Used for |
+| --- | --- | --- |
+| Mini | 1×1 | Icon and short value |
+| Small | 2×1 | Icon, name and state (the default) |
+| Wide | 4×1 | Identity plus one inline control |
+| Large | 2×2 | One large control (thermostat, brightness, lock) |
+| Hero | 4×2 | Large content |
 
-Container presets are `AdaptiveGrid`, `ControlRow`, `HorizontalStrip`, `StatusList`, `FeaturePanel`, and `AutoFit`. `DashboardResponsiveResolver` maps each preset to shared `Narrow`, `Regular`, and `Wide` specifications: column count, flow, density, width policy, and equal/intrinsic height behavior.
+- **`DashboardGridEngine`:**
+  - picks columns from the available width: units of about 84 pt with 10 pt gaps; at
+    least 4 columns, always an even number, up to 12
+  - packs widgets first-fit in reading order, so small widgets fill holes beside large
+    ones
+  - both platforms place views from its output, so iOS and Android lay out identically
+- **`WidgetSpecs`:** per device kind, the supported sizes, the default size and the
+  icon's quick action. `fit` maps an unsupported saved size to the nearest supported one.
+  `generatedPageDefault` makes numeric sensors Wide on Room and Category pages.
+- **`WidgetContent`:** `WidgetSpecs.content(card, size)` says what a widget shows
+  (`LevelBar`, `Dial`, `Sparkline`, `Timeline` and so on), so both platforms render the
+  same layouts. Every size maps to something, including sizes reached only through larger
+  text. `needsHistory` marks the ones that draw 24 hours.
+- **Large text:** at accessibility text sizes, `accessible` grows a widget one size
+  (Mini→Small, Small→Wide, Large→Hero) instead of clipping it. Grid rows also scale with
+  the font size.
 
-Cards retain semantic variants such as Toggle, Brightness, Thermostat, and Security. `CardSize` and item-level resizing are not part of schema version 4.
+`DashboardCard` is the runtime state of one entity widget, built by
+`DashboardEntityCardFactory` and cached by `DashboardCardProjector` while neither the
+entity nor its command state changes. Its `changedAtEpochSeconds` (from `last_changed`)
+backs "On · 2 h"; platforms re-render that line once a minute.
 
-## Persistence and migration
+## History
 
-KStore remains the atomic persistence boundary. The custom serializer reads schema version before decoding:
+`EntityHistoryRepository` (a Koin singleton) loads 24 hours of
+`/api/history/period` for the graphs.
+- The ViewModel asks only for the entities of visible widgets whose content needs history.
+  Thermostats are requested with attributes (their reading is `current_temperature`);
+  everything else uses the minimal response.
+- Results are cached per connection owner for 5 minutes. An owner change drops the cache.
+- `HistoryShaping` turns samples into 48 evenly spaced points (each value held until the
+  next change), the low and high, and on/open spans, all as window fractions in
+  `WidgetHistory`.
+- A failed request keeps the previous data and retries after the TTL. Nothing from the
+  response is logged.
 
-- Version 4 decodes normally.
-- Versions 1 and 2 convert legacy card layouts into responsive containers and discard their title metadata.
-- Version 3 discards the former intro block and normalizes container ranks.
-- Successful migrations are atomically rewritten as version 4.
-- Unknown future or corrupt documents produce a recoverable read-only error and remain untouched.
+## Room cards
 
-Migration preserves dashboard IDs, item IDs, order, variants, options, legacy scope data, and instance isolation. V1 Compact/Standard runs become Adaptive Grid containers, Wide runs become Control Row containers, and Hero runs become Feature Panel containers.
+`DashboardPagesComposer` builds one `DashboardRoomUiState` per area with devices: icon,
+temperature, humidity, lights on, open doors and windows, any safety alert, size, accent
+and up to four buttons. A button is either the room's lights
+(`ROOM_LIGHTS_BUTTON`) or a device widget whose quick action it performs.
 
-## Ownership and edit sessions
+`RoomCardOptions` (in `HomeLayout.roomCards`) holds size, icon (`mdi:` name), accent,
+temperature and humidity sensors, and buttons. Null means automatic: the Home Assistant
+area icon, the first matching sensor then the thermostat, and the room-lights button.
+Missing devices are skipped.
 
-`HomeAssistantViewModel` exposes app/session/registry UI state. `DashboardViewModel` independently consumes `HomeAssistantRepository` and `DashboardRepository`; ViewModels do not depend on each other.
+## Persistence
 
-`DashboardRepository` owns persisted dashboard mutations and compare-and-swap draft commits. `DashboardViewModel` resolves live HA entities, projects ordered block UI state, validates variants, dispatches typed HA actions, and owns the active edit session.
+`HomeLayoutRepository` stores `HomeLayoutDocument` in `home_layout.json`:
+- current format only, schema 1
+- keyed by connection ID, so accounts never share a layout
 
-`DashboardEditSession` captures the instance ID, dashboard ID, original definition, current draft, a bounded 50-state undo stack, dirty state, saving state, and recoverable errors. Block, container, and card changes mutate only the draft. Dashboard switching is disabled during editing. Cancel discards the draft; leaving the tab retains it in memory; process termination discards it.
+`HomeLayout` holds:
+- `favourites`: pinned Home widgets in order. `null` means "not customised yet": Home
+  shows suggestions. The first change saves the visible suggestions as real pins.
+- `rooms` / `categories`: `PageOverrides` on top of generated pages, made of `order`,
+  `sizes` and `hidden`. Devices that aren't listed keep their generated place, so devices
+  added in Home Assistant later still appear.
+- `dashboards`: custom dashboards, each with sections of `PinnedWidget`s.
+- `roomOrder`, `hiddenRooms`, `roomCards`: room order, hidden rooms and each card's choices.
+  Hidden rooms stay reachable from the title menu.
+- `scenes`: stored but not yet editable in the UI.
 
-Done performs one atomic commit only when the persisted definition still equals the session original. Conflicts and write failures keep the draft open for Retry or Reload. Deleting a nonempty container deletes all contained cards after platform confirmation.
+**Device references.** Devices are referenced by registry identity (`dynamicIdentity()`),
+with the entity ID as a fallback, so renaming an entity in Home Assistant keeps its
+place.
+
+**Unreadable files.** A file that can't be read, or has another schema version, is left
+untouched. Writes are then blocked with an error, and `resetPageLayouts()` is the
+explicit way out. See [`CURRENT_FORMAT_POLICY.md`](CURRENT_FORMAT_POLICY.md).
+
+## ViewModel
+
+`DashboardViewModel` exposes one `pageState: StateFlow<DashboardPageUiState>`. It
+recomposes when any of these change:
+- the live Home Assistant snapshot
+- command states
+- the route
+- the edit draft
+- the saved layout
+
+The page state also carries `isConnected` and any layout save `error`.
+
+**Navigation and editing.**
+- **Navigation:** `navigate(route)`. Ignored while editing.
+- **Editing:**
+  - `beginPageEditing` copies the saved layout into a draft. `moveWidget`,
+    `setWidgetSize`, `removeWidget`, `addWidgets` and the custom-section intents change
+    only the draft, with up to 50 undo steps (`undoPageEditing`).
+  - `finishPageEditing` saves; it returns `false` and stays editing when the save fails.
+    `cancelPageEditing` discards the draft.
+  - Outside editing, the same intents save at once. The context menu and detail sheet
+    use this, including `setOnHome`.
+  - On Room and Category pages, removing a widget hides it. Adding brings hidden devices
+    back.
+- **Add sheet:** `addCandidates()` returns what the current page can offer: everything
+  on Home and custom dashboards, the room's devices on a Room page, matching kinds on a
+  Category page.
+- **Custom dashboards:** `createCustomDashboard(name, icon, startFrom)` can copy a Room
+  or Category page's devices as its first section.
+- **Room cards:** `moveRoom`, `setRoomHidden`, `setRoomCardSize`, `setRoomCardIcon`,
+  `setRoomCardAccent`, `setRoomSensor`, `setRoomButtons`, `resetRoomCard` and
+  `roomCustomisation(areaId)` (what the Customise Room sheet offers). They share the
+  draft, undo and save path.
+- **Connection change:** when the active connection changes, pending commands, the edit
+  draft and the route are reset.
+
+**Device commands.**
+- **Intents:** `primaryAction`, `setPower`, `setPercentage`, `setTargetTemperature`,
+  `setHvacMode`, cover open/close/stop, light colour and white temperature, plus
+  `setRoomLights` for a room's lights.
+- **When nothing is sent:** while editing, while offline, when a command is already
+  pending for that device, or when the device already matches.
+- **Lifecycle:** Sending → AwaitingDevice → done when Home Assistant reports the new
+  state.
+  - No confirmation within 10 s, or the connection drops meanwhile: the widget shows
+    "Outcome unknown". It is never shown as done, and no retry is offered, because the
+    action may have happened.
+  - Rejected by Home Assistant: Failed, with Retry. Locks are never offered a retry, so
+    every unlock is confirmed again.
+- **Scenes:** `activateScene` uses the repository's overview routine path.
+- **Testing seams:** the connection state, entity states and service execution are
+  constructor parameters, so `DashboardCommandTest` drives the command path without a
+  server.
+
+`MockDashboardViewModel` renders `DashboardSampleHome` through the production composer
+for previews, UI tests and screenshots. It never sends commands.
 
 ## Platform UI
 
-Both platforms put Dashboard selection and editor controls in the navigation bar. Normal mode shows Dashboard, the active-dashboard menu, Edit, and profile. Editing shows Cancel, Undo, and Done and disables dashboard selection. No picker or Edit action appears inside scrolling content.
+| | iOS (`HomePilotiOS/HomePilotiOS/Dashboard/`) | Android (`HomePilotAndroid/.../android/`) |
+| --- | --- | --- |
+| Pages and header | `Pages/DashboardPagesScreen.swift`, `PageHeaderViews.swift`, `RoomCardsView.swift` | `DashboardPages.kt` |
+| Widgets and grid | `Widgets/WidgetGrid.swift` (`WidgetGridPlacement` Layout), `WidgetView.swift`, `WidgetContentViews.swift`, `WidgetControls.swift`, `WidgetCharts.swift` (Swift Charts) | `DashboardWidgets.kt` (`WidgetGrid` Layout), `DashboardWidgetContent.kt` (graphs drawn on Canvas) |
+| Room cards | `Pages/RoomCardsView.swift`, `Editing/RoomCustomiseSheet.swift` | `DashboardRoomCards.kt` |
+| Detail sheet | `Pages/DeviceDetailSheet.swift` with `Canvas/` controls | `DeviceDetailSheet` in `DashboardPages.kt` |
+| Editing | `Editing/EditableWidget.swift`, `AddWidgetSheet.swift`, `NewDashboardSheet.swift` | `DashboardPageEditing.kt` |
+| Sample home | `-pages-ui-test` launch argument; widget gallery `--widget-gallery` (`-dark-cards`, `-accessible-cards`) | debug `DashboardPagesPreviewActivity` (`--ez gallery true`) |
 
-The page renders ordered visible container blocks, or an empty-dashboard call to action when no blocks exist. Add Block is available while editing.
-
-Dashboard cards use the same rounded frosted Liquid Glass surface in both the live dashboard and Dashboard Studio, with active cards receiving a blue tint. Studio keeps every block's real preview inside the larger matching glass surface. The selected block receives a subtle accent tint and exposes Settings, Cards, Duplicate Layout, and Remove actions as applicable. Home Assistant controls are disabled in Studio.
-
-Dashboard Studio keeps native iOS list editing active, so system reorder handles remain available on the real block previews throughout the edit session. Move Up/Down accessibility actions use the same draft mutation. Android retains its handle-driven row reorder. Changes update the dashboard draft immediately; Studio Undo reverses them, Studio Done commits the draft, and Studio Cancel discards all changes.
+Accessibility identifiers (iOS) and test tags (Android) share names such as
+`statusChip_Lights`, `pageBackHome`, `pageEditDone` and `editRemove_<id>`.
 
 ## Verification
 
-Shared tests cover migrations, blank dashboard creation, instance isolation, repository invariants, draft save/cancel, undo, save serialization and locking, conflict recovery, instance invalidation, block/container CRUD, card moves, rank normalization, serialization, and responsive presets. iOS UI coverage verifies dashboard navigation, visible creation entry, edit entry/exit, always-available direct preview reorder, Undo, Cancel restoration, card edit access, and disabled Home Assistant controls. VoiceOver reorder actions, layout-width behavior, and Android gestures still require focused platform verification.
+- **Shared tests** (`shared/src/commonTest/.../dashboard/`):
+  - `DashboardWidgetsTest`: grid packing, widget specs and content per size
+  - `DashboardHistoryTest`: history parsing, shaping and caching
+  - `DashboardPagesComposerTest`: page composition, room cards, page editing and added
+    devices
+  - `DashboardCommandTest`: the command lifecycle
+  - `DashboardDomainTest`: entity resolution, the card factory, quick actions and
+    capability checks
+  - `DashboardSnapshotReadinessTest`
+- **iOS UI tests** (`DashboardUITests`): offline banner, navigation, editing with
+  Undo/Add, custom dashboard creation, and hiding, showing and resizing rooms.
+- **Android instrumented tests** (`DashboardNavigationTest`): category navigation, edit
+  mode, room cards and the offline banner.
+- **Not automated:** live Home Assistant behaviour (including history responses) and
+  VoiceOver/TalkBack walkthroughs.

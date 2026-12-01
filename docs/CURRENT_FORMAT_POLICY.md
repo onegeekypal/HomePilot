@@ -23,18 +23,17 @@ migration proposals in earlier research and dashboard design notes.
 
 ## Persistence
 
-- Dashboard schema 20 accepts only the current connection map and current block,
-  header-item, card-content, and dynamic-layout fields. Schemas 1–19, missing or
-  invalid versions, future versions, instance maps, and removed fields are rejected
-  even if the caller enables unknown-key tolerance.
-- Dashboard mutations use `ConnectionId` directly. There is no instance-map adapter,
-  import, or load-time rewrite. A load failure blocks writes and preserves the file.
+- Dashboard page layouts (`home_layout.json`) use schema 1, keyed by connection ID.
+  Any other version or an unreadable file is left untouched, blocks writes, and offers
+  an explicit reset. The earlier block-dashboard file (`dashboard_definitions.json`) is
+  no longer read or written; it is not imported.
+- Layout mutations use `ConnectionId` directly. There is no instance-map adapter,
+  import, or load-time rewrite.
 - Connection schema 1 requires an explicit version marker and rejects removed
   migration fields. Unsupported/corrupt catalogs are not replaced.
-- Collapse choices and calendar visibility use only their current account-scoped
-  stores. Old unscoped files and the old iOS background-style key are not read.
-- Current layout defaults, live dashboard editing, template construction, optional
-  integration data, and runtime validation remain supported. These are not old-format
+- Calendar visibility uses only its current account-scoped store. Old unscoped files and the old iOS background-style key are not read.
+- Generated page defaults, live dashboard editing, optional integration data, and
+  runtime validation remain supported. These are not old-format
   imports. Android/iOS minimum versions and the Swift/Kotlin bridge are unchanged.
 
 ## Existing development installs

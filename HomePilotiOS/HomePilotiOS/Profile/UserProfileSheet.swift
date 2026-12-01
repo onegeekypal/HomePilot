@@ -408,7 +408,7 @@ struct UserProfileSheet: View {
             Button("Save and Continue") {
                 guard let action = pendingConnectionAction else { return }
                 Task {
-                    let saved = (try? await asyncFunction(for: dashboardViewModel.saveEditing())) == true
+                    let saved = (try? await asyncFunction(for: dashboardViewModel.finishPageEditing())) == true
                     if saved {
                         pendingConnectionAction = nil
                         performConnectionAction(action)
@@ -417,14 +417,14 @@ struct UserProfileSheet: View {
             }
             Button("Discard and Continue", role: .destructive) {
                 guard let action = pendingConnectionAction else { return }
-                dashboardViewModel.cancelEditing()
+                dashboardViewModel.cancelPageEditing()
                 pendingConnectionAction = nil
                 performConnectionAction(action)
             }
             Button("Keep Editing", role: .cancel) { pendingConnectionAction = nil }
         } message: {
             Text(
-                dashboardViewModel.editorState.saveError
+                dashboardViewModel.pageState.error
                     ?? "Finish dashboard editing before changing Home Assistant connection."
             )
         }
@@ -456,10 +456,10 @@ struct UserProfileSheet: View {
     }
 
     private func requestConnectionChange(_ action: PendingConnectionAction) {
-        if dashboardViewModel.uiState.isEditing && dashboardViewModel.uiState.hasDraftChanges {
+        if dashboardViewModel.pageState.isEditing && dashboardViewModel.pageState.canUndo {
             pendingConnectionAction = action
         } else {
-            dashboardViewModel.cancelEditing()
+            dashboardViewModel.cancelPageEditing()
             performConnectionAction(action)
         }
     }

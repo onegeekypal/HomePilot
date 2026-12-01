@@ -22,6 +22,7 @@ enum DashboardDesign {
 
     static let controlRadius: CGFloat = 12
     static let cardRadius: CGFloat = 20
+    static let tileRadius: CGFloat = 18
     static let cardOutline = Color.secondary.opacity(0.16)
 
     static let editorRowMinHeight: CGFloat = 56
@@ -32,26 +33,15 @@ enum DashboardDesign {
     static let editorSeparator = Color.secondary.opacity(0.16)
 
     static let display = Font.system(.largeTitle, design: .rounded).weight(.bold)
-    static let section = Font.system(.title3, design: .default).weight(.semibold)
+    // Hierarchy: dashboard title > section > room > card name. Each level is one clear step.
+    static let section = Font.system(.title2, design: .default).weight(.bold)
+    static let roomTitle = Font.system(.title3, design: .default).weight(.semibold)
     static let value = Font.system(.title2, design: .rounded).weight(.semibold)
     static let cardTitle = Font.system(.subheadline, design: .default).weight(.semibold)
 }
 
-extension DashboardCardSize {
-    var dashboardHeight: CGFloat {
-        CGFloat(DashboardCardHeightLattice.shared.points(size: self))
-    }
-}
-
 extension DashboardCard {
     var dashboardIconName: String {
-        switch contentType {
-        case .deviceoverview: return "sensor"
-        case .entitieslist: return "list.bullet.rectangle"
-        case .groupcontrol: return "rectangle.3.group"
-        case .gauge: return "gauge.with.dots.needle.67percent"
-        default: break
-        }
         switch kind {
         case .light: return "lightbulb.fill"
         case .toggle: return "switch.2"
@@ -80,7 +70,6 @@ extension DashboardCard {
     var dashboardIsActive: Bool { isActive }
 
     var dashboardTint: Color {
-        guard contentType == .entity else { return DashboardDesign.accent }
         switch kind {
         case .light: return Color("CardAmber")
         case .toggle, .lock: return Color("CardSage")
@@ -92,11 +81,13 @@ extension DashboardCard {
     }
 }
 
-extension DashboardUiState {
+extension DashboardPageUiState {
+    /// The live version of a card shown on this page, so open sheets follow device updates.
     func card(matching fallback: DashboardCard) -> DashboardCard {
-        guard let parent = cards.first(where: { $0.itemId == fallback.itemId }) else { return fallback }
-        if parent.contentType == .entity { return parent }
-        return parent.composite?.members.first(where: { $0.entityId == fallback.entityId }) ?? fallback
+        for section in sections {
+            if let widget = section.widgets.first(where: { $0.card.itemId == fallback.itemId }) { return widget.card }
+        }
+        return fallback
     }
 }
 

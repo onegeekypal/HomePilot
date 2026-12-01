@@ -19,14 +19,6 @@ class DashboardDomainTest {
     private val factory = DashboardEntityCardFactory(resolver)
 
     @Test
-    fun windowClassesUseAvailableWidthBoundaries() {
-        assertEquals(DashboardWindowClass.Narrow, dashboardWindowClassForWidth(599.0))
-        assertEquals(DashboardWindowClass.Regular, dashboardWindowClassForWidth(600.0))
-        assertEquals(DashboardWindowClass.Regular, dashboardWindowClassForWidth(839.0))
-        assertEquals(DashboardWindowClass.Wide, dashboardWindowClassForWidth(840.0))
-    }
-
-    @Test
     fun resolvesEntityAreaBeforeInheritedDeviceArea() {
         val states = listOf(EntityState("light.one", "on"), EntityState("light.two", "off"))
         val registries =
@@ -121,7 +113,7 @@ class DashboardDomainTest {
 
         val visuallyHidden =
             factory.create(
-                item.withEntityOptions(CardOptions(showName = false, showState = false)),
+                item.copy(options = CardOptions(showName = false, showState = false)),
                 entity,
                 CardActionState(),
             )
@@ -190,163 +182,9 @@ class DashboardDomainTest {
     }
 
     @Test
-    fun blockingWarningsOnlyMarkLocalSaveBlockers() {
-        fun child(id: String) = DashboardContainerDefinition(id = id, rank = id.length.toLong())
-        val fixedSection =
-            DashboardContainerDefinition(
-                id = "section",
-                rank = 0,
-                blockType = DashboardBlockType.VerticalSection,
-                sectionAxis = DashboardSectionAxis.Horizontal,
-                sectionHorizontalMode = DashboardSectionHorizontalMode.Fixed,
-                sectionFixedBlockCount = 3,
-                children = listOf(child("one"), child("two"), child("three")),
-            )
-        val gridItem = DashboardItem("one", "light.one", CardVariant.Toggle, 0)
-        val grid =
-            DashboardContainerDefinition(
-                id = "grid",
-                rank = 0,
-                blockType = DashboardBlockType.CardGrid,
-                gridRows = 1,
-                gridColumns = 1,
-                items = listOf(gridItem),
-            )
-
-        assertFalse(fixedSection.hasBlockingWarning())
-        assertFalse(fixedSection.copy(children = fixedSection.children + child("four")).hasBlockingWarning())
-        assertFalse(grid.hasBlockingWarning())
-        assertTrue(grid.copy(gridCapacity = 1, items = grid.items + gridItem.copy(id = "two")).hasBlockingWarning())
-        assertTrue(fixedSection.copy(isCollapsible = true, title = null).hasBlockingWarning())
-    }
-
-    @Test
-    fun cardSizesMapToFixedRowSpansAndResolverPreservesThem() {
-        fun resolvedSize(size: DashboardCardSize) =
-            DashboardResponsiveResolver
-                .resolve(
-                    DashboardContainerDefinition(
-                        id = size.name,
-                        rank = 0,
-                        blockType = DashboardBlockType.FeatureCard,
-                        cardSize = size,
-                    ),
-                ).narrow.cardSize
-
-        assertEquals(112, DashboardCardHeightLattice.points(DashboardCardSize.Small))
-        assertEquals(236, DashboardCardHeightLattice.points(DashboardCardSize.Medium))
-        assertEquals(360, DashboardCardHeightLattice.points(DashboardCardSize.Large))
-        assertEquals(112, DashboardCardHeightLattice.blockHeight(1))
-        assertEquals(236, DashboardCardHeightLattice.blockHeight(2))
-        assertEquals(360, DashboardCardHeightLattice.blockHeight(3))
-        assertEquals(1, DashboardCardSize.Small.rowSpan)
-        assertEquals(2, DashboardCardSize.Medium.rowSpan)
-        assertEquals(3, DashboardCardSize.Large.rowSpan)
-        DashboardCardSize.entries.forEach { size -> assertEquals(size, resolvedSize(size)) }
-    }
-
-    @Test
-    fun responsiveLayoutsCascadeOverridesAndKeepGridCapacityFixed() {
-        val grid =
-            DashboardContainerDefinition(
-                id = "grid",
-                rank = 0,
-                blockType = DashboardBlockType.CardGrid,
-                gridCapacity = 9,
-                responsiveLayout =
-                    DashboardResponsiveLayout(
-                        phone = DashboardBreakpointLayout(DashboardLayoutFlow.Wrap, 2),
-                        smallTablet = DashboardBreakpointOverride(itemsAcross = 4),
-                        largeTablet = DashboardBreakpointOverride(itemsAcross = 6),
-                    ),
-            )
-
-        val layouts = DashboardResponsiveResolver.resolve(grid)
-        assertEquals(listOf(2, 4, 6), listOf(layouts.narrow.columns, layouts.regular.columns, layouts.wide.columns))
-        assertEquals(
-            listOf(5, 3, 2),
-            listOf(layouts.narrow.reservedRows, layouts.regular.reservedRows, layouts.wide.reservedRows),
-        )
-        assertEquals(9, grid.cardCapacity())
-    }
-
-    @Test
-    fun responsiveItemsAcrossLimitsAreValidatedPerWindowClass() {
-        fun grid(layout: DashboardResponsiveLayout) =
-            DashboardContainerDefinition(
-                id = "grid",
-                rank = 0,
-                blockType = DashboardBlockType.CardGrid,
-                responsiveLayout = layout,
-            )
-
-        assertFailsWith<IllegalArgumentException> {
-            grid(
-                DashboardResponsiveLayout(DashboardBreakpointLayout(DashboardLayoutFlow.Wrap, 3)),
-            ).requireValidResponsiveLayout()
-        }
-        assertFailsWith<IllegalArgumentException> {
-            grid(
-                DashboardResponsiveLayout(
-                    DashboardBreakpointLayout(DashboardLayoutFlow.Wrap, 2),
-                    smallTablet = DashboardBreakpointOverride(itemsAcross = 5),
-                ),
-            ).requireValidResponsiveLayout()
-        }
-        assertFailsWith<IllegalArgumentException> {
-            grid(
-                DashboardResponsiveLayout(
-                    DashboardBreakpointLayout(DashboardLayoutFlow.Wrap, 2),
-                    largeTablet = DashboardBreakpointOverride(itemsAcross = 7),
-                ),
-            ).requireValidResponsiveLayout()
-        }
-    }
-
-    @Test
-    fun presentationPolicyProgressivelyRevealsSelectedAndSupportingControls() {
-        val cover =
-            DashboardCard(
-                itemId = "cover",
-                entityId = "cover.blind",
-                kind = DashboardCardKind.Cover,
-                title = "Blind",
-                displayState = "open",
-                variant = CardVariant.Position,
-                isOn = true,
-                percentage = 50,
-            )
-        val small = DashboardCardPresentationPolicy.resolve(cover, DashboardCardSize.Small)
-        val medium = DashboardCardPresentationPolicy.resolve(cover, DashboardCardSize.Medium)
-        val large = DashboardCardPresentationPolicy.resolve(cover, DashboardCardSize.Large)
-
-        assertEquals(DashboardPrimaryActionPlacement.Inline, small.primaryActionPlacement)
-        assertFalse(small.showsVariantControl)
-        assertTrue(small.offersMoreControls)
-        assertTrue(medium.showsVariantControl)
-        assertFalse(medium.showsSupportingControls)
-        assertTrue(medium.offersMoreControls)
-        assertTrue(large.showsVariantControl)
-        assertTrue(large.showsSupportingControls)
-        assertFalse(large.offersMoreControls)
-
-        val sensor = cover.copyEntity(kind = DashboardCardKind.Sensor, variant = CardVariant.Value)
-        DashboardCardSize.entries.forEach { size ->
-            val presentation = DashboardCardPresentationPolicy.resolve(sensor, size)
-            assertEquals(DashboardPrimaryActionPlacement.None, presentation.primaryActionPlacement)
-            assertFalse(presentation.offersMoreControls)
-        }
-    }
-
-    @Test
-    fun primaryActionsUseExplicitControlsAndRetainUnlockConfirmation() {
+    fun quickActionsUseExplicitControlsAndRetainUnlockConfirmation() {
         listOf(DashboardCardKind.Light, DashboardCardKind.Toggle, DashboardCardKind.Fan).forEach { kind ->
-            val card = entityCard("light.lamp", kind, isOn = false)
-            DashboardCardSize.entries.forEach { size ->
-                val presentation = DashboardCardPresentationPolicy.resolve(card, size)
-                assertEquals(DashboardPrimaryActionPlacement.Inline, presentation.primaryActionPlacement)
-                assertEquals("Turn on", presentation.primaryAction?.label)
-            }
+            assertEquals("Turn on", entityCard("light.lamp", kind, isOn = false).quickAction()?.label)
         }
         val lock =
             DashboardCard(
@@ -357,16 +195,13 @@ class DashboardDomainTest {
                 displayState = "locked",
                 variant = CardVariant.Status,
             )
-        DashboardCardSize.entries.forEach { size ->
-            val action = DashboardCardPresentationPolicy.resolve(lock, size)
-            assertEquals(DashboardPrimaryActionPlacement.Inline, action.primaryActionPlacement)
-            assertEquals("Unlock", action.primaryAction?.label)
-            assertTrue(action.primaryAction?.requiresConfirmation == true)
-        }
+        assertEquals("Unlock", lock.quickAction()?.label)
+        assertTrue(lock.quickAction()?.requiresConfirmation == true)
+        assertEquals(null, entityCard("sensor.one", DashboardCardKind.Sensor).quickAction())
     }
 
     @Test
-    fun coverPrimaryActionsRespectReportedCapabilities() {
+    fun coverQuickActionsRespectReportedCapabilities() {
         val cover =
             DashboardCard(
                 itemId = "cover",
@@ -376,10 +211,45 @@ class DashboardDomainTest {
                 displayState = "open",
                 variant = CardVariant.Status,
             )
+        assertEquals("Close", cover.quickAction()?.label)
         val unsupported = cover.copy(entityCard = requireNotNull(cover.entityCard).copy(canClose = false))
-        val presentation = DashboardCardPresentationPolicy.resolve(unsupported, DashboardCardSize.Small)
-        assertEquals(DashboardPrimaryActionPlacement.None, presentation.primaryActionPlacement)
-        assertEquals(null, presentation.primaryAction)
+        assertEquals(null, unsupported.quickAction())
+    }
+
+    @Test
+    fun capabilitiesHideUnsupportedVariantsAndRejectDispatch() {
+        val onOff =
+            ResolvedEntity(
+                EntityState(
+                    "light.one",
+                    "on",
+                    JsonObject(mapOf("supported_color_modes" to buildJsonArray { add(JsonPrimitive("onoff")) })),
+                ),
+                null,
+                null,
+                null,
+            )
+        assertFalse(CardVariant.Brightness in factory.capabilityVariants("light.one", onOff))
+        assertFailsWith<IllegalArgumentException> {
+            factory.requireActionSupported("light.one", onOff, DashboardAction.SetPercentage(50))
+        }
+        val cover =
+            ResolvedEntity(
+                EntityState("cover.one", "closed", JsonObject(mapOf("supported_features" to JsonPrimitive(1)))),
+                null,
+                null,
+                null,
+            )
+        assertFailsWith<IllegalArgumentException> {
+            factory.requireActionSupported("cover.one", cover, DashboardAction.Stop)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            factory.requireActionSupported(
+                "light.one",
+                onOff.copy(state = onOff.state.copy(state = "unavailable")),
+                DashboardAction.Primary,
+            )
+        }
     }
 
     private fun entityCard(
@@ -389,7 +259,6 @@ class DashboardDomainTest {
         variant: CardVariant = CardVariant.Toggle,
     ) = DashboardCard(
         itemId = "item",
-        contentType = DashboardCardContentType.Entity,
         title = "Light",
         displayState = if (isOn == true) "on" else "off",
         entityCard = DashboardEntityCardUiState(entityId, kind, variant, isOn),

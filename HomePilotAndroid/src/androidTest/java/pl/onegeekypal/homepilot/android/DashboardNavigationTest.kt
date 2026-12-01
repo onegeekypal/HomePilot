@@ -1,15 +1,23 @@
 package pl.onegeekypal.homepilot.android
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import pl.onegeekypal.homepilot.dashboard.DashboardSummary
+import pl.onegeekypal.homepilot.dashboard.MockDashboardViewModel
+import pl.onegeekypal.homepilot.dashboard.WidgetSize
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 
 class DashboardNavigationTest {
@@ -17,36 +25,38 @@ class DashboardNavigationTest {
     val compose = createComposeRule()
 
     @Test
-    fun selectedChipExposesSelectionAndSwitchesDashboard() {
-        var selectedId: String? = null
-        val dashboards =
-            listOf(
-                DashboardSummary("home", "Home", 0, 2),
-                DashboardSummary("energy", "Energy", 1, 4),
-            )
-
+    fun homeOpensCategoriesAndEditingShowsRemoveBadges() {
+        val viewModel = MockDashboardViewModel()
         compose.setContent {
             MaterialTheme {
-                DashboardNavigationRow(
-                    dashboards = dashboards,
-                    activeDashboardId = "home",
-                    onSelect = { selectedId = it },
-                    onManage = {},
-                )
+                DashboardPagesScreen(viewModel, ConnectionState.Connected, onReconnect = {})
             }
         }
 
-        compose.onNodeWithTag("dashboardChip-home").assertIsSelected()
-        compose.onNodeWithTag("dashboardChip-energy").performClick()
-        compose.runOnIdle { assertEquals("energy", selectedId) }
+        compose.onNodeWithTag("statusChip_Lights").performClick()
+        compose.onNodeWithTag("pageBackHome").assertExists()
+        compose.onNodeWithTag("bulkAction_category:Lights").assertExists()
+        compose.onNodeWithTag("pageBackHome").performClick()
+
+        compose.runOnIdle { viewModel.beginPageEditing() }
+        compose.onNodeWithTag("pageEditDone").assertExists()
+        val removeBadges = compose.onAllNodes(hasTestTagStartingWith("editRemove_")).fetchSemanticsNodes().size
+        assertEquals(true, removeBadges > 0)
     }
+
+    private fun hasTestTagStartingWith(prefix: String) =
+        SemanticsMatcher("testTag starts with $prefix") { node ->
+            node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(prefix) == true
+        }
 
     @Test
     fun offlineBannerRetriesAndConnectedStateHidesIt() {
         var retries = 0
+        // Content can be set once per test, so the connection changes through state instead.
+        var connection by mutableStateOf<ConnectionState>(ConnectionState.Disconnected)
         compose.setContent {
             MaterialTheme {
-                DashboardConnectionBanner(ConnectionState.Disconnected) { retries += 1 }
+                DashboardConnectionBanner(connection) { retries += 1 }
             }
         }
 
@@ -54,11 +64,37 @@ class DashboardNavigationTest {
         compose.onNodeWithTag("dashboardReconnect").performClick()
         compose.runOnIdle { assertEquals(1, retries) }
 
+        compose.runOnIdle { connection = ConnectionState.Connected }
+        assertEquals(0, compose.onAllNodesWithTag("dashboardConnectionBanner").fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun roomCardsHideShowAndCustomiseInEditMode() {
+        val viewModel = MockDashboardViewModel()
         compose.setContent {
             MaterialTheme {
-                DashboardConnectionBanner(ConnectionState.Connected) { retries += 1 }
+                DashboardPagesScreen(viewModel, ConnectionState.Connected, onReconnect = {})
             }
         }
-        assertEquals(0, compose.onAllNodesWithTag("dashboardConnectionBanner").fetchSemanticsNodes().size)
+        compose.runOnIdle { viewModel.beginPageEditing() }
+
+        compose.onNodeWithTag("roomHide_bathroom").performScrollTo().performClick()
+        assertEquals(0, compose.onAllNodesWithTag("roomCard_bathroom").fetchSemanticsNodes().size)
+        compose.onNodeWithTag("showHiddenRooms").performScrollTo().performClick()
+        compose.onNodeWithText("Bathroom").performClick()
+        compose.onNodeWithTag("roomHide_bathroom").assertExists()
+
+        // Tapping a card in edit mode opens Customise Room.
+        compose.onNodeWithTag("roomCard_kitchen", useUnmergedTree = true).performScrollTo().performClick()
+        compose.onNodeWithTag("roomCustomiseSheet").assertExists()
+        compose.onNodeWithText("Wide").performClick()
+        compose.runOnIdle {
+            assertEquals(
+                WidgetSize.Wide,
+                viewModel.pageState.value.rooms
+                    .single { it.areaId == "kitchen" }
+                    .size,
+            )
+        }
     }
 }

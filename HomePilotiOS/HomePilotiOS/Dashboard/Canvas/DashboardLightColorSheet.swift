@@ -5,14 +5,13 @@ import shared
 struct DashboardLightColorSheet: View {
     let card: DashboardCard
     @StateViewModel var viewModel: DashboardViewModel
-    var memberEntityId: String? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.self) private var environment
     @State private var color = Color.white
     @State private var kelvin: Double = 0
     @State private var whiteMode = false
 
-    private var live: DashboardCard { viewModel.uiState.card(matching: card) }
+    private var live: DashboardCard { viewModel.pageState.card(matching: card) }
 
     var body: some View {
         NavigationStack {
@@ -38,7 +37,7 @@ struct DashboardLightColorSheet: View {
                         }
                         if live.isOn?.boolValue != true { Text("Apply turns this light on.").font(.subheadline) }
                     }
-                    .disabled(!viewModel.uiState.isConnected || live.actionStatus == .pending)
+                    .disabled(!viewModel.pageState.isConnected || live.actionStatus == .pending)
                 } else {
                     Text("Color controls are unavailable.")
                 }
@@ -48,27 +47,27 @@ struct DashboardLightColorSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Apply", action: apply)
-                        .disabled(!viewModel.uiState.isConnected || live.actionStatus == .pending || live.kind != .light)
+                        .disabled(!viewModel.pageState.isConnected || live.actionStatus == .pending || live.kind != .light)
                 }
             }
         }
-        .onChange(of: viewModel.uiState.activeDashboardId) { _, _ in dismiss() }
+        .onChange(of: viewModel.pageState.route) { _, _ in dismiss() }
         .onAppear {
             guard let light = live.entityCard?.light else { return }
             color = Color(hue: (light.hue?.doubleValue ?? 0) / 360, saturation: (light.saturation?.doubleValue ?? 0) / 100, brightness: 1)
             whiteMode = light.supportsTemperature && (!light.supportsColor || light.colorMode == "color_temp")
             kelvin = min(light.maximumKelvin?.doubleValue ?? 0, max(light.minimumKelvin?.doubleValue ?? 0, light.kelvin?.doubleValue ?? light.minimumKelvin?.doubleValue ?? 0))
         }
-        .onChange(of: viewModel.uiState.isConnected) { _, connected in if !connected { dismiss() } }
+        .onChange(of: viewModel.pageState.isConnected) { _, connected in if !connected { dismiss() } }
     }
 
     private func apply() {
-        guard viewModel.uiState.isConnected, live.actionStatus != .pending else { return }
+        guard viewModel.pageState.isConnected, live.actionStatus != .pending else { return }
         if whiteMode {
-            viewModel.setLightTemperature(itemId: card.itemId, kelvin: kelvin, entityId: memberEntityId)
+            viewModel.setLightTemperature(itemId: card.itemId, kelvin: kelvin)
         } else {
             let resolved = color.resolve(in: environment)
-            viewModel.setLightRGB(itemId: card.itemId, red: Double(resolved.red), green: Double(resolved.green), blue: Double(resolved.blue), entityId: memberEntityId)
+            viewModel.setLightRGB(itemId: card.itemId, red: Double(resolved.red), green: Double(resolved.green), blue: Double(resolved.blue))
         }
         dismiss()
     }

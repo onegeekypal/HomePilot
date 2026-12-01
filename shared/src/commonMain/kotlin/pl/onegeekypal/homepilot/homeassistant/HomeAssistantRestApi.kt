@@ -121,6 +121,29 @@ internal class HomeAssistantRestApi(
     }
 
     /**
+     * State history since [start] (ISO-8601) for [entityIds], one list per entity.
+     *
+     * [withAttributes] keeps attributes on every state (thermostats store their reading there);
+     * otherwise the response is the minimal form: state and `last_changed` only.
+     */
+    suspend fun getHistory(
+        entityIds: List<String>,
+        start: String,
+        withAttributes: Boolean,
+    ): JsonArray =
+        retryOn401 {
+            client.get("$baseUrl/api/history/period/$start") {
+                header("Authorization", authHeader())
+                parameter("filter_entity_id", entityIds.joinToString(","))
+                if (!withAttributes) {
+                    parameter("minimal_response", "")
+                    parameter("no_attributes", "")
+                }
+                parameter("significant_changes_only", if (withAttributes) "0" else "1")
+            }
+        }.body()
+
+    /**
      * Fetches calendar events from a `calendar.*` entity within the given date-time window.
      *
      * @param entityId  The HA entity ID, e.g. `"calendar.personal"`.

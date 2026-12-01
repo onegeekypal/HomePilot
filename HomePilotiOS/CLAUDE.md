@@ -1,7 +1,7 @@
 # iOS (SwiftUI)
 
 - Deployment target iOS 27.0. Swift language mode **5** is intentional for the KMP bridge; don't migrate to Swift 6 unless asked.
-- Features are grouped by folder: `Agenda/`, `Dashboard/` (`Canvas/`, `Studio/`, `Support/`), `Discovery/`, `Profile/`, `Registries/`, `Shared/`, `Previews/`.
+- Features are grouped by folder: `Agenda/`, `Dashboard/` (`Pages/`, `Widgets/`, `Editing/`, `Canvas/` controls), `Discovery/`, `Profile/`, `Registries/`, `Shared/`, `Previews/`.
 - Shared ViewModels are observed through `Extensions/KMPObservableViewModel.swift`. Previews use the shared `Mock*ViewModel` classes.
 - Apple-only services (`Agenda/AppleCalendarService.swift`, `Discovery/HomeAssistantBonjourBrowser.swift`, `Discovery/NativeAuthorizationSession.swift`) stay here.
 - OAuth values (`HOMEPILOT_OAUTH_*`) and Personal Team signing come from the git-ignored `PersonalTeam.local.xcconfig`. Don't read or edit it, and don't hard-code those values (`OAUTH_DEPLOYMENT.md`).

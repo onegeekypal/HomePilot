@@ -7,6 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		90BAAC4409E0DD6070562D84 /* NewDashboardSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71AEA185B4E2820665366B04 /* NewDashboardSheet.swift */; };
+		BB29BBEEC2DB07B919117041 /* RoomCustomiseSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7375D1B94DB05106F3524CAB /* RoomCustomiseSheet.swift */; };
+		C3F5CF68EE6DF59F934B76E4 /* AddWidgetSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7964EDE576F9525D33FED390 /* AddWidgetSheet.swift */; };
+		A41760B6BC30B8B1E63C87C8 /* EditableWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4221D85C55C67240B24961FD /* EditableWidget.swift */; };
+		BE907D830910411D4F60C0C8 /* DeviceDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D074C5F37FB49B2940413277 /* DeviceDetailSheet.swift */; };
+		E75F9485AA5D418A28A22407 /* RoomCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AA5E9B5FBA06E615CBBDEB4 /* RoomCardsView.swift */; };
+		270BBA04469D07CA972FD496 /* PageSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 205A4C69ED32649907B1704F /* PageSectionView.swift */; };
+		391C9690C68A013F3826A083 /* PageHeaderViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E8F561C6A9136F0CF1D2561 /* PageHeaderViews.swift */; };
+		FC255EB7A928F25B8ACA029E /* DashboardPagesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29A18E5840EEB65CE83852B1 /* DashboardPagesScreen.swift */; };
+		F7649B3B585CEC4F667B032E /* WidgetGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3E57A636511F223F793614 /* WidgetGallery.swift */; };
+		C8CC162176D478290CDE6629 /* WidgetControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33A22831DD3F93840C52A8FB /* WidgetControls.swift */; };
+		977DCAE5B0E9733F1F96135A /* WidgetCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A651F0487916B5903101EAB /* WidgetCharts.swift */; };
+		A0259BE421B8D507854372D6 /* WidgetContentViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9128FCA86F77A6B658E4BFC9 /* WidgetContentViews.swift */; };
+		2902AF3972F9A65AB1D7C662 /* WidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67669BA966BFDC9A84B3B09A /* WidgetView.swift */; };
+		5EF67A62D01AAE9C8E2CD4C7 /* WidgetGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A3C29B489EF6195FE25DA87 /* WidgetGrid.swift */; };
 		007DF75363DA46EAAA351BF5 /* DeviceDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC31A6A83F2E4C12B3744F35 /* DeviceDetailView.swift */; };
 		058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557BA273AAA24004C7B11 /* Assets.xcassets */; };
 		058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */; };
@@ -52,7 +67,6 @@
 		AA002D /* AgendaListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA002E /* AgendaListView.swift */; };
 		AA002F /* AppleCalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0030 /* AppleCalendarService.swift */; };
 		AA0031 /* AgendaCalendarPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0032 /* AgendaCalendarPickerSheet.swift */; };
-		AA0033 /* DashboardScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0034 /* DashboardScreen.swift */; };
 		AA0035 /* DashboardDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0036 /* DashboardDesign.swift */; };
 		AA0037 /* AppBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0038 /* AppBackground.swift */; };
 		AA0039 /* AppBackgroundCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA003A /* AppBackgroundCategory.swift */; };
@@ -63,26 +77,11 @@
 		AA0043 /* AppBackgroundPatternArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0044 /* AppBackgroundPatternArtwork.swift */; };
 		AA0045 /* AppBackgroundPreviewCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0046 /* AppBackgroundPreviewCard.swift */; };
 		AA0047 /* AppBackgroundPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0048 /* AppBackgroundPicker.swift */; };
-		AA0049 /* DashboardStudioScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA004A /* DashboardStudioScreen.swift */; };
-		AA004B /* DashboardStudioTreeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA004C /* DashboardStudioTreeView.swift */; };
-		AA004D /* DashboardCompositeCardContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA004E /* DashboardCompositeCardContentView.swift */; };
-		AA004F /* DashboardCardConfigurationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0050 /* DashboardCardConfigurationView.swift */; };
-		AA0051 /* DashboardNavigationRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0052 /* DashboardNavigationRow.swift */; };
-		AA0053 /* DashboardNavigationChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0054 /* DashboardNavigationChip.swift */; };
 		AA0055 /* DashboardConnectionBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0056 /* DashboardConnectionBanner.swift */; };
-		AA0057 /* DashboardPickerMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0058 /* DashboardPickerMenu.swift */; };
-		AA005B /* DashboardCardGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA005C /* DashboardCardGallery.swift */; };
-		AA005D /* DashboardClimateCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA005E /* DashboardClimateCardFace.swift */; };
 		AA005F /* DashboardCommandFeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0060 /* DashboardCommandFeedbackView.swift */; };
-		AA0061 /* DashboardCoverCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0062 /* DashboardCoverCardFace.swift */; };
-		AA0063 /* DashboardFanCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0064 /* DashboardFanCardFace.swift */; };
 		AA0065 /* DashboardLevelControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0066 /* DashboardLevelControl.swift */; };
-		AA0067 /* DashboardLightCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0068 /* DashboardLightCardFace.swift */; };
 		AA0069 /* DashboardLightColorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA006A /* DashboardLightColorSheet.swift */; };
-		AA006B /* DashboardLockCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA006C /* DashboardLockCardFace.swift */; };
 		AA006D /* DashboardRockerControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA006E /* DashboardRockerControl.swift */; };
-		AA006F /* DashboardSensorCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0070 /* DashboardSensorCardFace.swift */; };
-		AA0071 /* DashboardSwitchCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0072 /* DashboardSwitchCardFace.swift */; };
 		AA0073 /* DashboardTemperatureControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0074 /* DashboardTemperatureControl.swift */; };
 		ACB100000000000000000000 /* AgendaScreenPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100000000000000000000 /* AgendaScreenPreviews.swift */; };
 		ACB100100000000000000000 /* AgendaTabScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100100000000000000000 /* AgendaTabScreen.swift */; };
@@ -102,36 +101,7 @@
 		ACB101000000000000000000 /* DiscoveryInfoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101000000000000000000 /* DiscoveryInfoRow.swift */; };
 		ACB101100000000000000000 /* HomeAssistantBonjourBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101100000000000000000 /* HomeAssistantBonjourBrowser.swift */; };
 		ACB101200000000000000000 /* ManualServerEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101200000000000000000 /* ManualServerEntryView.swift */; };
-		ACB101300000000000000000 /* DashboardBlockContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101300000000000000000 /* DashboardBlockContentView.swift */; };
-		ACB101500000000000000000 /* DashboardBlockHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101500000000000000000 /* DashboardBlockHeaderView.swift */; };
-		ACB101600000000000000000 /* DashboardBlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101600000000000000000 /* DashboardBlockView.swift */; };
-		ACB101700000000000000000 /* DashboardCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101700000000000000000 /* DashboardCardView.swift */; };
-		ACB101800000000000000000 /* DashboardCollapsibleSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101800000000000000000 /* DashboardCollapsibleSectionView.swift */; };
-		ACB101900000000000000000 /* DashboardContainerCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101900000000000000000 /* DashboardContainerCardsView.swift */; };
-		ACB101A00000000000000000 /* DashboardContainerContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101A00000000000000000 /* DashboardContainerContentView.swift */; };
-		ACB101B00000000000000000 /* DashboardEqualGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101B00000000000000000 /* DashboardEqualGrid.swift */; };
-		ACB101C00000000000000000 /* DashboardHeaderItemChipsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101C00000000000000000 /* DashboardHeaderItemChipsView.swift */; };
 		ACB101D00000000000000000 /* DashboardLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101D00000000000000000 /* DashboardLoadingView.swift */; };
-		ACB101E00000000000000000 /* LiquidControlStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101E00000000000000000 /* LiquidControlStyle.swift */; };
-		ACB101F00000000000000000 /* LiquidIconSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101F00000000000000000 /* LiquidIconSurface.swift */; };
-		ACB102000000000000000000 /* AddDashboardCardSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102000000000000000000 /* AddDashboardCardSheet.swift */; };
-		ACB102100000000000000000 /* CreateDashboardBlockSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102100000000000000000 /* CreateDashboardBlockSheet.swift */; };
-		ACB102200000000000000000 /* DashboardCardEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102200000000000000000 /* DashboardCardEditorSheet.swift */; };
-		ACB102300000000000000000 /* DashboardHeaderItemsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102300000000000000000 /* DashboardHeaderItemsEditor.swift */; };
-		ACB102400000000000000000 /* DashboardManagerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102400000000000000000 /* DashboardManagerSheet.swift */; };
-		ACB102500000000000000000 /* DashboardStudioInspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102500000000000000000 /* DashboardStudioInspectorView.swift */; };
-		ACB102600000000000000000 /* DashboardStudioCardDragPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102600000000000000000 /* DashboardStudioCardDragPayload.swift */; };
-		ACB102700000000000000000 /* DashboardStudioDragPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102700000000000000000 /* DashboardStudioDragPayload.swift */; };
-		ACB102800000000000000000 /* DashboardStudioTreeBranch.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102800000000000000000 /* DashboardStudioTreeBranch.swift */; };
-		ACB102900000000000000000 /* DashboardStudioTreeInsertionDropSlot.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102900000000000000000 /* DashboardStudioTreeInsertionDropSlot.swift */; };
-		ACB102A00000000000000000 /* DashboardStudioTreeNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102A00000000000000000 /* DashboardStudioTreeNode.swift */; };
-		ACB102B00000000000000000 /* DashboardStudioTreeRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102B00000000000000000 /* DashboardStudioTreeRow.swift */; };
-		ACB102C00000000000000000 /* DashboardContainerTreeSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102C00000000000000000 /* DashboardContainerTreeSupport.swift */; };
-		ACB102D00000000000000000 /* DashboardPresentationSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102D00000000000000000 /* DashboardPresentationSupport.swift */; };
-		ACB102E00000000000000000 /* DashboardStudioTreeSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102E00000000000000000 /* DashboardStudioTreeSupport.swift */; };
-		ACB102F00000000000000000 /* DashboardWidthClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF102F00000000000000000 /* DashboardWidthClass.swift */; };
-		ACB103000000000000000000 /* GridItemPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103000000000000000000 /* GridItemPlacement.swift */; };
-		ACB103100000000000000000 /* GridResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103100000000000000000 /* GridResult.swift */; };
 		ACB103200000000000000000 /* MainTabScreenPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103200000000000000000 /* MainTabScreenPreviews.swift */; };
 		ACB103300000000000000000 /* AgendaSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103300000000000000000 /* AgendaSettingsSection.swift */; };
 		ACB103400000000000000000 /* UserProfilePreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103400000000000000000 /* UserProfilePreviews.swift */; };
@@ -139,33 +109,8 @@
 		ACB103600000000000000000 /* AppBackgroundPickerContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103600000000000000000 /* AppBackgroundPickerContent.swift */; };
 		ACB103700000000000000000 /* ProfileAvatarButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103700000000000000000 /* ProfileAvatarButton.swift */; };
 		ACB103800000000000000000 /* UserAvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103800000000000000000 /* UserAvatarView.swift */; };
-		ACB103900000000000000000 /* DashboardCardIdentityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103900000000000000000 /* DashboardCardIdentityView.swift */; };
-		ACB103A00000000000000000 /* DashboardSmallCardFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103A00000000000000000 /* DashboardSmallCardFace.swift */; };
-		ACB103D00000000000000000 /* DashboardCardSurfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103D00000000000000000 /* DashboardCardSurfaceView.swift */; };
 		ACB103E00000000000000000 /* DashboardCardControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103E00000000000000000 /* DashboardCardControlsView.swift */; };
-		ACB103F00000000000000000 /* DashboardCardControlsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF103F00000000000000000 /* DashboardCardControlsSheet.swift */; };
-		ACB104000000000000000000 /* DashboardHeaderLane.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104000000000000000000 /* DashboardHeaderLane.swift */; };
-		ACB104100000000000000000 /* DashboardCardContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104100000000000000000 /* DashboardCardContentView.swift */; };
-		ACB104200000000000000000 /* DashboardEntityCardContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104200000000000000000 /* DashboardEntityCardContentView.swift */; };
-		ACB104300000000000000000 /* DashboardResponsiveLayoutInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104300000000000000000 /* DashboardResponsiveLayoutInspector.swift */; };
-		ACB104400000000000000000 /* DashboardDynamicBlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104400000000000000000 /* DashboardDynamicBlockView.swift */; };
-		ACB104500000000000000000 /* DashboardDynamicBlockEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104500000000000000000 /* DashboardDynamicBlockEditorSheet.swift */; };
-		ACB104600000000000000000 /* DashboardDynamicRoomsContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104600000000000000000 /* DashboardDynamicRoomsContentView.swift */; };
-		ACB104700000000000000000 /* DashboardRoomSummaryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104700000000000000000 /* DashboardRoomSummaryCard.swift */; };
-		ACB104800000000000000000 /* DashboardDynamicLayoutControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104800000000000000000 /* DashboardDynamicLayoutControls.swift */; };
-		ACB104900000000000000000 /* DashboardGeneratedRoomSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104900000000000000000 /* DashboardGeneratedRoomSectionView.swift */; };
-		ACB104A00000000000000000 /* DashboardDynamicBlockConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104A00000000000000000 /* DashboardDynamicBlockConfiguration.swift */; };
-		ACB104B00000000000000000 /* DashboardDynamicResponsiveLayoutEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF104B00000000000000000 /* DashboardDynamicResponsiveLayoutEditor.swift */; };
-		ACB105000000000000000000 /* DashboardGeneratedRoomHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF105000000000000000000 /* DashboardGeneratedRoomHeaderView.swift */; };
-		ACB105100000000000000000 /* DashboardGeneratedRoomContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF105100000000000000000 /* DashboardGeneratedRoomContentView.swift */; };
-		ACB105200000000000000000 /* DashboardGeneratedRoomEmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF105200000000000000000 /* DashboardGeneratedRoomEmptyStateView.swift */; };
-		ACB106000000000000000000 /* DashboardRoomDesignContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF106000000000000000000 /* DashboardRoomDesignContainerView.swift */; };
-		ACB106100000000000000000 /* DashboardRoomDesignSummaryContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF106100000000000000000 /* DashboardRoomDesignSummaryContentView.swift */; };
-		ACB106200000000000000000 /* DashboardRoomDesignEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF106200000000000000000 /* DashboardRoomDesignEnvironment.swift */; };
-		ACB106300000000000000000 /* DashboardRoomDesignGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF106300000000000000000 /* DashboardRoomDesignGallery.swift */; };
-		ACG104300000000000000000 /* DashboardStudioWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACG104400000000000000000 /* DashboardStudioWorkspaceView.swift */; };
 		B9FC4753C8864203AB0C3687 /* DevicesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0A067C21E547E1838CFEEE /* DevicesListView.swift */; };
-		BD1700010000000000000001 /* DashboardTemplateGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1700010000000000000002 /* DashboardTemplateGallery.swift */; };
 		C14CEBA87658477ABE48F969 /* AreasListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D09D144E70482D82103106 /* AreasListView.swift */; };
 		EC9DD219EDF840FCB0095D99 /* EntityDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */; };
 		UITEST0C000000000000000012 /* DashboardUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UITEST0D000000000000000013 /* DashboardUITests.swift */; };
@@ -195,6 +140,21 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		71AEA185B4E2820665366B04 /* NewDashboardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewDashboardSheet.swift; sourceTree = "<group>"; };
+		7375D1B94DB05106F3524CAB /* RoomCustomiseSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomCustomiseSheet.swift; sourceTree = "<group>"; };
+		7964EDE576F9525D33FED390 /* AddWidgetSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWidgetSheet.swift; sourceTree = "<group>"; };
+		4221D85C55C67240B24961FD /* EditableWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditableWidget.swift; sourceTree = "<group>"; };
+		D074C5F37FB49B2940413277 /* DeviceDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDetailSheet.swift; sourceTree = "<group>"; };
+		3AA5E9B5FBA06E615CBBDEB4 /* RoomCardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomCardsView.swift; sourceTree = "<group>"; };
+		205A4C69ED32649907B1704F /* PageSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageSectionView.swift; sourceTree = "<group>"; };
+		1E8F561C6A9136F0CF1D2561 /* PageHeaderViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageHeaderViews.swift; sourceTree = "<group>"; };
+		29A18E5840EEB65CE83852B1 /* DashboardPagesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardPagesScreen.swift; sourceTree = "<group>"; };
+		7F3E57A636511F223F793614 /* WidgetGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetGallery.swift; sourceTree = "<group>"; };
+		33A22831DD3F93840C52A8FB /* WidgetControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetControls.swift; sourceTree = "<group>"; };
+		1A651F0487916B5903101EAB /* WidgetCharts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetCharts.swift; sourceTree = "<group>"; };
+		9128FCA86F77A6B658E4BFC9 /* WidgetContentViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetContentViews.swift; sourceTree = "<group>"; };
+		67669BA966BFDC9A84B3B09A /* WidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetView.swift; sourceTree = "<group>"; };
+		7A3C29B489EF6195FE25DA87 /* WidgetGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetGrid.swift; sourceTree = "<group>"; };
 		058557BA273AAA24004C7B11 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		1E0A067C21E547E1838CFEEE /* DevicesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesListView.swift; sourceTree = "<group>"; };
@@ -235,7 +195,6 @@
 		AA002E /* AgendaListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaListView.swift; sourceTree = "<group>"; };
 		AA0030 /* AppleCalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleCalendarService.swift; sourceTree = "<group>"; };
 		AA0032 /* AgendaCalendarPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaCalendarPickerSheet.swift; sourceTree = "<group>"; };
-		AA0034 /* DashboardScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardScreen.swift; sourceTree = "<group>"; };
 		AA0036 /* DashboardDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDesign.swift; sourceTree = "<group>"; };
 		AA0038 /* AppBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackground.swift; sourceTree = "<group>"; };
 		AA003A /* AppBackgroundCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundCategory.swift; sourceTree = "<group>"; };
@@ -246,26 +205,11 @@
 		AA0044 /* AppBackgroundPatternArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundPatternArtwork.swift; sourceTree = "<group>"; };
 		AA0046 /* AppBackgroundPreviewCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundPreviewCard.swift; sourceTree = "<group>"; };
 		AA0048 /* AppBackgroundPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundPicker.swift; sourceTree = "<group>"; };
-		AA004A /* DashboardStudioScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioScreen.swift; sourceTree = "<group>"; };
-		AA004C /* DashboardStudioTreeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioTreeView.swift; sourceTree = "<group>"; };
-		AA004E /* DashboardCompositeCardContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCompositeCardContentView.swift; sourceTree = "<group>"; };
-		AA0050 /* DashboardCardConfigurationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardConfigurationView.swift; sourceTree = "<group>"; };
-		AA0052 /* DashboardNavigationRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardNavigationRow.swift; sourceTree = "<group>"; };
-		AA0054 /* DashboardNavigationChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardNavigationChip.swift; sourceTree = "<group>"; };
 		AA0056 /* DashboardConnectionBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardConnectionBanner.swift; sourceTree = "<group>"; };
-		AA0058 /* DashboardPickerMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardPickerMenu.swift; sourceTree = "<group>"; };
-		AA005C /* DashboardCardGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardGallery.swift; sourceTree = "<group>"; };
-		AA005E /* DashboardClimateCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardClimateCardFace.swift; sourceTree = "<group>"; };
 		AA0060 /* DashboardCommandFeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCommandFeedbackView.swift; sourceTree = "<group>"; };
-		AA0062 /* DashboardCoverCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCoverCardFace.swift; sourceTree = "<group>"; };
-		AA0064 /* DashboardFanCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardFanCardFace.swift; sourceTree = "<group>"; };
 		AA0066 /* DashboardLevelControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardLevelControl.swift; sourceTree = "<group>"; };
-		AA0068 /* DashboardLightCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardLightCardFace.swift; sourceTree = "<group>"; };
 		AA006A /* DashboardLightColorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardLightColorSheet.swift; sourceTree = "<group>"; };
-		AA006C /* DashboardLockCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardLockCardFace.swift; sourceTree = "<group>"; };
 		AA006E /* DashboardRockerControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardRockerControl.swift; sourceTree = "<group>"; };
-		AA0070 /* DashboardSensorCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardSensorCardFace.swift; sourceTree = "<group>"; };
-		AA0072 /* DashboardSwitchCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardSwitchCardFace.swift; sourceTree = "<group>"; };
 		AA0074 /* DashboardTemperatureControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardTemperatureControl.swift; sourceTree = "<group>"; };
 		ACF100000000000000000000 /* AgendaScreenPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaScreenPreviews.swift; sourceTree = "<group>"; };
 		ACF100100000000000000000 /* AgendaTabScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaTabScreen.swift; sourceTree = "<group>"; };
@@ -285,36 +229,7 @@
 		ACF101000000000000000000 /* DiscoveryInfoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryInfoRow.swift; sourceTree = "<group>"; };
 		ACF101100000000000000000 /* HomeAssistantBonjourBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeAssistantBonjourBrowser.swift; sourceTree = "<group>"; };
 		ACF101200000000000000000 /* ManualServerEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualServerEntryView.swift; sourceTree = "<group>"; };
-		ACF101300000000000000000 /* DashboardBlockContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardBlockContentView.swift; sourceTree = "<group>"; };
-		ACF101500000000000000000 /* DashboardBlockHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardBlockHeaderView.swift; sourceTree = "<group>"; };
-		ACF101600000000000000000 /* DashboardBlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardBlockView.swift; sourceTree = "<group>"; };
-		ACF101700000000000000000 /* DashboardCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardView.swift; sourceTree = "<group>"; };
-		ACF101800000000000000000 /* DashboardCollapsibleSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCollapsibleSectionView.swift; sourceTree = "<group>"; };
-		ACF101900000000000000000 /* DashboardContainerCardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardContainerCardsView.swift; sourceTree = "<group>"; };
-		ACF101A00000000000000000 /* DashboardContainerContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardContainerContentView.swift; sourceTree = "<group>"; };
-		ACF101B00000000000000000 /* DashboardEqualGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardEqualGrid.swift; sourceTree = "<group>"; };
-		ACF101C00000000000000000 /* DashboardHeaderItemChipsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardHeaderItemChipsView.swift; sourceTree = "<group>"; };
 		ACF101D00000000000000000 /* DashboardLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardLoadingView.swift; sourceTree = "<group>"; };
-		ACF101E00000000000000000 /* LiquidControlStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidControlStyle.swift; sourceTree = "<group>"; };
-		ACF101F00000000000000000 /* LiquidIconSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidIconSurface.swift; sourceTree = "<group>"; };
-		ACF102000000000000000000 /* AddDashboardCardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddDashboardCardSheet.swift; sourceTree = "<group>"; };
-		ACF102100000000000000000 /* CreateDashboardBlockSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateDashboardBlockSheet.swift; sourceTree = "<group>"; };
-		ACF102200000000000000000 /* DashboardCardEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardEditorSheet.swift; sourceTree = "<group>"; };
-		ACF102300000000000000000 /* DashboardHeaderItemsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardHeaderItemsEditor.swift; sourceTree = "<group>"; };
-		ACF102400000000000000000 /* DashboardManagerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardManagerSheet.swift; sourceTree = "<group>"; };
-		ACF102500000000000000000 /* DashboardStudioInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioInspectorView.swift; sourceTree = "<group>"; };
-		ACF102600000000000000000 /* DashboardStudioCardDragPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioCardDragPayload.swift; sourceTree = "<group>"; };
-		ACF102700000000000000000 /* DashboardStudioDragPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioDragPayload.swift; sourceTree = "<group>"; };
-		ACF102800000000000000000 /* DashboardStudioTreeBranch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioTreeBranch.swift; sourceTree = "<group>"; };
-		ACF102900000000000000000 /* DashboardStudioTreeInsertionDropSlot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioTreeInsertionDropSlot.swift; sourceTree = "<group>"; };
-		ACF102A00000000000000000 /* DashboardStudioTreeNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioTreeNode.swift; sourceTree = "<group>"; };
-		ACF102B00000000000000000 /* DashboardStudioTreeRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioTreeRow.swift; sourceTree = "<group>"; };
-		ACF102C00000000000000000 /* DashboardContainerTreeSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardContainerTreeSupport.swift; sourceTree = "<group>"; };
-		ACF102D00000000000000000 /* DashboardPresentationSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardPresentationSupport.swift; sourceTree = "<group>"; };
-		ACF102E00000000000000000 /* DashboardStudioTreeSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioTreeSupport.swift; sourceTree = "<group>"; };
-		ACF102F00000000000000000 /* DashboardWidthClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardWidthClass.swift; sourceTree = "<group>"; };
-		ACF103000000000000000000 /* GridItemPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridItemPlacement.swift; sourceTree = "<group>"; };
-		ACF103100000000000000000 /* GridResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridResult.swift; sourceTree = "<group>"; };
 		ACF103200000000000000000 /* MainTabScreenPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabScreenPreviews.swift; sourceTree = "<group>"; };
 		ACF103300000000000000000 /* AgendaSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaSettingsSection.swift; sourceTree = "<group>"; };
 		ACF103400000000000000000 /* UserProfilePreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfilePreviews.swift; sourceTree = "<group>"; };
@@ -322,34 +237,9 @@
 		ACF103600000000000000000 /* AppBackgroundPickerContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundPickerContent.swift; sourceTree = "<group>"; };
 		ACF103700000000000000000 /* ProfileAvatarButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileAvatarButton.swift; sourceTree = "<group>"; };
 		ACF103800000000000000000 /* UserAvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserAvatarView.swift; sourceTree = "<group>"; };
-		ACF103900000000000000000 /* DashboardCardIdentityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardIdentityView.swift; sourceTree = "<group>"; };
-		ACF103A00000000000000000 /* DashboardSmallCardFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardSmallCardFace.swift; sourceTree = "<group>"; };
-		ACF103D00000000000000000 /* DashboardCardSurfaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardSurfaceView.swift; sourceTree = "<group>"; };
 		ACF103E00000000000000000 /* DashboardCardControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardControlsView.swift; sourceTree = "<group>"; };
-		ACF103F00000000000000000 /* DashboardCardControlsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardControlsSheet.swift; sourceTree = "<group>"; };
-		ACF104000000000000000000 /* DashboardHeaderLane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardHeaderLane.swift; sourceTree = "<group>"; };
-		ACF104100000000000000000 /* DashboardCardContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCardContentView.swift; sourceTree = "<group>"; };
-		ACF104200000000000000000 /* DashboardEntityCardContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardEntityCardContentView.swift; sourceTree = "<group>"; };
-		ACF104300000000000000000 /* DashboardResponsiveLayoutInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardResponsiveLayoutInspector.swift; sourceTree = "<group>"; };
-		ACF104400000000000000000 /* DashboardDynamicBlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDynamicBlockView.swift; sourceTree = "<group>"; };
-		ACF104500000000000000000 /* DashboardDynamicBlockEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDynamicBlockEditorSheet.swift; sourceTree = "<group>"; };
-		ACF104600000000000000000 /* DashboardDynamicRoomsContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDynamicRoomsContentView.swift; sourceTree = "<group>"; };
-		ACF104700000000000000000 /* DashboardRoomSummaryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardRoomSummaryCard.swift; sourceTree = "<group>"; };
-		ACF104800000000000000000 /* DashboardDynamicLayoutControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDynamicLayoutControls.swift; sourceTree = "<group>"; };
-		ACF104900000000000000000 /* DashboardGeneratedRoomSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardGeneratedRoomSectionView.swift; sourceTree = "<group>"; };
-		ACF104A00000000000000000 /* DashboardDynamicBlockConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDynamicBlockConfiguration.swift; sourceTree = "<group>"; };
-		ACF104B00000000000000000 /* DashboardDynamicResponsiveLayoutEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDynamicResponsiveLayoutEditor.swift; sourceTree = "<group>"; };
-		ACF105000000000000000000 /* DashboardGeneratedRoomHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardGeneratedRoomHeaderView.swift; sourceTree = "<group>"; };
-		ACF105100000000000000000 /* DashboardGeneratedRoomContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardGeneratedRoomContentView.swift; sourceTree = "<group>"; };
-		ACF105200000000000000000 /* DashboardGeneratedRoomEmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardGeneratedRoomEmptyStateView.swift; sourceTree = "<group>"; };
-		ACF106000000000000000000 /* DashboardRoomDesignContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardRoomDesignContainerView.swift; sourceTree = "<group>"; };
-		ACF106100000000000000000 /* DashboardRoomDesignSummaryContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardRoomDesignSummaryContentView.swift; sourceTree = "<group>"; };
-		ACF106200000000000000000 /* DashboardRoomDesignEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardRoomDesignEnvironment.swift; sourceTree = "<group>"; };
-		ACF106300000000000000000 /* DashboardRoomDesignGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardRoomDesignGallery.swift; sourceTree = "<group>"; };
-		ACG104400000000000000000 /* DashboardStudioWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardStudioWorkspaceView.swift; sourceTree = "<group>"; };
 		B1D09D144E70482D82103106 /* AreasListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreasListView.swift; sourceTree = "<group>"; };
 		BC31A6A83F2E4C12B3744F35 /* DeviceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDetailView.swift; sourceTree = "<group>"; };
-		BD1700010000000000000002 /* DashboardTemplateGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardTemplateGallery.swift; sourceTree = "<group>"; };
 		EE133482771C4740BF90C93A /* RegistriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistriesView.swift; sourceTree = "<group>"; };
 		F7C0BD79860A4EEF968EE9D9 /* EntitiesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitiesListView.swift; sourceTree = "<group>"; };
 		UITEST06000000000000000006 /* HomePilotiOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HomePilotiOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -375,6 +265,41 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		F76D2B2CD8467A7E54323CF0 /* Editing */ = {
+			isa = PBXGroup;
+			children = (
+				71AEA185B4E2820665366B04 /* NewDashboardSheet.swift */,
+				7375D1B94DB05106F3524CAB /* RoomCustomiseSheet.swift */,
+				7964EDE576F9525D33FED390 /* AddWidgetSheet.swift */,
+				4221D85C55C67240B24961FD /* EditableWidget.swift */,
+			);
+			path = Editing;
+			sourceTree = "<group>";
+		};
+		A34FD379AD25C3C27689B237 /* Pages */ = {
+			isa = PBXGroup;
+			children = (
+				D074C5F37FB49B2940413277 /* DeviceDetailSheet.swift */,
+				3AA5E9B5FBA06E615CBBDEB4 /* RoomCardsView.swift */,
+				205A4C69ED32649907B1704F /* PageSectionView.swift */,
+				1E8F561C6A9136F0CF1D2561 /* PageHeaderViews.swift */,
+				29A18E5840EEB65CE83852B1 /* DashboardPagesScreen.swift */,
+			);
+			path = Pages;
+			sourceTree = "<group>";
+		};
+		CD47581AE401D35AB3142746 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				33A22831DD3F93840C52A8FB /* WidgetControls.swift */,
+				1A651F0487916B5903101EAB /* WidgetCharts.swift */,
+				9128FCA86F77A6B658E4BFC9 /* WidgetContentViews.swift */,
+				67669BA966BFDC9A84B3B09A /* WidgetView.swift */,
+				7A3C29B489EF6195FE25DA87 /* WidgetGrid.swift */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
 		058557D7273AAEEB004C7B11 /* Preview Content */ = {
 			isa = PBXGroup;
 			children = (
@@ -542,15 +467,12 @@
 		ACG100000000000000000000 /* Dashboard */ = {
 			isa = PBXGroup;
 			children = (
-				AA0034 /* DashboardScreen.swift */,
+				F76D2B2CD8467A7E54323CF0 /* Editing */,
+				A34FD379AD25C3C27689B237 /* Pages */,
+				CD47581AE401D35AB3142746 /* Widgets */,
 				AA0056 /* DashboardConnectionBanner.swift */,
-				AA0058 /* DashboardPickerMenu.swift */,
-				AA0054 /* DashboardNavigationChip.swift */,
-				AA0052 /* DashboardNavigationRow.swift */,
 				AA0036 /* DashboardDesign.swift */,
 				ACG101000000000000000000 /* Canvas */,
-				ACG102000000000000000000 /* Studio */,
-				ACG105000000000000000000 /* Support */,
 			);
 			path = Dashboard;
 			sourceTree = "<group>";
@@ -558,109 +480,15 @@
 		ACG101000000000000000000 /* Canvas */ = {
 			isa = PBXGroup;
 			children = (
-				ACF101300000000000000000 /* DashboardBlockContentView.swift */,
-				ACF104400000000000000000 /* DashboardDynamicBlockView.swift */,
-				ACF104600000000000000000 /* DashboardDynamicRoomsContentView.swift */,
-				ACF104700000000000000000 /* DashboardRoomSummaryCard.swift */,
-				ACF104900000000000000000 /* DashboardGeneratedRoomSectionView.swift */,
-				ACF105000000000000000000 /* DashboardGeneratedRoomHeaderView.swift */,
-				ACF105100000000000000000 /* DashboardGeneratedRoomContentView.swift */,
-				ACF105200000000000000000 /* DashboardGeneratedRoomEmptyStateView.swift */,
-				ACF106000000000000000000 /* DashboardRoomDesignContainerView.swift */,
-				ACF106100000000000000000 /* DashboardRoomDesignSummaryContentView.swift */,
-				ACF101500000000000000000 /* DashboardBlockHeaderView.swift */,
-				ACF101600000000000000000 /* DashboardBlockView.swift */,
-				ACF101700000000000000000 /* DashboardCardView.swift */,
-				ACF101800000000000000000 /* DashboardCollapsibleSectionView.swift */,
-				ACF101900000000000000000 /* DashboardContainerCardsView.swift */,
-				ACF101A00000000000000000 /* DashboardContainerContentView.swift */,
-				ACF101B00000000000000000 /* DashboardEqualGrid.swift */,
-				ACF101C00000000000000000 /* DashboardHeaderItemChipsView.swift */,
 				ACF101D00000000000000000 /* DashboardLoadingView.swift */,
-				ACF101E00000000000000000 /* LiquidControlStyle.swift */,
-				ACF101F00000000000000000 /* LiquidIconSurface.swift */,
-				AA005E /* DashboardClimateCardFace.swift */,
 				AA0060 /* DashboardCommandFeedbackView.swift */,
-				AA0062 /* DashboardCoverCardFace.swift */,
-				AA0064 /* DashboardFanCardFace.swift */,
 				AA0066 /* DashboardLevelControl.swift */,
-				AA0068 /* DashboardLightCardFace.swift */,
 				AA006A /* DashboardLightColorSheet.swift */,
-				AA006C /* DashboardLockCardFace.swift */,
 				AA006E /* DashboardRockerControl.swift */,
-				AA0070 /* DashboardSensorCardFace.swift */,
-				AA0072 /* DashboardSwitchCardFace.swift */,
 				AA0074 /* DashboardTemperatureControl.swift */,
-				ACF103900000000000000000 /* DashboardCardIdentityView.swift */,
-				ACF103A00000000000000000 /* DashboardSmallCardFace.swift */,
-				ACF103D00000000000000000 /* DashboardCardSurfaceView.swift */,
 				ACF103E00000000000000000 /* DashboardCardControlsView.swift */,
-				ACF103F00000000000000000 /* DashboardCardControlsSheet.swift */,
-				ACF104000000000000000000 /* DashboardHeaderLane.swift */,
-				AA004E /* DashboardCompositeCardContentView.swift */,
-				ACF104100000000000000000 /* DashboardCardContentView.swift */,
-				ACF104200000000000000000 /* DashboardEntityCardContentView.swift */,
 			);
 			path = Canvas;
-			sourceTree = "<group>";
-		};
-		ACG102000000000000000000 /* Studio */ = {
-			isa = PBXGroup;
-			children = (
-				AA004A /* DashboardStudioScreen.swift */,
-				ACG104400000000000000000 /* DashboardStudioWorkspaceView.swift */,
-				ACG103000000000000000000 /* Tree */,
-				ACG104000000000000000000 /* Inspector */,
-			);
-			path = Studio;
-			sourceTree = "<group>";
-		};
-		ACG103000000000000000000 /* Tree */ = {
-			isa = PBXGroup;
-			children = (
-				AA004C /* DashboardStudioTreeView.swift */,
-				ACF102600000000000000000 /* DashboardStudioCardDragPayload.swift */,
-				ACF102700000000000000000 /* DashboardStudioDragPayload.swift */,
-				ACF102800000000000000000 /* DashboardStudioTreeBranch.swift */,
-				ACF102900000000000000000 /* DashboardStudioTreeInsertionDropSlot.swift */,
-				ACF102A00000000000000000 /* DashboardStudioTreeNode.swift */,
-				ACF102B00000000000000000 /* DashboardStudioTreeRow.swift */,
-			);
-			path = Tree;
-			sourceTree = "<group>";
-		};
-		ACG104000000000000000000 /* Inspector */ = {
-			isa = PBXGroup;
-			children = (
-				AA0050 /* DashboardCardConfigurationView.swift */,
-				ACF102000000000000000000 /* AddDashboardCardSheet.swift */,
-				ACF102100000000000000000 /* CreateDashboardBlockSheet.swift */,
-				ACF102200000000000000000 /* DashboardCardEditorSheet.swift */,
-				ACF102300000000000000000 /* DashboardHeaderItemsEditor.swift */,
-				ACF102400000000000000000 /* DashboardManagerSheet.swift */,
-				BD1700010000000000000002 /* DashboardTemplateGallery.swift */,
-				ACF102500000000000000000 /* DashboardStudioInspectorView.swift */,
-				ACF104500000000000000000 /* DashboardDynamicBlockEditorSheet.swift */,
-				ACF104800000000000000000 /* DashboardDynamicLayoutControls.swift */,
-				ACF104B00000000000000000 /* DashboardDynamicResponsiveLayoutEditor.swift */,
-				ACF104A00000000000000000 /* DashboardDynamicBlockConfiguration.swift */,
-				ACF104300000000000000000 /* DashboardResponsiveLayoutInspector.swift */,
-			);
-			path = Inspector;
-			sourceTree = "<group>";
-		};
-		ACG105000000000000000000 /* Support */ = {
-			isa = PBXGroup;
-			children = (
-				ACF102C00000000000000000 /* DashboardContainerTreeSupport.swift */,
-				ACF106200000000000000000 /* DashboardRoomDesignEnvironment.swift */,
-				ACF102D00000000000000000 /* DashboardPresentationSupport.swift */,
-				ACF102E00000000000000000 /* DashboardStudioTreeSupport.swift */,
-				ACF102F00000000000000000 /* DashboardWidthClass.swift */,
-				ACF103000000000000000000 /* GridItemPlacement.swift */,
-				ACF103100000000000000000 /* GridResult.swift */,
-			);
-			path = Support;
 			sourceTree = "<group>";
 		};
 		ACG106000000000000000000 /* Components */ = {
@@ -695,8 +523,7 @@
 		ACG108000000000000000000 /* Previews */ = {
 			isa = PBXGroup;
 			children = (
-				AA005C /* DashboardCardGallery.swift */,
-				ACF106300000000000000000 /* DashboardRoomDesignGallery.swift */,
+				7F3E57A636511F223F793614 /* WidgetGallery.swift */,
 				ACF103200000000000000000 /* MainTabScreenPreviews.swift */,
 			);
 			path = Previews;
@@ -902,11 +729,7 @@
 				AA002D /* AgendaListView.swift in Sources */,
 				AA002F /* AppleCalendarService.swift in Sources */,
 				AA0031 /* AgendaCalendarPickerSheet.swift in Sources */,
-				AA0033 /* DashboardScreen.swift in Sources */,
 				AA0055 /* DashboardConnectionBanner.swift in Sources */,
-				AA0057 /* DashboardPickerMenu.swift in Sources */,
-				AA0053 /* DashboardNavigationChip.swift in Sources */,
-				AA0051 /* DashboardNavigationRow.swift in Sources */,
 				AA0035 /* DashboardDesign.swift in Sources */,
 				AA0037 /* AppBackground.swift in Sources */,
 				AA0039 /* AppBackgroundCategory.swift in Sources */,
@@ -917,9 +740,6 @@
 				AA0043 /* AppBackgroundPatternArtwork.swift in Sources */,
 				AA0045 /* AppBackgroundPreviewCard.swift in Sources */,
 				AA0047 /* AppBackgroundPicker.swift in Sources */,
-				AA0049 /* DashboardStudioScreen.swift in Sources */,
-				ACG104300000000000000000 /* DashboardStudioWorkspaceView.swift in Sources */,
-				AA004B /* DashboardStudioTreeView.swift in Sources */,
 				ACB100000000000000000000 /* AgendaScreenPreviews.swift in Sources */,
 				ACB100100000000000000000 /* AgendaTabScreen.swift in Sources */,
 				ACB100200000000000000000 /* AgendaDateHeaderView.swift in Sources */,
@@ -938,76 +758,28 @@
 				ACB101000000000000000000 /* DiscoveryInfoRow.swift in Sources */,
 				ACB101100000000000000000 /* HomeAssistantBonjourBrowser.swift in Sources */,
 				ACB101200000000000000000 /* ManualServerEntryView.swift in Sources */,
-				ACB101300000000000000000 /* DashboardBlockContentView.swift in Sources */,
-				ACB104400000000000000000 /* DashboardDynamicBlockView.swift in Sources */,
-				ACB104600000000000000000 /* DashboardDynamicRoomsContentView.swift in Sources */,
-				ACB104700000000000000000 /* DashboardRoomSummaryCard.swift in Sources */,
-				ACB104900000000000000000 /* DashboardGeneratedRoomSectionView.swift in Sources */,
-				ACB105000000000000000000 /* DashboardGeneratedRoomHeaderView.swift in Sources */,
-				ACB105100000000000000000 /* DashboardGeneratedRoomContentView.swift in Sources */,
-				ACB105200000000000000000 /* DashboardGeneratedRoomEmptyStateView.swift in Sources */,
-				ACB106000000000000000000 /* DashboardRoomDesignContainerView.swift in Sources */,
-				ACB106100000000000000000 /* DashboardRoomDesignSummaryContentView.swift in Sources */,
-				ACB106200000000000000000 /* DashboardRoomDesignEnvironment.swift in Sources */,
-				ACB106300000000000000000 /* DashboardRoomDesignGallery.swift in Sources */,
-				ACB101500000000000000000 /* DashboardBlockHeaderView.swift in Sources */,
-				ACB101600000000000000000 /* DashboardBlockView.swift in Sources */,
-				ACB101700000000000000000 /* DashboardCardView.swift in Sources */,
-				ACB101800000000000000000 /* DashboardCollapsibleSectionView.swift in Sources */,
-				ACB101900000000000000000 /* DashboardContainerCardsView.swift in Sources */,
-				ACB101A00000000000000000 /* DashboardContainerContentView.swift in Sources */,
-				ACB101B00000000000000000 /* DashboardEqualGrid.swift in Sources */,
-				ACB101C00000000000000000 /* DashboardHeaderItemChipsView.swift in Sources */,
 				ACB101D00000000000000000 /* DashboardLoadingView.swift in Sources */,
-				ACB101E00000000000000000 /* LiquidControlStyle.swift in Sources */,
-				ACB101F00000000000000000 /* LiquidIconSurface.swift in Sources */,
-				AA005D /* DashboardClimateCardFace.swift in Sources */,
 				AA005F /* DashboardCommandFeedbackView.swift in Sources */,
-				AA0061 /* DashboardCoverCardFace.swift in Sources */,
-				AA0063 /* DashboardFanCardFace.swift in Sources */,
 				AA0065 /* DashboardLevelControl.swift in Sources */,
-				AA0067 /* DashboardLightCardFace.swift in Sources */,
 				AA0069 /* DashboardLightColorSheet.swift in Sources */,
-				AA006B /* DashboardLockCardFace.swift in Sources */,
 				AA006D /* DashboardRockerControl.swift in Sources */,
-				AA006F /* DashboardSensorCardFace.swift in Sources */,
-				AA0071 /* DashboardSwitchCardFace.swift in Sources */,
 				AA0073 /* DashboardTemperatureControl.swift in Sources */,
-				ACB103900000000000000000 /* DashboardCardIdentityView.swift in Sources */,
-				ACB103A00000000000000000 /* DashboardSmallCardFace.swift in Sources */,
-				ACB103D00000000000000000 /* DashboardCardSurfaceView.swift in Sources */,
+				C3F5CF68EE6DF59F934B76E4 /* AddWidgetSheet.swift in Sources */,
+				90BAAC4409E0DD6070562D84 /* NewDashboardSheet.swift in Sources */,
+				BB29BBEEC2DB07B919117041 /* RoomCustomiseSheet.swift in Sources */,
+				A41760B6BC30B8B1E63C87C8 /* EditableWidget.swift in Sources */,
+				BE907D830910411D4F60C0C8 /* DeviceDetailSheet.swift in Sources */,
+				E75F9485AA5D418A28A22407 /* RoomCardsView.swift in Sources */,
+				270BBA04469D07CA972FD496 /* PageSectionView.swift in Sources */,
+				391C9690C68A013F3826A083 /* PageHeaderViews.swift in Sources */,
+				FC255EB7A928F25B8ACA029E /* DashboardPagesScreen.swift in Sources */,
+				F7649B3B585CEC4F667B032E /* WidgetGallery.swift in Sources */,
+				C8CC162176D478290CDE6629 /* WidgetControls.swift in Sources */,
+				977DCAE5B0E9733F1F96135A /* WidgetCharts.swift in Sources */,
+				A0259BE421B8D507854372D6 /* WidgetContentViews.swift in Sources */,
+				2902AF3972F9A65AB1D7C662 /* WidgetView.swift in Sources */,
+				5EF67A62D01AAE9C8E2CD4C7 /* WidgetGrid.swift in Sources */,
 				ACB103E00000000000000000 /* DashboardCardControlsView.swift in Sources */,
-				ACB103F00000000000000000 /* DashboardCardControlsSheet.swift in Sources */,
-				ACB104000000000000000000 /* DashboardHeaderLane.swift in Sources */,
-				ACB104100000000000000000 /* DashboardCardContentView.swift in Sources */,
-				AA004D /* DashboardCompositeCardContentView.swift in Sources */,
-				ACB104200000000000000000 /* DashboardEntityCardContentView.swift in Sources */,
-				ACB102000000000000000000 /* AddDashboardCardSheet.swift in Sources */,
-				AA004F /* DashboardCardConfigurationView.swift in Sources */,
-				ACB102100000000000000000 /* CreateDashboardBlockSheet.swift in Sources */,
-				ACB102200000000000000000 /* DashboardCardEditorSheet.swift in Sources */,
-				ACB102300000000000000000 /* DashboardHeaderItemsEditor.swift in Sources */,
-				ACB102400000000000000000 /* DashboardManagerSheet.swift in Sources */,
-				BD1700010000000000000001 /* DashboardTemplateGallery.swift in Sources */,
-				ACB102500000000000000000 /* DashboardStudioInspectorView.swift in Sources */,
-				ACB104500000000000000000 /* DashboardDynamicBlockEditorSheet.swift in Sources */,
-				ACB104800000000000000000 /* DashboardDynamicLayoutControls.swift in Sources */,
-				ACB104B00000000000000000 /* DashboardDynamicResponsiveLayoutEditor.swift in Sources */,
-				ACB104A00000000000000000 /* DashboardDynamicBlockConfiguration.swift in Sources */,
-				ACB104300000000000000000 /* DashboardResponsiveLayoutInspector.swift in Sources */,
-				ACB102600000000000000000 /* DashboardStudioCardDragPayload.swift in Sources */,
-				ACB102700000000000000000 /* DashboardStudioDragPayload.swift in Sources */,
-				ACB102800000000000000000 /* DashboardStudioTreeBranch.swift in Sources */,
-				ACB102900000000000000000 /* DashboardStudioTreeInsertionDropSlot.swift in Sources */,
-				ACB102A00000000000000000 /* DashboardStudioTreeNode.swift in Sources */,
-				ACB102B00000000000000000 /* DashboardStudioTreeRow.swift in Sources */,
-				ACB102C00000000000000000 /* DashboardContainerTreeSupport.swift in Sources */,
-				ACB102D00000000000000000 /* DashboardPresentationSupport.swift in Sources */,
-				ACB102E00000000000000000 /* DashboardStudioTreeSupport.swift in Sources */,
-				ACB102F00000000000000000 /* DashboardWidthClass.swift in Sources */,
-				ACB103000000000000000000 /* GridItemPlacement.swift in Sources */,
-				ACB103100000000000000000 /* GridResult.swift in Sources */,
-				AA005B /* DashboardCardGallery.swift in Sources */,
 				ACB103200000000000000000 /* MainTabScreenPreviews.swift in Sources */,
 				ACB103300000000000000000 /* AgendaSettingsSection.swift in Sources */,
 				ACB103400000000000000000 /* UserProfilePreviews.swift in Sources */,

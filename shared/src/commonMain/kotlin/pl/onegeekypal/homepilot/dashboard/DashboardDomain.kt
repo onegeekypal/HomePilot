@@ -54,28 +54,24 @@ internal class DashboardEntityResolver {
                     domain = domain(entity.state.entityId),
                     areaId = entity.area?.id,
                     areaName = entity.area?.name,
-                    deviceId = entity.device?.id,
-                    deviceName = entity.device?.let { it.nameByUser ?: it.name },
-                    deviceType = DashboardCardCatalog.deviceType(domain(entity.state.entityId)),
+                    deviceType = deviceType(domain(entity.state.entityId)),
                     isAdvanced = entity.advanced(),
                     isGroup = entity.groupMembers() != null || entity.registry?.platform == "group",
-                    unit = entity.state.attributes.string("unit_of_measurement"),
-                    numeric =
-                        entity.state.state
-                            .toDoubleOrNull()
-                            ?.isFinite() == true ||
-                            entity.state.attributes.string("unit_of_measurement") != null,
-                    canToggle = domain(entity.state.entityId) in groupDomains,
                     deviceClass = entity.state.attributes.string("device_class"),
-                    isAvailable = entity.available(),
-                    presentationVariants =
-                        DashboardEntityCardFactory(
-                            this@DashboardEntityResolver,
-                        ).capabilityVariants(entity.state.entityId, entity),
-                    identity = entity.dynamicIdentity(),
                 )
             }.sortedWith(compareBy({ it.areaName ?: "" }, DashboardEntityCandidate::title))
             .toList()
+
+    private fun deviceType(domain: String): String =
+        when (domain) {
+            "light" -> "Lights"
+            "climate" -> "Climate"
+            "cover" -> "Covers"
+            "fan" -> "Fans"
+            "switch", "input_boolean" -> "Switches"
+            "lock", "alarm_control_panel", "binary_sensor" -> "Security"
+            else -> "Sensors"
+        }
 
     fun title(
         entity: ResolvedEntity,
@@ -222,6 +218,7 @@ internal class DashboardEntityCardFactory(
                         canOpen = features == null || features and 1 != 0,
                         canClose = features == null || features and 2 != 0,
                         canStop = features == null || features and 8 != 0,
+                        changedAtEpochSeconds = state.changedAtEpochSeconds(),
                     ),
             )
         }
@@ -254,6 +251,7 @@ internal class DashboardEntityCardFactory(
         }
 }
 
+/** Projects page items into cards, reusing a card while its entity and command state are unchanged. */
 internal class DashboardCardProjector(
     private val entityFactory: DashboardEntityCardFactory,
 ) {
@@ -270,61 +268,23 @@ internal class DashboardCardProjector(
             val fingerprint =
                 CardFingerprint(
                     item,
-                    item.content?.dependencyIds(resolved).orEmpty().map {
-                        it to
-                            resolved[it]
-                    },
-                    if (item.contentType == DashboardCardContentType.Entity) {
-                        actions["entity:${item.entityId}"] ?: actions[item.id] ?: CardActionState()
-                    } else {
-                        (actions[item.id] ?: CardActionState()).copy(
-                            members =
-                                item.content?.dependencyIds(resolved).orEmpty().associateWith {
-                                    actions["entity:$it"]
-                                        ?: CardActionState()
-                                },
-                        )
-                    },
+                    resolved[item.entityId],
+                    actions["entity:${item.entityId}"] ?: actions[item.id] ?: CardActionState(),
                 )
             val cached = cache[item.id]
             if (cached?.fingerprint == fingerprint) {
                 cached.card
             } else {
-                projectCard(fingerprint).also {
+                entityFactory.create(item, fingerprint.entity, fingerprint.action).also {
                     cache[item.id] = CachedCard(fingerprint, it)
                 }
             }
         }
     }
 
-    private fun projectCard(fingerprint: CardFingerprint): DashboardCard =
-        when (fingerprint.item.contentType) {
-            DashboardCardContentType.Entity -> {
-                entityFactory.create(
-                    fingerprint.item,
-                    fingerprint.dependencies.firstOrNull()?.second,
-                    fingerprint.action,
-                )
-            }
-
-            else -> {
-                entityFactory.createComposite(
-                    fingerprint.item,
-                    fingerprint.dependencies
-                        .mapNotNull { (id, entity) ->
-                            entity?.let {
-                                id to
-                                    it
-                            }
-                        }.toMap(),
-                    fingerprint.action,
-                )
-            }
-        }
-
     private data class CardFingerprint(
         val item: DashboardItem,
-        val dependencies: List<Pair<String, ResolvedEntity?>>,
+        val entity: ResolvedEntity?,
         val action: CardActionState,
     )
 
@@ -375,25 +335,6 @@ internal sealed interface DashboardAction {
 }
 
 internal class DashboardActionDispatcher {
-    fun serviceCall(
-        entityId: String,
-        action: DashboardHeaderActionType,
-    ): ServiceCall {
-        val domain = domain(entityId)
-        val service =
-            when (action) {
-                DashboardHeaderActionType.Toggle -> "toggle"
-                DashboardHeaderActionType.TurnOn -> "turn_on"
-                DashboardHeaderActionType.TurnOff -> "turn_off"
-                DashboardHeaderActionType.Open -> "open_cover"
-                DashboardHeaderActionType.Close -> "close_cover"
-                DashboardHeaderActionType.Stop -> "stop_cover"
-                DashboardHeaderActionType.Lock -> "lock"
-                DashboardHeaderActionType.Unlock -> "unlock"
-            }
-        return ServiceCall(domain, service, buildJsonObject { put("entity_id", entityId) })
-    }
-
     fun serviceCall(
         card: DashboardCard,
         action: DashboardAction,
@@ -560,3 +501,7 @@ private fun Map<String, JsonElement>.stringList(key: String): List<String> =
 private fun Map<String, JsonElement>.int(key: String): Int? = (get(key) as? JsonPrimitive)?.intOrNull
 
 private fun Map<String, JsonElement>.double(key: String): Double? = (get(key) as? JsonPrimitive)?.doubleOrNull
+
+@OptIn(kotlin.time.ExperimentalTime::class)
+private fun pl.onegeekypal.homepilot.homeassistant.dataModels.EntityState.changedAtEpochSeconds(): Long? =
+    lastChanged?.epochSeconds

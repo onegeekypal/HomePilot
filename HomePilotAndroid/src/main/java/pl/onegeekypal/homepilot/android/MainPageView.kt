@@ -2,7 +2,6 @@ package pl.onegeekypal.homepilot.android
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -32,10 +31,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.launch
 import pl.onegeekypal.homepilot.android.viewmodel.AndroidSharedViewModels
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.dashboard.DashboardViewModel
@@ -65,9 +64,9 @@ fun MainPageView(
     val isConfigured by homeAssistantViewModel.isConfigured.collectAsState()
     val reauthRequired by appViewModel.reauthRequired.collectAsState()
     val currentUser by profileViewModel.currentUser.collectAsState()
-    val dashboardUiState by dashboardViewModel.uiState.collectAsState()
-    val dashboardEditorState by dashboardViewModel.editorState.collectAsState()
+    val dashboardPage by dashboardViewModel.pageState.collectAsState()
     val scope = rememberCoroutineScope()
+    var confirmReauthEdits by remember { mutableStateOf(false) }
 
     LaunchedEffect(callbackUrl) {
         val callback = callbackUrl ?: return@LaunchedEffect
@@ -78,24 +77,9 @@ fun MainPageView(
         }
     }
 
-    val dashboardNavigation = remember { DashboardNavigationState() }
-
-    fun selectDashboard(id: String) {
-        if (dashboardUiState.isEditing || dashboardUiState.isSaving) return
-        scope.launch {
-            if (id == dashboardUiState.activeDashboardId) {
-                dashboardNavigation.listState.scrollToItem(0)
-                dashboardNavigation.showFallback = false
-            } else {
-                dashboardViewModel.selectDashboard(id)
-            }
-        }
-    }
-
     var selectedTab by remember { mutableIntStateOf(0) }
     var showReauthDiscovery by remember { mutableStateOf(false) }
     var showProfileSheet by remember { mutableStateOf(false) }
-    var confirmReauthDashboardChanges by remember { mutableStateOf(false) }
 
     fun openReauthDiscovery() {
         appViewModel.clearReauthRequired()
@@ -130,10 +114,10 @@ fun MainPageView(
             },
             confirmButton = {
                 Button(onClick = {
-                    if (dashboardUiState.isEditing && dashboardUiState.hasDraftChanges) {
-                        confirmReauthDashboardChanges = true
+                    // Unfinished layout edits are saved or discarded first, as on iOS.
+                    if (dashboardViewModel.pageState.value.isEditing) {
+                        confirmReauthEdits = true
                     } else {
-                        dashboardViewModel.cancelEditing()
                         openReauthDiscovery()
                     }
                 }) { Text("Log In Again") }
@@ -144,39 +128,15 @@ fun MainPageView(
         )
     }
 
-    if (confirmReauthDashboardChanges) {
-        AlertDialog(
-            onDismissRequest = { confirmReauthDashboardChanges = false },
-            title = { Text("Save dashboard changes?") },
-            text = {
-                Text(dashboardEditorState.saveError ?: "Finish dashboard editing before logging in again.")
+    if (confirmReauthEdits) {
+        DashboardEditExitDialog(
+            viewModel = dashboardViewModel,
+            message = "Finish dashboard editing before logging in again.",
+            onContinue = {
+                confirmReauthEdits = false
+                openReauthDiscovery()
             },
-            confirmButton = {
-                TextButton(
-                    enabled = !dashboardUiState.isSaving,
-                    onClick = {
-                        scope.launch {
-                            if (dashboardViewModel.saveEditing()) {
-                                confirmReauthDashboardChanges = false
-                                openReauthDiscovery()
-                            }
-                        }
-                    },
-                ) { Text(if (dashboardUiState.isSaving) "Saving…" else "Save and continue") }
-            },
-            dismissButton = {
-                Row {
-                    TextButton(
-                        enabled = !dashboardUiState.isSaving,
-                        onClick = {
-                            dashboardViewModel.cancelEditing()
-                            confirmReauthDashboardChanges = false
-                            openReauthDiscovery()
-                        },
-                    ) { Text("Discard and continue") }
-                    TextButton(onClick = { confirmReauthDashboardChanges = false }) { Text("Keep editing") }
-                }
-            },
+            onDismiss = { confirmReauthEdits = false },
         )
     }
 
@@ -204,20 +164,25 @@ fun MainPageView(
     Scaffold(
         topBar = {
             if (selectedTab == 0 && isConfigured) {
-                DashboardTopBar(
-                    viewModel = dashboardViewModel,
-                    navigation = dashboardNavigation,
-                    onSelectDashboard = ::selectDashboard,
-                ) {
-                    TextButton(onClick = { showProfileSheet = true }) { Text("Connections") }
-                    IconButton(onClick = { showProfileSheet = true }) {
-                        UserAvatarView(
-                            name = currentUser?.name,
-                            imageUrl = profileViewModel.avatarUrl,
-                            size = 32.dp,
-                        )
-                    }
-                }
+                TopAppBar(
+                    title = {},
+                    actions = {
+                        if (!dashboardPage.isEditing && !dashboardPage.isLoading) {
+                            TextButton(
+                                onClick = dashboardViewModel::beginPageEditing,
+                                modifier = Modifier.testTag("pageEditToggle"),
+                            ) { Text("Edit") }
+                        }
+                        TextButton(onClick = { showProfileSheet = true }) { Text("Connections") }
+                        IconButton(onClick = { showProfileSheet = true }) {
+                            UserAvatarView(
+                                name = currentUser?.name,
+                                imageUrl = profileViewModel.avatarUrl,
+                                size = 32.dp,
+                            )
+                        }
+                    },
+                )
             } else {
                 TopAppBar(
                     title = { Text("HomePilot") },
@@ -235,7 +200,7 @@ fun MainPageView(
             }
         },
         bottomBar = {
-            if (!dashboardUiState.isEditing) {
+            if (!dashboardPage.isEditing) {
                 NavigationBar {
                     NavigationBarItem(
                         selected = selectedTab == 0,
@@ -287,10 +252,8 @@ fun MainPageView(
             when (selectedTab) {
                 0 ->
                     if (isConfigured) {
-                        DashboardScreen(
+                        DashboardPagesScreen(
                             viewModel = dashboardViewModel,
-                            navigation = dashboardNavigation,
-                            onSelectDashboard = ::selectDashboard,
                             connectionState = connectionState,
                             onReconnect = homeAssistantViewModel::reconnect,
                         )

@@ -6,7 +6,7 @@ argument-hint: "<feature description>"
 
 Implement `$ARGUMENTS` across the KMP stack. Don't run builds, tests or lint as part of this; the user runs `/verify` when they want them.
 
-1. **Locate.** Find the owning feature area in `shared/src/commonMain/` (see `docs/PROJECT_KNOWLEDGE.md`) and the matching Compose and SwiftUI screens. Read the relevant `docs/*.md` design note if one exists (dashboard work: `DASHBOARD_ARCHITECTURE.md`, `DYNAMIC_DASHBOARD_BLOCKS.md`; sign-in/connections: `SIGN_IN_SECURITY_ARCHITECTURE.md`).
+1. **Locate.** Find the owning feature area in `shared/src/commonMain/` (see `docs/PROJECT_KNOWLEDGE.md`) and the matching Compose and SwiftUI screens. Read the relevant `docs/*.md` design note if one exists (dashboard work: `DASHBOARD_ARCHITECTURE.md`, `DESIGN.md`; sign-in/connections: `SIGN_IN_SECURITY_ARCHITECTURE.md`).
 2. **Plan.** If the change spans several files or the design is unclear, propose a short plan (shared API shape, UI on each platform) before editing.
 3. **Shared first.** Models, repository and ViewModel changes in `commonMain`, following `shared/CLAUDE.md`: library `MutableStateFlow(viewModelScope, …)`, NativeCoroutines annotations, a single immutable UI state, and `Mock*ViewModel` updated for previews. HA access goes through `HomeAssistantRepository`; secrets through `SecretStore`.
 4. **Tests.** Add or update `commonTest` tests for new logic (ViewModel state transitions, mappers, serialization). Write them; don't run them.
