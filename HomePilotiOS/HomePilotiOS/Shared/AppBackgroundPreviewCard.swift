@@ -13,7 +13,7 @@ struct AppBackgroundPreviewCard: View {
                 .overlay {
                     RoundedRectangle(cornerRadius: 14)
                         .strokeBorder(
-                            isSelected ? Color("AppPrimary") : Color.primary.opacity(0.12),
+                            isSelected ? DashboardDesign.accent : Color.primary.opacity(0.12),
                             lineWidth: isSelected ? 3 : 1
                         )
                 }
@@ -21,7 +21,7 @@ struct AppBackgroundPreviewCard: View {
                     if isSelected {
                         Image(systemName: "checkmark.circle.fill")
                             .symbolRenderingMode(.palette)
-                            .foregroundStyle(.white, Color("AppPrimary"))
+                            .foregroundStyle(.white, DashboardDesign.accent)
                             .font(.title2)
                             .padding(8)
                     }

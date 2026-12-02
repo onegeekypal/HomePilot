@@ -5,30 +5,38 @@ import shared
 // AgendaListView — rolling chronological agenda list with paging
 //
 // Layout:
-//   • LazyVStack with pinned section headers inside a ScrollViewReader
+//   • LazyVStack with pinned day headers (big day number + weekday) inside a ScrollViewReader
+//   • Each day's rows sit in a rounded surface card on the app background
+//   • Rows: start/end time column, colour bar, title, todo checkbox; tap opens details
 //   • Scrolls to today's section on first appear
 //   • Sentinel views at top/bottom trigger loading more past/future data
-//   • Overdue items are shown inline at the top of today's section
-//   • Today's section header is highlighted with accent colour
-//   • Past section headers use secondary + italic; future use primary
+//   • Overdue items are an orange-tinted card at the top of today
+//   • Past days are dimmed
 // ─────────────────────────────────────────────────────────────────────────────
 
 struct AgendaListView: View {
     let items: [AgendaItem]
     let onCompleteTodo: (AgendaItem.Todo) -> Void
     let onSelectDay: (Int, Int, Int) -> Void
+    var onSelectItem: (AgendaItem) -> Void = { _ in }
+    /// Changes when the header's "Today" is tapped.
+    var scrollToTodayToken = 0
     var onLoadMorePast:   (() -> Void)? = nil
     var onLoadMoreFuture: (() -> Void)? = nil
     var isLoadingMorePast:   Bool = false
     var isLoadingMoreFuture: Bool = false
 
     @State private var hasScrolledToToday = false
-    @State private var pagingEnabled = false   // activated after initial scroll settles
+    /// Loading more starts only once the user scrolls, so the initial jump to today
+    /// doesn't trip the edge sentinels.
+    @State private var pagingEnabled = false
     // Per-edge latch: set true when a load is requested, reset when loading completes.
     // Prevents the sentinel from re-firing after a layout shift triggers onAppear again.
     @State private var pastLatchFired = false
     @State private var futureLatchFired = false
     @State private var overdueExpanded = false
+    /// Briefly true while jumping to today: stops momentum so the jump isn't overridden.
+    @State private var isJumping = false
 
     // ── Date helpers ──────────────────────────────────────────────────────────
 
@@ -54,6 +62,7 @@ struct AgendaListView: View {
     private struct Section: Identifiable {
         let id: Int          // dateKey
         let header: String
+        let year: Int, month: Int, day: Int
         let dateKey: Int
         let isPast: Bool
         let isToday: Bool
@@ -62,7 +71,7 @@ struct AgendaListView: View {
 
     private var sections: [Section] {
         let today = todayKey
-        var grouped: [(key: Int, header: String, isPast: Bool, isToday: Bool, items: [AgendaItem])] = []
+        var grouped: [(key: Int, header: String, ymd: (Int, Int, Int), isPast: Bool, isToday: Bool, items: [AgendaItem])] = []
         var seen: [Int: Int] = [:]
 
         for item in items {
@@ -91,7 +100,7 @@ struct AgendaListView: View {
                 grouped[idx].items.append(item)
             } else {
                 seen[dateKey] = grouped.count
-                grouped.append((key: dateKey, header: header, isPast: isPast, isToday: isToday, items: [item]))
+                grouped.append((key: dateKey, header: header, ymd: (y, m, d), isPast: isPast, isToday: isToday, items: [item]))
             }
         }
 
@@ -99,12 +108,12 @@ struct AgendaListView: View {
         if seen[today] == nil && !overdueItems.isEmpty {
             let c = Calendar.current.dateComponents([.year, .month, .day], from: Date())
             let header = formattedDate(year: c.year ?? 0, month: c.month ?? 0, day: c.day ?? 0)
-            grouped.append((key: today, header: header, isPast: false, isToday: true, items: []))
+            grouped.append((key: today, header: header, ymd: (c.year ?? 0, c.month ?? 0, c.day ?? 0), isPast: false, isToday: true, items: []))
             grouped.sort { $0.key < $1.key }
         }
 
         return grouped.map {
-            Section(id: $0.key, header: $0.header, dateKey: $0.key,
+            Section(id: $0.key, header: $0.header, year: $0.ymd.0, month: $0.ymd.1, day: $0.ymd.2, dateKey: $0.key,
                     isPast: $0.isPast, isToday: $0.isToday, items: $0.items)
         }
     }
@@ -138,33 +147,27 @@ struct AgendaListView: View {
                     // ── Chronological sections ─────────────────────────────────
                     ForEach(sections) { section in
                         SwiftUI.Section {
-                            // Overdue sub-group inside today's section
-                            if section.isToday && !overdueItems.isEmpty {
-                                overdueSubGroup
+                            VStack(spacing: DashboardDesign.spaceS) {
+                                // Overdue sub-group inside today's section
+                                if section.isToday && !overdueItems.isEmpty {
+                                    overdueSubGroup
+                                }
+                                if !section.items.isEmpty {
+                                    rowsCard(section.items, isPast: section.isPast)
+                                }
                             }
-
-                            ForEach(section.items, id: \.id) { item in
-                                AgendaListRow(
-                                    item: item,
-                                    isPast: section.isPast,
-                                    onCompleteTodo: onCompleteTodo
-                                )
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 6)
-
-                                Divider()
-                                    .padding(.leading, 36)
-                            }
-
-                            // Empty today section (only overdue)
-                            if section.isToday && section.items.isEmpty && !overdueItems.isEmpty {
-                                Color.clear.frame(height: 4)
-                            }
+                            .padding(.horizontal, DashboardDesign.spaceM)
+                            .padding(.top, DashboardDesign.spaceS)
+                            .padding(.bottom, DashboardDesign.spaceL)
                         } header: {
                             AgendaListSectionHeader(
                                 title: section.header,
+                                year: section.year,
+                                month: section.month,
+                                day: section.day,
                                 isPast: section.isPast,
-                                isToday: section.isToday
+                                isToday: section.isToday,
+                                onTap: { onSelectDay(section.year, section.month, section.day) }
                             )
                             .id(section.dateKey)
                         }
@@ -191,14 +194,30 @@ struct AgendaListView: View {
                     }
                 }
             }
-            .onAppear {
+            // `.task` runs once the list has laid out, so the jump lands without a delay.
+            .task {
                 guard !hasScrolledToToday else { return }
                 hasScrolledToToday = true
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                    proxy.scrollTo(todayKey, anchor: .top)
-                    // Enable paging only after the initial scroll has settled
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        pagingEnabled = true
+                let target = sections.first(where: { $0.dateKey >= todayKey })?.dateKey ?? todayKey
+                proxy.scrollTo(target, anchor: .top)
+            }
+            .onScrollPhaseChange { _, phase in
+                if phase == .interacting { pagingEnabled = true }
+            }
+            .scrollDisabled(isJumping)
+            .onChange(of: scrollToTodayToken) { _, _ in
+                // Today, or the first day after it when today has nothing on it.
+                guard let target = sections.first(where: { $0.dateKey >= todayKey })?.dateKey
+                        ?? sections.last?.dateKey else { return }
+                // A list still coasting from a flick ignores programmatic scrolls; disabling
+                // scrolling for a moment stops the momentum, then the jump lands.
+                isJumping = true
+                // The next run loop turn, once `scrollDisabled` has stopped the coasting.
+                Task { @MainActor in
+                    withAnimation(.snappy(duration: 0.35)) {
+                        proxy.scrollTo(target, anchor: .top)
+                    } completion: {
+                        isJumping = false
                     }
                 }
             }
@@ -212,42 +231,46 @@ struct AgendaListView: View {
         }
     }
 
+    // ── Day card ──────────────────────────────────────────────────────────────
+
+    private func rowsCard(_ items: [AgendaItem], isPast: Bool) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                if index > 0 {
+                    Rectangle().fill(AgendaDesign.gridLine).frame(height: 0.5).padding(.leading, 101)  // aligns with the title: 16 + 52 time + 12 + 9 dot + 12
+                }
+                AgendaListRow(item: item, isPast: isPast, onCompleteTodo: onCompleteTodo, onSelect: onSelectItem)
+            }
+        }
+        .agendaCard()
+    }
+
     // ── Overdue sub-group ─────────────────────────────────────────────────────
 
     @ViewBuilder private var overdueSubGroup: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Sub-header
             HStack(spacing: 6) {
-                Image(systemName: "exclamationmark.circle.fill")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.red)
-                Text("Overdue")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.red)
+                Label("Overdue", systemImage: "exclamationmark.circle.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AgendaDesign.overdue)
                 Spacer()
+                if overdueIsCollapsible {
+                    Button(overdueExpanded ? "Show less" : "+\(overdueItems.count - 2) more") {
+                        withAnimation(.snappy(duration: 0.2)) { overdueExpanded.toggle() }
+                    }
+                    .font(.caption.weight(.semibold))
+                    .buttonStyle(.borderless)
+                }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 4)
+            .padding(.horizontal, DashboardDesign.spaceM)
+            .padding(.top, 10)
+            .padding(.bottom, 2)
 
             ForEach(visibleOverdue, id: \.id) { todo in
-                AgendaListRow(item: todo, isPast: true, onCompleteTodo: onCompleteTodo)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 6)
-                Divider().padding(.leading, 36)
-            }
-
-            if overdueIsCollapsible {
-                Button(action: { overdueExpanded.toggle() }) {
-                    Text(overdueExpanded ? "Show less" : "+ \(overdueItems.count - 2) more")
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 6)
+                AgendaListRow(item: todo, isPast: false, tint: AgendaDesign.overdue, onCompleteTodo: onCompleteTodo, onSelect: onSelectItem)
             }
         }
-        .background(Color(uiColor: .systemRed).opacity(0.05))
+        .background(AgendaDesign.overdue.opacity(0.10), in: RoundedRectangle(cornerRadius: DashboardDesign.cardRadius, style: .continuous))
     }
 
     // ── Date formatting ───────────────────────────────────────────────────────
@@ -274,30 +297,51 @@ struct AgendaListView: View {
 
 // ── Section header ────────────────────────────────────────────────────────────
 
+/// Pinned day header: big day number, then "Today"/weekday over month and year.
 private struct AgendaListSectionHeader: View {
     let title: String
+    let year: Int, month: Int, day: Int
     let isPast: Bool
     let isToday: Bool
+    let onTap: () -> Void
+
+    private var date: Date? {
+        Calendar.current.date(from: DateComponents(year: year, month: month, day: day))
+    }
+
+    /// "Today" / "Tomorrow" / "Yesterday", otherwise the weekday name.
+    private var dayLabel: String {
+        if ["Today", "Tomorrow", "Yesterday"].contains(title) { return title }
+        return date?.formatted(.dateTime.weekday(.wide)) ?? title
+    }
 
     var body: some View {
-        HStack {
-            Text(title)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(
-                    isToday ? Color.accentColor
-                    : isPast ? .secondary
-                    :           .primary
-                )
-                .italic(isPast && !isToday)
-            Spacer()
+        Button(action: onTap) {
+            HStack(alignment: .center, spacing: 10) {
+                Text("\(day)")
+                    .font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
+                    .foregroundStyle(isToday ? DashboardDesign.accent : .primary)
+                    .frame(minWidth: 34, alignment: .trailing)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(dayLabel)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(isToday ? DashboardDesign.accent : .primary)
+                    Text(date?.formatted(.dateTime.month(.wide).year()) ?? "")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+            .padding(.horizontal, DashboardDesign.spaceM)
+            .padding(.vertical, 8)
+            .contentShape(Rectangle())
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .background(
-            isToday
-                ? Color.accentColor.opacity(0.08)
-                : Color(uiColor: .systemBackground).opacity(0.95)
-        )
+        .buttonStyle(.plain)
+        .opacity(isPast ? AgendaDesign.pastOpacity + 0.2 : 1)
+        .background(.bar)
+        .accessibilityLabel(title)
+        .accessibilityHint("Opens this day")
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -306,76 +350,77 @@ private struct AgendaListSectionHeader: View {
 private struct AgendaListRow: View {
     let item: AgendaItem
     let isPast: Bool
+    var tint: Color? = nil
     let onCompleteTodo: (AgendaItem.Todo) -> Void
+    let onSelect: (AgendaItem) -> Void
 
-    private var accentColor: Color {
-        switch item {
-        case let e as AgendaItem.Event: return Color(hex: e.colorHex)
-        case let t as AgendaItem.Todo:  return Color(hex: t.colorHex)
-        default: return .accentColor
-        }
-    }
+    private var color: Color { tint ?? item.agendaColor }
 
-    private var title: String {
-        switch item {
-        case let e as AgendaItem.Event: return e.title
-        case let t as AgendaItem.Todo:  return t.title
-        default: return ""
-        }
-    }
-
-    private var timeLabel: String? {
+    /// Start over end for events, due time for todos, "All day" otherwise.
+    private var times: (top: String, bottom: String?) {
         switch item {
         case let e as AgendaItem.Event:
-            if e.isAllDay { return "All day" }
-            return String(format: "%02d:%02d – %02d:%02d", e.startHour, e.startMinute, e.endHour, e.endMinute)
+            if e.isAllDay { return ("All day", nil) }
+            return (AgendaDesign.time(Int(e.startHour), Int(e.startMinute)), AgendaDesign.time(Int(e.endHour), Int(e.endMinute)))
         case let t as AgendaItem.Todo:
-            if t.isAllDay { return "All day" }
-            return String(format: "%02d:%02d", t.dueHour, t.dueMinute)
-        default: return nil
+            if t.isAllDay { return ("All day", nil) }
+            return (AgendaDesign.time(Int(t.dueHour), Int(t.dueMinute)), nil)
+        default:
+            return ("", nil)
         }
     }
-
-    private var isTodo: Bool { item is AgendaItem.Todo }
-    private var isCompleted: Bool { (item as? AgendaItem.Todo)?.isCompleted == true }
 
     var body: some View {
         HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 3)
-                .fill(accentColor.opacity(isPast ? 0.5 : 1.0))
-                .frame(width: 4, height: 40)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(times.top)
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.primary)
+                if let bottom = times.bottom {
+                    Text(bottom)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .lineLimit(1)
+            .frame(width: 52, alignment: .trailing)
+
+            // A dot, not a bar: the calendar colour without a stripe down the row.
+            Circle()
+                .fill(color)
+                .frame(width: 9, height: 9)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                    .strikethrough(isCompleted)
-                    .foregroundStyle(
-                        isCompleted ? .secondary
-                        : isPast    ? .secondary
-                        :              .primary
-                    )
-                    .italic(isPast && !isCompleted)
-
-                if let t = timeLabel {
-                    Text(t)
+                Text(item.title)
+                    .font(.subheadline.weight(.medium))
+                    .strikethrough(item.agendaIsCompleted)
+                    .foregroundStyle(item.agendaIsCompleted ? .secondary : .primary)
+                if !item.agendaNotes.isEmpty {
+                    Text(item.agendaNotes)
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
 
-            Spacer()
+            Spacer(minLength: 0)
 
-            if isTodo, let todo = item as? AgendaItem.Todo {
-                Button {
-                    if !todo.isCompleted { onCompleteTodo(todo) }
-                } label: {
-                    Image(systemName: todo.isCompleted ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 20))
-                        .foregroundStyle(todo.isCompleted ? accentColor : .secondary)
-                }
-                .buttonStyle(.plain)
+            if let todo = item.agendaTodo {
+                AgendaTodoCheck(todo: todo, color: color, font: .title3, onComplete: onCompleteTodo)
             }
+        }
+        .padding(.horizontal, DashboardDesign.spaceM)
+        .padding(.vertical, 10)
+        .frame(minHeight: 52)
+        .opacity(isPast ? AgendaDesign.pastOpacity + 0.2 : 1)
+        .contentShape(Rectangle())
+        .onTapGesture { onSelect(item) }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(item.title), \(item.agendaTimeLabel)")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: "Mark complete") {
+            if let todo = item.agendaTodo, !todo.isCompleted { onCompleteTodo(todo) }
         }
     }
 }

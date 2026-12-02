@@ -7,10 +7,8 @@ struct AgendaSheetsModifier: ViewModifier {
     @Binding var activeSheet: AgendaScreen.ActiveSheet?
     let viewModel:          AgendaViewModel
     let createItemSheet:    AgendaCreateItemSheet
-    let calendarEntityIds:  [String]
-    @Binding var hiddenCalendarIds: Set<String>
-    let appleService:       AppleCalendarService
-    let onToggle:           (String) -> Void
+    let calendarName:       (AgendaItem) -> String?
+    let onCompleteTodo:     (AgendaItem.Todo) -> Void
 
     func body(content: Content) -> some View {
         content
@@ -28,12 +26,11 @@ struct AgendaSheetsModifier: ViewModifier {
                     )
                 case .createItem:
                     createItemSheet
-                case .calendarPicker:
-                    AgendaCalendarPickerSheet(
-                        haCalendarIds: calendarEntityIds,
-                        hiddenIds:     $hiddenCalendarIds,
-                        onToggle:      onToggle,
-                        appleService:  appleService
+                case .itemDetail(let item):
+                    AgendaEventDetailSheet(
+                        item: item,
+                        calendarName: calendarName(item),
+                        onCompleteTodo: onCompleteTodo
                     )
                 }
             }

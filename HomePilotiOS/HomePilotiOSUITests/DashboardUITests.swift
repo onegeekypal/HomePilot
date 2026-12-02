@@ -65,6 +65,20 @@ final class DashboardUITests: XCTestCase {
     }
 
 
+    func testConnectionsAreReachedOnlyFromTheProfile() {
+        let app = XCUIApplication()
+        app.launchArguments.append("-global-background-ui-test")
+        app.launch()
+
+        XCTAssertTrue(app.buttons["accountToolbarButton"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Connections"].exists, "Connections should not be in the toolbar")
+
+        openProfile(in: app)
+        let section = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Connections")).firstMatch
+        scroll(app, to: section)
+    }
+
+
     private func openProfile(in app: XCUIApplication) {
         let accountButton = app.buttons["accountToolbarButton"]
         XCTAssertTrue(accountButton.waitForExistence(timeout: 5))

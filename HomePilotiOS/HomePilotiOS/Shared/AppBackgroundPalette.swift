@@ -10,7 +10,8 @@ struct AppBackgroundPalette {
 
         switch preset {
         case .porcelain:
-            self.init(base: dark ? .rgb(0x111416) : .rgb(0xF6F5F2))
+            // The default: the stock iOS grouped background.
+            self.init(base: Color(uiColor: .systemGroupedBackground))
         case .warmLinen:
             self.init(base: dark ? .rgb(0x1C1814) : .rgb(0xF2ECE2))
         case .coolMist:

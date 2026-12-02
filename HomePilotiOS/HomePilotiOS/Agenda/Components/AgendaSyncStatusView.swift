@@ -9,54 +9,41 @@ struct AgendaSyncStatusView: View {
     let error: String?
     let onRetry: () -> Void
 
+    /// Only a failure gets a line of text. Loading and refreshing happen on every page
+    /// change, so they show as a fixed-size spinner in the header (`isSyncing`) instead;
+    /// a line that appears and disappears would make the whole screen jump.
     private var message: String? {
-        switch state {
-        case .loadingCache:
-            return "Loading saved agenda..."
-        case .showingCachedData:
-            return lastSyncedAt.map { "Showing saved agenda · \($0)" } ?? "Showing saved agenda"
-        case .refreshing:
-            return lastSyncedAt.map { "Updating agenda... · \($0)" } ?? "Updating agenda..."
-        case .refreshFailed:
-            return error ?? "Could not update agenda"
-        case .refreshed:
-            return lastSyncedAt
-        default:
-            return nil
-        }
+        guard state == .refreshFailed else { return nil }
+        let saved = lastSyncedAt.map { " Showing the saved agenda · \($0)." } ?? ""
+        return (error ?? "Couldn't update the agenda.") + saved
     }
 
     private var isError: Bool { state == .refreshFailed }
-    private var isLoading: Bool { state == .loadingCache || state == .refreshing }
 
+    static func isSyncing(_ state: AgendaSyncState) -> Bool {
+        state == .loadingCache || state == .refreshing
+    }
+
+    /// One quiet line of text under the header title.
     var body: some View {
         if let message {
-            HStack(spacing: 8) {
-                if isLoading {
-                    ProgressView()
-                        .controlSize(.mini)
-                } else {
-                    Image(systemName: isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                        .font(.caption)
-                        .foregroundStyle(isError ? Color.orange : Color.secondary)
-                }
+            HStack(spacing: 6) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .accessibilityHidden(true)
 
                 Text(message)
-                    .font(.caption)
-                    .foregroundStyle(isError ? Color.orange : Color.secondary)
                     .lineLimit(1)
-
-                Spacer(minLength: 8)
 
                 if isError {
                     Button("Retry", action: onRetry)
-                        .font(.caption.weight(.semibold))
+                        .fontWeight(.semibold)
+                        .buttonStyle(.borderless)
+                        .frame(minHeight: 44)
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(isError ? Color.orange.opacity(0.10) : Color(uiColor: .secondarySystemBackground))
-            Divider()
+            .font(.footnote)
+            .foregroundStyle(isError ? AgendaDesign.overdue : Color.secondary)
+            .accessibilityElement(children: .combine)
         }
     }
 }

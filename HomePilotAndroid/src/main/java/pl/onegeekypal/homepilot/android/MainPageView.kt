@@ -161,9 +161,25 @@ fun MainPageView(
         )
     }
 
+    // The avatar opens the profile sheet, which also holds the connections.
+    val avatarButton: @Composable () -> Unit = {
+        IconButton(
+            onClick = { showProfileSheet = true },
+            modifier = Modifier.testTag("accountToolbarButton"),
+        ) {
+            UserAvatarView(
+                name = currentUser?.name,
+                imageUrl = profileViewModel.avatarUrl,
+                size = 32.dp,
+            )
+        }
+    }
+
     Scaffold(
         topBar = {
-            if (selectedTab == 0 && isConfigured) {
+            if (selectedTab == 1) {
+                // The Agenda draws its own top bar (date, calendars, avatar).
+            } else if (selectedTab == 0 && isConfigured) {
                 TopAppBar(
                     title = {},
                     actions = {
@@ -173,29 +189,13 @@ fun MainPageView(
                                 modifier = Modifier.testTag("pageEditToggle"),
                             ) { Text("Edit") }
                         }
-                        TextButton(onClick = { showProfileSheet = true }) { Text("Connections") }
-                        IconButton(onClick = { showProfileSheet = true }) {
-                            UserAvatarView(
-                                name = currentUser?.name,
-                                imageUrl = profileViewModel.avatarUrl,
-                                size = 32.dp,
-                            )
-                        }
+                        avatarButton()
                     },
                 )
             } else {
                 TopAppBar(
                     title = { Text("HomePilot") },
-                    actions = {
-                        TextButton(onClick = { showProfileSheet = true }) { Text("Connections") }
-                        IconButton(onClick = { showProfileSheet = true }) {
-                            UserAvatarView(
-                                name = currentUser?.name,
-                                imageUrl = profileViewModel.avatarUrl,
-                                size = 32.dp,
-                            )
-                        }
-                    },
+                    actions = { avatarButton() },
                 )
             }
         },
@@ -261,7 +261,7 @@ fun MainPageView(
                         NotConfiguredContent()
                     }
 
-                1 -> AgendaContent(viewModel = agendaViewModel)
+                1 -> AgendaScreen(viewModel = agendaViewModel, avatar = avatarButton)
                 2 -> RegistriesPlaceholder()
                 3 -> ServersView(discoveryViewModel = discoveryViewModel, appViewModel = appViewModel)
 

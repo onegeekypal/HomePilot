@@ -203,6 +203,27 @@ open class AgendaViewModel internal constructor(
     @NativeCoroutinesState
     open val hiddenCalendarIds: StateFlow<Set<String>> = _hiddenCalendarIds.asStateFlow()
 
+    // ── Device calendars (EventKit / Calendar Provider) ───────────────────────
+
+    private val _deviceCalendars = KmpMutableStateFlow(viewModelScope, emptyList<DeviceCalendar>())
+
+    /** The device's own calendars, as last handed over by [setDeviceCalendars]. */
+    @NativeCoroutinesState
+    open val deviceCalendars: StateFlow<List<DeviceCalendar>> = _deviceCalendars.asStateFlow()
+
+    private val _deviceEventWindow =
+        KmpMutableStateFlow(viewModelScope, null as DeviceEventWindow?)
+
+    /**
+     * The days the platform should read device events for. Changes with the view and the
+     * selected date; the platform loads them and calls [setDeviceEvents].
+     */
+    @NativeCoroutinesState
+    open val deviceEventWindow: StateFlow<DeviceEventWindow?> = _deviceEventWindow.asStateFlow()
+
+    /** Device events loaded so far, merged window by window like Home Assistant's. */
+    private var deviceItems: List<AgendaItem> = emptyList()
+
     // ── Loading / error state ─────────────────────────────────────────────────
 
     private val _isLoading = KmpMutableStateFlow(viewModelScope, false)
@@ -279,6 +300,21 @@ open class AgendaViewModel internal constructor(
     /** All items fetched for the current window. */
     private var cachedItems: List<AgendaItem> = emptyList()
 
+    /** Date windows fetched from Home Assistant this session (see [mergeFetchedWindow]). */
+    private val loadedRanges = mutableListOf<ClosedRange<LocalDate>>()
+
+    /** When the last successful fetch finished, for [refreshIfStale]. */
+    private var lastFetchedAtMs = 0L
+
+    /**
+     * Whether the entity lists come from Home Assistant this session (not just the disk
+     * cache): only then can a fetch trust them, and drop calendars that are gone.
+     */
+    private var hasEntitySnapshot = false
+
+    /** Background load of the months either side of Month view. */
+    private var neighbourJob: Job? = null
+
     /** Tracks the currently active fetch coroutine so it can be cancelled on navigation. */
     private var fetchJob: Job? = null
 
@@ -312,6 +348,7 @@ open class AgendaViewModel internal constructor(
             val owner = repository?.activeConnectionOwner?.value
             val hidden = AgendaVisibilityStore.load(owner?.connectionId)
             if (repository?.activeConnectionOwner?.value == owner) _hiddenCalendarIds.value = hidden
+            publishDeviceEventWindow()
             restoreCachedWindow(selectedLocalDate)
             Logger.d("AgendaViewModel", "[TIMING] init preferences/cache task done in ${elapsedMs(prefsStartedAt)}ms")
         }
@@ -343,14 +380,7 @@ open class AgendaViewModel internal constructor(
                                 entityObserverStartedAt,
                             )}ms",
                         )
-                        _calendarEntityIds.value =
-                            entities
-                                .filter { it.entityId.startsWith("calendar.") }
-                                .map { it.entityId }
-                        _todoEntityIds.value =
-                            entities
-                                .filter { it.entityId.startsWith("todo.") }
-                                .map { it.entityId }
+                        applyEntitySnapshot(entities.map { it.entityId })
 
                         if (!initialFetchDone && entities.isNotEmpty()) {
                             initialFetchDone = true
@@ -382,8 +412,7 @@ open class AgendaViewModel internal constructor(
                             "AgendaViewModel",
                             "[TIMING] init: REST fallback found ${calIds.size} calendars, ${todoIds.size} todos in ${elapsed}ms",
                         )
-                        _calendarEntityIds.value = calIds
-                        _todoEntityIds.value = todoIds
+                        applyEntitySnapshot(states)
                         if (calIds.isNotEmpty() || todoIds.isNotEmpty()) {
                             startRefreshFor(selectedLocalDate)
                         } else {
@@ -401,37 +430,43 @@ open class AgendaViewModel internal constructor(
                             entityObserverStartedAt,
                         )}ms",
                     )
-                    _calendarEntityIds.value =
-                        entities
-                            .filter { it.entityId.startsWith("calendar.") }
-                            .map { it.entityId }
-                    _todoEntityIds.value =
-                        entities
-                            .filter { it.entityId.startsWith("todo.") }
-                            .map { it.entityId }
+                    applyEntitySnapshot(entities.map { it.entityId })
                 }
             }
         }
+    }
+
+    /**
+     * The calendars and to-do lists Home Assistant has now. An empty list is the stream's
+     * start, not "everything was removed", so it doesn't count as a snapshot.
+     */
+    private fun applyEntitySnapshot(entityIds: List<String>) {
+        _calendarEntityIds.value = entityIds.filter { it.startsWith("calendar.") }
+        _todoEntityIds.value = entityIds.filter { it.startsWith("todo.") }
+        if (entityIds.isNotEmpty()) hasEntitySnapshot = true
     }
 
     // ── View mode commands ────────────────────────────────────────────────────
 
     /**
      * Switches to the given [mode] and immediately re-fetches data for the
-     * appropriate window. The selected anchor date is preserved.
+     * appropriate window. The selected anchor date is preserved, except that the
+     * scrolling list ([CalendarViewMode.AGENDA]) always opens at today.
      */
     fun setViewMode(mode: CalendarViewMode) {
         fetchJob?.cancel()
         fetchJob =
             viewModelScope.launch {
                 _viewMode.value = mode
-                _viewModeHeader.value = computeHeader(selectedLocalDate, mode)
                 // Reset agenda window when entering Agenda mode
                 if (mode == CalendarViewMode.AGENDA) {
+                    if (selectedLocalDate != todayDate) showSelectedDate(todayDate)
                     val (start, end) = agendaWindowAround(selectedLocalDate)
                     agendaWindowStart = start
                     agendaWindowEnd = end
                 }
+                _viewModeHeader.value = computeHeader(selectedLocalDate, mode)
+                publishDeviceEventWindow()
                 // Persist last-used mode if the preference asks for it
                 val prefs = AgendaPreferencesStore.load()
                 if (prefs.persistViewMode) {
@@ -486,6 +521,54 @@ open class AgendaViewModel internal constructor(
         }
     }
 
+    // ── Device calendars ──────────────────────────────────────────────────────
+
+    /** The device's calendars (names and colours for menus and the details sheet). */
+    fun setDeviceCalendars(calendars: List<DeviceCalendar>) {
+        _deviceCalendars.value = calendars
+    }
+
+    /**
+     * Device events for [start]..[end] (inclusive), read for [deviceEventWindow]. They
+     * replace what was loaded for those days; days outside stay, so moving the window
+     * doesn't blank neighbouring days. Hidden calendars are filtered like HA calendars.
+     */
+    fun setDeviceEvents(
+        start: AgendaDay,
+        end: AgendaDay,
+        events: List<AgendaItem.Event>,
+    ) {
+        val refreshed =
+            buildSet {
+                _deviceCalendars.value.mapTo(this) { it.id }
+                deviceItems.mapNotNullTo(this) { (it as? AgendaItem.Event)?.entityId }
+                events.mapTo(this) { it.entityId }
+            }
+        deviceItems =
+            mergeFetchedWindow(
+                existing = deviceItems,
+                fetched = events,
+                windowStart = start.toLocalDate(),
+                windowEnd = end.toLocalDate(),
+                refreshedCalendarIds = refreshed,
+                refreshedTodoIds = emptySet(),
+                keepAround = selectedLocalDate,
+            )
+        updateDerivedState(selectedLocalDate, cachedItems)
+    }
+
+    /** Device calendar access was lost: forget device calendars and their events. */
+    fun clearDeviceCalendars() {
+        _deviceCalendars.value = emptyList()
+        deviceItems = emptyList()
+        updateDerivedState(selectedLocalDate, cachedItems)
+    }
+
+    private fun publishDeviceEventWindow() {
+        val (start, end) = windowFor(selectedLocalDate, _viewMode.value)
+        _deviceEventWindow.value = DeviceEventWindow(AgendaDay.of(start), AgendaDay.of(end))
+    }
+
     // ── Page navigation (mode-aware) ──────────────────────────────────────────
 
     // Navigates backward by one page in the current view mode.
@@ -534,6 +617,7 @@ open class AgendaViewModel internal constructor(
         if (now - lastLoadMorePastMs < loadMoreCooldownMs) return
         lastLoadMorePastMs = now
         agendaWindowStart = agendaWindowStart.minus(30, DateTimeUnit.DAY)
+        publishDeviceEventWindow()
         viewModelScope.launch {
             _isLoadingMorePast.value = true
             try {
@@ -559,6 +643,7 @@ open class AgendaViewModel internal constructor(
         if (now - lastLoadMoreFutureMs < loadMoreCooldownMs) return
         lastLoadMoreFutureMs = now
         agendaWindowEnd = agendaWindowEnd.plus(30, DateTimeUnit.DAY)
+        publishDeviceEventWindow()
         viewModelScope.launch {
             _isLoadingMoreFuture.value = true
             try {
@@ -581,6 +666,25 @@ open class AgendaViewModel internal constructor(
     }
 
     fun retryRefresh() {
+        refresh()
+    }
+
+    /**
+     * Refreshes the shown window when the last fetch is stale ([isAgendaDataStale]), e.g.
+     * when the app returns to the foreground, so changes made elsewhere appear. Cached data
+     * stays on screen meanwhile. Neighbouring months are reloaded too.
+     */
+    fun refreshIfStale() {
+        if (repository == null) return
+        val due =
+            shouldRefreshIfStale(
+                hasEntitySnapshot = hasEntitySnapshot,
+                fetchRunning = fetchJob?.isActive == true,
+                nowMs = nowMs(),
+                lastFetchedAtMs = lastFetchedAtMs,
+            )
+        if (!due) return
+        loadedRanges.clear()
         refresh()
     }
 
@@ -704,28 +808,33 @@ open class AgendaViewModel internal constructor(
         fetchJob?.cancel()
         fetchJob =
             viewModelScope.launch {
-                selectedLocalDate = date
-                _selectedYear.value = date.year
-                _selectedMonth.value = date.month.number
-                _selectedDay.value = date.day
-                _selectedDateFormatted.value = formatDate(date)
-                _viewModeHeader.value = computeHeader(date, _viewMode.value)
+                showSelectedDate(date)
                 // Reset agenda window bounds when navigating to a new date in Agenda mode
                 if (_viewMode.value == CalendarViewMode.AGENDA) {
                     val (start, end) = agendaWindowAround(date)
                     agendaWindowStart = start
                     agendaWindowEnd = end
                 }
+                publishDeviceEventWindow()
 
                 restoreCachedWindow(date)
                 if (repository != null) {
                     fetchForWindow(date)
                 } else {
-                    _weekDays.value = buildWeekDays(date, emptyList())
-                    _agendaItems.value = emptyList()
-                    _agendaListItems.value = emptyList()
+                    // No Home Assistant: device events (if any) are still shown.
+                    updateDerivedState(date, cachedItems)
                 }
             }
+    }
+
+    /** Points the selection (and its published parts) at [date]. */
+    private fun showSelectedDate(date: LocalDate) {
+        selectedLocalDate = date
+        _selectedYear.value = date.year
+        _selectedMonth.value = date.month.number
+        _selectedDay.value = date.day
+        _selectedDateFormatted.value = formatDate(date)
+        _viewModeHeader.value = computeHeader(date, _viewMode.value)
     }
 
     private fun prefetchAdjacentWeeks() {
@@ -816,10 +925,27 @@ open class AgendaViewModel internal constructor(
             }
 
             val allItems = results.flatMap { it.items }
+            val refreshed = results.filter { it.errorMessage == null }.mapTo(HashSet()) { it.entityId }
 
             repository.withActiveConnectionOwner(owner) {
-                cachedItems = allItems
-                updateDerivedState(centre, allItems)
+                // Calendars and lists removed in Home Assistant take their items with them.
+                val current =
+                    if (hasEntitySnapshot) withoutRemovedEntities(cachedItems, calendarIds + todoIds) else cachedItems
+                // Merge rather than replace, so days and months already loaded stay put
+                // while the window moves (no blinking neighbours).
+                cachedItems =
+                    mergeFetchedWindow(
+                        existing = current,
+                        fetched = allItems,
+                        windowStart = windowStart,
+                        windowEnd = windowEnd,
+                        refreshedCalendarIds = calendarIds.filterTo(HashSet()) { it in refreshed },
+                        refreshedTodoIds = todoIds.filterTo(HashSet()) { it in refreshed },
+                        keepAround = centre,
+                    )
+                if (failures.isEmpty() && requestCount > 0) loadedRanges += windowStart..windowEnd
+                lastFetchedAtMs = nowMs()
+                updateDerivedState(centre, cachedItems)
                 Logger.d(
                     "AgendaViewModel",
                     "[TIMING] fetchForWindow derived state updated items=${allItems.size} +${elapsedMs(startedAt)}ms",
@@ -845,6 +971,7 @@ open class AgendaViewModel internal constructor(
                 )
                 _lastSyncedAtFormatted.value = formatSyncedAt(fetchedAt)
                 _syncState.value = AgendaSyncState.REFRESHED
+                if (_viewMode.value == CalendarViewMode.MONTH) prefetchNeighbourMonths(centre, owner)
                 Logger.d(
                     "AgendaViewModel",
                     "[TIMING] fetchForWindow done total=${elapsedMs(
@@ -959,10 +1086,21 @@ open class AgendaViewModel internal constructor(
     }
 
     private suspend fun restoreCachedWindow(centre: LocalDate) {
-        val repo = repository ?: return
-        val owner = repo.activeConnectionOwner.value ?: return
+        val repo = repository
+        val owner = repo?.activeConnectionOwner?.value
+        if (repo == null || owner == null) {
+            // No connection (signed out, previews): there is no cache to load, so don't
+            // keep looking busy.
+            if (_syncState.value == AgendaSyncState.LOADING_CACHE) _syncState.value = AgendaSyncState.IDLE
+            return
+        }
         repo.withActiveConnectionOwner(owner) {
             val startedAt = nowMs()
+            // Fresher than anything on disk: keep showing it while the fetch runs.
+            if (cachedItems.isNotEmpty() && isWindowLoaded(loadedRanges, centre, centre)) {
+                if (_syncState.value == AgendaSyncState.LOADING_CACHE) _syncState.value = AgendaSyncState.IDLE
+                return@withActiveConnectionOwner
+            }
             val cache = repo.privateCaches?.loadAgenda(owner.connectionId) ?: AgendaCache()
             val modeKey = _viewMode.value.name
             val anchorKey = centre.toString()
@@ -997,7 +1135,18 @@ open class AgendaViewModel internal constructor(
 
             _calendarEntityIds.value = overlapping.calendarEntityIds
             _todoEntityIds.value = overlapping.todoEntityIds
-            cachedItems = overlapping.items.mapNotNull { it.toAgendaItem() }
+            val entryStart = runCatching { LocalDate.parse(overlapping.windowStart) }.getOrNull() ?: centre
+            val entryEnd = runCatching { LocalDate.parse(overlapping.windowEnd) }.getOrNull() ?: centre
+            cachedItems =
+                mergeFetchedWindow(
+                    existing = cachedItems,
+                    fetched = overlapping.items.mapNotNull { it.toAgendaItem() },
+                    windowStart = entryStart,
+                    windowEnd = entryEnd,
+                    refreshedCalendarIds = overlapping.calendarEntityIds.toSet(),
+                    refreshedTodoIds = overlapping.todoEntityIds.toSet(),
+                    keepAround = centre,
+                )
             _lastSyncedAtFormatted.value = formatSyncedAt(overlapping.fetchedAtEpochMillis)
             _syncError.value = null
             updateDerivedState(centre, cachedItems)
@@ -1012,7 +1161,11 @@ open class AgendaViewModel internal constructor(
 
     private fun clearDisplayedSessionData() {
         fetchJob?.cancel()
+        neighbourJob?.cancel()
         cachedItems = emptyList()
+        loadedRanges.clear()
+        lastFetchedAtMs = 0L
+        hasEntitySnapshot = false
         _calendarEntityIds.value = emptyList()
         _todoEntityIds.value = emptyList()
         _agendaItems.value = emptyList()
@@ -1049,12 +1202,13 @@ open class AgendaViewModel internal constructor(
         val startedAt = nowMs()
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
         val hidden = _hiddenCalendarIds.value
+        val allItems = if (deviceItems.isEmpty()) items else items + deviceItems
 
         val visibleItems =
             if (hidden.isEmpty()) {
-                items
+                allItems
             } else {
-                items.filter { item ->
+                allItems.filter { item ->
                     when (item) {
                         is AgendaItem.Event -> item.entityId.isEmpty() || item.entityId !in hidden
                         is AgendaItem.Todo -> item.entityId.isEmpty() || item.entityId !in hidden
@@ -1090,6 +1244,52 @@ open class AgendaViewModel internal constructor(
     }
 
     // ── Window sizing ─────────────────────────────────────────────────────────
+
+    /**
+     * Loads the months either side of the one shown, so swiping Month view shows events
+     * straight away. Calendars only (to-do lists are fetched whole with every window),
+     * skipped when already loaded this session, and quiet: no sync state changes.
+     */
+    private fun prefetchNeighbourMonths(
+        centre: LocalDate,
+        owner: ActiveConnectionOwner,
+    ) {
+        val repo = repository ?: return
+        neighbourJob?.cancel()
+        neighbourJob =
+            viewModelScope.launch {
+                for (offset in listOf(1, -1)) {
+                    val (start, end) =
+                        calendarFetchWindow(
+                            centre.plus(offset, DateTimeUnit.MONTH),
+                            CalendarViewMode.MONTH,
+                            agendaWindowStart to agendaWindowEnd,
+                        )
+                    if (isWindowLoaded(loadedRanges, start, end)) continue
+                    val calendarIds = _calendarEntityIds.value
+                    val results =
+                        supervisorScope {
+                            calendarIds.map { id -> async { fetchCalendarEntity(id, start, end, owner) } }.awaitAll()
+                        }
+                    if (repo.activeConnectionOwner.value != owner) return@launch
+                    val refreshed = results.filter { it.errorMessage == null }.mapTo(HashSet()) { it.entityId }
+                    repo.withActiveConnectionOwner(owner) {
+                        cachedItems =
+                            mergeFetchedWindow(
+                                existing = cachedItems,
+                                fetched = results.flatMap { it.items },
+                                windowStart = start,
+                                windowEnd = end,
+                                refreshedCalendarIds = refreshed,
+                                refreshedTodoIds = emptySet(),
+                                keepAround = selectedLocalDate,
+                            )
+                        if (refreshed.size == calendarIds.size) loadedRanges += start..end
+                        updateDerivedState(selectedLocalDate, cachedItems)
+                    }
+                }
+            }
+    }
 
     private fun windowFor(
         centre: LocalDate,
@@ -1301,11 +1501,11 @@ internal fun calendarFetchWindow(
         }
 
         CalendarViewMode.WEEK -> {
-            // Week starts on Monday (ISO ordinal: Mon=1 … Sun=7, minus 1 → 0-based)
+            // The Monday–Sunday week (the day strip) plus the grid, which shows up to seven
+            // days starting at the selected one (AgendaDates.headerRange).
             val dowIndex = centre.dayOfWeek.ordinal // Mon=0 … Sun=6
             val weekStart = centre.minus(dowIndex, DateTimeUnit.DAY)
-            val weekEnd = weekStart.plus(6, DateTimeUnit.DAY)
-            Pair(weekStart, weekEnd)
+            Pair(weekStart, centre.plus(6, DateTimeUnit.DAY))
         }
 
         CalendarViewMode.MONTH -> {

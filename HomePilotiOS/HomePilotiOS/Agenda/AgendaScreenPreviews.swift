@@ -5,7 +5,7 @@ import shared
 #Preview {
     NavigationStack {
         AgendaScreen(viewModel: MockAgendaViewModel())
-            .navigationTitle("Agenda")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.inline)
+            .containerBackground(for: .navigation) { AppBackgroundView() }
     }
 }

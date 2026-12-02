@@ -2,9 +2,11 @@ import SwiftUI
 import shared
 
 enum DashboardDesign {
-    static let accent = Color("AppPrimary")
-    static let canvas = Color("DashboardCanvas")
-    static let surface = Color("DashboardSurface")
+    // Plain system palette: stock grouped backgrounds and the system accent, so the app
+    // reads as native iOS in both appearances and increased contrast.
+    static let accent = Color.accentColor
+    static let canvas = Color(uiColor: .systemGroupedBackground)
+    static let surface = Color(uiColor: .secondarySystemGroupedBackground)
     static let activeSurface = Color("DashboardActive")
     static let liquidMaterial: Material = .ultraThinMaterial
     static let liquidControlMaterial: Material = .ultraThinMaterial

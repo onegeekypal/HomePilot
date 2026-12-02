@@ -18,6 +18,8 @@ struct iOSApp: App {
 		WindowGroup {
             appContent
 		}
+        // Agenda keyboard shortcuts (⌘N, ⌘T, ⌘R, ⌘1–5); active while the Agenda is shown.
+        .commands { AgendaCommands() }
 	}
 
     private var arguments: [String] { ProcessInfo.processInfo.arguments }
@@ -47,6 +49,12 @@ struct iOSApp: App {
             }
             .preferredColorScheme(arguments.contains("-dark-cards") ? .dark : .light)
             .dynamicTypeSize(arguments.contains("-accessible-cards") ? .accessibility2 : .large)
+        } else if arguments.contains("-agenda-ui-test") {
+            // The Agenda on a repository-less view model: no network, empty calendars.
+            NavigationStack {
+                AgendaScreen(viewModel: MockAgendaViewModel(), onShowProfile: {})
+                    .containerBackground(for: .navigation) { AppBackgroundView() }
+            }
         } else if arguments.contains("-global-background-ui-test") {
             MainTabScreen(
                 selectedTab: .dashboard,

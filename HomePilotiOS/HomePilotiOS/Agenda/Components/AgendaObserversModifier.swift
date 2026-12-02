@@ -10,8 +10,8 @@ struct AgendaObserversModifier: ViewModifier {
     @Binding var todoEntityIds:      [String]
     @Binding var hiddenCalendarIds:  Set<String>
     @Binding var latchedCreateError: String?
+    /// Reads device events for the view model's current window.
     let onRefreshApple: () -> Void
-    let onUpdateMerged: () -> Void
 
     private var createErrorPresented: Binding<Bool> {
         Binding(
@@ -39,16 +39,8 @@ struct AgendaObserversModifier: ViewModifier {
             .onChange(of: viewModel.calendarEntityIds) { _, ids in calendarEntityIds = ids }
             .onChange(of: viewModel.todoEntityIds)     { _, ids in todoEntityIds     = ids }
             .onChange(of: viewModel.hiddenCalendarIds)  { _, ids in hiddenCalendarIds = Set(ids) }
-            .onChange(of: viewModel.selectedYear)      { _, _ in onRefreshApple() }
-            .onChange(of: viewModel.selectedMonth)     { _, _ in onRefreshApple() }
-            .onChange(of: viewModel.selectedDay)       { _, _ in onRefreshApple() }
-            .onChange(of: viewModel.viewMode)          { _, _ in onRefreshApple() }
-            .onChange(of: hiddenCalendarIds)           { _, _ in onRefreshApple() }
-            .onChange(of: viewModel.agendaItems)       { _, _ in onUpdateMerged() }
-            .onChange(of: viewModel.agendaListItems)   { _, _ in onUpdateMerged() }
-            .onChange(of: appleService.authorizationStatus) { _, status in
-                if appleService.hasAccess { onRefreshApple() }
-            }
+            // Window changes reach the screen through `deviceEventWindow`; here only access.
+            .onChange(of: appleService.authorizationStatus) { _, _ in onRefreshApple() }
             .alert(
                 "Could not complete action",
                 isPresented: createErrorPresented,
@@ -60,5 +52,3 @@ struct AgendaObserversModifier: ViewModifier {
             }
     }
 }
-
-// ── Year mode wrapper (adds prev/next year nav above the grid) ─────────────────

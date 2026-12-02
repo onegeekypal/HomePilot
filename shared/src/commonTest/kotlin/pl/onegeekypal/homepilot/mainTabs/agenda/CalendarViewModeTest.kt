@@ -37,21 +37,22 @@ class CalendarViewModeTest {
     }
 
     @Test
-    fun weekIsMondayToSundayForEveryDayOfThatWeek() {
-        val expected = LocalDate(2026, 3, 30) to LocalDate(2026, 4, 5)
+    fun weekCoversItsMondayAndTheSevenDaysFromTheSelectedDay() {
+        // The day strip shows Monday–Sunday; the grid shows up to 7 days from the selection.
         for (offset in 0..6) {
             val day = monday.plus(offset, DateTimeUnit.DAY)
-            assertEquals(expected, window(day, CalendarViewMode.WEEK), "for $day")
+            val (start, end) = window(day, CalendarViewMode.WEEK)
+            assertEquals(monday, start, "for $day")
+            assertEquals(day.plus(6, DateTimeUnit.DAY), end, "for $day")
         }
-        assertEquals(DayOfWeek.MONDAY, expected.first.dayOfWeek)
-        assertEquals(DayOfWeek.SUNDAY, expected.second.dayOfWeek)
+        assertEquals(DayOfWeek.MONDAY, monday.dayOfWeek)
     }
 
     @Test
     fun weekSpanningNewYearKeepsBothYears() {
         // 2026-12-31 is a Thursday.
         assertEquals(
-            LocalDate(2026, 12, 28) to LocalDate(2027, 1, 3),
+            LocalDate(2026, 12, 28) to LocalDate(2027, 1, 6),
             window(LocalDate(2026, 12, 31), CalendarViewMode.WEEK),
         )
     }

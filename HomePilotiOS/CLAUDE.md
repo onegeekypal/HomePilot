@@ -4,7 +4,7 @@
 - Features are grouped by folder: `Agenda/`, `Dashboard/` (`Pages/`, `Widgets/`, `Editing/`, `Canvas/` controls), `Discovery/`, `Profile/`, `Registries/`, `Shared/`, `Previews/`.
 - Shared ViewModels are observed through `Extensions/KMPObservableViewModel.swift`. Previews use the shared `Mock*ViewModel` classes.
 - Apple-only services (`Agenda/AppleCalendarService.swift`, `Discovery/HomeAssistantBonjourBrowser.swift`, `Discovery/NativeAuthorizationSession.swift`) stay here.
-- OAuth values (`HOMEPILOT_OAUTH_*`) and Personal Team signing come from the git-ignored `PersonalTeam.local.xcconfig`. Don't read or edit it, and don't hard-code those values (`OAUTH_DEPLOYMENT.md`).
+- OAuth values (`HP_OAUTH_*`) and Personal Team signing come from the git-ignored `PersonalTeam.local.xcconfig`. Don't read or edit it, and don't hard-code those values (`OAUTH_DEPLOYMENT.md`).
 
 ## New Swift files must be registered in `project.pbxproj`
 

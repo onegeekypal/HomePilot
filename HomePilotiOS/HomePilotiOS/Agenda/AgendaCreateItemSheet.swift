@@ -71,8 +71,10 @@ struct AgendaCreateItemSheet: View {
         todoEntityIds: Binding<[String]>,
         onCreateEvent: @escaping (String, String, String, Int, Int, Int, Int, Int, Int, Int) -> Void,
         onCreateTodo:  @escaping (String, String, String, Int, Int, Int, Int, Int) -> Void,
-        onDismiss: @escaping () -> Void
+        onDismiss: @escaping () -> Void,
+        initialType: ItemType = .event
     ) {
+        _itemType = State(initialValue: initialType)
         self.defaultYear = defaultYear
         self.defaultMonth = defaultMonth
         self.defaultDay = defaultDay

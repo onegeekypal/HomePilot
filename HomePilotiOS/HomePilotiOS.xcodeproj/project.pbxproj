@@ -57,16 +57,28 @@
 		AA0019 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = AA0017 /* NukeUI */; };
 		AA001A /* ImagePipelineConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001B /* ImagePipelineConfig.swift */; };
 		AA001C /* AgendaScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001D /* AgendaScreen.swift */; };
-		AA001E /* AgendaDayTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA001F /* AgendaDayTimelineView.swift */; };
 		AA0020 /* AgendaMonthPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0021 /* AgendaMonthPickerSheet.swift */; };
 		AA0023 /* AgendaCreateItemSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0024 /* AgendaCreateItemSheet.swift */; };
 		AA0025 /* AgendaViewOptionsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0026 /* AgendaViewOptionsMenu.swift */; };
 		AA0027 /* AgendaWeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0028 /* AgendaWeekView.swift */; };
 		AA0029 /* AgendaMonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA002A /* AgendaMonthView.swift */; };
 		AA002B /* AgendaYearView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA002C /* AgendaYearView.swift */; };
+		ACB1A0100000000000000000 /* AgendaDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0100000000000000000 /* AgendaDesign.swift */; };
+		ACB1A0200000000000000000 /* AgendaEventBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0200000000000000000 /* AgendaEventBlock.swift */; };
+		ACB1A0600000000000000000 /* AgendaViewPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0600000000000000000 /* AgendaViewPicker.swift */; };
+		ACB1A0700000000000000000 /* AgendaFloatingActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0700000000000000000 /* AgendaFloatingActions.swift */; };
+		ACB1A0800000000000000000 /* AgendaToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0800000000000000000 /* AgendaToolbar.swift */; };
+		ACB1A0400000000000000000 /* AgendaPager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0400000000000000000 /* AgendaPager.swift */; };
+		ACB1A0900000000000000000 /* AgendaCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0900000000000000000 /* AgendaCommands.swift */; };
+		ACB1A0A00000000000000000 /* AgendaDeviceCalendarFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0A00000000000000000 /* AgendaDeviceCalendarFeed.swift */; };
+		ACB1A0B00000000000000000 /* AgendaDateFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0B00000000000000000 /* AgendaDateFormat.swift */; };
+		ACB1A0C00000000000000000 /* AgendaWeekDayColumn.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0C00000000000000000 /* AgendaWeekDayColumn.swift */; };
+		ACB1A0D00000000000000000 /* AgendaWeekAllDayRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0D00000000000000000 /* AgendaWeekAllDayRow.swift */; };
+		ACB1A0E00000000000000000 /* AgendaWeekHourRail.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0E00000000000000000 /* AgendaWeekHourRail.swift */; };
+		ACB1A0500000000000000000 /* AgendaManageCalendarsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0500000000000000000 /* AgendaManageCalendarsView.swift */; };
+		ACB1A0300000000000000000 /* AgendaEventDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF1A0300000000000000000 /* AgendaEventDetailSheet.swift */; };
 		AA002D /* AgendaListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA002E /* AgendaListView.swift */; };
 		AA002F /* AppleCalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0030 /* AppleCalendarService.swift */; };
-		AA0031 /* AgendaCalendarPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0032 /* AgendaCalendarPickerSheet.swift */; };
 		AA0035 /* DashboardDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0036 /* DashboardDesign.swift */; };
 		AA0037 /* AppBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0038 /* AppBackground.swift */; };
 		AA0039 /* AppBackgroundCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA003A /* AppBackgroundCategory.swift */; };
@@ -85,19 +97,16 @@
 		AA0073 /* DashboardTemperatureControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0074 /* DashboardTemperatureControl.swift */; };
 		ACB100000000000000000000 /* AgendaScreenPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100000000000000000000 /* AgendaScreenPreviews.swift */; };
 		ACB100100000000000000000 /* AgendaTabScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100100000000000000000 /* AgendaTabScreen.swift */; };
-		ACB100200000000000000000 /* AgendaDateHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100200000000000000000 /* AgendaDateHeaderView.swift */; };
+		ACB100200000000000000000 /* AgendaControlRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100200000000000000000 /* AgendaControlRow.swift */; };
 		ACB100300000000000000000 /* AgendaObserversModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100300000000000000000 /* AgendaObserversModifier.swift */; };
 		ACB100400000000000000000 /* AgendaSheetsModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100400000000000000000 /* AgendaSheetsModifier.swift */; };
 		ACB100500000000000000000 /* AgendaSyncStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100500000000000000000 /* AgendaSyncStatusView.swift */; };
-		ACB100600000000000000000 /* AnimatedTimelineContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100600000000000000000 /* AnimatedTimelineContent.swift */; };
 		ACB100700000000000000000 /* DayTopBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100700000000000000000 /* DayTopBannerView.swift */; };
 		ACB100800000000000000000 /* DayTopEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100800000000000000000 /* DayTopEntry.swift */; };
 		ACB100900000000000000000 /* DayTopItemKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100900000000000000000 /* DayTopItemKind.swift */; };
 		ACB100A00000000000000000 /* InfiniteDayChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100A00000000000000000 /* InfiniteDayChip.swift */; };
 		ACB100B00000000000000000 /* InfiniteDayStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100B00000000000000000 /* InfiniteDayStripView.swift */; };
 		ACB100C00000000000000000 /* SwipeableWeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100C00000000000000000 /* SwipeableWeekView.swift */; };
-		ACB100D00000000000000000 /* TimelineWithOverdue.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100D00000000000000000 /* TimelineWithOverdue.swift */; };
-		ACB100E00000000000000000 /* YearModeWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF100E00000000000000000 /* YearModeWrapper.swift */; };
 		ACB101000000000000000000 /* DiscoveryInfoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101000000000000000000 /* DiscoveryInfoRow.swift */; };
 		ACB101100000000000000000 /* HomeAssistantBonjourBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101100000000000000000 /* HomeAssistantBonjourBrowser.swift */; };
 		ACB101200000000000000000 /* ManualServerEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF101200000000000000000 /* ManualServerEntryView.swift */; };
@@ -113,6 +122,7 @@
 		B9FC4753C8864203AB0C3687 /* DevicesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0A067C21E547E1838CFEEE /* DevicesListView.swift */; };
 		C14CEBA87658477ABE48F969 /* AreasListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D09D144E70482D82103106 /* AreasListView.swift */; };
 		EC9DD219EDF840FCB0095D99 /* EntityDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */; };
+		UITEST0C000000000000000015 /* AgendaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UITEST0D000000000000000014 /* AgendaUITests.swift */; };
 		UITEST0C000000000000000012 /* DashboardUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UITEST0D000000000000000013 /* DashboardUITests.swift */; };
 /* End PBXBuildFile section */
 
@@ -185,16 +195,28 @@
 		AA0013 /* UserProfileSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileSheet.swift; sourceTree = "<group>"; };
 		AA001B /* ImagePipelineConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePipelineConfig.swift; sourceTree = "<group>"; };
 		AA001D /* AgendaScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaScreen.swift; sourceTree = "<group>"; };
-		AA001F /* AgendaDayTimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaDayTimelineView.swift; sourceTree = "<group>"; };
 		AA0021 /* AgendaMonthPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaMonthPickerSheet.swift; sourceTree = "<group>"; };
 		AA0024 /* AgendaCreateItemSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaCreateItemSheet.swift; sourceTree = "<group>"; };
 		AA0026 /* AgendaViewOptionsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaViewOptionsMenu.swift; sourceTree = "<group>"; };
 		AA0028 /* AgendaWeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaWeekView.swift; sourceTree = "<group>"; };
 		AA002A /* AgendaMonthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaMonthView.swift; sourceTree = "<group>"; };
 		AA002C /* AgendaYearView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaYearView.swift; sourceTree = "<group>"; };
+		ACF1A0100000000000000000 /* AgendaDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaDesign.swift; sourceTree = "<group>"; };
+		ACF1A0200000000000000000 /* AgendaEventBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaEventBlock.swift; sourceTree = "<group>"; };
+		ACF1A0600000000000000000 /* AgendaViewPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaViewPicker.swift; sourceTree = "<group>"; };
+		ACF1A0700000000000000000 /* AgendaFloatingActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaFloatingActions.swift; sourceTree = "<group>"; };
+		ACF1A0800000000000000000 /* AgendaToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaToolbar.swift; sourceTree = "<group>"; };
+		ACF1A0400000000000000000 /* AgendaPager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaPager.swift; sourceTree = "<group>"; };
+		ACF1A0900000000000000000 /* AgendaCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaCommands.swift; sourceTree = "<group>"; };
+		ACF1A0A00000000000000000 /* AgendaDeviceCalendarFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaDeviceCalendarFeed.swift; sourceTree = "<group>"; };
+		ACF1A0B00000000000000000 /* AgendaDateFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaDateFormat.swift; sourceTree = "<group>"; };
+		ACF1A0C00000000000000000 /* AgendaWeekDayColumn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaWeekDayColumn.swift; sourceTree = "<group>"; };
+		ACF1A0D00000000000000000 /* AgendaWeekAllDayRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaWeekAllDayRow.swift; sourceTree = "<group>"; };
+		ACF1A0E00000000000000000 /* AgendaWeekHourRail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaWeekHourRail.swift; sourceTree = "<group>"; };
+		ACF1A0500000000000000000 /* AgendaManageCalendarsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaManageCalendarsView.swift; sourceTree = "<group>"; };
+		ACF1A0300000000000000000 /* AgendaEventDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaEventDetailSheet.swift; sourceTree = "<group>"; };
 		AA002E /* AgendaListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaListView.swift; sourceTree = "<group>"; };
 		AA0030 /* AppleCalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleCalendarService.swift; sourceTree = "<group>"; };
-		AA0032 /* AgendaCalendarPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaCalendarPickerSheet.swift; sourceTree = "<group>"; };
 		AA0036 /* DashboardDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDesign.swift; sourceTree = "<group>"; };
 		AA0038 /* AppBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackground.swift; sourceTree = "<group>"; };
 		AA003A /* AppBackgroundCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundCategory.swift; sourceTree = "<group>"; };
@@ -213,19 +235,16 @@
 		AA0074 /* DashboardTemperatureControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardTemperatureControl.swift; sourceTree = "<group>"; };
 		ACF100000000000000000000 /* AgendaScreenPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaScreenPreviews.swift; sourceTree = "<group>"; };
 		ACF100100000000000000000 /* AgendaTabScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaTabScreen.swift; sourceTree = "<group>"; };
-		ACF100200000000000000000 /* AgendaDateHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaDateHeaderView.swift; sourceTree = "<group>"; };
+		ACF100200000000000000000 /* AgendaControlRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaControlRow.swift; sourceTree = "<group>"; };
 		ACF100300000000000000000 /* AgendaObserversModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaObserversModifier.swift; sourceTree = "<group>"; };
 		ACF100400000000000000000 /* AgendaSheetsModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaSheetsModifier.swift; sourceTree = "<group>"; };
 		ACF100500000000000000000 /* AgendaSyncStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaSyncStatusView.swift; sourceTree = "<group>"; };
-		ACF100600000000000000000 /* AnimatedTimelineContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedTimelineContent.swift; sourceTree = "<group>"; };
 		ACF100700000000000000000 /* DayTopBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayTopBannerView.swift; sourceTree = "<group>"; };
 		ACF100800000000000000000 /* DayTopEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayTopEntry.swift; sourceTree = "<group>"; };
 		ACF100900000000000000000 /* DayTopItemKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayTopItemKind.swift; sourceTree = "<group>"; };
 		ACF100A00000000000000000 /* InfiniteDayChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfiniteDayChip.swift; sourceTree = "<group>"; };
 		ACF100B00000000000000000 /* InfiniteDayStripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfiniteDayStripView.swift; sourceTree = "<group>"; };
 		ACF100C00000000000000000 /* SwipeableWeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeableWeekView.swift; sourceTree = "<group>"; };
-		ACF100D00000000000000000 /* TimelineWithOverdue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineWithOverdue.swift; sourceTree = "<group>"; };
-		ACF100E00000000000000000 /* YearModeWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearModeWrapper.swift; sourceTree = "<group>"; };
 		ACF101000000000000000000 /* DiscoveryInfoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryInfoRow.swift; sourceTree = "<group>"; };
 		ACF101100000000000000000 /* HomeAssistantBonjourBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeAssistantBonjourBrowser.swift; sourceTree = "<group>"; };
 		ACF101200000000000000000 /* ManualServerEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualServerEntryView.swift; sourceTree = "<group>"; };
@@ -243,6 +262,7 @@
 		EE133482771C4740BF90C93A /* RegistriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistriesView.swift; sourceTree = "<group>"; };
 		F7C0BD79860A4EEF968EE9D9 /* EntitiesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitiesListView.swift; sourceTree = "<group>"; };
 		UITEST06000000000000000006 /* HomePilotiOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HomePilotiOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		UITEST0D000000000000000014 /* AgendaUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaUITests.swift; sourceTree = "<group>"; };
 		UITEST0D000000000000000013 /* DashboardUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -447,16 +467,23 @@
 			isa = PBXGroup;
 			children = (
 				AA001D /* AgendaScreen.swift */,
-				AA001F /* AgendaDayTimelineView.swift */,
 				AA0021 /* AgendaMonthPickerSheet.swift */,
 				AA0024 /* AgendaCreateItemSheet.swift */,
 				AA0026 /* AgendaViewOptionsMenu.swift */,
 				AA0028 /* AgendaWeekView.swift */,
+				ACF1A0C00000000000000000 /* AgendaWeekDayColumn.swift */,
+				ACF1A0D00000000000000000 /* AgendaWeekAllDayRow.swift */,
+				ACF1A0E00000000000000000 /* AgendaWeekHourRail.swift */,
 				AA002A /* AgendaMonthView.swift */,
 				AA002C /* AgendaYearView.swift */,
 				AA002E /* AgendaListView.swift */,
+				ACF1A0100000000000000000 /* AgendaDesign.swift */,
+				ACF1A0900000000000000000 /* AgendaCommands.swift */,
+				ACF1A0A00000000000000000 /* AgendaDeviceCalendarFeed.swift */,
+				ACF1A0B00000000000000000 /* AgendaDateFormat.swift */,
+				ACF1A0500000000000000000 /* AgendaManageCalendarsView.swift */,
+				ACF1A0300000000000000000 /* AgendaEventDetailSheet.swift */,
 				AA0030 /* AppleCalendarService.swift */,
-				AA0032 /* AgendaCalendarPickerSheet.swift */,
 				ACF100000000000000000000 /* AgendaScreenPreviews.swift */,
 				ACF100100000000000000000 /* AgendaTabScreen.swift */,
 				ACG106000000000000000000 /* Components */,
@@ -494,19 +521,21 @@
 		ACG106000000000000000000 /* Components */ = {
 			isa = PBXGroup;
 			children = (
-				ACF100200000000000000000 /* AgendaDateHeaderView.swift */,
+				ACF100200000000000000000 /* AgendaControlRow.swift */,
+				ACF1A0200000000000000000 /* AgendaEventBlock.swift */,
+				ACF1A0600000000000000000 /* AgendaViewPicker.swift */,
+				ACF1A0700000000000000000 /* AgendaFloatingActions.swift */,
+				ACF1A0800000000000000000 /* AgendaToolbar.swift */,
+				ACF1A0400000000000000000 /* AgendaPager.swift */,
 				ACF100300000000000000000 /* AgendaObserversModifier.swift */,
 				ACF100400000000000000000 /* AgendaSheetsModifier.swift */,
 				ACF100500000000000000000 /* AgendaSyncStatusView.swift */,
-				ACF100600000000000000000 /* AnimatedTimelineContent.swift */,
 				ACF100700000000000000000 /* DayTopBannerView.swift */,
 				ACF100800000000000000000 /* DayTopEntry.swift */,
 				ACF100900000000000000000 /* DayTopItemKind.swift */,
 				ACF100A00000000000000000 /* InfiniteDayChip.swift */,
 				ACF100B00000000000000000 /* InfiniteDayStripView.swift */,
 				ACF100C00000000000000000 /* SwipeableWeekView.swift */,
-				ACF100D00000000000000000 /* TimelineWithOverdue.swift */,
-				ACF100E00000000000000000 /* YearModeWrapper.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -546,6 +575,7 @@
 		UITEST0E000000000000000014 /* HomePilotiOSUITests */ = {
 			isa = PBXGroup;
 			children = (
+				UITEST0D000000000000000014 /* AgendaUITests.swift */,
 				UITEST0D000000000000000013 /* DashboardUITests.swift */,
 			);
 			path = HomePilotiOSUITests;
@@ -719,16 +749,28 @@
 				AA0012 /* UserProfileSheet.swift in Sources */,
 				AA001A /* ImagePipelineConfig.swift in Sources */,
 				AA001C /* AgendaScreen.swift in Sources */,
-				AA001E /* AgendaDayTimelineView.swift in Sources */,
 				AA0020 /* AgendaMonthPickerSheet.swift in Sources */,
 				AA0023 /* AgendaCreateItemSheet.swift in Sources */,
 				AA0025 /* AgendaViewOptionsMenu.swift in Sources */,
 				AA0027 /* AgendaWeekView.swift in Sources */,
 				AA0029 /* AgendaMonthView.swift in Sources */,
 				AA002B /* AgendaYearView.swift in Sources */,
+				ACB1A0100000000000000000 /* AgendaDesign.swift in Sources */,
+				ACB1A0200000000000000000 /* AgendaEventBlock.swift in Sources */,
+				ACB1A0600000000000000000 /* AgendaViewPicker.swift in Sources */,
+				ACB1A0700000000000000000 /* AgendaFloatingActions.swift in Sources */,
+				ACB1A0800000000000000000 /* AgendaToolbar.swift in Sources */,
+				ACB1A0400000000000000000 /* AgendaPager.swift in Sources */,
+				ACB1A0900000000000000000 /* AgendaCommands.swift in Sources */,
+				ACB1A0A00000000000000000 /* AgendaDeviceCalendarFeed.swift in Sources */,
+				ACB1A0B00000000000000000 /* AgendaDateFormat.swift in Sources */,
+				ACB1A0C00000000000000000 /* AgendaWeekDayColumn.swift in Sources */,
+				ACB1A0D00000000000000000 /* AgendaWeekAllDayRow.swift in Sources */,
+				ACB1A0E00000000000000000 /* AgendaWeekHourRail.swift in Sources */,
+				ACB1A0500000000000000000 /* AgendaManageCalendarsView.swift in Sources */,
+				ACB1A0300000000000000000 /* AgendaEventDetailSheet.swift in Sources */,
 				AA002D /* AgendaListView.swift in Sources */,
 				AA002F /* AppleCalendarService.swift in Sources */,
-				AA0031 /* AgendaCalendarPickerSheet.swift in Sources */,
 				AA0055 /* DashboardConnectionBanner.swift in Sources */,
 				AA0035 /* DashboardDesign.swift in Sources */,
 				AA0037 /* AppBackground.swift in Sources */,
@@ -742,19 +784,16 @@
 				AA0047 /* AppBackgroundPicker.swift in Sources */,
 				ACB100000000000000000000 /* AgendaScreenPreviews.swift in Sources */,
 				ACB100100000000000000000 /* AgendaTabScreen.swift in Sources */,
-				ACB100200000000000000000 /* AgendaDateHeaderView.swift in Sources */,
+				ACB100200000000000000000 /* AgendaControlRow.swift in Sources */,
 				ACB100300000000000000000 /* AgendaObserversModifier.swift in Sources */,
 				ACB100400000000000000000 /* AgendaSheetsModifier.swift in Sources */,
 				ACB100500000000000000000 /* AgendaSyncStatusView.swift in Sources */,
-				ACB100600000000000000000 /* AnimatedTimelineContent.swift in Sources */,
 				ACB100700000000000000000 /* DayTopBannerView.swift in Sources */,
 				ACB100800000000000000000 /* DayTopEntry.swift in Sources */,
 				ACB100900000000000000000 /* DayTopItemKind.swift in Sources */,
 				ACB100A00000000000000000 /* InfiniteDayChip.swift in Sources */,
 				ACB100B00000000000000000 /* InfiniteDayStripView.swift in Sources */,
 				ACB100C00000000000000000 /* SwipeableWeekView.swift in Sources */,
-				ACB100D00000000000000000 /* TimelineWithOverdue.swift in Sources */,
-				ACB100E00000000000000000 /* YearModeWrapper.swift in Sources */,
 				ACB101000000000000000000 /* DiscoveryInfoRow.swift in Sources */,
 				ACB101100000000000000000 /* HomeAssistantBonjourBrowser.swift in Sources */,
 				ACB101200000000000000000 /* ManualServerEntryView.swift in Sources */,
@@ -794,6 +833,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				UITEST0C000000000000000015 /* AgendaUITests.swift in Sources */,
 				UITEST0C000000000000000012 /* DashboardUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

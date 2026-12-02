@@ -2,17 +2,14 @@ import SwiftUI
 import shared
 
 // ─────────────────────────────────────────────────────────────────────────────
-// AgendaMonthView — month grid with per-day event chips
+// AgendaMonthView — Apple Calendar-style month grid
 //
-// Layout:
-//   • Mon–Sun day-of-week column headers
-//   • 6-row × 7-column LazyVGrid
-//   • Each cell shows: day number + up to 2 event/todo chips + "+N more" label
-//   • Today's cell has an accent-filled circle behind the day number
-//   • Selected day has a light accent background
-//   • Cells from the previous/next month shown as faded placeholders
-//   • Past day numbers are rendered at reduced opacity to signal elapsed time
-//   • Tapping a cell fires onSelectDay to zoom into single-day mode
+//   • Mon–Sun header, then a hairline grid that fills the card (scrolls if too short)
+//   • Day number top-left: today = filled accent circle, selected = tinted circle
+//   • All-day items are tinted bars; timed items are "● 10:00 Title" text lines
+//   • Lines that fit the cell height are shown, then "+N more"
+//   • Days outside the month show a dimmed number only
+//   • Tapping a line opens its details; tapping the rest of a cell opens that day
 // ─────────────────────────────────────────────────────────────────────────────
 
 private struct MonthCell {
@@ -20,7 +17,8 @@ private struct MonthCell {
     let isToday: Bool
     let isCurrentMonth: Bool
     let isPast: Bool
-    var key: String { "\(year)-\(month)-\(day)" }
+    let isWeekend: Bool
+    var key: Int { year * 10000 + month * 100 + day }
 }
 
 struct AgendaMonthView: View {
@@ -30,43 +28,59 @@ struct AgendaMonthView: View {
     let selectedMonth: Int
     let selectedDay: Int
     let onSelectDay: (Int, Int, Int) -> Void
+    var onSelectItem: (AgendaItem) -> Void = { _ in }
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 1), count: 7)
-    private let dayHeaders = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    private let headerHeight: CGFloat = 30
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
+    private let dayHeaders: [String] = {
+        // ISO order (Mon first) to match the grid, in the user's language.
+        let symbols = Calendar.current.shortWeekdaySymbols
+        return Array(symbols[1...]) + [symbols[0]]
+    }()
 
     var body: some View {
-        ScrollView {
+        let cells = monthCells()
+        let itemsByDay = Dictionary(grouping: items, by: \.agendaDateKey)
+        let rows = max(1, cells.count / 7)
+
+        GeometryReader { geo in
+            let minRow: CGFloat = sizeClass == .compact ? 64 : 96
+            let rowHeight = max(minRow, (geo.size.height - headerHeight) / CGFloat(rows))
+
             VStack(spacing: 0) {
-                // ── Day-of-week header row ─────────────────────────────────
-                LazyVGrid(columns: columns, spacing: 0) {
+                HStack(spacing: 0) {
                     ForEach(dayHeaders, id: \.self) { label in
                         Text(label)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
                     }
                 }
-                .background(Color(uiColor: .secondarySystemBackground))
+                .frame(height: headerHeight)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(AgendaDesign.hourLine).frame(height: 0.5)
+                }
 
-                Divider()
-
-                // ── Month day grid ─────────────────────────────────────────
-                LazyVGrid(columns: columns, spacing: 1) {
-                    ForEach(monthCells(), id: \.key) { cell in
-                        MonthDayCell(
-                            cell: cell,
-                            items: itemsFor(cell),
-                            isSelected: cell.year == selectedYear && cell.month == selectedMonth && cell.day == selectedDay,
-                            onTap: {
-                                if cell.isCurrentMonth {
-                                    onSelectDay(cell.year, cell.month, cell.day)
-                                }
-                            }
-                        )
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: 0) {
+                        ForEach(cells, id: \.key) { cell in
+                            MonthDayCell(
+                                cell: cell,
+                                items: cell.isCurrentMonth ? itemsByDay[cell.key] ?? [] : [],
+                                isSelected: cell.year == selectedYear && cell.month == selectedMonth && cell.day == selectedDay,
+                                height: rowHeight,
+                                showsTimes: sizeClass != .compact,
+                                onTap: {
+                                    if cell.isCurrentMonth { onSelectDay(cell.year, cell.month, cell.day) }
+                                },
+                                onSelectItem: onSelectItem
+                            )
+                        }
                     }
                 }
-                .background(Color(uiColor: .separator).opacity(0.3))
+                .scrollBounceBehavior(.basedOnSize)
             }
         }
     }
@@ -74,64 +88,28 @@ struct AgendaMonthView: View {
     // ── Cell data ─────────────────────────────────────────────────────────────
 
     private func monthCells() -> [MonthCell] {
-        let today = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        let todayKey = AgendaDesign.todayKey()
         let cal = Calendar(identifier: .iso8601)
-
         guard let firstDay = cal.date(from: DateComponents(year: selectedYear, month: selectedMonth, day: 1)) else {
             return []
         }
-
-        // ISO weekday: Mon=2 … Sun=1. Convert to 0-based index (Mon=0).
-        let rawWD = cal.component(.weekday, from: firstDay)
-        let leadingBlanks = (rawWD + 5) % 7  // Mon=0 … Sun=6
-
-        // How many days in the month
+        // ISO weekday: Sun=1 … Sat=7 → Mon-based index (Mon=0 … Sun=6).
+        let leadingBlanks = (cal.component(.weekday, from: firstDay) + 5) % 7
         let daysInMonth = cal.range(of: .day, in: .month, for: firstDay)?.count ?? 30
+        let total = Int((Double(leadingBlanks + daysInMonth) / 7).rounded(.up)) * 7
 
-        var cells: [MonthCell] = []
-
-        // Leading days from the previous month
-        for i in (1...max(1, leadingBlanks)).reversed() {
-            if let d = cal.date(byAdding: .day, value: -i, to: firstDay) {
-                let c = cal.dateComponents([.year, .month, .day], from: d)
-                cells.append(MonthCell(year: c.year!, month: c.month!, day: c.day!,
-                                       isToday: false, isCurrentMonth: false, isPast: true))
-            }
-        }
-        if leadingBlanks == 0 { /* no leading blanks */ } else { cells = Array(cells) }
-
-        // Current month days
-        for day in 1...daysInMonth {
-            let isToday = day == today.day && selectedMonth == today.month && selectedYear == today.year
-            let intKey  = selectedYear * 10000 + selectedMonth * 100 + day
-            let todKey  = (today.year ?? 0) * 10000 + (today.month ?? 0) * 100 + (today.day ?? 0)
-            cells.append(MonthCell(year: selectedYear, month: selectedMonth, day: day,
-                                   isToday: isToday, isCurrentMonth: true,
-                                   isPast: intKey < todKey))
-        }
-
-        // Trailing days to fill up to a full grid (multiple of 7)
-        let trailing = (7 - cells.count % 7) % 7
-        if trailing > 0, let lastDay = cal.date(from: DateComponents(year: selectedYear, month: selectedMonth, day: daysInMonth)) {
-            for i in 1...trailing {
-                if let d = cal.date(byAdding: .day, value: i, to: lastDay) {
-                    let c = cal.dateComponents([.year, .month, .day], from: d)
-                    cells.append(MonthCell(year: c.year!, month: c.month!, day: c.day!,
-                                           isToday: false, isCurrentMonth: false, isPast: false))
-                }
-            }
-        }
-
-        return cells
-    }
-
-    private func itemsFor(_ cell: MonthCell) -> [AgendaItem] {
-        items.filter { item in
-            switch item {
-            case let e as AgendaItem.Event: return e.year == cell.year && e.month == cell.month && e.day == cell.day
-            case let t as AgendaItem.Todo:  return t.year == cell.year && t.month == cell.month && t.day == cell.day
-            default: return false
-            }
+        return (0..<total).compactMap { index in
+            guard let date = cal.date(byAdding: .day, value: index - leadingBlanks, to: firstDay) else { return nil }
+            let c = cal.dateComponents([.year, .month, .day], from: date)
+            let year = c.year ?? 0, month = c.month ?? 0, day = c.day ?? 0
+            let key = year * 10000 + month * 100 + day
+            return MonthCell(
+                year: year, month: month, day: day,
+                isToday: key == todayKey,
+                isCurrentMonth: month == selectedMonth && year == selectedYear,
+                isPast: key < todayKey,
+                isWeekend: cal.isDateInWeekend(date)
+            )
         }
     }
 }
@@ -142,96 +120,102 @@ private struct MonthDayCell: View {
     let cell: MonthCell
     let items: [AgendaItem]
     let isSelected: Bool
+    let height: CGFloat
+    let showsTimes: Bool
     let onTap: () -> Void
+    let onSelectItem: (AgendaItem) -> Void
 
-    // Max chips to show before "+N more"
-    private let maxChips = 2
+    @ScaledMetric(relativeTo: .footnote) private var circle: CGFloat = 26
+    @ScaledMetric(relativeTo: .caption2) private var lineHeight: CGFloat = 18
+
+    /// Lines that fit under the day number; one is kept for "+N more" when needed.
+    private var maxLines: Int {
+        let available = Int((height - circle - 10) / lineHeight)
+        guard items.count > available else { return max(0, available) }
+        return max(0, available - 1)
+    }
+
+    private var numberColor: Color {
+        if cell.isToday { return .white }
+        if !cell.isCurrentMonth { return Color.secondary.opacity(0.45) }
+        if isSelected { return DashboardDesign.accent }
+        return cell.isPast || cell.isWeekend ? .secondary : .primary
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            // Day number
-            HStack {
-                Text("\(cell.day)")
-                    .font(.system(size: 13, weight: cell.isToday ? .bold : .regular))
-                    .foregroundStyle(
-                        !cell.isCurrentMonth ? Color.gray.opacity(0.35)
-                        : cell.isToday ? Color.white
-                        : cell.isPast ? Color.secondary
-                        : Color.primary
-                    )
-                    .frame(width: 24, height: 24)
-                    .background(
-                        Group {
-                            if cell.isToday { Color.accentColor }
-                            else if isSelected { Color.accentColor.opacity(0.15) }
-                            else { Color.clear }
-                        }
-                    )
-                    .clipShape(Circle())
-                Spacer()
+            Text("\(cell.day)")
+                .font(.footnote.weight(cell.isToday || isSelected ? .bold : .medium).monospacedDigit())
+                .foregroundStyle(numberColor)
+                .frame(minWidth: circle, minHeight: circle)
+                .background {
+                    if cell.isToday {
+                        Circle().fill(DashboardDesign.accent)
+                    } else if isSelected && cell.isCurrentMonth {
+                        Circle().fill(DashboardDesign.accent.opacity(0.14))
+                    }
+                }
+
+            ForEach(items.prefix(maxLines), id: \.id) { item in
+                if item.agendaIsAllDay {
+                    AgendaAllDayChip(item: item, font: .caption2, isPast: cell.isPast, onSelect: onSelectItem)
+                        .frame(height: lineHeight - 2)
+                } else {
+                    MonthTimedLine(item: item, isPast: cell.isPast, showsTime: showsTimes)
+                        .frame(height: lineHeight - 2)
+                        .contentShape(Rectangle())
+                        .onTapGesture { onSelectItem(item) }
+                }
             }
 
-            // Event / todo chips
-            ForEach(Array(items.prefix(maxChips)), id: \.id) { item in
-                MonthEventChip(item: item, isPast: cell.isPast)
-            }
-
-            // Overflow count
-            if items.count > maxChips {
-                Text("+\(items.count - maxChips) more")
-                    .font(.system(size: 9))
+            if items.count > maxLines {
+                Text("+\(items.count - maxLines) more")
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    .padding(.horizontal, 2)
+                    .padding(.horizontal, 4)
             }
 
             Spacer(minLength: 0)
         }
         .padding(4)
-        .frame(maxWidth: .infinity, minHeight: 70, alignment: .topLeading)
-        .background(
-            isSelected && cell.isCurrentMonth
-                ? Color.accentColor.opacity(0.07)
-                : Color(uiColor: .systemBackground)
-        )
-        .opacity(cell.isCurrentMonth ? 1.0 : 0.3)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .frame(height: height, alignment: .top)
+        .background(cell.isWeekend && cell.isCurrentMonth ? AgendaDesign.weekendTint : .clear)
+        .overlay(alignment: .top) { Rectangle().fill(AgendaDesign.gridLine).frame(height: 0.5) }
+        .overlay(alignment: .leading) { Rectangle().fill(AgendaDesign.gridLine).frame(width: 0.5) }
         .contentShape(Rectangle())
         .onTapGesture { onTap() }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(cell.day)\(cell.isToday ? ", today" : ""), \(items.count) items")
     }
 }
 
-private struct MonthEventChip: View {
+/// "● 10:00 Title" — Apple Calendar's month line for timed events and todos.
+private struct MonthTimedLine: View {
     let item: AgendaItem
     let isPast: Bool
-
-    private var color: Color {
-        switch item {
-        case let e as AgendaItem.Event: return Color(hex: e.colorHex)
-        case let t as AgendaItem.Todo:  return Color(hex: t.colorHex)
-        default: return .accentColor
-        }
-    }
-
-    private var title: String {
-        switch item {
-        case let e as AgendaItem.Event: return e.title
-        case let t as AgendaItem.Todo:  return t.title
-        default: return ""
-        }
-    }
+    let showsTime: Bool
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 4) {
             Circle()
-                .fill(color)
+                .fill(item.agendaColor)
                 .frame(width: 6, height: 6)
-            Text(title)
-                .font(.system(size: 10))
-                .foregroundStyle(isPast ? .secondary : .primary)
+            if showsTime {
+                Text(AgendaDesign.time(item.agendaStartMinutes / 60, item.agendaStartMinutes % 60))
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            Text(item.title)
+                .font(.caption2.weight(.medium))
+                .strikethrough(item.agendaIsCompleted)
+                .foregroundStyle(isPast || item.agendaIsCompleted ? .secondary : .primary)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 3)
-        .padding(.vertical, 1)
-        .background(color.opacity(0.12))
-        .clipShape(RoundedRectangle(cornerRadius: 3))
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(item.title), \(item.agendaTimeLabel)")
+        .accessibilityAddTraits(.isButton)
     }
 }

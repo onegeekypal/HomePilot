@@ -18,7 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -83,9 +82,11 @@ internal fun CreateItemSheet(
         dueMinute: Int,
     ) -> Unit,
     onDismiss: () -> Unit,
+    /** 0 opens on New Event, 1 on New To-Do (the + button's long-press menu). */
+    initialTab: Int = 0,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by remember { mutableIntStateOf(initialTab) }
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var year by remember { mutableIntStateOf(defaultYear) }
@@ -430,78 +431,6 @@ private fun TimeField(
                 IconButton(onClick = {
                     onMinuteChange(minute - 5)
                 }, modifier = Modifier.size(28.dp)) { Text("▼", style = MaterialTheme.typography.labelSmall) }
-            }
-        }
-    }
-}
-
-// ── Calendar picker bottom sheet ───────────────────────────────────────────────
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun CalendarPickerSheet(
-    calendarIds: List<String>,
-    hiddenIds: Set<String>,
-    onToggle: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 32.dp)) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Calendars",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = onDismiss) { Text("Done") }
-            }
-            HorizontalDivider()
-
-            if (calendarIds.isEmpty()) {
-                Text(
-                    text = "No calendars available",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
-                )
-            } else {
-                calendarIds.forEach { id ->
-                    val isVisible = id !in hiddenIds
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable { onToggle(id) }
-                                .padding(horizontal = 16.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(
-                            Icons.Default.CalendarMonth,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Text(
-                            text = id,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f),
-                        )
-                        androidx.compose.material3.Switch(
-                            checked = isVisible,
-                            onCheckedChange = { onToggle(id) },
-                        )
-                    }
-                }
             }
         }
     }

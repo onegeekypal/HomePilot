@@ -9,13 +9,17 @@ adaptive
 ## Users
 
 People controlling their Home Assistant home through HomePilot. The current user
-uses phone and tablet equally. Broader audience research is not established.
+uses phone and tablet equally. Household members also read the Agenda: several
+people in the home share the same calendars and to-do lists. Broader audience
+research is not established.
 
 ## Product Purpose
 
 Make Home Assistant device state understandable at a glance and supported device
 controls easy to reach, through a native dashboard that works well before it is
-customised.
+customised. Alongside it, the Agenda is the household's planner: Home Assistant
+calendars and to-do lists, next to the user's own Apple calendars, used daily.
+Dashboard and Agenda are peer tabs; neither is a secondary utility.
 
 ## Operating Context
 
@@ -34,6 +38,16 @@ uses SwiftUI. Shared Kotlin owns Home Assistant access, state, and persistence.
   graphs for readings and doors.
 - Room cards on Home come in three sizes with a chosen colour, icon, sensors and one-tap
   buttons, and can be reordered or hidden.
+- The Agenda tab shows Day, Week, Month, Year and List views of Home Assistant
+  calendars and to-do lists, merged with Apple calendars on iOS.
+- To-dos live on the calendar: HA to-do items with due dates appear on the timeline,
+  can be completed there, and overdue ones are surfaced. This must be preserved.
+- The Agenda works offline from cache: the last synced agenda is shown when Home
+  Assistant is unreachable, with an honest sync status. This must be preserved.
+- Current behaviour, not yet confirmed as fixed: Apple calendars are shown read-only,
+  and new events and to-dos are created in Home Assistant calendar and to-do entities.
+- Registries browses Home Assistant areas, devices and entities. Messages is a
+  placeholder tab with no defined function yet.
 - Supported commands, offline safety, editing/preview safety, and unlock
   confirmation must survive visual changes.
 - Do not invent device capabilities or rewrite saved layout choices merely to
@@ -57,3 +71,5 @@ fixtures provide synthetic device states; they are not live Home Assistant data.
 - Keep primary commands explicit and distinguish them from Details.
 - A good default first; deep customization without engineering vocabulary.
 - Treat phone and tablet as equally important usage contexts.
+- The household shares one picture of time: calendars and to-dos are a peer to
+  device control, readable by anyone in the home.

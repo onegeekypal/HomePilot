@@ -6,6 +6,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -58,6 +60,16 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         updateNetworkPermission()
+    }
+
+    /** Lists the Agenda's Ctrl shortcuts in the system Keyboard Shortcuts Helper (Meta + /). */
+    override fun onProvideKeyboardShortcuts(
+        data: MutableList<KeyboardShortcutGroup>,
+        menu: Menu?,
+        deviceId: Int,
+    ) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        data += agendaKeyboardShortcuts()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

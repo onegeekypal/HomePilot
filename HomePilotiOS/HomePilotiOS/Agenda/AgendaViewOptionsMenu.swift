@@ -1,65 +1,96 @@
 import SwiftUI
-import shared
+
+/// One calendar row in the toolbar menu.
+struct AgendaCalendarOption: Identifiable, Hashable {
+    let id: String
+    let name: String
+    /// Nil when no item from this calendar has loaded yet, so its colour isn't known.
+    let colorHex: String?
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
-// AgendaViewOptionsMenu — toolbar button with a mode picker and todos toggle
-//
-// iOS pattern: a Menu in the trailing toolbar, matching Apple Calendar.app.
-// The Picker uses .inline style so modes appear as a flat list with checkmarks.
-// A Divider separates the mode section from the "Show To-Dos" toggle and
-// a second Divider separates that from the "Calendars…" picker entry point.
+// AgendaViewOptionsMenu — toolbar dropdown that doubles as the calendar legend:
+// each calendar is listed with its colour and toggles in place (the menu stays
+// open), plus the to-dos switch. No separate sheet.
 // ─────────────────────────────────────────────────────────────────────────────
 
 struct AgendaViewOptionsMenu: View {
-    let currentMode: CalendarViewMode
     let showTodos: Bool
-    let onSelectMode: (CalendarViewMode) -> Void
+    let homeAssistantCalendars: [AgendaCalendarOption]
+    let appleCalendars: [AgendaCalendarOption]
+    let hasAppleAccess: Bool
+    let hiddenIds: Set<String>
     let onToggleTodos: () -> Void
-    let onShowCalendarPicker: () -> Void
+    let onToggleCalendar: (String) -> Void
+    let onRequestAppleAccess: () -> Void
+    let onRefresh: () -> Void
+    let onManage: () -> Void
+
+    private var hiddenCount: Int {
+        (homeAssistantCalendars + appleCalendars).filter { hiddenIds.contains($0.id) }.count
+    }
 
     var body: some View {
         Menu {
-            // ── View mode section ──────────────────────────────────────────
-            Picker("View", selection: Binding(
-                get: { currentMode },
-                set: { onSelectMode($0) }
-            )) {
-                Label("Day",    systemImage: "rectangle.portrait")
-                    .tag(CalendarViewMode.singleDay)
-                Label("Week",   systemImage: "calendar.day.timeline.left")
-                    .tag(CalendarViewMode.week)
-                Label("Month",  systemImage: "calendar")
-                    .tag(CalendarViewMode.month)
-                Label("Year",   systemImage: "calendar.badge.clock")
-                    .tag(CalendarViewMode.year)
-                Label("Agenda", systemImage: "list.bullet.rectangle")
-                    .tag(CalendarViewMode.agenda)
-            }
-            .pickerStyle(.inline)
-
-            Divider()
-
-            // ── Todos visibility toggle ────────────────────────────────────
-            Button {
-                onToggleTodos()
-            } label: {
-                Label(
-                    showTodos ? "Hide To-Dos" : "Show To-Dos",
-                    systemImage: showTodos ? "checkmark.square.fill" : "square"
-                )
+            Section {
+                Toggle("To-Dos on Calendar", systemImage: "checklist", isOn: Binding(
+                    get: { showTodos },
+                    set: { _ in onToggleTodos() }
+                ))
+                .menuActionDismissBehavior(.disabled)
             }
 
-            Divider()
+            if !homeAssistantCalendars.isEmpty {
+                Section("Home Assistant") {
+                    ForEach(homeAssistantCalendars) { calendarToggle($0) }
+                }
+            }
 
-            // ── Calendar picker ────────────────────────────────────────────
-            Button {
-                onShowCalendarPicker()
-            } label: {
-                Label("Calendars…", systemImage: "calendar")
+            Section("On This Device") {
+                if hasAppleAccess {
+                    ForEach(appleCalendars) { calendarToggle($0) }
+                } else {
+                    Button("Show Device Calendars…", systemImage: "calendar.badge.plus", action: onRequestAppleAccess)
+                }
+            }
+
+            Section {
+                Button("Refresh", systemImage: "arrow.clockwise", action: onRefresh)
+                Button("Manage Calendars…", systemImage: "gearshape", action: onManage)
             }
         } label: {
-            Image(systemName: "line.3.horizontal.decrease")
-                .font(.system(size: 17))
+            // Icon only: a title wrapped onto two lines in narrower iPad widths. The style is
+            // set on the label, not the menu, so the menu's items keep their names. The
+            // caller supplies the glass: the nav bar, or `.buttonStyle(.glass)`.
+            Label("Calendars", systemImage: hiddenCount > 0 ? "calendar.badge.minus" : "calendar")
+                .labelStyle(.iconOnly)
+                .accessibilityLabel(hiddenCount > 0 ? "Calendars, \(hiddenCount) hidden" : "Calendars")
         }
+        .accessibilityIdentifier("agendaCalendarsMenu")
+    }
+
+    private func calendarToggle(_ calendar: AgendaCalendarOption) -> some View {
+        Toggle(isOn: Binding(
+            get: { !hiddenIds.contains(calendar.id) },
+            set: { _ in onToggleCalendar(calendar.id) }
+        )) {
+            Label {
+                Text(calendar.name)
+            } icon: {
+                // The swatch is the legend: it names what each colour on the grid means.
+                Self.swatch(calendar.colorHex)
+            }
+        }
+        .menuActionDismissBehavior(.disabled)
+    }
+
+    /// A circle pre-rendered in the calendar's colour. Menus tint SF Symbols with the
+    /// label colour and ignore SwiftUI styling, so the colour is baked into the image.
+    static func swatch(_ hex: String?) -> Image {
+        let color = hex.map { UIColor(agendaHex: $0) } ?? .secondaryLabel
+        let symbol = UIImage(systemName: "circle.fill")?
+            .withTintColor(color, renderingMode: .alwaysOriginal)
+        return symbol.map { Image(uiImage: $0) } ?? Image(systemName: "circle.fill")
     }
 }
+

@@ -9,13 +9,15 @@ import SwiftUI
 //   • authorizationStatus  – current EKAuthorizationStatus (published)
 //   • availableCalendars   – sorted list of EKCalendar objects (published)
 //   • requestAccess()      – async permission request
-//   • cachedEvents(...)    – returns persisted AppleCalendarEvent structs first
-//   • refreshEvents(...)   – refreshes EventKit off the main actor and updates cache
+//   • events(from:to:)     – reads EventKit off the main actor
+//
+// EventKit reads are local and fast, so there is no cache of our own: the shared
+// AgendaViewModel holds the merged items (see AgendaDeviceCalendarFeed).
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Plain Swift struct that mirrors AgendaItem.Event shape so it can be merged
-// with HA events on the iOS side without importing KMM types here.
-struct AppleCalendarEvent: Identifiable, Codable, Equatable, Sendable {
+// One EventKit occurrence on one day (multi-day events are split per day), converted to
+// the shared `AgendaItem.Event` by `AgendaDeviceCalendarFeed`.
+struct AppleCalendarEvent: Identifiable, Equatable, Sendable {
     let id: String
     let title: String
     let calendarId: String       // EKCalendar.calendarIdentifier
@@ -37,75 +39,6 @@ struct AppleCalendarInfo: Identifiable, Equatable, Sendable {
     let colorHex: String
 }
 
-private struct CachedAppleCalendarWindow: Codable {
-    let key: String
-    let savedAtEpochSeconds: TimeInterval
-    let events: [AppleCalendarEvent]
-}
-
-private struct AppleCalendarCacheFile: Codable {
-    var entries: [CachedAppleCalendarWindow] = []
-}
-
-private actor AppleCalendarEventCache {
-    static let shared = AppleCalendarEventCache()
-
-    private let maxEntries = 24
-    private let fileURL: URL
-    private let decoder = JSONDecoder()
-    private let encoder = JSONEncoder()
-
-    init() {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? FileManager.default.temporaryDirectory
-        let directory = base.appendingPathComponent("HomePilot", isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        fileURL = directory.appendingPathComponent("apple_calendar_cache.json")
-        encoder.outputFormatting = [.sortedKeys]
-    }
-
-    func load(key: String) -> [AppleCalendarEvent] {
-        let startedAt = appleCalendarNow()
-        let cache = loadFile()
-        let events = cache.entries.first { $0.key == key }?.events ?? []
-        appleCalendarLog("cache load keyHash=\(key.hashValue) entries=\(cache.entries.count) events=\(events.count) elapsed=\(appleCalendarElapsedMs(startedAt))ms")
-        return events
-    }
-
-    func save(key: String, events: [AppleCalendarEvent]) {
-        let startedAt = appleCalendarNow()
-        var cache = loadFile()
-        cache.entries.removeAll { $0.key == key }
-        cache.entries.insert(
-            CachedAppleCalendarWindow(
-                key: key,
-                savedAtEpochSeconds: Date().timeIntervalSince1970,
-                events: events
-            ),
-            at: 0
-        )
-        if cache.entries.count > maxEntries {
-            cache.entries = Array(cache.entries.prefix(maxEntries))
-        }
-        guard let data = try? encoder.encode(cache) else { return }
-        try? data.write(to: fileURL, options: [.atomic])
-        appleCalendarLog("cache save keyHash=\(key.hashValue) entries=\(cache.entries.count) events=\(events.count) bytes=\(data.count) elapsed=\(appleCalendarElapsedMs(startedAt))ms")
-    }
-
-    private func loadFile() -> AppleCalendarCacheFile {
-        let startedAt = appleCalendarNow()
-        guard
-            let data = try? Data(contentsOf: fileURL),
-            let cache = try? decoder.decode(AppleCalendarCacheFile.self, from: data)
-        else {
-            appleCalendarLog("cache file miss/unreadable elapsed=\(appleCalendarElapsedMs(startedAt))ms")
-            return AppleCalendarCacheFile()
-        }
-        appleCalendarLog("cache file decoded bytes=\(data.count) entries=\(cache.entries.count) elapsed=\(appleCalendarElapsedMs(startedAt))ms")
-        return cache
-    }
-}
-
 @MainActor
 final class AppleCalendarService: ObservableObject {
 
@@ -115,6 +48,10 @@ final class AppleCalendarService: ObservableObject {
     @Published private(set) var availableCalendars: [AppleCalendarInfo] = []
     @Published private(set) var isLoadingCalendars = false
 
+    /// EventKit only posts `.EKEventStoreChanged` while a store instance is alive, so one
+    /// is kept for the service's lifetime. Fetches still use their own off-main stores.
+    private let observedStore = EKEventStore()
+
     var hasAccess: Bool {
         Self.hasCalendarAccess(authorizationStatus)
     }
@@ -122,18 +59,13 @@ final class AppleCalendarService: ObservableObject {
     // ── Init ──────────────────────────────────────────────────────────────────
 
     init() {
-        let startedAt = appleCalendarNow()
-        appleCalendarLog("service init start")
         refreshAuthorizationStatus()
-        appleCalendarLog("service init done elapsed=\(appleCalendarElapsedMs(startedAt))ms status=\(authorizationStatus.rawValue) calendars=\(availableCalendars.count)")
     }
 
     // ── Public API ────────────────────────────────────────────────────────────
 
     /// Requests full calendar access. Returns `true` if access was granted.
     func requestAccess() async -> Bool {
-        let startedAt = appleCalendarNow()
-        appleCalendarLog("requestAccess start")
         let granted = await Task.detached(priority: .userInitiated) {
             let store = EKEventStore()
             do {
@@ -144,9 +76,10 @@ final class AppleCalendarService: ObservableObject {
         }.value
         refreshAuthorizationStatus()
         if granted {
+            // A store made before access was granted sees no calendars until reset.
+            observedStore.reset()
             await loadCalendars(force: true)
         }
-        appleCalendarLog("requestAccess done granted=\(granted) elapsed=\(appleCalendarElapsedMs(startedAt))ms")
         return granted
     }
 
@@ -160,111 +93,51 @@ final class AppleCalendarService: ObservableObject {
         await loadCalendars(force: false)
     }
 
-    /// Returns all events in the given date window, optionally restricted to
-    /// a subset of calendars. Hidden calendars (by EKCalendar identifier) are
-    /// excluded before building the predicate.
-    func cachedEvents(
-        from start: Date,
-        to end: Date,
-        hiddenCalendarIds: Set<String> = []
-    ) async -> [AppleCalendarEvent] {
+    /// Every device event in [start, end), from all calendars: show/hide is applied in
+    /// shared code, so toggling a calendar doesn't need a new read.
+    func events(from start: Date, to end: Date) async -> [AppleCalendarEvent] {
         guard Self.hasCalendarAccess(authorizationStatus) else { return [] }
-        let startedAt = appleCalendarNow()
-        return await AppleCalendarEventCache.shared.load(
-            key: cacheKey(from: start, to: end, hiddenCalendarIds: hiddenCalendarIds)
-        )
-        .loggingAppleCalendarResult("cachedEvents", startedAt: startedAt)
+        return await Task.detached(priority: .utility) {
+            Self.fetchEventsOffMain(from: start, to: end)
+        }.value
     }
 
-    func refreshEvents(
-        from start: Date,
-        to end: Date,
-        hiddenCalendarIds: Set<String> = []
-    ) async -> [AppleCalendarEvent] {
-        guard Self.hasCalendarAccess(authorizationStatus) else { return [] }
-        let startedAt = appleCalendarNow()
-        let key = cacheKey(from: start, to: end, hiddenCalendarIds: hiddenCalendarIds)
-        let hiddenIds = hiddenCalendarIds
-        appleCalendarLog("refreshEvents start window=\(start)..\(end) hidden=\(hiddenIds.count)")
-        let events = await Task.detached(priority: .utility) {
-            Self.fetchEventsOffMain(from: start, to: end, hiddenCalendarIds: hiddenIds)
-        }.value
-        appleCalendarLog("refreshEvents detached fetch done events=\(events.count) elapsed=\(appleCalendarElapsedMs(startedAt))ms")
-        await AppleCalendarEventCache.shared.save(key: key, events: events)
-        appleCalendarLog("refreshEvents done events=\(events.count) elapsed=\(appleCalendarElapsedMs(startedAt))ms")
-        return events
+    /// Asks EventKit to pull from iCloud/CalDAV/Exchange now instead of on its own schedule.
+    /// Anything new arrives later through `.EKEventStoreChanged`.
+    func refreshSources() {
+        guard hasAccess else { return }
+        observedStore.refreshSourcesIfNecessary()
     }
 
     func refreshCalendars() {
-        let startedAt = appleCalendarNow()
         Task {
             refreshAuthorizationStatus()
             await loadCalendars(force: true)
-            appleCalendarLog("refreshCalendars done elapsed=\(appleCalendarElapsedMs(startedAt))ms status=\(authorizationStatus.rawValue) calendars=\(availableCalendars.count)")
         }
-    }
-
-    nonisolated static func cacheKey(
-        from start: Date,
-        to end: Date,
-        hiddenCalendarIds: Set<String>
-    ) -> String {
-        let hidden = hiddenCalendarIds.sorted().joined(separator: ",")
-        return [
-            "v3",
-            "\(Int(start.timeIntervalSince1970))",
-            "\(Int(end.timeIntervalSince1970))",
-            hidden,
-        ].joined(separator: "|")
     }
 
     // ── Private ───────────────────────────────────────────────────────────────
 
-    private func cacheKey(
-        from start: Date,
-        to end: Date,
-        hiddenCalendarIds: Set<String>
-    ) -> String {
-        Self.cacheKey(from: start, to: end, hiddenCalendarIds: hiddenCalendarIds)
-    }
-
-    nonisolated private static func fetchEventsOffMain(
-        from start: Date,
-        to end: Date,
-        hiddenCalendarIds: Set<String>
-    ) -> [AppleCalendarEvent] {
-        let startedAt = appleCalendarNow()
-        appleCalendarLog("fetchEventsOffMain start window=\(start)..\(end) hidden=\(hiddenCalendarIds.count)")
+    nonisolated private static func fetchEventsOffMain(from start: Date, to end: Date) -> [AppleCalendarEvent] {
         guard hasCalendarAccess(EKEventStore.authorizationStatus(for: .event)) else { return [] }
 
         let store = EKEventStore()
-        let visibleCalendars = store
-            .calendars(for: .event)
-            .filter { !hiddenCalendarIds.contains($0.calendarIdentifier) }
-        appleCalendarLog("fetchEventsOffMain calendars visible=\(visibleCalendars.count) elapsed=\(appleCalendarElapsedMs(startedAt))ms")
-        guard !visibleCalendars.isEmpty else { return [] }
+        let calendars = store.calendars(for: .event)
+        guard !calendars.isEmpty else { return [] }
 
-        let predicate = store.predicateForEvents(
-            withStart: start,
-            end: end,
-            calendars: visibleCalendars
-        )
+        let predicate = store.predicateForEvents(withStart: start, end: end, calendars: calendars)
         let rawEvents = store.events(matching: predicate)
-        appleCalendarLog("fetchEventsOffMain EventKit returned raw=\(rawEvents.count) elapsed=\(appleCalendarElapsedMs(startedAt))ms")
         let mapped = rawEvents.flatMap { event in
             mapEvent(event)
         }
-        appleCalendarLog("fetchEventsOffMain mapped=\(mapped.count) total=\(appleCalendarElapsedMs(startedAt))ms")
         return mapped
     }
 
     private func refreshAuthorizationStatus() {
-        let startedAt = appleCalendarNow()
         authorizationStatus = EKEventStore.authorizationStatus(for: .event)
         if !Self.hasCalendarAccess(authorizationStatus) {
             availableCalendars = []
         }
-        appleCalendarLog("refreshAuthorizationStatus status=\(authorizationStatus.rawValue) calendars=\(availableCalendars.count) elapsed=\(appleCalendarElapsedMs(startedAt))ms")
     }
 
     private func loadCalendars(force: Bool) async {
@@ -276,20 +149,15 @@ final class AppleCalendarService: ObservableObject {
         if isLoadingCalendars { return }
         if !force && !availableCalendars.isEmpty { return }
 
-        let startedAt = appleCalendarNow()
         isLoadingCalendars = true
-        appleCalendarLog("loadCalendars start force=\(force)")
         let calendars = await Task.detached(priority: .utility) {
             Self.fetchCalendarsOffMain()
         }.value
         availableCalendars = calendars
         isLoadingCalendars = false
-        appleCalendarLog("loadCalendars done calendars=\(calendars.count) elapsed=\(appleCalendarElapsedMs(startedAt))ms")
     }
 
     nonisolated private static func fetchCalendarsOffMain() -> [AppleCalendarInfo] {
-        let startedAt = appleCalendarNow()
-        appleCalendarLog("fetchCalendarsOffMain start")
         guard hasCalendarAccess(EKEventStore.authorizationStatus(for: .event)) else { return [] }
         let store = EKEventStore()
         let calendars = store
@@ -302,7 +170,6 @@ final class AppleCalendarService: ObservableObject {
                     colorHex: hexColor(from: $0.cgColor)
                 )
             }
-        appleCalendarLog("fetchCalendarsOffMain done calendars=\(calendars.count) elapsed=\(appleCalendarElapsedMs(startedAt))ms")
         return calendars
     }
 
@@ -423,26 +290,5 @@ final class AppleCalendarService: ObservableObject {
         let g = Int((comps[1] * 255).rounded())
         let b = Int((comps[2] * 255).rounded())
         return String(format: "#%02X%02X%02X", r, g, b)
-    }
-}
-
-private func appleCalendarNow() -> CFAbsoluteTime {
-    CFAbsoluteTimeGetCurrent()
-}
-
-private func appleCalendarElapsedMs(_ startedAt: CFAbsoluteTime) -> Int {
-    Int((CFAbsoluteTimeGetCurrent() - startedAt) * 1000)
-}
-
-private func appleCalendarLog(_ message: String) {
-    #if DEBUG
-    NSLog("AppleCalendarService operation_event")
-    #endif
-}
-
-private extension Array where Element == AppleCalendarEvent {
-    func loggingAppleCalendarResult(_ label: String, startedAt: CFAbsoluteTime) -> [AppleCalendarEvent] {
-        appleCalendarLog("\(label) done events=\(count) elapsed=\(appleCalendarElapsedMs(startedAt))ms")
-        return self
     }
 }

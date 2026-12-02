@@ -8,7 +8,11 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.number
+import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -231,19 +235,23 @@ class AgendaViewModelTest {
             assertEquals(Triple(2025, 5, 6), viewModel.selection())
             assertEquals("2025", viewModel.viewModeHeader.value)
 
+            // The list always opens at today; its pages are 30 days.
             viewModel.setViewMode(CalendarViewMode.AGENDA)
             runCurrent()
             assertEquals("Agenda", viewModel.viewModeHeader.value)
+            val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+            assertEquals(Triple(today.year, today.month.number, today.day), viewModel.selection())
             viewModel.goToNextPage()
             runCurrent()
-            assertEquals(Triple(2025, 6, 5), viewModel.selection())
+            val inAMonth = today.plus(30, DateTimeUnit.DAY)
+            assertEquals(Triple(inAMonth.year, inAMonth.month.number, inAMonth.day), viewModel.selection())
 
             viewModel.setViewMode(CalendarViewMode.SINGLE_DAY)
             runCurrent()
             viewModel.goToPreviousPage()
             runCurrent()
-            assertEquals(Triple(2025, 6, 4), viewModel.selection())
-            assertEquals("Wednesday, 4 June 2025", viewModel.viewModeHeader.value)
+            val dayBefore = inAMonth.minus(1, DateTimeUnit.DAY)
+            assertEquals(Triple(dayBefore.year, dayBefore.month.number, dayBefore.day), viewModel.selection())
         }
 
     @Test
@@ -263,12 +271,15 @@ class AgendaViewModelTest {
             val viewModel = startedViewModel()
 
             viewModel.refresh()
+            viewModel.refreshIfStale()
             viewModel.createEvent("calendar.family", "Dentist", "", 2026, 3, 30, 9, 0, 10, 0)
             viewModel.createTodo("todo.shopping", "Milk", "", 2026, 3, 30)
             viewModel.completeTodo("todo.shopping", "uid-1")
             runCurrent()
 
             assertFalse(viewModel.isLoading.value)
+            // Nothing to load without a connection, so it doesn't keep showing as loading.
+            assertEquals(AgendaSyncState.IDLE, viewModel.syncState.value)
             assertEquals(null, viewModel.error.value)
             assertEquals(null, viewModel.createError.value)
             assertTrue(viewModel.agendaListItems.value.isEmpty())
@@ -276,6 +287,141 @@ class AgendaViewModelTest {
             assertTrue(viewModel.todoEntityIds.value.isEmpty())
             assertEquals(null, viewModel.lastSyncedAtFormatted.value)
         }
+
+    // ── Device calendars ─────────────────────────────────────────────────────
+
+    @Test
+    fun deviceEventsShowWithoutAConnectionSortedByTime() =
+        agendaTest {
+            val viewModel = startedViewModel()
+            viewModel.selectDate(2026, 12, 1)
+            runCurrent()
+
+            viewModel.setDeviceCalendars(listOf(DeviceCalendar("ek-home", "Home", "#FF3B30")))
+            viewModel.setDeviceEvents(
+                AgendaDay(2026, 11, 28),
+                AgendaDay(2026, 12, 4),
+                listOf(deviceEvent("lunch", 1, 12), deviceEvent("standup", 1, 9), deviceEvent("dentist", 3, 10)),
+            )
+
+            assertEquals(listOf("standup", "lunch"), viewModel.agendaItems.value.map { it.id })
+            assertEquals(listOf("standup", "lunch", "dentist"), viewModel.agendaListItems.value.map { it.id })
+            assertEquals(
+                "Home",
+                viewModel.deviceCalendars.value
+                    .single()
+                    .title,
+            )
+            assertTrue(
+                viewModel.weekDays.value
+                    .first { it.day == 3 }
+                    .hasItems,
+            )
+        }
+
+    @Test
+    fun hidingADeviceCalendarHidesItsEvents() =
+        agendaTest {
+            val viewModel = startedViewModel()
+            viewModel.selectDate(2026, 12, 1)
+            runCurrent()
+            viewModel.setDeviceEvents(
+                AgendaDay(2026, 11, 28),
+                AgendaDay(2026, 12, 4),
+                listOf(deviceEvent("standup", 1, 9), deviceEvent("gym", 1, 18, calendar = "ek-sport")),
+            )
+
+            viewModel.toggleCalendarVisibility("ek-sport")
+            assertEquals(listOf("standup"), viewModel.agendaItems.value.map { it.id })
+            viewModel.toggleCalendarVisibility("ek-sport")
+            assertEquals(listOf("standup", "gym"), viewModel.agendaItems.value.map { it.id })
+        }
+
+    @Test
+    fun aNewDeviceWindowReplacesOnlyItsOwnDays() =
+        agendaTest {
+            val viewModel = startedViewModel()
+            viewModel.selectDate(2026, 12, 1)
+            runCurrent()
+            viewModel.setDeviceEvents(
+                AgendaDay(2026, 11, 28),
+                AgendaDay(2026, 12, 4),
+                listOf(deviceEvent("deleted-elsewhere", 1, 9), deviceEvent("dentist", 3, 10)),
+            )
+
+            // A later read of just the 1st no longer has that event.
+            viewModel.setDeviceEvents(AgendaDay(2026, 12, 1), AgendaDay(2026, 12, 1), emptyList())
+
+            assertEquals(listOf("dentist"), viewModel.agendaListItems.value.map { it.id })
+        }
+
+    @Test
+    fun losingDeviceAccessClearsDeviceEvents() =
+        agendaTest {
+            val viewModel = startedViewModel()
+            viewModel.selectDate(2026, 12, 1)
+            runCurrent()
+            viewModel.setDeviceCalendars(listOf(DeviceCalendar("ek-home", "Home", "#FF3B30")))
+            val firstOfDecember = AgendaDay(2026, 12, 1)
+            viewModel.setDeviceEvents(firstOfDecember, firstOfDecember, listOf(deviceEvent("standup", 1, 9)))
+
+            viewModel.clearDeviceCalendars()
+
+            assertTrue(viewModel.agendaItems.value.isEmpty())
+            assertTrue(viewModel.deviceCalendars.value.isEmpty())
+        }
+
+    @Test
+    fun theDeviceWindowFollowsTheViewAndDate() =
+        agendaTest {
+            val viewModel = startedViewModel()
+            viewModel.selectDate(2026, 12, 1)
+            runCurrent()
+            assertEquals(
+                DeviceEventWindow(AgendaDay(2026, 11, 28), AgendaDay(2026, 12, 4)),
+                viewModel.deviceEventWindow.value,
+            )
+
+            viewModel.setViewMode(CalendarViewMode.MONTH)
+            runCurrent()
+            assertEquals(
+                DeviceEventWindow(AgendaDay(2026, 12, 1), AgendaDay(2026, 12, 31)),
+                viewModel.deviceEventWindow.value,
+            )
+
+            viewModel.goToNextPage()
+            runCurrent()
+            assertEquals(AgendaDay(2027, 1, 1), viewModel.deviceEventWindow.value?.start)
+
+            // Week: a Sunday's grid runs into the next week, so its days are loaded too.
+            viewModel.setViewMode(CalendarViewMode.WEEK)
+            viewModel.selectDate(2026, 12, 6)
+            runCurrent()
+            assertEquals(
+                DeviceEventWindow(AgendaDay(2026, 11, 30), AgendaDay(2026, 12, 12)),
+                viewModel.deviceEventWindow.value,
+            )
+        }
+
+    private fun deviceEvent(
+        id: String,
+        day: Int,
+        hour: Int,
+        calendar: String = "ek-home",
+    ) = AgendaItem.Event(
+        id = id,
+        title = id,
+        description = "",
+        year = 2026,
+        month = 12,
+        day = day,
+        startHour = hour,
+        startMinute = 0,
+        endHour = hour + 1,
+        endMinute = 0,
+        colorHex = "#FF3B30",
+        entityId = calendar,
+    )
 
     // ── Fixture ──────────────────────────────────────────────────────────────
 

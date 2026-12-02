@@ -54,10 +54,8 @@ struct MainTabScreen: View {
         profileViewModel.avatarUrl.flatMap { URL(string: $0) }
     }
 
-    // One stable account item contains profile and connection controls.
-    @ToolbarContentBuilder
+    // The avatar opens the profile sheet, which also holds the connections.
     private var avatarToolbarItem: some ToolbarContent {
-        connectionToolbarItem
         ToolbarItem(placement: .topBarTrailing) {
             ProfileAvatarButton(
                 name: profileViewModel.currentUser?.name,
@@ -65,13 +63,6 @@ struct MainTabScreen: View {
                 size: 34,
                 action: { showProfileSheet = true }
             )
-        }
-    }
-
-    private var connectionToolbarItem: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Button("Connections") { showProfileSheet = true }
-                .accessibilityHint("Choose a saved account or local and remote address")
         }
     }
 
@@ -97,8 +88,8 @@ struct MainTabScreen: View {
                                     .accessibilityIdentifier("dashboardLoading")
                             }
                         }
+                            // Configured: the dashboard shows its own avatar.
                             .toolbar {
-                                if homeAssistantViewModel.isConfigured { connectionToolbarItem }
                                 if !homeAssistantViewModel.isConfigured {
                                     avatarToolbarItem
                                 }
@@ -126,8 +117,8 @@ struct MainTabScreen: View {
                                 Color.clear
                             }
                         }
-                        .navigationTitle("Agenda")
-                        .toolbar { connectionToolbarItem }
+                        // Like the dashboard, the in-content header is the title. The
+                        // agenda's own toolbar ends with the avatar, which opens connections.
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbarBackground(.hidden, for: .navigationBar)
                         .containerBackground(for: .navigation) { AppBackgroundView() }

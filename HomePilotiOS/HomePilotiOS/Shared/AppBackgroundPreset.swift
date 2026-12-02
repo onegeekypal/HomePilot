@@ -33,7 +33,7 @@ enum AppBackgroundPreset: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .porcelain: return "Porcelain"
+        case .porcelain: return "System"
         case .warmLinen: return "Warm Linen"
         case .coolMist: return "Cool Mist"
         case .sageWash: return "Sage Wash"
@@ -54,7 +54,7 @@ enum AppBackgroundPreset: String, CaseIterable, Identifiable {
 
     var detail: String {
         switch self {
-        case .porcelain: return "Balanced neutral canvas"
+        case .porcelain: return "Standard iOS background"
         case .warmLinen: return "Soft warm natural tone"
         case .coolMist: return "Quiet blue-grey surface"
         case .sageWash: return "Muted botanical neutral"

@@ -1,291 +1,287 @@
 package pl.onegeekypal.homepilot.android
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaDates
+import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaDay
 import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaItem
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Agenda list view
-// ─────────────────────────────────────────────────────────────────────────────
+private data class AgendaListSection(
+    val day: AgendaDay,
+    val items: List<AgendaItem>,
+)
 
+/**
+ * The scrolling list: a card per day under a pinned header with the big day number.
+ * Opens at today; [scrollToTodayToken] jumps back there (scrollToItem also stops a fling).
+ * Overdue to-dos sit in an orange card at the top of today.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun AgendaListViewCompose(
+internal fun AgendaListView(
     items: List<AgendaItem>,
+    today: AgendaDay,
+    scrollToTodayToken: Int,
+    onSelectDay: (AgendaDay) -> Unit,
+    onSelectItem: (AgendaItem) -> Unit,
     onCompleteTodo: (AgendaItem.Todo) -> Unit,
-    onSelectDay: (Int, Int, Int) -> Unit,
+    onLoadMorePast: () -> Unit,
+    onLoadMoreFuture: () -> Unit,
 ) {
-    data class Section(
-        val dateKey: Int,
-        val header: String,
-        val isPast: Boolean,
-        val items: List<AgendaItem>,
-    )
+    val overdue =
+        remember(items) {
+            items.filterIsInstance<AgendaItem.Todo>().filter { it.isOverdue && !it.isCompleted }
+        }
+    val sections =
+        remember(items, today) {
+            val grouped =
+                items
+                    .filterNot { it is AgendaItem.Todo && it.isOverdue && !it.isCompleted }
+                    .groupBy { it.agendaDay }
+                    .toMutableMap()
+            if (overdue.isNotEmpty()) grouped.getOrPut(today) { emptyList() }
+            grouped.entries.sortedBy { it.key }.map { AgendaListSection(it.key, it.value) }
+        }
+    val listState = rememberLazyListState()
+    // Two rows per section: header and card.
+    val todayIndex = sections.indexOfFirst { it.day >= today }.coerceAtLeast(0) * 2
+    var paging by remember { mutableStateOf(false) }
 
-    val today = LocalDate.now()
-
-    // Overdue: incomplete todos with isOverdue flag
-    val overdueItems =
-        items
-            .filterIsInstance<AgendaItem.Todo>()
-            .filter { it.isOverdue && !it.isCompleted }
-
-    var overdueExpanded by remember { mutableStateOf(false) }
-    val overdueCollapsed = overdueItems.size > 2
-    val visibleOverdue = if (overdueCollapsed && !overdueExpanded) overdueItems.take(2) else overdueItems
-
-    val sections = mutableListOf<Section>()
-    val seen = mutableMapOf<Int, Int>()
-
-    for (item in items) {
-        val (y, m, d) =
-            when (item) {
-                is AgendaItem.Event -> Triple(item.year, item.month, item.day)
-                is AgendaItem.Todo -> Triple(item.year, item.month, item.day)
-            }
-        val dateKey = y * 10000 + m * 100 + d
-        val date = runCatching { LocalDate.of(y, m, d) }.getOrNull() ?: continue
-        val isPast = date.isBefore(today)
-        val header =
-            when {
-                date == today -> "Today"
-                date == today.plusDays(1) -> "Tomorrow"
-                date == today.minusDays(1) -> "Yesterday"
-                else -> date.format(DateTimeFormatter.ofPattern("EEEE, d MMM yyyy"))
-            }
-        val idx = seen[dateKey]
-        if (idx != null) {
-            val existing = sections[idx]
-            sections[idx] = existing.copy(items = existing.items + item)
-        } else {
-            seen[dateKey] = sections.size
-            sections += Section(dateKey, header, isPast, listOf(item))
+    LaunchedEffect(scrollToTodayToken, sections.isNotEmpty()) {
+        if (sections.isNotEmpty()) listState.scrollToItem(todayIndex)
+    }
+    // Load more once the user scrolls near either end.
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.isScrollInProgress }.collect { if (it) paging = true }
+    }
+    LaunchedEffect(listState, paging, sections.size) {
+        if (!paging) return@LaunchedEffect
+        snapshotFlow {
+            listState.firstVisibleItemIndex to
+                listState.layoutInfo.visibleItemsInfo
+                    .lastOrNull()
+                    ?.index
+        }.collect { (first, last) ->
+            if (first <= 1) onLoadMorePast()
+            if (last != null && last >= listState.layoutInfo.totalItemsCount - 2) onLoadMoreFuture()
         }
     }
 
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        // ── Overdue section ───────────────────────────────────────────────────
-        if (overdueItems.isNotEmpty()) {
-            stickyHeader(key = "header-overdue") {
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.background)
-                            .padding(horizontal = 16.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        Icons.Default.Warning,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = "Overdue",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                HorizontalDivider()
-            }
-            items(visibleOverdue, key = { "overdue-${it.id}" }) { todo ->
-                AgendaListRow(item = todo, isPast = true, onCompleteTodo = onCompleteTodo)
-                HorizontalDivider(thickness = 0.5.dp, modifier = Modifier.padding(start = 56.dp))
-            }
-            if (overdueCollapsed) {
-                item(key = "overdue-toggle") {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable { overdueExpanded = !overdueExpanded }
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = if (overdueExpanded) "Show less" else "+ ${overdueItems.size - 2} more",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                    HorizontalDivider()
-                }
-            }
-        }
-
-        // ── Chronological sections ────────────────────────────────────────────
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize().testTag("agendaList"),
+        contentPadding = PaddingValues(bottom = AgendaUi.floatingInset),
+    ) {
         sections.forEach { section ->
-            stickyHeader(key = "header-${section.dateKey}") {
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.background)
-                            .clickable {
-                                val y = section.dateKey / 10000
-                                val m = (section.dateKey / 100) % 100
-                                val d = section.dateKey % 100
-                                onSelectDay(y, m, d)
-                            }.padding(horizontal = 16.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = section.header,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        fontStyle = if (section.isPast) FontStyle.Italic else FontStyle.Normal,
-                        color =
-                            if (section.isPast) {
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
-                        modifier = Modifier.weight(1f),
-                    )
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-                HorizontalDivider()
+            stickyHeader(key = "h-${section.day.key}") {
+                DayHeader(section.day, today) { onSelectDay(section.day) }
             }
-            items(section.items, key = { it.id }) { item ->
-                AgendaListRow(item = item, isPast = section.isPast, onCompleteTodo = onCompleteTodo)
-                HorizontalDivider(thickness = 0.5.dp, modifier = Modifier.padding(start = 56.dp))
+            item(key = "c-${section.day.key}") {
+                Column(
+                    Modifier.padding(horizontal = DashboardDesign.spaceM).padding(top = 8.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (section.day == today && overdue.isNotEmpty()) {
+                        OverdueCard(overdue, onSelectItem, onCompleteTodo)
+                    }
+                    if (section.items.isNotEmpty()) {
+                        DayCard(section.items, isPast = section.day < today, tint = null, onSelectItem, onCompleteTodo)
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun AgendaListRow(
-    item: AgendaItem,
-    isPast: Boolean,
-    onCompleteTodo: (AgendaItem.Todo) -> Unit,
+private fun DayHeader(
+    day: AgendaDay,
+    today: AgendaDay,
+    onClick: () -> Unit,
 ) {
-    val (title, colorHex, timeLabel, isTodo, isCompleted) =
-        when (item) {
-            is AgendaItem.Event ->
-                ItemRowData(
-                    title = item.title,
-                    colorHex = item.colorHex,
-                    timeLabel =
-                        "%02d:%02d – %02d:%02d".format(
-                            item.startHour,
-                            item.startMinute,
-                            item.endHour,
-                            item.endMinute,
-                        ),
-                    isTodo = false,
-                    isCompleted = false,
-                )
-            is AgendaItem.Todo ->
-                ItemRowData(
-                    title = item.title,
-                    colorHex = item.colorHex,
-                    timeLabel = if (item.isAllDay) "All day" else "%02d:%02d".format(item.dueHour, item.dueMinute),
-                    isTodo = true,
-                    isCompleted = item.isCompleted,
-                )
+    val locale = currentLocale()
+    val date = day.toLocalDate()
+    val relative =
+        when (day) {
+            today -> "Today"
+            AgendaDates.shifted(today, 1) -> "Tomorrow"
+            else -> null
         }
-    val accent = parseHexColor(colorHex)
-
+    val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+    val month = date.month.getDisplayName(TextStyle.SHORT, locale)
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = DashboardDesign.spaceM, vertical = 6.dp)
+            .semantics { heading() }
+            .alpha(if (day < today) 0.55f else 1f),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .width(4.dp)
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(accent.copy(alpha = if (isPast) 0.4f else 1f)),
+        Text(
+            "${date.dayOfMonth}",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = if (day == today) AgendaUi.nowLine else MaterialTheme.colorScheme.onSurface,
         )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column {
+            Text(relative ?: weekday, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                fontStyle = if (isPast && !isCompleted) FontStyle.Italic else FontStyle.Normal,
-                textDecoration = if (isCompleted) TextDecoration.LineThrough else null,
-                color =
-                    when {
-                        isCompleted -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-                        isPast -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-                        else -> MaterialTheme.colorScheme.onSurface
-                    },
-            )
-            Text(
-                text = timeLabel,
-                style = MaterialTheme.typography.bodySmall,
+                if (relative != null) "$weekday, $month" else "$month ${date.year}",
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (isTodo) {
-            IconButton(
-                onClick = { if (!isCompleted) (item as? AgendaItem.Todo)?.let { onCompleteTodo(it) } },
-                modifier = Modifier.size(32.dp),
+    }
+}
+
+/** Overdue to-dos: the first two, then "+N more" to expand (as iOS). */
+@Composable
+private fun OverdueCard(
+    overdue: List<AgendaItem.Todo>,
+    onSelectItem: (AgendaItem) -> Unit,
+    onCompleteTodo: (AgendaItem.Todo) -> Unit,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val collapsible = overdue.size > 2
+    val shown = if (collapsible && !expanded) overdue.take(2) else overdue
+    Column {
+        DayCard(shown, isPast = false, tint = AgendaUi.overdue, onSelectItem, onCompleteTodo)
+        if (collapsible) {
+            TextButton(
+                onClick = { expanded = !expanded },
+                modifier = Modifier.testTag("agendaOverdueToggle"),
             ) {
-                Icon(
-                    imageVector = if (isCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                    contentDescription = if (isCompleted) "Completed" else "Mark complete",
-                    tint = if (isCompleted) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                Text(if (expanded) "Show less" else "+${overdue.size - 2} more")
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayCard(
+    items: List<AgendaItem>,
+    isPast: Boolean,
+    tint: Color?,
+    onSelectItem: (AgendaItem) -> Unit,
+    onCompleteTodo: (AgendaItem.Todo) -> Unit,
+) {
+    val shape = RoundedCornerShape(AgendaUi.cardRadius)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(tint?.copy(alpha = 0.14f) ?: MaterialTheme.colorScheme.surfaceContainerLow, shape)
+            .alpha(if (isPast) 0.6f else 1f),
+    ) {
+        items.forEachIndexed { index, item ->
+            if (index > 0) HorizontalDivider(thickness = 0.5.dp, modifier = Modifier.padding(start = 76.dp))
+            ListRow(item, onSelectItem, onCompleteTodo)
+        }
+    }
+}
+
+@Composable
+private fun ListRow(
+    item: AgendaItem,
+    onSelectItem: (AgendaItem) -> Unit,
+    onCompleteTodo: (AgendaItem.Todo) -> Unit,
+) {
+    val hue = agendaHue(item.hueHex)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button) { onSelectItem(item) }
+            .padding(horizontal = DashboardDesign.spaceM, vertical = 10.dp)
+            .semantics { contentDescription = "${item.title}, ${item.timeLabel()}" },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Column(Modifier.width(48.dp)) {
+            when {
+                item.allDay -> TimeText("All day")
+                item is AgendaItem.Event -> {
+                    TimeText(agendaTime(item.startHour, item.startMinute))
+                    TimeText(agendaTime(item.endHour, item.endMinute), secondary = true)
+                }
+                item is AgendaItem.Todo -> TimeText(agendaTime(item.dueHour, item.dueMinute))
+            }
+        }
+        if (item is AgendaItem.Todo) {
+            AgendaTodoCheck(item, hue.swatch.agendaColor(), onCompleteTodo)
+        } else {
+            Box(Modifier.size(8.dp).background(hue.swatch.agendaColor(), CircleShape))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                item.title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (item.description.isNotBlank()) {
+                Text(
+                    item.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
     }
 }
 
-private data class ItemRowData(
-    val title: String,
-    val colorHex: String,
-    val timeLabel: String,
-    val isTodo: Boolean,
-    val isCompleted: Boolean,
-)
+@Composable
+private fun TimeText(
+    text: String,
+    secondary: Boolean = false,
+) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = if (secondary) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+    )
+}

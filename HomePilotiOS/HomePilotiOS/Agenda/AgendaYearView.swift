@@ -2,188 +2,227 @@ import SwiftUI
 import shared
 
 // ─────────────────────────────────────────────────────────────────────────────
-// AgendaYearView — 12 mini-month overview
+// AgendaYearView — the year at a glance, sized to the screen
 //
-// Layout:
-//   • ScrollView with a 2-column LazyVGrid of 12 mini-month blocks
-//   • Each mini-month:
-//       - Month name header
-//       - Mon–Sun weekday abbreviation row
-//       - 6×7 grid of small day cells
-//       - Days that have items show a small accent dot
-//       - Today's cell has an accent-filled circle
-//       - Past day numbers are at reduced opacity
-//   • Tapping a month navigates to Month mode for that month
+//   • iPad: 4×3 months in landscape, 3×4 in portrait, filling the viewport;
+//     iPhone: 2 columns, scrolling
+//   • No card chrome: months are separated by space, not boxes
+//   • Each day is shaded by how many items it has (three warm amber steps), so busy
+//     weeks and trips show up; today keeps the blue accent circle, so the two never
+//     read as the same thing
+//   • Tapping a month opens Month mode for it
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Shared across MiniMonthView and MiniDayCell
 private struct MiniCell {
-    let year: Int; let month: Int; let day: Int
-    let isCurrentMonth: Bool; let isToday: Bool; let isPast: Bool
-    var key: String { "\(year)-\(month)-\(day)" }
+    let day: Int?        // nil for blanks outside the month
+    let isToday: Bool
+    let isPast: Bool
+    let isWeekend: Bool
+    let busyLevel: Int   // 0 = nothing, 1…3 = busier
+}
+
+/// Item count → shading step. Most days have one or two recurring items, so the
+/// steps start above that to keep ordinary days quiet.
+private func busyLevel(for count: Int) -> Int {
+    switch count {
+    case 0: return 0
+    case 1...2: return 1
+    case 3...5: return 2
+    default: return 3
+    }
+}
+
+/// Warm amber from the dashboard card palette ("CardAmber"), in three strengths.
+private let busyHeat = Color("CardAmber")
+
+private func busyFill(_ level: Int) -> Color {
+    switch level {
+    case 1: return busyHeat.opacity(0.22)
+    case 2: return busyHeat.opacity(0.42)
+    case 3: return busyHeat.opacity(0.68)
+    default: return .clear
+    }
+}
+
+/// Day numbers on the heatmap. The busiest step is light amber in dark mode, where white
+/// text drops to ~3.4:1, so it switches to black there (~6:1); every other pair is ≥ 6:1.
+private func busyTextColor(_ level: Int, isPast: Bool, isWeekend: Bool) -> Color {
+    if level == 3 { return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? .black : .label }) }
+    if level > 0 { return .primary }
+    return isPast || isWeekend ? .secondary : .primary
 }
 
 struct AgendaYearView: View {
-    /// All items for the full year window.
     let items: [AgendaItem]
     let selectedYear: Int
     let onSelectMonth: (Int, Int) -> Void  // (year, month)
 
-    private let outerColumns = Array(repeating: GridItem(.flexible(), spacing: 16), count: 2)
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
-    private let monthNames = ["January", "February", "March", "April", "May", "June",
-                               "July", "August", "September", "October", "November", "December"]
+    private let gap = DashboardDesign.spaceL
 
     var body: some View {
-        ScrollView {
-            LazyVGrid(columns: outerColumns, spacing: 20) {
-                ForEach(1...12, id: \.self) { month in
-                    MiniMonthView(
-                        year: selectedYear,
-                        month: month,
-                        monthName: monthNames[month - 1],
-                        items: items,
-                        onTap: { onSelectMonth(selectedYear, month) }
-                    )
+        let counts = items.reduce(into: [Int: Int]()) { $0[$1.agendaDateKey, default: 0] += 1 }
+
+        GeometryReader { geo in
+            let isCompact = sizeClass == .compact
+            let columnCount = isCompact ? 2 : (geo.size.width > geo.size.height ? 4 : 3)
+            let rowCount = 12 / columnCount
+            let keyHeight: CGFloat = 28
+            let available = geo.size.height - keyHeight - gap * CGFloat(rowCount)
+            let monthHeight = isCompact ? 0 : max(0, available / CGFloat(rowCount))
+
+            ScrollView {
+                VStack(alignment: .trailing, spacing: DashboardDesign.spaceS) {
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: gap, alignment: .top), count: columnCount),
+                        spacing: gap
+                    ) {
+                        ForEach(1...12, id: \.self) { month in
+                            MiniMonthView(year: selectedYear, month: month, counts: counts) {
+                                onSelectMonth(selectedYear, month)
+                            }
+                            .frame(minHeight: monthHeight, alignment: .top)
+                        }
+                    }
+                    BusyKey().frame(height: keyHeight)
                 }
+                .padding(.horizontal, DashboardDesign.spaceM)
+                .padding(.bottom, DashboardDesign.spaceS)
             }
-            .padding(16)
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 }
 
-// ── Mini-month block ──────────────────────────────────────────────────────────
+/// "Quieter ○ ◔ ◑ ● Busier": what the day shading means.
+private struct BusyKey: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            Text("Quieter")
+            ForEach(1...3, id: \.self) { level in
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(busyFill(level))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .strokeBorder(AgendaDesign.gridLine, lineWidth: 0.5)
+                    }
+                    .frame(width: 14, height: 14)
+            }
+            Text("Busier")
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Darker days have more events and to-dos")
+    }
+}
+
+// ── Mini month ────────────────────────────────────────────────────────────────
 
 private struct MiniMonthView: View {
     let year: Int
     let month: Int
-    let monthName: String
-    let items: [AgendaItem]
+    let counts: [Int: Int]
     let onTap: () -> Void
 
-    private let dayAbbrevs = ["M", "T", "W", "T", "F", "S", "S"]
-    private let cellColumns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
+    private let cellColumns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
+
+    private var isCurrentMonth: Bool {
+        let now = Calendar.current.dateComponents([.year, .month], from: Date())
+        return now.year == year && now.month == month
+    }
+
+    private var monthName: String {
+        Calendar.current.standaloneMonthSymbols[month - 1]
+    }
+
+    private var dayInitials: [String] {
+        let symbols = Calendar.current.veryShortStandaloneWeekdaySymbols
+        return Array(symbols[1...]) + [symbols[0]]
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            // Month name
+        let cells = miniCells()
+        VStack(alignment: .leading, spacing: DashboardDesign.spaceS) {
             Text(monthName)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.primary)
-                .padding(.bottom, 2)
+                .font(.system(.title3, design: .rounded).weight(.bold))
+                .foregroundStyle(isCurrentMonth ? DashboardDesign.accent : .primary)
 
-            // Day-of-week abbreviations
-            HStack(spacing: 0) {
-                ForEach(Array(dayAbbrevs.enumerated()), id: \.offset) { _, label in
+            LazyVGrid(columns: cellColumns, spacing: 3) {
+                ForEach(Array(dayInitials.enumerated()), id: \.offset) { _, label in
                     Text(label)
-                        .font(.system(size: 9))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
                 }
-            }
-
-            // Day grid
-            LazyVGrid(columns: cellColumns, spacing: 2) {
-                ForEach(miniCells(), id: \.key) { cell in
-                    MiniDayCell(cell: cell, hasItems: hasItems(cell))
+                ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
+                    MiniDayCell(cell: cell)
                 }
             }
         }
-        .padding(10)
-        .background(Color(uiColor: .secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .contentShape(RoundedRectangle(cornerRadius: 12))
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .contentShape(Rectangle())
         .onTapGesture { onTap() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText(cells))
+        .accessibilityHint("Opens this month")
+        .accessibilityAddTraits(.isButton)
     }
 
-    // ── Cell generation ───────────────────────────────────────────────────────
+    private func accessibilityText(_ cells: [MiniCell]) -> String {
+        let busy = cells.filter { $0.busyLevel >= 2 }.count
+        let base = "\(monthName) \(String(year))"
+        return busy > 0 ? "\(base), \(busy) busy days" : base
+    }
 
     private func miniCells() -> [MiniCell] {
-        let today = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        let todayKey = AgendaDesign.todayKey()
         let cal = Calendar(identifier: .iso8601)
-
-        guard let firstDay = cal.date(from: DateComponents(year: year, month: month, day: 1)) else {
-            return []
-        }
-
-        let rawWD = cal.component(.weekday, from: firstDay)
-        let leadingBlanks = (rawWD + 5) % 7
+        guard let firstDay = cal.date(from: DateComponents(year: year, month: month, day: 1)) else { return [] }
+        let leadingBlanks = (cal.component(.weekday, from: firstDay) + 5) % 7
         let daysInMonth = cal.range(of: .day, in: .month, for: firstDay)?.count ?? 30
 
-        var cells: [MiniCell] = []
-
-        // Leading blanks from prev month
-        if leadingBlanks > 0 {
-            for i in (1...leadingBlanks).reversed() {
-                if let d = cal.date(byAdding: .day, value: -i, to: firstDay) {
-                    let c = cal.dateComponents([.year, .month, .day], from: d)
-                    cells.append(MiniCell(year: c.year!, month: c.month!, day: c.day!,
-                                          isCurrentMonth: false, isToday: false, isPast: true))
-                }
-            }
-        }
-
-        // Current month
+        var cells = Array(
+            repeating: MiniCell(day: nil, isToday: false, isPast: false, isWeekend: false, busyLevel: 0),
+            count: leadingBlanks
+        )
         for day in 1...daysInMonth {
-            let isToday = day == today.day && month == today.month && year == today.year
-            let dateKey  = year * 10000 + month * 100 + day
-            let todayKey = (today.year ?? 0) * 10000 + (today.month ?? 0) * 100 + (today.day ?? 0)
-            cells.append(MiniCell(year: year, month: month, day: day,
-                                  isCurrentMonth: true, isToday: isToday, isPast: dateKey < todayKey))
+            let key = year * 10000 + month * 100 + day
+            let weekdayIndex = (leadingBlanks + day - 1) % 7  // Mon=0 … Sun=6
+            cells.append(MiniCell(
+                day: day,
+                isToday: key == todayKey,
+                isPast: key < todayKey,
+                isWeekend: weekdayIndex >= 5,
+                busyLevel: busyLevel(for: counts[key] ?? 0)
+            ))
         }
-
-        // Trailing blanks
-        let trailing = (7 - cells.count % 7) % 7
-        if trailing > 0, let lastDay = cal.date(from: DateComponents(year: year, month: month, day: daysInMonth)) {
-            for i in 1...trailing {
-                if let d = cal.date(byAdding: .day, value: i, to: lastDay) {
-                    let c = cal.dateComponents([.year, .month, .day], from: d)
-                    cells.append(MiniCell(year: c.year!, month: c.month!, day: c.day!,
-                                          isCurrentMonth: false, isToday: false, isPast: false))
-                }
-            }
-        }
-
         return cells
-    }
-
-    private func hasItems(_ cell: MiniCell) -> Bool {
-        guard cell.isCurrentMonth else { return false }
-        return items.contains { item in
-            switch item {
-            case let e as AgendaItem.Event: return e.year == cell.year && e.month == cell.month && e.day == cell.day
-            case let t as AgendaItem.Todo:  return t.year == cell.year && t.month == cell.month && t.day == cell.day
-            default: return false
-            }
-        }
     }
 }
 
-// ── Mini day cell ─────────────────────────────────────────────────────────────
+// ── Mini day ──────────────────────────────────────────────────────────────────
 
 private struct MiniDayCell: View {
     let cell: MiniCell
-    let hasItems: Bool
+
+    @ScaledMetric(relativeTo: .caption) private var size: CGFloat = 26
 
     var body: some View {
-        VStack(spacing: 1) {
-            Text(cell.isCurrentMonth ? "\(cell.day)" : "")
-                .font(.system(size: 10, weight: cell.isToday ? .bold : .regular))
-                .foregroundStyle(
-                    !cell.isCurrentMonth ? Color.clear
-                    : cell.isToday ? Color.white
-                    : cell.isPast ? Color.gray.opacity(0.4)
-                    : Color.primary
-                )
-                .frame(width: 18, height: 18)
-                .background(
-                    cell.isToday ? Color.accentColor : Color.clear
-                )
-                .clipShape(Circle())
-
-            Circle()
-                .fill(hasItems ? Color.accentColor : Color.clear)
-                .frame(width: 4, height: 4)
-        }
+        Text(cell.day.map(String.init) ?? "")
+            .font(.caption.weight(cell.isToday ? .bold : .medium).monospacedDigit())
+            .foregroundStyle(
+                cell.isToday ? Color.white
+                : busyTextColor(cell.busyLevel, isPast: cell.isPast, isWeekend: cell.isWeekend)
+            )
+            .frame(width: size, height: size)
+            .background {
+                if cell.isToday {
+                    Circle().fill(DashboardDesign.accent)
+                } else if cell.busyLevel > 0 {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(busyFill(cell.busyLevel))
+                }
+            }
+            .frame(maxWidth: .infinity)
     }
 }
