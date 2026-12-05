@@ -72,6 +72,10 @@ Shared ViewModels inherit `com.rickclephas.kmp.observableviewmodel.ViewModel`. T
 
 New Swift source files require matching `project.pbxproj` entries for build file, file reference, group, and Sources phase.
 
+### Theme and design system
+
+`DESIGN.md` (design system section) is the canonical table of tokens, the state palette, type roles, radii and the component inventory. Each platform defines the tokens natively: Compose theme (`MyApplicationTheme.kt`) on Android; a SwiftUI theme namespace over the asset catalogs on iOS. Screens use tokens, never raw colours. The design plan was approved in HP-32; HP-33 and HP-34 implement the tokens, and the shipping apps do not use them yet.
+
 ## Build and verification
 
 - Shared compile: `./gradlew :shared:compileKotlinMetadata`

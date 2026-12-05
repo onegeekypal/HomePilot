@@ -15,7 +15,7 @@ Choose the relevant workflow below from the request and actual PR state. Do not 
 
 Assess each entry as passed, blocked, or not verified, with concise evidence:
 
-- [ ] The actual diff matches the story's scope. Unrelated or deferred work is captured in linked follow-up items, and changed requirements are reflected in the story description.
+- [ ] The actual diff matches the story's scope. Deferred or added work is noted in the story description (a separate item only as CLAUDE.md's "Keep the board small" allows), and changed requirements are reflected there.
 - [ ] Each acceptance criterion is addressed by the implementation. Check a box only when its required evidence exists; implementation alone does not prove a runtime criterion.
 - [ ] The story's estimate still matches the agreed scope, or uncertainty is explicitly reported. For Home Pilot (`HP`), use its configured categories: Easy, Medium, Hard, Very Hard. Follow CLAUDE.md for category guidance and tool limitations; preserve explicit user estimates and do not invent hours or deadlines. Review readiness does not authorize bulk-estimating child items.
 - [ ] Child tasks/bugs reflect their actual progress. Do not mark children Done just to make the checklist pass.
@@ -29,7 +29,7 @@ Keep the story open while the PR awaits review or merge. Use In Review from the 
 
 1. Verify GitHub reports the PR as merged, and obtain its URL and merge commit when available. A closed PR is not necessarily merged.
 2. Reconcile every acceptance checkbox with actual evidence, every required child item's status, verification results and omissions, and the story's PR attachment. Update inaccurate records only from evidence. Explain unresolved gaps rather than checking boxes or closing children automatically.
-3. If any required criterion or child remains incomplete, keep the story open and report what remains. Move deferred scope to linked follow-ups only when the user has agreed to that scope change; do not redefine completion to force closure.
+3. If any required criterion or child remains incomplete, keep the story open and report what remains. Defer scope only when the user has agreed to that change, and note it in the story description; do not redefine completion to force closure.
 4. When the agreed completion conditions are met, add a concise result comment with the PR link, merge evidence, acceptance outcome, child summary, and verification performed/not performed. Move the story to the project's Done state and read it back. A merge alone does not establish acceptance.
 
 Completing one story does not complete its module or an optional epic. Leave those open until all their agreed required work is finished.
