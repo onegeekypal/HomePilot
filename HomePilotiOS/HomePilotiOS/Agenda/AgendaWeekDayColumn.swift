@@ -30,21 +30,21 @@ struct WeekDayHeaderCell: View {
         VStack(spacing: 3) {
             Text(slot.dayLabel.uppercased())
                 .font(AgendaDesign.weekday)
-                .foregroundStyle(slot.isToday ? DashboardDesign.accent : .secondary)
+                .foregroundStyle(slot.isToday ? Color.accentColor : Color.hpTextSecondary)
 
             Text("\(slot.day)")
                 .font(AgendaDesign.dayNumber.monospacedDigit())
                 .foregroundStyle(
-                    slot.isToday ? .white
-                    : slot.isSelected ? DashboardDesign.accent
-                    : slot.isWeekend || slot.isPastDay ? .secondary : .primary
+                    slot.isToday ? Color.hpOnAccent
+                    : slot.isSelected ? Color.accentColor
+                    : slot.isWeekend || slot.isPastDay ? Color.hpTextSecondary : Color.hpText
                 )
                 .frame(width: circle, height: circle)
                 .background {
                     if slot.isToday {
-                        Circle().fill(DashboardDesign.accent)
+                        Circle().fill(Color.accentColor)
                     } else if slot.isSelected {
-                        Circle().strokeBorder(DashboardDesign.accent, lineWidth: 1.5)
+                        Circle().strokeBorder(Color.accentColor, lineWidth: 1.5)
                     }
                 }
         }

@@ -16,14 +16,14 @@ struct DashboardRockerControl: View {
                 Capsule().fill(tint.opacity(isOn ? 0.85 : 0.15))
                     .frame(width: 78, height: 44)
                     .overlay(alignment: isOn ? .trailing : .leading) {
-                        Circle().fill(.background).frame(width: 36, height: 36).padding(4)
+                        Circle().fill(.background).frame(width: 36, height: 36).padding(Theme.Space.x4)
                     }
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: isOn)
             }
-            .padding(12)
+            .padding(Theme.Space.x12)
             .foregroundStyle(tint)
-            .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 20))
-            .contentShape(RoundedRectangle(cornerRadius: 20))
+            .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: Theme.Radius.lg))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg))
         }
         .buttonStyle(.plain)
         .opacity(isEnabled ? 1 : 0.5)

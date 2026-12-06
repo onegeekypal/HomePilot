@@ -25,7 +25,7 @@ struct EditableWidget: View {
             )
             .overlay(alignment: .topLeading) { removeButton }
             .overlay(alignment: .bottomTrailing) { sizeBadge }
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
             .onDrag {
                 draggingId = widget.id
                 return NSItemProvider(object: widget.id as NSString)
@@ -58,8 +58,8 @@ struct EditableWidget: View {
             Image(systemName: "minus.circle.fill")
                 .font(.title2)
                 .symbolRenderingMode(.palette)
-                .foregroundStyle(.white, Color(white: 0.35))
-                .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
+                .foregroundStyle(Color.hpCanvas, Color.hpText)
+                .shadow(color: .hpShadow, radius: 2, y: 1)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -82,11 +82,11 @@ struct EditableWidget: View {
                 }
             } label: {
                 Image(systemName: "arrow.up.left.and.arrow.down.right")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(.white)
+                    .font(.hpFootnote.weight(.bold))
+                    .foregroundStyle(Color.hpCanvas)
                     .frame(width: 30, height: 30)
-                    .background(Color(white: 0.35), in: Circle())
-                    .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
+                    .background(Color.hpText, in: Circle())
+                    .shadow(color: .hpShadow, radius: 2, y: 1)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }

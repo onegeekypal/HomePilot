@@ -25,7 +25,7 @@ struct AgendaEventBlock: View {
     private var showsInlineTime: Bool { !showsTimeLine && !compact }
 
     private var startLabel: String {
-        AgendaDesign.time(item.agendaStartMinutes / 60, item.agendaStartMinutes % 60)
+        AgendaDateFormat.time(item.agendaStartMinutes / 60, item.agendaStartMinutes % 60)
     }
 
     var body: some View {
@@ -34,9 +34,9 @@ struct AgendaEventBlock: View {
         let isTodo = item.agendaTodo != nil
 
         VStack(alignment: .leading, spacing: 1) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: Theme.Space.x4) {
                 if let todo = item.agendaTodo {
-                    AgendaTodoCheck(todo: todo, color: hue.text(isPast: isPast), font: .caption2, onComplete: onCompleteTodo)
+                    AgendaTodoCheck(todo: todo, color: hue.text(isPast: isPast), font: .hpCaption2, onComplete: onCompleteTodo)
                 }
                 Text(item.title)
                     .font(AgendaDesign.blockTitle)
@@ -59,7 +59,7 @@ struct AgendaEventBlock: View {
             }
             if !compact, height >= 72, !item.agendaNotes.isEmpty {
                 Text(item.agendaNotes)
-                    .font(.caption2)
+                    .font(.hpCaption2)
                     .foregroundStyle(hue.secondaryText(isPast: isPast))
                     .lineLimit(1)
             }
@@ -68,7 +68,7 @@ struct AgendaEventBlock: View {
         .padding(.horizontal, compact ? 5 : 8)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: height, alignment: .top)
-        .background(isTodo ? DashboardDesign.surface : hue.fill(isPast: isPast), in: shape)
+        .background(isTodo ? Color.hpCard : hue.fill(isPast: isPast), in: shape)
         .overlay {
             // A light rim in the event's own hue (not a dark outline), so neighbouring
             // blocks of one colour read as separate cards with the seam between them.
@@ -79,7 +79,7 @@ struct AgendaEventBlock: View {
         }
         .clipShape(shape)
         .background {
-            if isNested { shape.stroke(DashboardDesign.surface, lineWidth: 3) }
+            if isNested { shape.stroke(Color.hpCard, lineWidth: 3) }
         }
         .contentShape(shape)
         .onTapGesture { onSelect(item) }
@@ -97,7 +97,7 @@ struct AgendaAllDayChip: View {
     let item: AgendaItem
     /// Overrides the calendar colour, e.g. orange for overdue to-dos.
     var hueHex: String? = nil
-    var font: Font = .caption
+    var font: Font = .hpCaption
     var isPast = false
     var onCompleteTodo: (AgendaItem.Todo) -> Void = { _ in }
     var onSelect: (AgendaItem) -> Void = { _ in }
@@ -134,7 +134,7 @@ struct AgendaAllDayChip: View {
 struct AgendaTodoCheck: View {
     let todo: AgendaItem.Todo
     let color: Color
-    var font: Font = .caption
+    var font: Font = .hpCaption
     let onComplete: (AgendaItem.Todo) -> Void
 
     var body: some View {
@@ -161,9 +161,9 @@ struct AgendaNowIndicator: View {
         HStack(spacing: 0) {
             if let labelWidth {
                 let c = Calendar.current.dateComponents([.hour, .minute], from: now)
-                Text(AgendaDesign.time(c.hour ?? 0, c.minute ?? 0))
-                    .font(.caption2.monospacedDigit().weight(.semibold))
-                    .foregroundStyle(.white)
+                Text(AgendaDateFormat.time(c.hour ?? 0, c.minute ?? 0))
+                    .font(.hpCaption2.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(Color.hpOnGlyph)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 1)
                     .background(AgendaDesign.nowLine, in: Capsule())

@@ -18,6 +18,7 @@ extension EntityRegistryEntry: @retroactive Identifiable {
 }
 
 struct EntitiesListView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var placeholderIconSize: CGFloat = 64
     @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     @State private var isLoading = false
     @State private var searchText = ""
@@ -46,23 +47,23 @@ struct EntitiesListView: View {
                         ProgressView("Loading entities...")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
-                        VStack(spacing: 16) {
+                        VStack(spacing: Theme.Space.x16) {
                             Image(systemName: "list.bullet.rectangle")
-                                .font(.system(size: 64))
-                                .foregroundStyle(.secondary)
+                                .font(.system(size: placeholderIconSize))
+                                .foregroundStyle(Color.hpTextSecondary)
                             Text("No Entities")
                                 .font(.title2)
                                 .fontWeight(.semibold)
                             Text("Tap the button below to load entities from Home Assistant")
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.hpTextSecondary)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal)
                             
                             if let error = errorMessage {
                                 Text(error)
-                                    .font(.caption)
-                                    .foregroundStyle(.red)
+                                    .font(.hpCaption)
+                                    .foregroundStyle(Color.hpAttentionText)
                                     .padding(.horizontal)
                                     .multilineTextAlignment(.center)
                             }
@@ -83,7 +84,7 @@ struct EntitiesListView: View {
                                     isLoading = false
                                 }
                             }
-                            .buttonStyle(.borderedProminent)
+                            .prominentAccentButton()
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
@@ -93,56 +94,56 @@ struct EntitiesListView: View {
                             NavigationLink {
                                 EntityDetailView(entity: entity, homeAssistantViewModel: homeAssistantViewModel)
                             } label: {
-                                VStack(alignment: .leading, spacing: 6) {
+                                VStack(alignment: .leading, spacing: Theme.Space.x8) {
                                     HStack {
-                                        VStack(alignment: .leading, spacing: 4) {
+                                        VStack(alignment: .leading, spacing: Theme.Space.x4) {
                                             Text(entity.name ?? entity.originalName ?? shortEntityId(entity.entityId))
-                                                .font(.headline)
+                                                .font(.hpHeadline)
                                             
                                             Text(entity.platform.capitalized)
                                                 .font(.subheadline)
-                                                .foregroundStyle(.secondary)
+                                                .foregroundStyle(Color.hpTextSecondary)
                                         }
                                         
                                         Spacer()
                                         
                                         if entity.disabled {
                                             Image(systemName: "exclamationmark.triangle")
-                                                .foregroundStyle(.orange)
+                                                .foregroundStyle(Color.hpTextSecondary)
                                         }
                                     }
                                     
-                                    HStack(spacing: 12) {
+                                    HStack(spacing: Theme.Space.x12) {
                                         if let areaId = entity.areaId {
                                             Label(areaName(for: areaId), systemImage: "location")
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
+                                                .font(.hpCaption)
+                                                .foregroundStyle(Color.hpTextSecondary)
                                         }
                                         
                                         if let deviceId = entity.deviceId {
                                             Label(deviceName(for: deviceId), systemImage: "app.connected.to.app.below.fill")
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
+                                                .font(.hpCaption)
+                                                .foregroundStyle(Color.hpTextSecondary)
                                         }
                                     }
                                     
-                                    HStack(spacing: 12) {
+                                    HStack(spacing: Theme.Space.x12) {
                                         Label(entity.platform, systemImage: "cube.box")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
+                                            .font(.hpCaption)
+                                            .foregroundStyle(Color.hpTextSecondary)
                                         
                                         if entity.disabled {
                                             Label("Disabled", systemImage: "xmark.circle")
-                                                .font(.caption)
-                                                .foregroundStyle(.orange)
+                                                .font(.hpCaption)
+                                                .foregroundStyle(Color.hpTextSecondary)
                                         }
                                     }
                                     
                                     Text(entity.entityId)
-                                        .font(.caption2)
+                                        .font(.hpCaption2)
                                         .foregroundStyle(.tertiary)
                                 }
-                                .padding(.vertical, 4)
+                                .padding(.vertical, Theme.Space.x4)
                             }
                         }
                     }

@@ -32,8 +32,8 @@ private func busyLevel(for count: Int) -> Int {
     }
 }
 
-/// Warm amber from the dashboard card palette ("CardAmber"), in three strengths.
-private let busyHeat = Color("CardAmber")
+/// Busy days in primary blue, in three strengths.
+private let busyHeat = Color.hpPrimaryGlyph
 
 private func busyFill(_ level: Int) -> Color {
     switch level {
@@ -44,12 +44,10 @@ private func busyFill(_ level: Int) -> Color {
     }
 }
 
-/// Day numbers on the heatmap. The busiest step is light amber in dark mode, where white
-/// text drops to ~3.4:1, so it switches to black there (~6:1); every other pair is ≥ 6:1.
+/// Day numbers on the heatmap: the text token reads on every heat step in both appearances.
 private func busyTextColor(_ level: Int, isPast: Bool, isWeekend: Bool) -> Color {
-    if level == 3 { return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? .black : .label }) }
-    if level > 0 { return .primary }
-    return isPast || isWeekend ? .secondary : .primary
+    if level > 0 { return .hpText }
+    return isPast || isWeekend ? .hpTextSecondary : .hpText
 }
 
 struct AgendaYearView: View {
@@ -59,7 +57,7 @@ struct AgendaYearView: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    private let gap = DashboardDesign.spaceL
+    private let gap = Theme.Space.x24
 
     var body: some View {
         let counts = items.reduce(into: [Int: Int]()) { $0[$1.agendaDateKey, default: 0] += 1 }
@@ -73,7 +71,7 @@ struct AgendaYearView: View {
             let monthHeight = isCompact ? 0 : max(0, available / CGFloat(rowCount))
 
             ScrollView {
-                VStack(alignment: .trailing, spacing: DashboardDesign.spaceS) {
+                VStack(alignment: .trailing, spacing: Theme.Space.x8) {
                     LazyVGrid(
                         columns: Array(repeating: GridItem(.flexible(), spacing: gap, alignment: .top), count: columnCount),
                         spacing: gap
@@ -87,8 +85,8 @@ struct AgendaYearView: View {
                     }
                     BusyKey().frame(height: keyHeight)
                 }
-                .padding(.horizontal, DashboardDesign.spaceM)
-                .padding(.bottom, DashboardDesign.spaceS)
+                .padding(.horizontal, Theme.Space.x16)
+                .padding(.bottom, Theme.Space.x8)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
@@ -98,7 +96,7 @@ struct AgendaYearView: View {
 /// "Quieter ○ ◔ ◑ ● Busier": what the day shading means.
 private struct BusyKey: View {
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.Space.x8) {
             Text("Quieter")
             ForEach(1...3, id: \.self) { level in
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
@@ -111,8 +109,8 @@ private struct BusyKey: View {
             }
             Text("Busier")
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        .font(.hpCaption)
+        .foregroundStyle(Color.hpTextSecondary)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Darker days have more events and to-dos")
     }
@@ -144,16 +142,16 @@ private struct MiniMonthView: View {
 
     var body: some View {
         let cells = miniCells()
-        VStack(alignment: .leading, spacing: DashboardDesign.spaceS) {
+        VStack(alignment: .leading, spacing: Theme.Space.x8) {
             Text(monthName)
                 .font(.system(.title3, design: .rounded).weight(.bold))
-                .foregroundStyle(isCurrentMonth ? DashboardDesign.accent : .primary)
+                .foregroundStyle(isCurrentMonth ? Color.accentColor : Color.hpText)
 
             LazyVGrid(columns: cellColumns, spacing: 3) {
                 ForEach(Array(dayInitials.enumerated()), id: \.offset) { _, label in
                     Text(label)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .font(.hpCaption2.weight(.semibold))
+                        .foregroundStyle(Color.hpTextSecondary)
                 }
                 ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
                     MiniDayCell(cell: cell)
@@ -176,7 +174,7 @@ private struct MiniMonthView: View {
     }
 
     private func miniCells() -> [MiniCell] {
-        let todayKey = AgendaDesign.todayKey()
+        let todayKey = AgendaDateFormat.todayKey()
         let cal = Calendar(identifier: .iso8601)
         guard let firstDay = cal.date(from: DateComponents(year: year, month: month, day: 1)) else { return [] }
         let leadingBlanks = (cal.component(.weekday, from: firstDay) + 5) % 7
@@ -210,17 +208,17 @@ private struct MiniDayCell: View {
 
     var body: some View {
         Text(cell.day.map(String.init) ?? "")
-            .font(.caption.weight(cell.isToday ? .bold : .medium).monospacedDigit())
+            .font(.hpCaption.weight(cell.isToday ? .bold : .medium).monospacedDigit())
             .foregroundStyle(
-                cell.isToday ? Color.white
+                cell.isToday ? Color.hpOnAccent
                 : busyTextColor(cell.busyLevel, isPast: cell.isPast, isWeekend: cell.isWeekend)
             )
             .frame(width: size, height: size)
             .background {
                 if cell.isToday {
-                    Circle().fill(DashboardDesign.accent)
+                    Circle().fill(Color.accentColor)
                 } else if cell.busyLevel > 0 {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(busyFill(cell.busyLevel))
+                    RoundedRectangle(cornerRadius: Theme.Radius.sm, style: .continuous).fill(busyFill(cell.busyLevel))
                 }
             }
             .frame(maxWidth: .infinity)

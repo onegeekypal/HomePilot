@@ -19,7 +19,7 @@ A feature normally touches all three: shared state/logic first, then the Compose
 - Credentials and tokens only go through `SecretStore` (Keychain / KVault). Never put them in source, logs, `local.properties`, test fixtures or commit messages.
 - Logs go through `Logger`, which strips payloads (`DiagnosticPolicy.kt`). Don't log server content, URLs, tokens or exception text another way.
 - Persistence is current-format only. No migrations or legacy imports (`docs/CURRENT_FORMAT_POLICY.md`).
-- Colour, type, radii and spacing come from each platform's theme tokens, defined in `DESIGN.md` (design system). No raw colours or ad hoc sizes in screens. Android theme: `MyApplicationTheme.kt`; iOS: the theme namespace and asset catalogs (once HP-33 and HP-34 land). Calendar colours from Home Assistant or Apple calendars are the one exception.
+- Colour, type, radii and spacing come from each platform's theme tokens, defined in `DESIGN.md` (design system). No raw colours or ad hoc sizes in screens. Android theme: `MyApplicationTheme.kt`; iOS: `HomePilotiOS/HomePilotiOS/Theme/` and `Colors.xcassets` (Android once HP-33 lands). Calendar colours from Home Assistant or Apple calendars are the one exception.
 - Keep changes focused. No new dependencies or cross-module refactors unless the task needs them.
 - Conventional commits, scoped by module: `feat(shared): …`, `fix(ios): …`, `refactor(android): …`.
 

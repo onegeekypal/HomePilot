@@ -38,6 +38,32 @@ class AgendaHueTest {
     }
 
     @Test
+    fun anyCalendarColourStaysReadableOnTheCardColours() {
+        val levels = listOf(0x00, 0x20, 0x40, 0x60, 0x80, 0xA0, 0xC0, 0xE0, 0xFF)
+        val hex = { v: Int -> v.toString(16).padStart(2, '0') }
+        for (r in levels) {
+            for (g in levels) {
+                for (b in levels) {
+                    val base = "#" + hex(r) + hex(g) + hex(b)
+                    for ((surface, dark) in listOf(0xFFFFFFFFL to false, 0xFF1B1E24L to true)) {
+                        val c = AgendaHuePalette.colors(base, surface, dark)
+                        val pairs =
+                            listOf(
+                                c.text to c.fill,
+                                c.secondaryText to c.fill,
+                                c.pastText to c.pastFill,
+                                c.pastSecondaryText to c.pastFill,
+                            )
+                        for ((text, fill) in pairs) {
+                            assertTrue(AgendaHuePalette.contrast(text, fill) >= 4.5, "$base dark=$dark")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     fun colorsAreOpaqueAndTheSwatchIsTheCalendarColour() {
         val c = AgendaHuePalette.colors("#007AFF", lightSurface, dark = false)
         assertEquals(0xFF007AFFL, c.swatch)

@@ -17,7 +17,7 @@ struct RegistriesView: View {
 
     var body: some View {
         if homeAssistantViewModel.isConfigured {
-            VStack(spacing: 12) {
+            VStack(spacing: Theme.Space.x12) {
                 Picker("Registry", selection: $selectedSegment) {
                     Text("Areas").tag(0)
                     Text("Devices").tag(1)

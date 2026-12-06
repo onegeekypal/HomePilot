@@ -3,6 +3,8 @@ import shared
 
 /// Overdue todos and all-day items above the Day timeline, as tinted bars in an adaptive grid.
 struct DayTopBannerView: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     let overdueItems: [AgendaItem.Todo]
     let allDayItems:  [AgendaItem]
     let onCompleteTodo: (AgendaItem.Todo) -> Void
@@ -22,14 +24,14 @@ struct DayTopBannerView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Space.x8) {
+            HStack(spacing: Theme.Space.x8) {
                 if !overdueItems.isEmpty {
                     Label("\(overdueItems.count) overdue", systemImage: "exclamationmark.circle.fill")
                         .foregroundStyle(AgendaDesign.overdue)
                 }
                 if !allDayItems.isEmpty {
-                    Text("All day").foregroundStyle(.secondary)
+                    Text("All day").foregroundStyle(Color.hpTextSecondary)
                 }
                 Spacer()
                 if isCollapsible {
@@ -39,13 +41,13 @@ struct DayTopBannerView: View {
                     .buttonStyle(.borderless)
                 }
             }
-            .font(.caption.weight(.semibold))
+            .font(.hpCaption.weight(.semibold))
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 6, alignment: .leading)], spacing: 6) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: Theme.Space.x8, alignment: .leading)], spacing: Theme.Space.x8) {
                 ForEach(visible) { entry in
                     AgendaAllDayChip(
                         item: entry.item,
-                        hueHex: entry.kind == .overdue ? AgendaDesign.overdueHex : nil,
+                        hueHex: entry.kind == .overdue ? AgendaDesign.overdueHex(scheme: colorScheme, contrast: colorSchemeContrast) : nil,
                         font: .subheadline,
                         onCompleteTodo: onCompleteTodo,
                         onSelect: onSelectItem
@@ -53,7 +55,7 @@ struct DayTopBannerView: View {
                 }
             }
         }
-        .padding(.horizontal, DashboardDesign.spaceM)
+        .padding(.horizontal, Theme.Space.x16)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
     }

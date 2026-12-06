@@ -15,7 +15,7 @@ struct DeviceDetailSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: DashboardDesign.spaceL) {
+                VStack(alignment: .leading, spacing: Theme.Space.x24) {
                     header
                     DashboardCardControlsView(card: live, viewModel: viewModel, inDetails: true)
                     DashboardCommandFeedbackView(card: live, viewModel: viewModel, detailed: true)
@@ -29,7 +29,7 @@ struct DeviceDetailSheet: View {
                         .accessibilityIdentifier("deviceDetailShowOnHome")
                     }
                 }
-                .padding(DashboardDesign.spaceL)
+                .padding(Theme.Space.x24)
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -43,16 +43,16 @@ struct DeviceDetailSheet: View {
     }
 
     private var header: some View {
-        HStack(spacing: DashboardDesign.spaceM) {
+        HStack(spacing: Theme.Space.x16) {
             Image(systemName: live.widgetSymbol)
-                .font(.system(size: 28, weight: .semibold))
-                .foregroundStyle(live.widgetIsActive ? Color.white : live.widgetTint)
+                .font(.title.weight(.semibold))
+                .foregroundStyle(live.tone().filled ? Color.hpOnGlyph : live.toneColors.glyph)
                 .frame(width: 64, height: 64)
-                .background(live.widgetIsActive ? live.widgetTint : live.widgetTint.opacity(0.15), in: Circle())
+                .background(live.tone().filled ? live.toneColors.glyph : live.toneColors.glyph.opacity(0.15), in: Circle())
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(live.semanticTitle).font(.title2.weight(.bold))
-                Text(live.widgetStateText).font(.body).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: Theme.Space.x4) {
+                Text(live.semanticTitle).font(.hpTitle)
+                Text(live.widgetStateText).font(.hpBody).foregroundStyle(Color.hpTextSecondary)
             }
         }
     }

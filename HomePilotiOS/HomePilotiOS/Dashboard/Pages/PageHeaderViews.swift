@@ -21,22 +21,22 @@ struct PageTitleMenu: View {
                 }
             }
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: Theme.Space.x8) {
                 Text(title)
-                    .font(DashboardDesign.display)
-                    .foregroundStyle(.primary)
+                    .font(Font.hpLargeTitle)
+                    .foregroundStyle(Color.hpText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Image(systemName: "chevron.down")
                     .font(.title3.weight(.bold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.hpTextSecondary)
                     .accessibilityHidden(true)
             }
             .frame(minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .tint(.primary)
+        .tint(Color.hpText)
         .accessibilityLabel("\(title), choose page")
         .accessibilityIdentifier("pageTitleMenu")
     }
@@ -75,7 +75,7 @@ struct StatusChipsRow: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: DashboardDesign.spaceS) {
+            HStack(spacing: Theme.Space.x8) {
                 ForEach(chips, id: \.category) { chip in
                     Button { onSelect(chip.category) } label: { label(for: chip) }
                         .buttonStyle(.plain)
@@ -90,25 +90,26 @@ struct StatusChipsRow: View {
     }
 
     private func label(for chip: DashboardStatusChipUiState) -> some View {
-        let tint = chip.category.tint
-        return HStack(spacing: 8) {
+        let tint = ColorRole(chip.tone.role).colors.glyph
+        let filled = chip.tone.filled
+        return HStack(spacing: Theme.Space.x8) {
             Image(systemName: chip.category.symbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(chip.isActive ? Color.white : tint)
+                .font(.hpLabel)
+                .foregroundStyle(filled ? Color.hpOnGlyph : tint)
                 .frame(width: disc, height: disc)
-                .background(chip.isActive ? tint : tint.opacity(0.14), in: Circle())
+                .background(filled ? tint : tint.opacity(0.14), in: Circle())
             VStack(alignment: .leading, spacing: 0) {
-                Text(chip.title).font(.caption).foregroundStyle(.secondary)
+                Text(chip.title).font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
                 Text(chip.temperature.map { "\($0.doubleValue.formatted(.number.precision(.fractionLength(0...1))))°" } ?? chip.value)
-                    .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.primary)
+                    .font(.hpLabel).monospacedDigit().foregroundStyle(Color.hpText)
             }
             .lineLimit(1)
         }
-        .padding(.leading, 6)
-        .padding(.trailing, 14)
+        .padding(.leading, Theme.Space.x8)
+        .padding(.trailing, Theme.Space.x16)
         .frame(minHeight: 44)
-        .background(DashboardDesign.surface, in: Capsule())
-        .overlay { Capsule().strokeBorder(DashboardDesign.cardOutline, lineWidth: 0.5) }
+        .background(Color.hpCard, in: Capsule())
+        .overlay { Capsule().strokeBorder(Color.hpOutline, lineWidth: 0.5) }
     }
 }
 
@@ -121,28 +122,29 @@ struct AttentionBanner: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(issues.enumerated()), id: \.element.entityId) { index, issue in
                 if index > 0 { Divider().padding(.leading, 56) }
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Space.x12) {
                     Image(systemName: symbol(issue.category))
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .font(.hpBody.weight(.semibold))
+                        .foregroundStyle(isSafety(issue.category) ? Color.hpOnGlyph : text)
                         .frame(width: disc, height: disc)
-                        .background(tint(issue.category), in: Circle())
+                        .background(isSafety(issue.category) ? Color.hpAttentionGlyph : text.opacity(0.08), in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(issue.title).font(DashboardDesign.cardTitle).lineLimit(2)
-                        Text(label(issue.category)).font(.footnote).foregroundStyle(.secondary)
+                        Text(issue.title).font(Font.hpLabel).lineLimit(2)
+                        Text(label(issue.category)).font(.hpFootnote).foregroundStyle(hasSafetyIssue ? text : Color.hpTextSecondary)
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, Theme.Space.x12)
                 .padding(.vertical, 10)
                 .accessibilityElement(children: .combine)
             }
         }
-        .background(tint(issues.first?.category).opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .foregroundStyle(text)
+        .background(hasSafetyIssue ? Color.hpAttentionFill : .hpCard, in: RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(tint(issues.first?.category).opacity(0.35), lineWidth: 1)
+            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                .strokeBorder(hasSafetyIssue ? Color.hpAttentionGlyph.opacity(0.35) : .hpOutline, lineWidth: 1)
         }
         .accessibilityIdentifier("attentionBanner")
     }
@@ -157,9 +159,12 @@ struct AttentionBanner: View {
         }
     }
 
-    private func tint(_ category: DashboardAttentionCategory?) -> Color {
-        category == nil || category == .lowbattery ? .orange : .red
-    }
+    /// A low battery is a quiet warning; everything else here is a safety alert.
+    private func isSafety(_ category: DashboardAttentionCategory) -> Bool { category != .lowbattery }
+
+    private var hasSafetyIssue: Bool { issues.contains { isSafety($0.category) } }
+
+    private var text: Color { hasSafetyIssue ? .hpAttentionInk : .hpText }
 
     private func label(_ category: DashboardAttentionCategory) -> String {
         switch category {
@@ -180,23 +185,23 @@ struct ScenesRow: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: DashboardDesign.spaceS) {
+            HStack(spacing: Theme.Space.x8) {
                 ForEach(scenes, id: \.identity) { scene in
                     Button { onActivate(scene) } label: {
-                        HStack(spacing: 8) {
+                        HStack(spacing: Theme.Space.x8) {
                             if scene.isPending {
                                 ProgressView().controlSize(.small)
                             } else {
                                 Image(systemName: scene.error == nil ? (scene.isScript ? "play.fill" : "sparkles") : "exclamationmark.circle")
-                                    .foregroundStyle(scene.error == nil ? DashboardDesign.accent : Color.red)
+                                    .foregroundStyle(scene.error == nil ? Color.accentColor : Color.hpAttentionText)
                             }
                             Text(scene.title).lineLimit(1)
                         }
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 16)
+                        .font(.hpLabel)
+                        .padding(.horizontal, Theme.Space.x16)
                         .frame(minHeight: 44)
-                        .background(DashboardDesign.surface, in: Capsule())
-                        .overlay { Capsule().strokeBorder(DashboardDesign.cardOutline, lineWidth: 0.5) }
+                        .background(Color.hpCard, in: Capsule())
+                        .overlay { Capsule().strokeBorder(Color.hpOutline, lineWidth: 0.5) }
                     }
                     .buttonStyle(.plain)
                     .disabled(!isEnabled || !scene.isAvailable || scene.isPending || scene.isScript)
@@ -220,16 +225,6 @@ extension DashboardCategory {
         default: "switch.2"
         }
     }
-
-    var tint: Color {
-        switch self {
-        case .lights: Color("CardAmber")
-        case .climate: Color("CardTerracotta")
-        case .blinds: Color("CardBlue")
-        case .security: Color("CardSage")
-        default: Color("CardTeal")
-        }
-    }
 }
 
 /// Shown when a layout change could not be saved, or the saved layout file can't be read.
@@ -242,11 +237,13 @@ struct LayoutErrorBanner: View {
     @State private var confirmReset = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DashboardDesign.spaceS) {
-            Label(message, systemImage: "exclamationmark.triangle.fill")
-                .font(.subheadline)
-                .foregroundStyle(.primary)
-                .symbolRenderingMode(.multicolor)
+        VStack(alignment: .leading, spacing: Theme.Space.x8) {
+            Label {
+                Text(message).foregroundStyle(Color.hpText)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.hpAttentionText)
+            }
+            .font(.subheadline)
             HStack {
                 if isUnsupportedFile {
                     Button("Reset Page Layouts", role: .destructive) { confirmReset = true }
@@ -260,9 +257,9 @@ struct LayoutErrorBanner: View {
             }
             .buttonBorderShape(.capsule)
         }
-        .padding(DashboardDesign.spaceM)
+        .padding(Theme.Space.x16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .cardSurface()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("layoutErrorBanner")
         .confirmationDialog("Reset page layouts?", isPresented: $confirmReset, titleVisibility: .visible) {

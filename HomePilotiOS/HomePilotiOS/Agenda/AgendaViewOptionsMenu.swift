@@ -87,7 +87,7 @@ struct AgendaViewOptionsMenu: View {
     /// A circle pre-rendered in the calendar's colour. Menus tint SF Symbols with the
     /// label colour and ignore SwiftUI styling, so the colour is baked into the image.
     static func swatch(_ hex: String?) -> Image {
-        let color = hex.map { UIColor(agendaHex: $0) } ?? .secondaryLabel
+        let color = hex.map { UIColor(agendaHex: $0) } ?? UIColor(resource: .hpTextSecondary)
         let symbol = UIImage(systemName: "circle.fill")?
             .withTintColor(color, renderingMode: .alwaysOriginal)
         return symbol.map { Image(uiImage: $0) } ?? Image(systemName: "circle.fill")

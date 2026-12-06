@@ -74,21 +74,21 @@ struct AddWidgetSheet: View {
         return Button {
             if isSelected { selected.remove(candidate.entityId) } else { selected.insert(candidate.entityId) }
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: Theme.Space.x12) {
                 Image(systemName: symbol(for: candidate))
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(DashboardDesign.accent)
+                    .font(.hpBody.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
                     .frame(width: 32, height: 32)
-                    .background(DashboardDesign.accent.opacity(0.12), in: Circle())
+                    .background(Color.accentColor.opacity(0.12), in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(candidate.title).foregroundStyle(.primary)
-                    Text(candidate.deviceType).font(.caption).foregroundStyle(.secondary)
+                    Text(candidate.title).foregroundStyle(Color.hpText)
+                    Text(candidate.deviceType).font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
                 }
                 Spacer()
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(isSelected ? DashboardDesign.accent : Color.secondary)
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.hpTextSecondary)
                     .accessibilityHidden(true)
             }
             .contentShape(Rectangle())

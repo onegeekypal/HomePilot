@@ -51,7 +51,7 @@ struct AgendaSettingsSection: View {
             Text("Agenda")
         } footer: {
             Text("These preferences apply the next time you open the app.")
-                .font(.footnote)
+                .font(.hpFootnote)
         }
     }
 }

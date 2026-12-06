@@ -11,9 +11,9 @@ struct DashboardTemperatureControl: View {
     let commit: (Double) -> Void
 
     var body: some View {
-        VStack(spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            HStack(spacing: 4) {
+        VStack(spacing: Theme.Space.x4) {
+            Text(title).font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
+            HStack(spacing: Theme.Space.x4) {
                 Button("Decrease \(title)", systemImage: "minus") { change(-step) }
                     .labelStyle(.iconOnly).frame(width: 44, height: 44)
                     .disabled(value == nil || belowMinimum)
@@ -27,7 +27,7 @@ struct DashboardTemperatureControl: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(tint)
-            Text(unit).font(.caption).foregroundStyle(.secondary)
+            Text(unit).font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
         }
     }
 

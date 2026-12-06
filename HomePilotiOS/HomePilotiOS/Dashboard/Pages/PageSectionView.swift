@@ -17,13 +17,13 @@ struct PageSectionView: View {
     private var isEditing: Bool { viewModel.pageState.isEditing }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DashboardDesign.spaceS + 4) {
+        VStack(alignment: .leading, spacing: Theme.Space.x8 + 4) {
             header
             if section.widgets.isEmpty && !isEditing {
                 if let emptyMessage {
                     Text(emptyMessage)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.hpTextSecondary)
                         .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
                 }
             } else {
@@ -56,14 +56,14 @@ struct PageSectionView: View {
         if section.title != nil || (section.bulkAction != nil && !isEditing) {
             HStack(alignment: .firstTextBaseline) {
                 if let title = section.title {
-                    Text(title).font(DashboardDesign.section)
+                    Text(title).font(Font.hpTitle)
                 }
-                Spacer(minLength: DashboardDesign.spaceS)
+                Spacer(minLength: Theme.Space.x8)
                 if let action = section.bulkAction, !isEditing {
                     Button(action.label, systemImage: action.turnOn ? "power" : "lightbulb.slash") {
                         viewModel.runBulkAction(sectionId: section.id)
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.hpLabel)
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
                     .disabled(!viewModel.pageState.isConnected)
@@ -117,14 +117,14 @@ struct PageSectionView: View {
     private func addTile(action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label("Add", systemImage: "plus")
-                .font(.headline)
-                .foregroundStyle(DashboardDesign.accent)
+                .font(.hpHeadline)
+                .foregroundStyle(Color.accentColor)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .strokeBorder(DashboardDesign.accent.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+                    RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                        .strokeBorder(Color.accentColor.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
                 }
-                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Add devices")

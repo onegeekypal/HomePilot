@@ -11,6 +11,7 @@ import SwiftUI
 import shared
 
 struct DeviceDetailView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var placeholderIconSize: CGFloat = 48
     let device: DeviceRegistryEntry
     @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     
@@ -36,7 +37,7 @@ struct DeviceDetailView: View {
                 if let areaId = device.areaId {
                     LabeledContent("Area") {
                         Text(areaName(for: areaId))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.hpTextSecondary)
                     }
                 }
                 
@@ -62,7 +63,7 @@ struct DeviceDetailView: View {
                             Text("Yes")
                             if let disabledBy = device.disabledBy {
                                 Text("(\(disabledBy))")
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.hpTextSecondary)
                             }
                         }
                     } else {
@@ -75,13 +76,13 @@ struct DeviceDetailView: View {
                 if entitiesForDevice.isEmpty {
                     HStack {
                         Spacer()
-                        VStack(spacing: 12) {
+                        VStack(spacing: Theme.Space.x12) {
                             Image(systemName: "list.bullet.rectangle")
-                                .font(.system(size: 48))
-                                .foregroundStyle(.secondary)
+                                .font(.system(size: placeholderIconSize))
+                                .foregroundStyle(Color.hpTextSecondary)
                             Text("No entities for this device")
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.hpTextSecondary)
                         }
                         .padding(.vertical, 32)
                         Spacer()
@@ -92,30 +93,30 @@ struct DeviceDetailView: View {
                         NavigationLink {
                             EntityDetailView(entity: entity, homeAssistantViewModel: homeAssistantViewModel)
                         } label: {
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: Theme.Space.x8) {
                                 HStack {
-                                    VStack(alignment: .leading, spacing: 4) {
+                                    VStack(alignment: .leading, spacing: Theme.Space.x4) {
                                         Text(entity.name ?? entity.originalName ?? shortEntityId(entity.entityId))
-                                            .font(.headline)
+                                            .font(.hpHeadline)
                                         
                                         Text(entity.platform.capitalized)
                                             .font(.subheadline)
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(Color.hpTextSecondary)
                                     }
                                     
                                     Spacer()
                                     
                                     if entity.disabled {
                                         Image(systemName: "exclamationmark.triangle")
-                                            .foregroundStyle(.orange)
+                                            .foregroundStyle(Color.hpTextSecondary)
                                     }
                                 }
                                 
                                 Text(entity.entityId)
-                                    .font(.caption2)
+                                    .font(.hpCaption2)
                                     .foregroundStyle(.tertiary)
                             }
-                            .padding(.vertical, 4)
+                            .padding(.vertical, Theme.Space.x4)
                         }
                     }
                 }

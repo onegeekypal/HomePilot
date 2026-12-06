@@ -11,6 +11,7 @@ import SwiftUI
 import shared
 
 struct AreaDetailView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var placeholderIconSize: CGFloat = 48
     let area: AreaInfo
     @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     
@@ -33,7 +34,7 @@ struct AreaDetailView: View {
                 if !area.aliases.isEmpty {
                     LabeledContent("Aliases") {
                         Text(area.aliases.joined(separator: ", "))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.hpTextSecondary)
                     }
                 }
             }
@@ -42,13 +43,13 @@ struct AreaDetailView: View {
                 if devicesInArea.isEmpty {
                     HStack {
                         Spacer()
-                        VStack(spacing: 12) {
+                        VStack(spacing: Theme.Space.x12) {
                             Image(systemName: "app.connected.to.app.below.fill")
-                                .font(.system(size: 48))
-                                .foregroundStyle(.secondary)
+                                .font(.system(size: placeholderIconSize))
+                                .foregroundStyle(Color.hpTextSecondary)
                             Text("No devices in this area")
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.hpTextSecondary)
                         }
                         .padding(.vertical, 32)
                         Spacer()
@@ -59,16 +60,16 @@ struct AreaDetailView: View {
                         NavigationLink {
                             DeviceDetailView(device: device, homeAssistantViewModel: homeAssistantViewModel)
                         } label: {
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: Theme.Space.x8) {
                                 HStack {
-                                    VStack(alignment: .leading, spacing: 4) {
+                                    VStack(alignment: .leading, spacing: Theme.Space.x4) {
                                         Text(device.nameByUser ?? device.name ?? "Unknown Device")
-                                            .font(.headline)
+                                            .font(.hpHeadline)
                                         
                                         if let manufacturer = device.manufacturer, let model = device.model {
                                             Text("\(manufacturer) · \(model)")
                                                 .font(.subheadline)
-                                                .foregroundStyle(.secondary)
+                                                .foregroundStyle(Color.hpTextSecondary)
                                         }
                                     }
                                     
@@ -76,15 +77,15 @@ struct AreaDetailView: View {
                                     
                                     if device.disabled {
                                         Image(systemName: "exclamationmark.triangle")
-                                            .foregroundStyle(.orange)
+                                            .foregroundStyle(Color.hpTextSecondary)
                                     }
                                 }
                                 
                                 Text(device.id)
-                                    .font(.caption2)
+                                    .font(.hpCaption2)
                                     .foregroundStyle(.tertiary)
                             }
-                            .padding(.vertical, 4)
+                            .padding(.vertical, Theme.Space.x4)
                         }
                     }
                 }

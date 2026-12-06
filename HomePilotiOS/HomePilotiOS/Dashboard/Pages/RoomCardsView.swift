@@ -18,10 +18,10 @@ struct RoomCardsView: View {
     private var isEditing: Bool { viewModel.pageState.isEditing }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DashboardDesign.spaceS + 4) {
+        VStack(alignment: .leading, spacing: Theme.Space.x8 + 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Rooms").font(DashboardDesign.section)
-                Spacer(minLength: DashboardDesign.spaceS)
+                Text("Rooms").font(Font.hpTitle)
+                Spacer(minLength: Theme.Space.x8)
                 if isEditing && !hiddenRooms.isEmpty {
                     Menu {
                         ForEach(hiddenRooms, id: \.areaId) { room in
@@ -31,7 +31,7 @@ struct RoomCardsView: View {
                         }
                     } label: {
                         Label("Show Rooms", systemImage: "plus")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.hpLabel)
                     }
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
@@ -110,20 +110,18 @@ struct RoomCard: View {
     @StateViewModel var viewModel: DashboardViewModel
     let onOpen: () -> Void
     var isInteractive = true
-    @Environment(\.colorScheme) private var colorScheme
 
-    private var accent: Color { room.accent?.color ?? RoomAccent.automatic }
+    private var accent: RoleColors { RoomAccent.colors(for: room.accent) }
+    private var palette: WidgetPalette { WidgetPalette(isFilled: lightsOn, role: accent) }
     private var lightsOn: Bool { room.activeLightCount > 0 }
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 22, style: .continuous) }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous) }
 
     var body: some View {
         content
-            .padding(size == .small ? 12 : 14)
+            .padding(Theme.Space.x12)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(background, in: shape)
-            .overlay { if !lightsOn { shape.strokeBorder(DashboardDesign.cardOutline, lineWidth: 0.5) } }
-            // Like a filled widget, a lit room is light in both appearances.
-            .environment(\.colorScheme, lightsOn ? .light : colorScheme)
+            .background(palette.surface, in: shape)
+            .overlay { if !lightsOn { shape.strokeBorder(Color.hpOutline, lineWidth: 0.5) } }
             .contentShape(shape)
             .onTapGesture { if isInteractive { onOpen() } }
             .animation(.easeOut(duration: 0.2), value: lightsOn)
@@ -135,13 +133,8 @@ struct RoomCard: View {
             .accessibilityIdentifier("roomCard_\(room.areaId)")
     }
 
-    /// A room with lights on is washed in its colour, so a lit room reads at a glance.
-    private var background: Color {
-        lightsOn ? accent.mix(with: .white, by: colorScheme == .dark ? 0.6 : 0.82) : DashboardDesign.surface
-    }
-
-    private var primary: Color { lightsOn ? Color.black.opacity(0.86) : Color.primary }
-    private var secondary: Color { lightsOn ? Color.black.opacity(0.58) : Color.secondary }
+    private var primary: Color { palette.primary }
+    private var secondary: Color { palette.secondary }
 
     @ViewBuilder private var content: some View {
         switch size {
@@ -157,13 +150,13 @@ struct RoomCard: View {
             roomIcon(diameter: 40)
             VStack(alignment: .leading, spacing: 1) {
                 Text(room.title)
-                    .font(DashboardDesign.cardTitle)
+                    .font(Font.hpLabel)
                     .foregroundStyle(primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                 Text(readingsLine ?? summary)
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(room.alert != nil ? Color.red : secondary)
+                    .font(.hpFootnote.monospacedDigit())
+                    .foregroundStyle(room.alert != nil ? Color.hpAttentionText : secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
@@ -173,16 +166,16 @@ struct RoomCard: View {
 
     /// Identity and readings on the left, up to four buttons on the right.
     private var wide: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Space.x12) {
             roomIcon(diameter: 40)
             VStack(alignment: .leading, spacing: 1) {
                 Text(room.title)
-                    .font(.headline)
+                    .font(.hpHeadline)
                     .foregroundStyle(primary)
                     .lineLimit(1)
                 Text([readingsLine, summary].compactMap { $0 }.joined(separator: " · "))
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(room.alert != nil ? Color.red : secondary)
+                    .font(.hpFootnote.monospacedDigit())
+                    .foregroundStyle(room.alert != nil ? Color.hpAttentionText : secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }
@@ -194,7 +187,7 @@ struct RoomCard: View {
 
     /// Icon and readings on top, then the name, what's going on, and the room's buttons.
     private var large: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Space.x4) {
             HStack(alignment: .top) {
                 roomIcon(diameter: 44)
                 Spacer(minLength: 4)
@@ -207,25 +200,25 @@ struct RoomCard: View {
                     if let humidity = room.humidity?.doubleValue {
                         Label("\(humidity.formatted(.number.precision(.fractionLength(0))))%", systemImage: "humidity.fill")
                             .labelStyle(.titleAndIcon)
-                            .font(.caption.monospacedDigit())
+                            .font(.hpCaption.monospacedDigit())
                             .foregroundStyle(secondary)
                     }
                 }
             }
             Spacer(minLength: 0)
             Text(room.title)
-                .font(.headline)
+                .font(.hpHeadline)
                 .foregroundStyle(primary)
                 .lineLimit(room.buttons.isEmpty ? 2 : 1)
                 .minimumScaleFactor(0.85)
             Text(summary)
-                .font(.footnote)
-                .foregroundStyle(room.alert != nil ? Color.red : secondary)
+                .font(.hpFootnote)
+                .foregroundStyle(room.alert != nil ? Color.hpAttentionText : secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
             if !room.buttons.isEmpty {
                 buttons(limit: 3)
-                    .padding(.top, 4)
+                    .padding(.top, Theme.Space.x4)
             }
         }
     }
@@ -233,16 +226,16 @@ struct RoomCard: View {
     private func roomIcon(diameter: CGFloat) -> some View {
         Image(systemName: RoomIcon.symbol(for: room.icon))
             .font(.system(size: diameter * 0.45, weight: .semibold))
-            .foregroundStyle(lightsOn ? Color.white : accent)
+            .foregroundStyle(lightsOn ? Color.hpOnGlyph : accent.glyph)
             .frame(width: diameter, height: diameter)
-            .background(lightsOn ? accent : accent.opacity(0.14), in: Circle())
+            .background(lightsOn ? accent.glyph : accent.glyph.opacity(0.14), in: Circle())
             .accessibilityHidden(true)
     }
 
     private func buttons(limit: Int) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Space.x8) {
             ForEach(Array(room.buttons.prefix(limit)), id: \.id) { button in
-                RoomQuickButton(button: button, room: room, viewModel: viewModel, isInteractive: isInteractive, onFilled: lightsOn)
+                RoomQuickButton(button: button, room: room, viewModel: viewModel, isInteractive: isInteractive)
             }
         }
     }
@@ -275,13 +268,12 @@ private struct RoomQuickButton: View {
     let room: DashboardRoomUiState
     @StateViewModel var viewModel: DashboardViewModel
     let isInteractive: Bool
-    let onFilled: Bool
     @State private var confirmUnlock = false
 
     private var card: DashboardCard? { button.widget?.card }
     private var action: DashboardCardActionDescriptor? { card.flatMap { WidgetSpecs.shared.spec(card: $0).quickAction } }
-    private var isActive: Bool { button.isRoomLights ? room.activeLightCount > 0 : card?.widgetIsActive == true }
-    private var tint: Color { button.isRoomLights ? Color("CardAmber") : card?.widgetTint ?? .secondary }
+    private var isActive: Bool { button.isRoomLights ? room.activeLightCount > 0 : card?.tone().filled == true }
+    private var tint: Color { button.isRoomLights ? ColorRole.lights.colors.glyph : card?.toneColors.glyph ?? .hpTextSecondary }
 
     private var canCommand: Bool {
         isInteractive && viewModel.pageState.isConnected && !viewModel.pageState.isEditing &&
@@ -291,13 +283,13 @@ private struct RoomQuickButton: View {
     var body: some View {
         Button(action: tap) {
             ZStack {
-                Circle().fill(isActive ? tint : (onFilled ? Color.black.opacity(0.08) : Color.primary.opacity(0.07)))
+                Circle().fill(isActive ? tint : Color.hpText.opacity(0.08))
                 if card?.actionStatus == .pending {
                     ProgressView().controlSize(.small)
                 } else {
                     Image(systemName: symbol)
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(isActive ? Color.white : tint)
+                        .font(.hpCallout.weight(.semibold))
+                        .foregroundStyle(isActive ? Color.hpOnGlyph : tint)
                 }
             }
             .frame(width: 40, height: 40)
@@ -358,7 +350,7 @@ private struct EditableRoomCard: View {
                     .delay(Double(abs(room.areaId.hashValue % 7)) * 0.02),
                 value: wiggle
             )
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
             .onTapGesture(perform: onCustomise)
             .overlay(alignment: .topLeading) { hideButton }
             .overlay(alignment: .bottomTrailing) { sizeBadge }
@@ -384,8 +376,8 @@ private struct EditableRoomCard: View {
             Image(systemName: "minus.circle.fill")
                 .font(.title2)
                 .symbolRenderingMode(.palette)
-                .foregroundStyle(.white, Color(white: 0.35))
-                .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
+                .foregroundStyle(Color.hpCanvas, Color.hpText)
+                .shadow(color: .hpShadow, radius: 2, y: 1)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -405,11 +397,11 @@ private struct EditableRoomCard: View {
             }
         } label: {
             Image(systemName: "arrow.up.left.and.arrow.down.right")
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(.white)
+                .font(.hpFootnote.weight(.bold))
+                .foregroundStyle(Color.hpCanvas)
                 .frame(width: 30, height: 30)
-                .background(Color(white: 0.35), in: Circle())
-                .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
+                .background(Color.hpText, in: Circle())
+                .shadow(color: .hpShadow, radius: 2, y: 1)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -449,23 +441,6 @@ private struct RoomReorderDelegate: DropDelegate {
 // MARK: - Icons and colours
 
 extension RoomAccent {
-    static let all: [RoomAccent] = [.amber, .sage, .blue, .terracotta, .teal, .plum, .graphite]
-
-    /// With no colour chosen a room uses warm amber, the colour of its lights.
-    static let automatic = Color("CardAmber")
-
-    var color: Color {
-        switch self {
-        case .amber: Color("CardAmber")
-        case .sage: Color("CardSage")
-        case .blue: Color("CardBlue")
-        case .terracotta: Color("CardTerracotta")
-        case .teal: Color("CardTeal")
-        case .plum: Color(red: 0.55, green: 0.38, blue: 0.56)
-        default: Color(white: 0.42)
-        }
-    }
-
     var displayName: String {
         switch self {
         case .amber: "Amber"

@@ -32,7 +32,7 @@ struct WeekAllDayRow: View {
         }
         .frame(width: visibleWidth, alignment: .leading)
         .frame(minHeight: 28)
-        .padding(.vertical, 6)
+        .padding(.vertical, Theme.Space.x8)
         .clipped()
     }
 }
@@ -52,7 +52,7 @@ private struct WeekAllDayCell: View {
             ForEach(items.prefix(maxVisible), id: \.id) { item in
                 AgendaAllDayChip(
                     item: item,
-                    font: .caption2,
+                    font: .hpCaption2,
                     isPast: isPast,
                     onCompleteTodo: onCompleteTodo,
                     onSelect: onSelectItem
@@ -60,8 +60,8 @@ private struct WeekAllDayCell: View {
             }
             if items.count > maxVisible {
                 Button("+\(items.count - maxVisible) more", action: onShowDay)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .font(.hpCaption2.weight(.semibold))
+                    .foregroundStyle(Color.hpTextSecondary)
                     .buttonStyle(.borderless)
                     .padding(.horizontal, 7)
                     .accessibilityHint("Opens this day")

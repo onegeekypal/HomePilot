@@ -153,6 +153,8 @@ data class DashboardStatusChipUiState(
     val isActive: Boolean,
     /** Average indoor temperature for the Climate chip, so platforms format it for the locale. */
     val temperature: Double? = null,
+    /** The chip's colour meaning. */
+    val tone: CardTone = category.tone(isActive),
 )
 
 data class DashboardRoomUiState(

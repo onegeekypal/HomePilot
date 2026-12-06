@@ -2,19 +2,18 @@ import SwiftUI
 
 struct UserRoleBadgeView: View {
     let label: String
-    let color: Color
 
     var body: some View {
         Text(label)
-            .font(.caption2.weight(.semibold))
+            .font(.hpCaption2.weight(.semibold))
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(color.opacity(0.15), in: Capsule())
-            .foregroundStyle(color)
+            .background(Color.hpText.opacity(0.08), in: Capsule())
+            .foregroundStyle(Color.hpText)
     }
 }
 
 #Preview("Administrator badge") {
-    UserRoleBadgeView(label: "Administrator", color: .blue)
+    UserRoleBadgeView(label: "Administrator")
         .padding()
 }

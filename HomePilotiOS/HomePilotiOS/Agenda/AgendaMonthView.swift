@@ -53,8 +53,8 @@ struct AgendaMonthView: View {
                 HStack(spacing: 0) {
                     ForEach(dayHeaders, id: \.self) { label in
                         Text(label)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .font(.hpCaption.weight(.semibold))
+                            .foregroundStyle(Color.hpTextSecondary)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -88,7 +88,7 @@ struct AgendaMonthView: View {
     // ── Cell data ─────────────────────────────────────────────────────────────
 
     private func monthCells() -> [MonthCell] {
-        let todayKey = AgendaDesign.todayKey()
+        let todayKey = AgendaDateFormat.todayKey()
         let cal = Calendar(identifier: .iso8601)
         guard let firstDay = cal.date(from: DateComponents(year: selectedYear, month: selectedMonth, day: 1)) else {
             return []
@@ -136,29 +136,29 @@ private struct MonthDayCell: View {
     }
 
     private var numberColor: Color {
-        if cell.isToday { return .white }
-        if !cell.isCurrentMonth { return Color.secondary.opacity(0.45) }
-        if isSelected { return DashboardDesign.accent }
-        return cell.isPast || cell.isWeekend ? .secondary : .primary
+        if cell.isToday { return .hpOnAccent }
+        if !cell.isCurrentMonth { return Color.hpTextSecondary.opacity(0.45) }
+        if isSelected { return Color.accentColor }
+        return cell.isPast || cell.isWeekend ? Color.hpTextSecondary : Color.hpText
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("\(cell.day)")
-                .font(.footnote.weight(cell.isToday || isSelected ? .bold : .medium).monospacedDigit())
+                .font(.hpFootnote.weight(cell.isToday || isSelected ? .bold : .medium).monospacedDigit())
                 .foregroundStyle(numberColor)
                 .frame(minWidth: circle, minHeight: circle)
                 .background {
                     if cell.isToday {
-                        Circle().fill(DashboardDesign.accent)
+                        Circle().fill(Color.accentColor)
                     } else if isSelected && cell.isCurrentMonth {
-                        Circle().fill(DashboardDesign.accent.opacity(0.14))
+                        Circle().fill(Color.accentColor.opacity(0.14))
                     }
                 }
 
             ForEach(items.prefix(maxLines), id: \.id) { item in
                 if item.agendaIsAllDay {
-                    AgendaAllDayChip(item: item, font: .caption2, isPast: cell.isPast, onSelect: onSelectItem)
+                    AgendaAllDayChip(item: item, font: .hpCaption2, isPast: cell.isPast, onSelect: onSelectItem)
                         .frame(height: lineHeight - 2)
                 } else {
                     MonthTimedLine(item: item, isPast: cell.isPast, showsTime: showsTimes)
@@ -170,14 +170,14 @@ private struct MonthDayCell: View {
 
             if items.count > maxLines {
                 Text("+\(items.count - maxLines) more")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 4)
+                    .font(.hpCaption2.weight(.semibold))
+                    .foregroundStyle(Color.hpTextSecondary)
+                    .padding(.horizontal, Theme.Space.x4)
             }
 
             Spacer(minLength: 0)
         }
-        .padding(4)
+        .padding(Theme.Space.x4)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: height, alignment: .top)
         .background(cell.isWeekend && cell.isCurrentMonth ? AgendaDesign.weekendTint : .clear)
@@ -197,22 +197,22 @@ private struct MonthTimedLine: View {
     let showsTime: Bool
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Space.x4) {
             Circle()
                 .fill(item.agendaColor)
                 .frame(width: 6, height: 6)
             if showsTime {
-                Text(AgendaDesign.time(item.agendaStartMinutes / 60, item.agendaStartMinutes % 60))
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                Text(AgendaDateFormat.time(item.agendaStartMinutes / 60, item.agendaStartMinutes % 60))
+                    .font(.hpCaption2.monospacedDigit())
+                    .foregroundStyle(Color.hpTextSecondary)
             }
             Text(item.title)
-                .font(.caption2.weight(.medium))
+                .font(.hpCaption2.weight(.medium))
                 .strikethrough(item.agendaIsCompleted)
-                .foregroundStyle(isPast || item.agendaIsCompleted ? .secondary : .primary)
+                .foregroundStyle(isPast || item.agendaIsCompleted ? Color.hpTextSecondary : Color.hpText)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, Theme.Space.x4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.title), \(item.agendaTimeLabel)")

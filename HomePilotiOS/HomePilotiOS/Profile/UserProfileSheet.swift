@@ -49,7 +49,7 @@ private struct ConnectionDetail: View {
                 }
                 Section {
                     ForEach(connection.routes, id: \.id.value) { route in
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: Theme.Space.x8) {
                             HStack {
                                 Text(route.endpoint).textSelection(.enabled)
                                 Spacer(minLength: 8)
@@ -61,7 +61,7 @@ private struct ConnectionDetail: View {
                             }
                             if route.endpoint.hasPrefix("http://") {
                                 Label("Unencrypted HTTP", systemImage: "exclamationmark.shield")
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
                             }
                             HStack {
                                 Button(route.permitsCredentials() ? "Use address" : "Review address") {
@@ -78,7 +78,7 @@ private struct ConnectionDetail: View {
                                     change { model.removeRoute(id: connectionId, routeId: routeId) }
                                 }
                             }.buttonStyle(.borderless)
-                        }.padding(.vertical, 4)
+                        }.padding(.vertical, Theme.Space.x4)
                     }
                     Button { addAddress(AddressRequest(connectionId: connectionId)) } label: {
                         Label("Add address", systemImage: "plus")
@@ -98,12 +98,12 @@ private struct ConnectionDetail: View {
                 }
                 if let message = model.connectionMessage {
                     Section {
-                        Text(message).font(.callout)
+                        Text(message).font(.hpCallout)
                         Button("Dismiss message") { model.clearConnectionMessage() }
                     }
                 }
             } else {
-                Text("This connection is no longer saved.").foregroundStyle(.secondary)
+                Text("This connection is no longer saved.").foregroundStyle(Color.hpTextSecondary)
             }
         }
         .disabled(model.managingConnection)
@@ -226,7 +226,7 @@ struct UserProfileSheet: View {
     }
 
     private var presenceColor: Color {
-        profileViewModel.personState?.presenceState == "home" ? .green : .secondary
+        profileViewModel.personState?.presenceState == "home" ? .hpText : .hpTextSecondary
     }
 
     // ── Body ──────────────────────────────────────────────────────────────────
@@ -237,44 +237,44 @@ struct UserProfileSheet: View {
                 // ── User identity section ─────────────────────────────────
                 if let user = profileViewModel.currentUser {
                     Section {
-                        HStack(spacing: 16) {
+                        HStack(spacing: Theme.Space.x16) {
                             UserAvatarView(
                                 name: user.name,
                                 imageUrl: avatarUrl,
                                 size: 64
                             )
 
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: Theme.Space.x8) {
                                 Text(user.name)
                                     .font(.title3.weight(.semibold))
 
                                 // Role & MFA badges
-                                HStack(spacing: 6) {
+                                HStack(spacing: Theme.Space.x8) {
                                     if user.isOwner {
-                                        UserRoleBadgeView(label: "Owner", color: .orange)
+                                        UserRoleBadgeView(label: "Owner")
                                     }
                                     if user.isAdmin {
-                                        UserRoleBadgeView(label: "Admin", color: .blue)
+                                        UserRoleBadgeView(label: "Admin")
                                     }
                                     if user.mfaModules.contains(where: { $0.enabled }) {
-                                        UserRoleBadgeView(label: "2FA", color: .green)
+                                        UserRoleBadgeView(label: "2FA")
                                     }
                                 }
 
                                 // Presence
                                 if let label = presenceLabel {
-                                    HStack(spacing: 4) {
+                                    HStack(spacing: Theme.Space.x4) {
                                         Circle()
                                             .fill(presenceColor)
                                             .frame(width: 8, height: 8)
                                         Text(label)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
+                                            .font(.hpCaption)
+                                            .foregroundStyle(Color.hpTextSecondary)
                                     }
                                 }
                             }
                         }
-                        .padding(.vertical, 8)
+                        .padding(.vertical, Theme.Space.x8)
                     }
 
                     // Auth provider
@@ -294,14 +294,14 @@ struct UserProfileSheet: View {
                         HStack {
                             ProgressView()
                             Text("Loading profile…")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.hpTextSecondary)
                         }
                     }
                 } else {
                     // Not configured / no user
                     Section {
                         Label("Not signed in", systemImage: "person.slash")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.hpTextSecondary)
                     }
                 }
 
@@ -322,16 +322,16 @@ struct UserProfileSheet: View {
                             )
                         } label: {
                             HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(connection.displayName).font(.body.weight(.medium))
+                                VStack(alignment: .leading, spacing: Theme.Space.x4) {
+                                    Text(connection.displayName).font(.hpBody.weight(.medium))
                                     Text(connection.accountName + (connection.grant == nil ? " · Sign-in needed" : ""))
-                                        .font(.caption).foregroundStyle(.secondary)
+                                        .font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
                                 }
                                 Spacer()
                                 if appViewModel.selectedConnectionId == connection.id.value {
-                                    Text("Current").font(.caption).foregroundStyle(.secondary)
+                                    Text("Current").font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
                                 }
-                            }.padding(.vertical, 4)
+                            }.padding(.vertical, Theme.Space.x4)
                         }
                     }
                     Button { requestConnectionChange(.reconfigure) } label: {
@@ -368,7 +368,7 @@ struct UserProfileSheet: View {
                 if homeAssistantViewModel.isConfigured {
                     Section("Home Assistant") {
                         Label("Integration connected", systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
+                            .foregroundStyle(Color.hpText)
 
                         LabeledContent("Status", value: connectionStatus)
 
@@ -380,7 +380,7 @@ struct UserProfileSheet: View {
                 } else {
                     Section("Home Assistant") {
                         Label("Not configured", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.hpTextSecondary)
 
                         Button("Set Up Home Assistant") {
                             requestConnectionChange(.reconfigure)

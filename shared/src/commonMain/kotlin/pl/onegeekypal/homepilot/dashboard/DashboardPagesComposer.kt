@@ -513,7 +513,8 @@ internal class DashboardPagesComposer(
                 }
 
                 DashboardCategory.Security -> {
-                    val unlocked = members.count { domain(it.state.entityId) == "lock" && it.state.state != "locked" }
+                    val lockStates = members.filter { domain(it.state.entityId) == "lock" }.map { it.state.state }
+                    val unlocked = lockStates.count { it != "locked" }
                     val open =
                         members.count {
                             domain(it.state.entityId) == "binary_sensor" && it.state.state == "on" &&
@@ -527,7 +528,13 @@ internal class DashboardPagesComposer(
                             members.any { domain(it.state.entityId) == "lock" } -> "Locked"
                             else -> "All closed"
                         }
-                    DashboardStatusChipUiState(category, "Security", value, unlocked > 0 || open > 0)
+                    DashboardStatusChipUiState(
+                        category,
+                        "Security",
+                        value,
+                        unlocked > 0 || open > 0,
+                        tone = securityChipTone(lockStates, open),
+                    )
                 }
 
                 DashboardCategory.Switches -> {

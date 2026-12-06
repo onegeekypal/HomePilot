@@ -20,21 +20,21 @@ struct WeekHourRail: View {
         ZStack(alignment: .topTrailing) {
             VStack(spacing: 0) {
                 ForEach(0..<24, id: \.self) { hour in
-                    Text(AgendaDesign.time(hour, 0))
+                    Text(AgendaDateFormat.time(hour, 0))
                         .font(AgendaDesign.hourLabel)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.hpTextSecondary)
                         .opacity(nowMinutes.map { abs(hour * 60 - $0) < 12 } == true ? 0 : 1)
                         .frame(width: width - 8, height: hourHeight, alignment: .topTrailing)
-                        .padding(.trailing, 8)
+                        .padding(.trailing, Theme.Space.x8)
                         .offset(y: -7)
                 }
                 Spacer().frame(height: hourHeight)
             }
 
             if let now, let minutes = nowMinutes {
-                Text(AgendaDesign.time(minutes / 60, minutes % 60))
-                    .font(.caption2.monospacedDigit().weight(.semibold))
-                    .foregroundStyle(.white)
+                Text(AgendaDateFormat.time(minutes / 60, minutes % 60))
+                    .font(.hpCaption2.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(Color.hpOnGlyph)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 1)
                     .background(AgendaDesign.nowLine, in: Capsule())

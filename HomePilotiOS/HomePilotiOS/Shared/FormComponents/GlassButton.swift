@@ -12,14 +12,14 @@ import SwiftUI
 struct GlassButton<Content: View>: View {
     let content: () -> Content
     let action: () -> Void
-    var cornerRadius: CGFloat = 14
+    var cornerRadius: CGFloat = Theme.Radius.md
     var horizontalPadding: CGFloat = 16
     var verticalPadding: CGFloat = 10
     var expandHorizontally: Bool = false
     var tint: Color = .accentColor
 
     init(
-        cornerRadius: CGFloat = 14,
+        cornerRadius: CGFloat = Theme.Radius.md,
         horizontalPadding: CGFloat = 16,
         verticalPadding: CGFloat = 10,
         expandHorizontally: Bool = false,
@@ -48,17 +48,17 @@ struct GlassButton<Content: View>: View {
             in: .rect(cornerRadius: cornerRadius)
         )
         .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .foregroundStyle(.white)
+        .foregroundStyle(Color.hpOnAccent)
     }
 }
 
 #Preview("Glass Button Variants") {
-    VStack(spacing: 16) {
+    VStack(spacing: Theme.Space.x16) {
         GlassButton(action: { print("Tapped Continue") }) {
             Label("Continue", systemImage: "arrow.right")
                 .fontWeight(.semibold)
         }
-        GlassButton(tint: .pink, action: { print("Tapped Primary") }) {
+        GlassButton(action: { print("Tapped Primary") }) {
             Label("Primary Action", systemImage: "star.fill")
                 .fontWeight(.semibold)
         }
@@ -66,7 +66,7 @@ struct GlassButton<Content: View>: View {
             Text("Text Only")
                 .fontWeight(.semibold)
         }
-        GlassButton(expandHorizontally: true, tint: .blue, action: { print("Tapped Full Width") }) {
+        GlassButton(expandHorizontally: true, action: { print("Tapped Full Width") }) {
             Label("Full Width", systemImage: "arrow.forward")
                 .fontWeight(.semibold)
         }

@@ -60,25 +60,25 @@ struct AgendaMonthPickerSheet: View {
                             .frame(width: 40, height: 40)
                     }
                 }
-                .padding(.horizontal, 12)
-                .padding(.top, 8)
+                .padding(.horizontal, Theme.Space.x12)
+                .padding(.top, Theme.Space.x8)
 
                 Divider()
-                    .padding(.top, 8)
+                    .padding(.top, Theme.Space.x8)
 
                 // ── Weekday labels ─────────────────────────────────────────
                 HStack(spacing: 0) {
                     ForEach(weekdayLabels, id: \.self) { label in
                         Text(label)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(.hpCaption)
+                            .foregroundStyle(Color.hpTextSecondary)
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, Theme.Space.x8)
 
                 // ── Day grid ───────────────────────────────────────────────
-                LazyVGrid(columns: columns, spacing: 8) {
+                LazyVGrid(columns: columns, spacing: Theme.Space.x8) {
                     // Leading blank cells to offset to the correct weekday
                     ForEach(0..<leadingBlanks, id: \.self) { _ in
                         Color.clear.frame(height: 40)
@@ -94,9 +94,9 @@ struct AgendaMonthPickerSheet: View {
                             onSelectDate(displayYear, displayMonth, d)
                         } label: {
                             Text("\(d)")
-                                .font(.system(size: 16, weight: isSelected || isToday ? .bold : .regular))
+                                .font(.hpCallout.weight(isSelected || isToday ? .bold : .regular))
                                 .frame(width: 36, height: 36)
-                                .foregroundStyle(isSelected ? .white : .primary)
+                                .foregroundStyle(isSelected ? Color.hpOnAccent : Color.hpText)
                                 .background(
                                     Group {
                                         if isSelected {
@@ -112,7 +112,7 @@ struct AgendaMonthPickerSheet: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, Theme.Space.x12)
 
                 Spacer()
             }

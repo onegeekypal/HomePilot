@@ -41,13 +41,13 @@ struct FormTextField: View {
     var body: some View {
         let hasError = !(error ?? "").isEmpty
 
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Space.x4) {
             Text(title)
-                .font(.headline)
+                .font(.hpHeadline)
                 .foregroundColor(
-                    hasError ? Color.red : DashboardDesign.accent
+                    hasError ? Color.hpAttentionText : Color.accentColor
                 )
-                .padding(.leading, 4)
+                .padding(.leading, Theme.Space.x4)
                 .animation(.easeInOut(duration: 0.6), value: hasError)
 
             Group {
@@ -62,20 +62,20 @@ struct FormTextField: View {
                 focused.wrappedValue = nextField
             }
             .focused(focused, equals: thisField)
-            .padding(8)
+            .padding(Theme.Space.x8)
             .keyboardType(keyboardType)
             .textInputAutocapitalization(.never)
             .glassSurfaceBackground(
-                cornerRadius: 8,
+                cornerRadius: Theme.Radius.sm,
                 interactive: true,
             )
-            .shadow(color: hasError ? .red : .clear, radius: hasError ? 1 : 0)
+            .shadow(color: hasError ? Color.hpAttentionText : .clear, radius: hasError ? 1 : 0)
             .animation(.easeInOut(duration: 0.6), value: hasError)
 
             if (hasError) {
                 Text(error!)
-                    .padding(.leading, 4)
-                    .foregroundColor(.red)
+                    .padding(.leading, Theme.Space.x4)
+                    .foregroundColor(.hpAttentionText)
                     .font(.subheadline)
                     .opacity(hasError ? 1 : 0)
                     .offset(y: hasError ? 0 : -8)

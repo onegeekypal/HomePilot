@@ -21,9 +21,9 @@ struct AgendaEventDetailSheet: View {
                         dismiss()
                     }
                 )
-                .padding(DashboardDesign.spaceM)
+                .padding(Theme.Space.x16)
             }
-            .background(DashboardDesign.canvas)
+            .background(Color.hpCanvas)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -33,7 +33,7 @@ struct AgendaEventDetailSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .tint(DashboardDesign.accent)
+        .tint(Color.accentColor)
     }
 }
 
@@ -55,7 +55,7 @@ struct AgendaDayDetailPane: View {
                     grouped: false,
                     onCompleteTodo: onCompleteTodo
                 )
-                .padding(DashboardDesign.spaceL)
+                .padding(Theme.Space.x24)
             }
             .id(item.id)
             .transition(.opacity)
@@ -91,7 +91,7 @@ struct AgendaEventDetailContent: View {
     private var todo: AgendaItem.Todo? { item.agendaTodo }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DashboardDesign.spaceL) {
+        VStack(alignment: .leading, spacing: Theme.Space.x24) {
             titleBlock
             detailsCard
             if !item.agendaNotes.isEmpty { notesCard }
@@ -102,7 +102,7 @@ struct AgendaEventDetailContent: View {
                     Label("Mark Complete", systemImage: "checkmark.circle")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .prominentAccentButton()
                 .controlSize(.large)
             }
         }
@@ -110,13 +110,13 @@ struct AgendaEventDetailContent: View {
     }
 
     private var titleBlock: some View {
-        VStack(alignment: .leading, spacing: DashboardDesign.spaceS) {
+        VStack(alignment: .leading, spacing: Theme.Space.x8) {
             if let calendarName {
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.Space.x8) {
                     Circle().fill(color).frame(width: 10, height: 10)
                     Text(calendarName)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .font(.hpLabel)
+                        .foregroundStyle(Color.hpTextSecondary)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("Calendar: \(calendarName)")
@@ -143,39 +143,39 @@ struct AgendaEventDetailContent: View {
                 )
             }
         }
-        .padding(.horizontal, grouped ? DashboardDesign.spaceM : 0)
+        .padding(.horizontal, grouped ? Theme.Space.x16 : 0)
         .detailCardBackground(grouped)
     }
 
     private var notesCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Space.x8) {
             Text("Notes")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .font(.hpLabel)
+                .foregroundStyle(Color.hpTextSecondary)
             Text(item.agendaNotes)
-                .font(.body)
+                .font(.hpBody)
                 .textSelection(.enabled)
         }
-        .padding(grouped ? DashboardDesign.spaceM : 0)
+        .padding(grouped ? Theme.Space.x16 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .detailCardBackground(grouped)
     }
 
     private func row(symbol: String, text: String, detail: String? = nil, tint: Color? = nil) -> some View {
-        HStack(spacing: DashboardDesign.spaceM) {
+        HStack(spacing: Theme.Space.x16) {
             Image(systemName: symbol)
-                .font(.body.weight(.semibold))
+                .font(.hpBody.weight(.semibold))
                 .foregroundStyle(tint ?? color)
                 .frame(width: 24)
                 .accessibilityHidden(true)
             Text(text)
-                .font(.body)
-                .foregroundStyle(tint ?? .primary)
-            Spacer(minLength: DashboardDesign.spaceS)
+                .font(.hpBody)
+                .foregroundStyle(tint ?? Color.hpText)
+            Spacer(minLength: Theme.Space.x8)
             if let detail {
                 Text(detail)
                     .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.hpTextSecondary)
             }
         }
         .frame(minHeight: DashboardDesign.editorRowMinHeight)
@@ -206,9 +206,9 @@ private extension View {
     @ViewBuilder
     func detailCardBackground(_ enabled: Bool) -> some View {
         if enabled {
-            let shape = RoundedRectangle(cornerRadius: DashboardDesign.cardRadius, style: .continuous)
-            background(DashboardDesign.surface, in: shape)
-                .overlay { shape.strokeBorder(DashboardDesign.cardOutline, lineWidth: 0.5) }
+            let shape = RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+            background(Color.hpCard, in: shape)
+                .overlay { shape.strokeBorder(Color.hpOutline, lineWidth: 0.5) }
         } else {
             self
         }

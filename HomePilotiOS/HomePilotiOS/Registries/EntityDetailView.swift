@@ -39,20 +39,20 @@ struct EntityDetailView: View {
                 if let areaId = entity.areaId {
                     LabeledContent("Area") {
                         Text(areaName(for: areaId))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.hpTextSecondary)
                     }
                 }
                 
                 if let deviceId = entity.deviceId {
                     LabeledContent("Device") {
                         Text(deviceName(for: deviceId))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.hpTextSecondary)
                     }
                 }
                 
                 if let configEntryId = entity.configEntryId {
                     LabeledContent("Config Entry", value: configEntryId)
-                        .font(.caption)
+                        .font(.hpCaption)
                 }
             }
             
@@ -63,7 +63,7 @@ struct EntityDetailView: View {
                             Text("Yes")
                             if let disabledBy = entity.disabledBy {
                                 Text("(\(disabledBy))")
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.hpTextSecondary)
                             }
                         }
                     } else {

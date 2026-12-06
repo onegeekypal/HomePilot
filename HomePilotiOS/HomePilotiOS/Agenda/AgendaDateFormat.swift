@@ -32,4 +32,20 @@ enum AgendaDateFormat {
     static func date(_ day: AgendaDay) -> Date? {
         Calendar.current.date(from: DateComponents(year: Int(day.year), month: Int(day.month), day: Int(day.day)))
     }
+
+    static func time(_ hour: Int, _ minute: Int) -> String {
+        String(format: "%02d:%02d", hour, minute)
+    }
+
+    /// "calendar.family_events" → "Family Events".
+    static func calendarName(entityId: String) -> String? {
+        guard !entityId.isEmpty else { return nil }
+        let raw = entityId.split(separator: ".", maxSplits: 1).last.map(String.init) ?? entityId
+        return raw.split(separator: "_").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
+    }
+
+    static func todayKey(_ now: Date = Date()) -> Int {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: now)
+        return (c.year ?? 0) * 10000 + (c.month ?? 0) * 100 + (c.day ?? 0)
+    }
 }

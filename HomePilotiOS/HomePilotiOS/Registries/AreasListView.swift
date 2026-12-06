@@ -20,6 +20,7 @@ extension AreaInfo: @retroactive Identifiable {
 }
 
 struct AreasListView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var placeholderIconSize: CGFloat = 64
     @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     @State private var isLoading = false
     @State private var errorMessage: String?
@@ -32,23 +33,23 @@ struct AreasListView: View {
                         ProgressView("Loading areas...")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
-                        VStack(spacing: 16) {
+                        VStack(spacing: Theme.Space.x16) {
                             Image(systemName: "square.grid.2x2")
-                                .font(.system(size: 64))
-                                .foregroundStyle(.secondary)
+                                .font(.system(size: placeholderIconSize))
+                                .foregroundStyle(Color.hpTextSecondary)
                             Text("No Areas")
                                 .font(.title2)
                                 .fontWeight(.semibold)
                             Text("Tap the button below to load areas from Home Assistant")
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.hpTextSecondary)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal)
                             
                             if let error = errorMessage {
                                 Text(error)
-                                    .font(.caption)
-                                    .foregroundStyle(.red)
+                                    .font(.hpCaption)
+                                    .foregroundStyle(Color.hpAttentionText)
                                     .padding(.horizontal)
                                     .multilineTextAlignment(.center)
                             }
@@ -69,7 +70,7 @@ struct AreasListView: View {
                                     isLoading = false
                                 }
                             }
-                            .buttonStyle(.borderedProminent)
+                            .prominentAccentButton()
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
@@ -79,7 +80,7 @@ struct AreasListView: View {
                             NavigationLink {
                                 AreaDetailView(area: area, homeAssistantViewModel: homeAssistantViewModel)
                             } label: {
-                                HStack(spacing: 12) {
+                                HStack(spacing: Theme.Space.x12) {
                                     if let icon = area.icon {
                                         Image(systemName: mapMaterialDesignToSF(icon))
                                             .font(.title2)
@@ -88,27 +89,27 @@ struct AreasListView: View {
                                     } else {
                                         Image(systemName: "square.dashed")
                                             .font(.title2)
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(Color.hpTextSecondary)
                                             .frame(width: 40)
                                     }
                                     
-                                    VStack(alignment: .leading, spacing: 4) {
+                                    VStack(alignment: .leading, spacing: Theme.Space.x4) {
                                         Text(area.name)
-                                            .font(.headline)
+                                            .font(.hpHeadline)
                                         
                                         if !area.aliases.isEmpty {
                                             Text("Aliases: \(area.aliases.joined(separator: ", "))")
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
+                                                .font(.hpCaption)
+                                                .foregroundStyle(Color.hpTextSecondary)
                                         }
                                         
                                         // Use the Identifiable `id` computed property (reads underlying `id` value)
                                         Text(area.id)
-                                            .font(.caption2)
+                                            .font(.hpCaption2)
                                             .foregroundStyle(.tertiary)
                                     }
                                 }
-                                .padding(.vertical, 4)
+                                .padding(.vertical, Theme.Space.x4)
                             }
                         }
                     }

@@ -18,7 +18,7 @@ struct AgendaManageCalendarsView: View {
             Section {
                 if homeAssistantCalendars.isEmpty {
                     Text("No calendars found in Home Assistant.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.hpTextSecondary)
                 } else {
                     ForEach(homeAssistantCalendars) { calendarRow($0) }
                 }
@@ -30,7 +30,7 @@ struct AgendaManageCalendarsView: View {
                 if hasAppleAccess {
                     if appleCalendars.isEmpty {
                         Text("No calendars on this device.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.hpTextSecondary)
                     } else {
                         ForEach(appleCalendars) { calendarRow($0) }
                     }
@@ -66,7 +66,7 @@ struct AgendaManageCalendarsView: View {
                 Text(calendar.name)
             } icon: {
                 Image(systemName: "circle.fill")
-                    .foregroundStyle(calendar.colorHex.map { Color(hex: $0) } ?? .secondary)
+                    .foregroundStyle(calendar.colorHex.map { Color(hex: $0) } ?? .hpTextSecondary)
                     .accessibilityHidden(true)
             }
         }

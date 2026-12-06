@@ -130,7 +130,7 @@ struct AgendaListView: View {
                             HStack {
                                 Spacer()
                                 ProgressView()
-                                    .padding(.vertical, 12)
+                                    .padding(.vertical, Theme.Space.x12)
                                 Spacer()
                             }
                         } else {
@@ -147,7 +147,7 @@ struct AgendaListView: View {
                     // ── Chronological sections ─────────────────────────────────
                     ForEach(sections) { section in
                         SwiftUI.Section {
-                            VStack(spacing: DashboardDesign.spaceS) {
+                            VStack(spacing: Theme.Space.x8) {
                                 // Overdue sub-group inside today's section
                                 if section.isToday && !overdueItems.isEmpty {
                                     overdueSubGroup
@@ -156,9 +156,9 @@ struct AgendaListView: View {
                                     rowsCard(section.items, isPast: section.isPast)
                                 }
                             }
-                            .padding(.horizontal, DashboardDesign.spaceM)
-                            .padding(.top, DashboardDesign.spaceS)
-                            .padding(.bottom, DashboardDesign.spaceL)
+                            .padding(.horizontal, Theme.Space.x16)
+                            .padding(.top, Theme.Space.x8)
+                            .padding(.bottom, Theme.Space.x24)
                         } header: {
                             AgendaListSectionHeader(
                                 title: section.header,
@@ -179,7 +179,7 @@ struct AgendaListView: View {
                             HStack {
                                 Spacer()
                                 ProgressView()
-                                    .padding(.vertical, 12)
+                                    .padding(.vertical, Theme.Space.x12)
                                 Spacer()
                             }
                         } else {
@@ -249,20 +249,20 @@ struct AgendaListView: View {
 
     @ViewBuilder private var overdueSubGroup: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Space.x8) {
                 Label("Overdue", systemImage: "exclamationmark.circle.fill")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.hpLabel)
                     .foregroundStyle(AgendaDesign.overdue)
                 Spacer()
                 if overdueIsCollapsible {
                     Button(overdueExpanded ? "Show less" : "+\(overdueItems.count - 2) more") {
                         withAnimation(.snappy(duration: 0.2)) { overdueExpanded.toggle() }
                     }
-                    .font(.caption.weight(.semibold))
+                    .font(.hpCaption.weight(.semibold))
                     .buttonStyle(.borderless)
                 }
             }
-            .padding(.horizontal, DashboardDesign.spaceM)
+            .padding(.horizontal, Theme.Space.x16)
             .padding(.top, 10)
             .padding(.bottom, 2)
 
@@ -270,7 +270,7 @@ struct AgendaListView: View {
                 AgendaListRow(item: todo, isPast: false, tint: AgendaDesign.overdue, onCompleteTodo: onCompleteTodo, onSelect: onSelectItem)
             }
         }
-        .background(AgendaDesign.overdue.opacity(0.10), in: RoundedRectangle(cornerRadius: DashboardDesign.cardRadius, style: .continuous))
+        .background(AgendaDesign.overdue.opacity(0.10), in: RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
     }
 
     // ── Date formatting ───────────────────────────────────────────────────────
@@ -320,20 +320,20 @@ private struct AgendaListSectionHeader: View {
             HStack(alignment: .center, spacing: 10) {
                 Text("\(day)")
                     .font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
-                    .foregroundStyle(isToday ? DashboardDesign.accent : .primary)
+                    .foregroundStyle(isToday ? Color.accentColor : Color.hpText)
                     .frame(minWidth: 34, alignment: .trailing)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(dayLabel)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(isToday ? DashboardDesign.accent : .primary)
+                        .font(.hpLabel)
+                        .foregroundStyle(isToday ? Color.accentColor : Color.hpText)
                     Text(date?.formatted(.dateTime.month(.wide).year()) ?? "")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.hpCaption)
+                        .foregroundStyle(Color.hpTextSecondary)
                 }
                 Spacer()
             }
-            .padding(.horizontal, DashboardDesign.spaceM)
-            .padding(.vertical, 8)
+            .padding(.horizontal, Theme.Space.x16)
+            .padding(.vertical, Theme.Space.x8)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -361,25 +361,25 @@ private struct AgendaListRow: View {
         switch item {
         case let e as AgendaItem.Event:
             if e.isAllDay { return ("All day", nil) }
-            return (AgendaDesign.time(Int(e.startHour), Int(e.startMinute)), AgendaDesign.time(Int(e.endHour), Int(e.endMinute)))
+            return (AgendaDateFormat.time(Int(e.startHour), Int(e.startMinute)), AgendaDateFormat.time(Int(e.endHour), Int(e.endMinute)))
         case let t as AgendaItem.Todo:
             if t.isAllDay { return ("All day", nil) }
-            return (AgendaDesign.time(Int(t.dueHour), Int(t.dueMinute)), nil)
+            return (AgendaDateFormat.time(Int(t.dueHour), Int(t.dueMinute)), nil)
         default:
             return ("", nil)
         }
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Space.x12) {
             VStack(alignment: .trailing, spacing: 1) {
                 Text(times.top)
-                    .font(.caption.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(.primary)
+                    .font(.hpCaption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Color.hpText)
                 if let bottom = times.bottom {
                     Text(bottom)
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .font(.hpCaption.monospacedDigit())
+                        .foregroundStyle(Color.hpTextSecondary)
                 }
             }
             .lineLimit(1)
@@ -395,11 +395,11 @@ private struct AgendaListRow: View {
                 Text(item.title)
                     .font(.subheadline.weight(.medium))
                     .strikethrough(item.agendaIsCompleted)
-                    .foregroundStyle(item.agendaIsCompleted ? .secondary : .primary)
+                    .foregroundStyle(item.agendaIsCompleted ? Color.hpTextSecondary : Color.hpText)
                 if !item.agendaNotes.isEmpty {
                     Text(item.agendaNotes)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.hpCaption)
+                        .foregroundStyle(Color.hpTextSecondary)
                         .lineLimit(1)
                 }
             }
@@ -410,7 +410,7 @@ private struct AgendaListRow: View {
                 AgendaTodoCheck(todo: todo, color: color, font: .title3, onComplete: onCompleteTodo)
             }
         }
-        .padding(.horizontal, DashboardDesign.spaceM)
+        .padding(.horizontal, Theme.Space.x16)
         .padding(.vertical, 10)
         .frame(minHeight: 52)
         .opacity(isPast ? AgendaDesign.pastOpacity + 0.2 : 1)

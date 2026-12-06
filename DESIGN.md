@@ -8,7 +8,8 @@ pages, widgets, the detail sheet and in-place editing. Dashboard structure, pers
 code ownership are in [`docs/DASHBOARD_ARCHITECTURE.md`](docs/DASHBOARD_ARCHITECTURE.md).
 
 > **Status: design plan approved (HP-32).** The design system section is decided and is what
-> HP-33 to HP-40 build. None of it is implemented yet.
+> HP-33 to HP-40 build. iOS tokens are in `HomePilotiOS/HomePilotiOS/Theme/` and
+> `Colors.xcassets` (HP-34); Android tokens are not implemented yet.
 
 ## Design system
 
@@ -29,7 +30,7 @@ comes from a token. No raw colours in screens.
 | Values | The tables below, light and dark |
 | Dark-mode active tiles | Deep fills with light text |
 | Surfaces | The fixed neutrals below on both platforms; Android does not use Material You dynamic colour |
-| Warnings | No warning colour: quiet card, icon and text. Red is for safety alerts |
+| Warnings | No warning colour: quiet card, icon and text. See [Red](#red) |
 | Type | System fonts, named roles |
 | Shape | Shared radius scale, native materials |
 | Agenda | Source calendar colours kept, readable text computed per event |
@@ -62,6 +63,47 @@ user-chosen colour as personalisation; an automatic one uses the lights amber.
 | Canvas / card | `#F2F4F7` / `#FFFFFF` | `#0F1115` / `#1B1E24` |
 | Text / secondary text | `#14171C` / `#5B6472` | `#ECEEF2` / `#9AA3B2` |
 | Accent / on accent | `#0062D6` / `#FFFFFF` | `#6FB1FF` / `#00315C` |
+| Attention text (red text on canvas or card) | `#C62828` | `#FF8A85` |
+
+A level bar's fill on a filled surface is white at 90% in light mode and 28% in dark.
+
+On a filled surface all text uses the role ink; secondary text is only for canvas and card.
+
+#### Room colours
+
+Room cards use the user's colour. Amber and automatic are the Lights row, Blue is Primary.
+
+| Room colour | Light: fill / glyph / ink | Dark: fill / glyph / ink |
+| --- | --- | --- |
+| Sage | `#DDEBDD` / `#4F7A58` / `#14260F` | `#25382A` / `#5E9169` / `#FFFFFF` |
+| Terracotta | `#F8DDD4` / `#A8503A` / `#33110A` | `#4D271E` / `#C2664E` / `#FFFFFF` |
+| Teal | `#D2ECEA` / `#22756F` / `#06292A` | `#13403E` / `#2E948D` / `#FFFFFF` |
+| Plum | `#EEDFF0` / `#8C608F` / `#2A1230` | `#3F2742` / `#A474A8` / `#FFFFFF` |
+| Graphite | `#E2E4E8` / `#5F6672` / `#14171C` | `#2F333B` / `#7D8593` / `#FFFFFF` |
+
+#### Increased contrast
+
+Values used when the system asks for more contrast. Anything not listed is unchanged: light
+fills stay as above and ink is white in dark mode.
+
+| Role | Light: glyph / ink | Dark: fill / glyph |
+| --- | --- | --- |
+| Primary | `#0054B8` / `#06101D` | `#112747` / `#2B75D4` |
+| Lights | `#7B5000` / `#171000` | `#382C09` / `#9D6E00` |
+| Heating | `#973B11` / `#1D0A02` | `#401E0E` / `#C15520` |
+| Secure | `#166637` / `#03180D` | `#113020` / `#22864D` |
+| Attention | `#AA2222` / `#1F0404` | `#451618` / `#D73C41` |
+| Sage | `#3E6046` / `#0A1308` | `#1C2A20` / `#53805C` |
+| Terracotta | `#8D4331` / `#1A0805` | `#3A1D16` / `#B25E48` |
+| Teal | `#1D635E` / `#031415` | `#0E302E` / `#28827C` |
+| Plum | `#704D72` / `#150918` | `#2F1D32` / `#926796` |
+| Graphite | `#535963` / `#0A0C0E` | `#23262C` / `#6F7683` |
+
+| Surface | Light | Dark |
+| --- | --- | --- |
+| Secondary text | `#4D5561` | `#B3BAC5` |
+| Accent / on accent | `#004A9F` / `#FFFFFF` | `#9FCBFF` / `#001D38` |
+| Attention text | `#AA2222` | `#FFB3AF` |
 
 Measured (WCAG 2.x): ink on fill at least 11:1 in both modes; white on the glyph disc at
 least 4.2:1 light and 3.3:1 dark (icons need 3:1, so dark discs must not carry small text);
@@ -75,15 +117,22 @@ secondary text on a card at least 5.9:1.
 | Jammed | Quiet card, red glyph | "Jammed" text |
 | Pending, failed, unavailable | As in the [interaction contract](#interaction-contract) | State text |
 
-Warnings such as a low battery have no colour of their own: a quiet card with an icon and
-text. Safety alerts (smoke, gas, leak) use attention red. *(The shipping build still shows
-low battery in orange.)* **Agenda** events keep the colour their calendar
-supplies; the app computes a readable text colour for each event.
+Warnings such as a low battery, an offline connection or presence have no colour of their
+own: a quiet card with an icon and text. **Agenda** events keep the colour their calendar
+supplies; the app computes a readable text colour for each event (at least 4.5:1). A light's
+reported colour (swatch and colour picker) is device data and shown as reported, never used
+behind text.
+
+#### Red
+
+Attention red means something is wrong or about to be destroyed: safety alerts (smoke, gas,
+leak), unlocked and jammed locks, errors and failed commands, destructive actions, overdue
+to-dos, and the Agenda's now line.
 
 ### Type
 
 System fonts with named roles, mapped to each platform's text styles so they follow Dynamic
-Type and font scale: **largeTitle, title, headline, body, callout, label, caption** and a
+Type and font scale: **largeTitle, title, headline, body, callout, label, footnote, caption, caption2** and a
 **numeric** role with tabular figures for readings (thermostat, sensors). iOS keeps its
 text styles; Android defines the full Material 3 type scale (today it sets only one
 style). No custom typeface.
@@ -176,7 +225,7 @@ settings.
 - **State is shown by fill:** an active device is a filled tile, blue unless it is a light
   (amber), heating (orange) or a lock needing attention (red); an inactive one is a quiet
   surface. Each state label appears once; a visible level control carries the percentage,
-  so the state line drops it. *(The shipping build still uses eight kind colours.)*
+  so the state line drops it. *(Android still uses eight kind colours.)*
 - **Graphs** are quiet and axis-free except at Hero. While history loads, or when there is
   nothing to draw, they show a plain baseline, never invented data.
 - **Colour is for state and interaction:** the palette is not decoration. Light mode

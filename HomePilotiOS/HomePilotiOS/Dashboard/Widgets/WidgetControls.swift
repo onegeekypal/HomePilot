@@ -1,15 +1,19 @@
 import SwiftUI
 
-/// Colours a widget's contents use on its current fill, so controls read on both quiet and filled tiles.
+/// Colours a widget's contents use on its current surface, so controls read on both quiet and filled tiles.
 struct WidgetPalette {
     let isFilled: Bool
-    let tint: Color
+    let role: RoleColors
 
-    var primary: Color { isFilled ? Color.black.opacity(0.86) : Color.primary }
-    var secondary: Color { isFilled ? Color.black.opacity(0.58) : Color.secondary }
-    var track: Color { isFilled ? Color.black.opacity(0.10) : Color.primary.opacity(0.08) }
-    var fill: Color { isFilled ? Color.white.opacity(0.9) : tint.opacity(0.55) }
-    var control: Color { isFilled ? Color.black.opacity(0.08) : Color.primary.opacity(0.07) }
+    var surface: Color { isFilled ? role.fill : .hpCard }
+    var primary: Color { isFilled ? role.ink : .hpText }
+    /// Text on a fill is always the role ink.
+    var secondary: Color { isFilled ? role.ink : .hpTextSecondary }
+    /// Bars, graphs and small symbols.
+    var accent: Color { isFilled ? role.ink : role.glyph }
+    var track: Color { primary.opacity(0.10) }
+    var fill: Color { isFilled ? .hpLevelFill : role.glyph.opacity(0.35) }
+    var control: Color { primary.opacity(0.08) }
 }
 
 /// A compact level bar: drag horizontally to set, one command on release. VoiceOver adjusts in steps.
@@ -37,9 +41,9 @@ struct WidgetLevelBar: View {
                     .frame(width: max(height, geometry.size.width * shown / 100))
                     .opacity(value == nil ? 0 : 1)
                 Text(value == nil ? "—" : "\(Int(shown.rounded()))%")
-                    .font(.footnote.weight(.semibold).monospacedDigit())
+                    .font(.hpFootnote.weight(.semibold).monospacedDigit())
                     .foregroundStyle(palette.primary)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, Theme.Space.x16)
                     .accessibilityHidden(true)
             }
             .contentShape(Capsule())
@@ -85,7 +89,7 @@ struct WidgetStepper: View {
     let maximum: Double?
     let step: Double
     let palette: WidgetPalette
-    var valueFont: Font = .headline
+    var valueFont: Font = .hpHeadline
     let commit: (Double) -> Void
 
     var body: some View {
@@ -115,7 +119,7 @@ struct WidgetStepper: View {
             if let value { commit(value + delta) }
         }
         .labelStyle(.iconOnly)
-        .font(.body.weight(.semibold))
+        .font(.hpBody.weight(.semibold))
         .foregroundStyle(palette.primary)
         .frame(width: 44, height: 44)
         .contentShape(Rectangle())
@@ -146,11 +150,11 @@ struct WidgetIconButtons: View {
     }
 
     private var control: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Space.x8) {
             ForEach(items) { item in
                 Button(item.id, systemImage: item.icon, action: item.action)
                     .labelStyle(.iconOnly)
-                    .font(.body.weight(.semibold))
+                    .font(.hpBody.weight(.semibold))
                     .foregroundStyle(palette.primary)
                     .frame(maxWidth: .infinity, minHeight: 40)
                     .background(palette.control, in: Capsule())
@@ -181,20 +185,20 @@ struct WidgetLevelSlab: View {
             let shown = dragValue ?? value ?? 0
             let height = geometry.size.height
             ZStack(alignment: .bottom) {
-                RoundedRectangle(cornerRadius: 16, style: .continuous).fill(palette.track)
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous).fill(palette.track)
+                RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
                     .fill(palette.fill)
                     .frame(height: shown <= 0 ? 0 : max(16, height * shown / 100))
                 Text(value == nil ? "—" : "\(Int(shown.rounded()))%")
-                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .font(.hpCaption.weight(.semibold).monospacedDigit())
                     .foregroundStyle(palette.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(maxHeight: .infinity, alignment: .top)
-                    .padding(.top, 8)
+                    .padding(.top, Theme.Space.x8)
                     .accessibilityHidden(true)
             }
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
             .gesture(
                 DragGesture(minimumDistance: 4)
                     .updating($dragValue) { gesture, state, _ in
@@ -279,18 +283,18 @@ struct WidgetDial: View {
                 }
                 VStack(spacing: 0) {
                     Text(target.map { "\($0.formatted())\(unit)" } ?? current.map { "\($0.formatted())\(unit)" } ?? "—")
-                        .font(.system(size: compact ? 24 : 30, weight: .semibold, design: .rounded).monospacedDigit())
+                        .font(.system(compact ? .title2 : .title, design: .rounded).weight(.semibold).monospacedDigit())
                         .foregroundStyle(palette.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     if target != nil, let current {
                         Text("Now \(current.formatted())\(unit)")
-                            .font(.caption2.monospacedDigit())
+                            .font(.hpCaption2.monospacedDigit())
                             .foregroundStyle(palette.secondary)
                             .lineLimit(1)
                     }
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, Theme.Space.x16)
             }
             .padding(5)
             .aspectRatio(1, contentMode: .fit)
@@ -315,7 +319,7 @@ struct WidgetDial: View {
     private func stepButton(_ title: String, icon: String, next: Double) -> some View {
         Button(title, systemImage: icon) { commit(next) }
             .labelStyle(.iconOnly)
-            .font(.body.weight(.semibold))
+            .font(.hpBody.weight(.semibold))
             .foregroundStyle(palette.primary)
             .frame(width: 36, height: 36)
             .background(palette.control, in: Circle())
@@ -337,17 +341,17 @@ struct WidgetBlindVisual: View {
             let closed = 1 - (position ?? (isOpen ? 100 : 0)) / 100
             let slats = 7
             ZStack(alignment: .top) {
-                RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.white.opacity(isOpen ? 0.55 : 0.25))
+                RoundedRectangle(cornerRadius: Theme.Radius.sm, style: .continuous).fill(Color.hpLevelFill.opacity(isOpen ? 0.7 : 0.35))
                 VStack(spacing: 2) {
                     ForEach(0..<slats, id: \.self) { _ in
                         Capsule().fill(palette.primary.opacity(0.35)).frame(height: 3)
                     }
                 }
-                .padding(.horizontal, 4)
-                .padding(.top, 4)
+                .padding(.horizontal, Theme.Space.x4)
+                .padding(.top, Theme.Space.x4)
                 .frame(height: max(8, geometry.size.height * closed), alignment: .top)
                 .clipped()
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.sm, style: .continuous)
                     .strokeBorder(palette.primary.opacity(0.35), lineWidth: 1.5)
             }
         }

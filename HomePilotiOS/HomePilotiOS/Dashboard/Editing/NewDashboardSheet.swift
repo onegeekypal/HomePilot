@@ -62,15 +62,15 @@ struct NewDashboardSheet: View {
                                 Image(systemName: symbol)
                                     .font(.title3)
                                     .frame(width: 44, height: 44)
-                                    .foregroundStyle(icon == symbol ? Color.white : DashboardDesign.accent)
-                                    .background(icon == symbol ? DashboardDesign.accent : DashboardDesign.accent.opacity(0.12), in: Circle())
+                                    .foregroundStyle(icon == symbol ? Color.hpOnAccent : Color.accentColor)
+                                    .background(icon == symbol ? Color.accentColor : Color.accentColor.opacity(0.12), in: Circle())
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(symbol.replacingOccurrences(of: ".", with: " "))
                             .accessibilityAddTraits(icon == symbol ? .isSelected : [])
                         }
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, Theme.Space.x4)
                 }
                 Section {
                     Picker("Start from", selection: $start) {

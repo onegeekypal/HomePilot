@@ -41,7 +41,7 @@ struct InfiniteDayStripView: View {
     private static func days() -> (days: [Day], indexById: [String: Int]) {
         let cal = Calendar(identifier: .iso8601)
         let today = cal.startOfDay(for: Date())
-        let todayKey = AgendaDesign.todayKey()
+        let todayKey = AgendaDateFormat.todayKey()
         if let cache, cache.todayKey == todayKey { return (cache.days, cache.indexById) }
 
         let formatter = DateFormatter()
@@ -161,13 +161,13 @@ struct InfiniteDayStripView: View {
                 topTrailingRadius: endsBand ? 14 : 0,
                 style: .continuous
             )
-            .fill(DashboardDesign.accent.opacity(0.14))
+            .fill(Color.accentColor.opacity(0.14))
         }
     }
 }
 
 #Preview("Agenda day strip") {
-    VStack(spacing: 24) {
+    VStack(spacing: Theme.Space.x24) {
         InfiniteDayStripView(
             selectedYear: 2026, selectedMonth: 12, selectedDay: 3,
             itemDateKeys: ["2026-12-3", "2026-12-4"],

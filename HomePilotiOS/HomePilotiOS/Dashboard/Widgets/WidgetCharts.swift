@@ -70,7 +70,7 @@ struct WidgetSparkline: View {
                     AxisGridLine().foregroundStyle(palette.track)
                     AxisValueLabel {
                         Text("\((value.as(Double.self) ?? 0).formatted(.number.precision(.fractionLength(0...1))))\(unit)")
-                            .font(.caption2.monospacedDigit())
+                            .font(.hpCaption2.monospacedDigit())
                             .foregroundStyle(palette.secondary)
                     }
                 }
@@ -80,7 +80,7 @@ struct WidgetSparkline: View {
     }
 
     private func axisLabel(_ text: String) -> some View {
-        Text(text).font(.caption2).foregroundStyle(palette.secondary)
+        Text(text).font(.hpCaption2).foregroundStyle(palette.secondary)
     }
 
     private var summary: String {
@@ -115,7 +115,7 @@ struct WidgetTimeline: View {
                 Spacer()
                 Text("Now")
             }
-            .font(.caption2)
+            .font(.hpCaption2)
             .foregroundStyle(palette.secondary)
         }
         .accessibilityElement()

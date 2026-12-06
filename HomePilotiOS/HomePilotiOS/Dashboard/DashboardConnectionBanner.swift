@@ -8,7 +8,7 @@ struct DashboardConnectionBanner: View {
     let reconnect: () -> Void
 
     var body: some View {
-        HStack(spacing: DashboardDesign.spaceS) {
+        HStack(spacing: Theme.Space.x8) {
             Group {
                 if isConnecting {
                     ProgressView()
@@ -17,7 +17,7 @@ struct DashboardConnectionBanner: View {
                         .transition(statusTransition)
                 } else {
                     Image(systemName: "wifi.slash")
-                        .font(.footnote.bold())
+                        .font(.hpFootnote.bold())
                         .foregroundStyle(statusColor)
                         .transition(statusTransition)
                 }
@@ -32,7 +32,7 @@ struct DashboardConnectionBanner: View {
 
             if isOffline {
                 Divider()
-                    .frame(height: DashboardDesign.spaceM)
+                    .frame(height: Theme.Space.x16)
 
                 Button("Retry now", systemImage: "arrow.clockwise", action: reconnect)
                     .labelStyle(.iconOnly)
@@ -42,8 +42,8 @@ struct DashboardConnectionBanner: View {
                     .transition(.opacity)
             }
         }
-        .padding(.leading, DashboardDesign.spaceM)
-        .padding(.trailing, isOffline ? DashboardDesign.spaceXS : DashboardDesign.spaceM)
+        .padding(.leading, Theme.Space.x16)
+        .padding(.trailing, isOffline ? Theme.Space.x4 : Theme.Space.x16)
         .frame(minHeight: 44)
         .fixedSize(horizontal: true, vertical: false)
         .glassEffect(.regular, in: .capsule)
@@ -85,7 +85,7 @@ struct DashboardConnectionBanner: View {
     }
 
     private var statusColor: Color {
-        isOffline ? .orange : .secondary
+        isOffline ? .hpText : .hpTextSecondary
     }
 
     private var statusTransition: AnyTransition {

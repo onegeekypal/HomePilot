@@ -20,23 +20,19 @@ struct WidgetView: View {
     var history: WidgetHistory? = nil
     @State var showDetails = false
     @State var confirmUnlock = false
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
     var spec: WidgetSpec { WidgetSpecs.shared.spec(card: card) }
     var content: WidgetContent { WidgetSpecs.shared.content(card: card, size: size) }
-    var palette: WidgetPalette { WidgetPalette(isFilled: isFilled, tint: card.widgetTint) }
+    var palette: WidgetPalette { WidgetPalette(isFilled: isFilled, role: card.toneColors) }
 
     var body: some View {
         contentView
             .padding(size == .mini ? 10 : 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(background)
+            .background(palette.surface)
             .clipShape(shape)
-            .overlay { if !isFilled { shape.strokeBorder(DashboardDesign.cardOutline, lineWidth: 0.5) } }
-            // A filled tile is light in both appearances, so it draws with the light-mode (deeper)
-            // colours: white glyphs, controls and graphs keep their contrast in dark mode.
-            .environment(\.colorScheme, isFilled ? .light : colorScheme)
+            .overlay { if !isFilled { shape.strokeBorder(Color.hpOutline, lineWidth: 0.5) } }
             .opacity(card.kind == .unavailable ? 0.6 : 1)
             .contentShape(shape)
             .onTapGesture { if isInteractive { showDetails = true } }
@@ -60,7 +56,7 @@ struct WidgetView: View {
     // MARK: - Shared parts
 
     /// Name over one state line. The name may take two lines only when nothing else needs the room.
-    func identity(nameFont: Font = DashboardDesign.cardTitle, nameLines: Int = 2) -> some View {
+    func identity(nameFont: Font = Font.hpLabel, nameLines: Int = 2) -> some View {
         // Larger text makes rows taller, so a name may use a second line there.
         let nameLines = dynamicTypeSize.isAccessibilitySize ? max(2, nameLines) : nameLines
         return VStack(alignment: .leading, spacing: 1) {
@@ -79,8 +75,8 @@ struct WidgetView: View {
     var stateLine: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             Text(stateLineText(at: context.date))
-                .font(.footnote)
-                .foregroundStyle(card.actionStatus == .failed ? Color.red : palette.secondary)
+                .font(.hpFootnote)
+                .foregroundStyle(card.actionStatus == .failed ? Color.hpAttentionText : palette.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
         }
@@ -99,13 +95,13 @@ struct WidgetView: View {
     /// The icon disc. When the device has a one-tap action, the disc is that button.
     @ViewBuilder func icon(diameter: CGFloat) -> some View {
         let disc = ZStack {
-            Circle().fill(isFilled ? card.widgetTint : palette.control)
+            Circle().fill(isFilled ? palette.role.glyph : palette.control)
             if card.actionStatus == .pending {
-                ProgressView().controlSize(.small).tint(isFilled ? .white : .secondary)
+                ProgressView().controlSize(.small).tint(isFilled ? Color.hpOnGlyph : .hpTextSecondary)
             } else {
                 Image(systemName: card.widgetSymbol)
                     .font(.system(size: diameter * 0.45, weight: .semibold))
-                    .foregroundStyle(isFilled ? Color.white : (card.kind == .unavailable ? Color.secondary : card.widgetTint))
+                    .foregroundStyle(isFilled ? Color.hpOnGlyph : palette.role.glyph)
                     .contentTransition(.symbolEffect(.replace))
             }
         }
@@ -114,7 +110,7 @@ struct WidgetView: View {
             if card.actionStatus == .failed {
                 Image(systemName: "exclamationmark.circle.fill")
                     .font(.system(size: diameter * 0.32))
-                    .foregroundStyle(.white, .red)
+                    .foregroundStyle(Color.hpOnGlyph, Color.hpAttentionGlyph)
                     .offset(x: 4, y: -4)
             }
         }
@@ -136,9 +132,9 @@ struct WidgetView: View {
     }
 
     /// The reading as large text: "21.5 °C", "64 %".
-    func readingText(size fontSize: CGFloat) -> some View {
+    func readingText(_ style: Font.TextStyle) -> some View {
         Text(readingValue)
-            .font(.system(size: fontSize, weight: .semibold, design: .rounded).monospacedDigit())
+            .font(.system(style, design: .rounded).weight(.semibold).monospacedDigit())
             .foregroundStyle(palette.primary)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -164,7 +160,7 @@ struct WidgetView: View {
                 Text("Last 24 hours")
             }
         }
-        .font(.caption2.monospacedDigit())
+        .font(.hpCaption2.monospacedDigit())
         .foregroundStyle(palette.secondary)
         .lineLimit(1)
     }
@@ -172,19 +168,10 @@ struct WidgetView: View {
     // MARK: - State
 
     var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: size == .mini ? 20 : 22, style: .continuous)
+        RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
     }
 
-    @ViewBuilder private var background: some View {
-        if isFilled {
-            // Light mode needs a paler wash than dark mode to stay clean next to white tiles.
-            card.widgetTint.mix(with: .white, by: colorScheme == .dark ? 0.55 : 0.78)
-        } else {
-            DashboardDesign.surface
-        }
-    }
-
-    var isFilled: Bool { card.widgetIsActive && card.actionStatus != .failed }
+    var isFilled: Bool { card.tone().filled }
 
     var title: String { card.title.isEmpty ? card.semanticTitle : card.title }
 
@@ -237,36 +224,6 @@ struct WidgetView: View {
 // MARK: - Card presentation helpers
 
 extension DashboardCard {
-    /// Whether the device is doing something worth a filled tile.
-    var widgetIsActive: Bool {
-        switch kind {
-        case .climate:
-            let mode = selectedMode ?? entityCard?.reportedState ?? ""
-            return !mode.isEmpty && mode != "off"
-        case .sensor, .unavailable, .unsupported:
-            return false
-        case .lock:
-            // Unlocked is the state that needs attention, so it is the one that fills.
-            return entityCard?.reportedState == "unlocked"
-        default:
-            return isOn?.boolValue == true
-        }
-    }
-
-    var widgetTint: Color {
-        switch kind {
-        case .light: return Color("CardAmber")
-        case .toggle: return Color("CardSage")
-        case .fan, .cover: return Color("CardBlue")
-        case .climate:
-            let activity = entityCard?.climate?.activity ?? ""
-            return activity.contains("cool") || selectedMode == "cool" ? Color("CardBlue") : Color("CardTerracotta")
-        case .lock: return entityCard?.reportedState == "unlocked" ? Color.orange : Color("CardSage")
-        case .sensor, .binarysensor: return Color("CardTeal")
-        default: return Color.secondary
-        }
-    }
-
     /// When the device last changed state, if Home Assistant reported it.
     var widgetChangedAt: Date? {
         entityCard?.changedAtEpochSeconds.map { Date(timeIntervalSince1970: TimeInterval($0.int64Value)) }
@@ -279,13 +236,9 @@ extension DashboardCard {
         }
         if light.colorMode == "hs" || light.colorMode == "xy" || light.colorMode == "rgb",
            let hue = light.hue?.doubleValue, let saturation = light.saturation?.doubleValue {
-            return Color(hue: hue / 360, saturation: saturation / 100, brightness: 1)
+            return .bulb(hue: hue, saturation: saturation)
         }
-        if let kelvin = light.kelvin?.doubleValue {
-            // Warm white to cool white.
-            let warmth = min(1, max(0, (6500 - kelvin) / 4500))
-            return Color(red: 1, green: 1 - 0.25 * warmth, blue: 1 - 0.55 * warmth)
-        }
+        if let kelvin = light.kelvin?.doubleValue { return .bulb(kelvin: kelvin) }
         return nil
     }
 
@@ -301,7 +254,7 @@ extension DashboardCard {
     }
 
     var widgetSymbol: String {
-        if kind == .light { return widgetIsActive ? "lightbulb.fill" : "lightbulb" }
+        if kind == .light { return isOn?.boolValue == true ? "lightbulb.fill" : "lightbulb" }
         if kind == .lock {
             switch entityCard?.reportedState {
             case "locked": return "lock.fill"

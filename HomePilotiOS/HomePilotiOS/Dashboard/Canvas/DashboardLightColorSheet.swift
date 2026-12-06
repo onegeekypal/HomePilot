@@ -19,9 +19,9 @@ struct DashboardLightColorSheet: View {
                 if let light = live.entityCard?.light {
                     Section {
                         Image(systemName: "lightbulb.fill")
-                            .font(.largeTitle).foregroundStyle(whiteMode ? live.dashboardTint : color)
+                            .font(.largeTitle).foregroundStyle(whiteMode ? live.toneColors.glyph : color)
                             .frame(maxWidth: .infinity, minHeight: 80).accessibilityHidden(true)
-                        Text("Preview").foregroundStyle(.secondary)
+                        Text("Preview").foregroundStyle(Color.hpTextSecondary)
                         if light.supportsColor && light.supportsTemperature {
                             Picker("Mode", selection: $whiteMode) {
                                 Text("Color").tag(false)
@@ -54,7 +54,7 @@ struct DashboardLightColorSheet: View {
         .onChange(of: viewModel.pageState.route) { _, _ in dismiss() }
         .onAppear {
             guard let light = live.entityCard?.light else { return }
-            color = Color(hue: (light.hue?.doubleValue ?? 0) / 360, saturation: (light.saturation?.doubleValue ?? 0) / 100, brightness: 1)
+            color = .bulb(hue: light.hue?.doubleValue ?? 0, saturation: light.saturation?.doubleValue ?? 0)
             whiteMode = light.supportsTemperature && (!light.supportsColor || light.colorMode == "color_temp")
             kelvin = min(light.maximumKelvin?.doubleValue ?? 0, max(light.minimumKelvin?.doubleValue ?? 0, light.kelvin?.doubleValue ?? light.minimumKelvin?.doubleValue ?? 0))
         }

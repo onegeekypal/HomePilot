@@ -172,7 +172,7 @@ struct AgendaScreen: View {
                 selectedItemId: nil,
                 onSelectItem: showDetail
             )
-            .padding(.horizontal, DashboardDesign.spaceM)
+            .padding(.horizontal, Theme.Space.x16)
         case .month:
             AgendaPager(step: $pagerStep, onPage: pageModel) { offset in
                 let shown = AgendaDates.shared.shiftedMonth(
@@ -190,7 +190,7 @@ struct AgendaScreen: View {
                 )
             }
             .agendaCard()
-            .padding(.horizontal, DashboardDesign.spaceM)
+            .padding(.horizontal, Theme.Space.x16)
         case .year:
             AgendaPager(step: $pagerStep, onPage: pageModel) { offset in
                 AgendaYearView(
@@ -219,7 +219,7 @@ struct AgendaScreen: View {
             if sizeClass == .regular {
                 // iPad: the day and the selected item's details side by side, so a wide
                 // screen holds information instead of empty grid.
-                HStack(alignment: .top, spacing: DashboardDesign.spaceM) {
+                HStack(alignment: .top, spacing: Theme.Space.x16) {
                     timeGridCard(dayCount: 1, stripHighlight: 1, selectedItemId: daySelectedItem?.id) { item in
                         withAnimation(.snappy(duration: 0.2)) { selectedDayItemId = item.id }
                     }
@@ -236,10 +236,10 @@ struct AgendaScreen: View {
                     .frame(maxHeight: .infinity, alignment: .top)
                     .agendaCard()
                 }
-                .padding(.horizontal, DashboardDesign.spaceM)
+                .padding(.horizontal, Theme.Space.x16)
             } else {
                 timeGridCard(dayCount: 1, stripHighlight: 1, selectedItemId: nil, onSelectItem: showDetail)
-                    .padding(.horizontal, DashboardDesign.spaceM)
+                    .padding(.horizontal, Theme.Space.x16)
             }
         }
     }
@@ -256,8 +256,8 @@ struct AgendaScreen: View {
         VStack(spacing: 0) {
             if let stripHighlight {
                 dayStrip(highlightedDayCount: stripHighlight)
-                    .padding(.horizontal, DashboardDesign.spaceS)
-                    .padding(.vertical, 6)
+                    .padding(.horizontal, Theme.Space.x8)
+                    .padding(.vertical, Theme.Space.x8)
                 Rectangle().fill(AgendaDesign.hourLine).frame(height: 0.5)
             }
             if dayCount == 1, isToday, !viewModel.overdueItems.isEmpty {
@@ -325,7 +325,7 @@ struct AgendaScreen: View {
     /// Under the nav bar: the centred control row, then the sync message only when
     /// something is off.
     @ViewBuilder private var header: some View {
-        VStack(alignment: .leading, spacing: DashboardDesign.spaceXS) {
+        VStack(alignment: .leading, spacing: Theme.Space.x4) {
             if !controlsInNavBar {
                 AgendaControlRow(
                     mode: currentMode,
@@ -344,7 +344,7 @@ struct AgendaScreen: View {
                 error: viewModel.syncError,
                 onRetry: { viewModel.retryRefresh() }
             )
-            .padding(.horizontal, DashboardDesign.spaceM)
+            .padding(.horizontal, Theme.Space.x16)
         }
     }
 
@@ -387,7 +387,7 @@ struct AgendaScreen: View {
     // ── Body ───────────────────────────────────────────────────────────────
 
     @ViewBuilder private var agendaLayout: some View {
-        VStack(spacing: DashboardDesign.spaceM) {
+        VStack(spacing: Theme.Space.x16) {
             header
             ZStack {
                 mainContent
@@ -413,9 +413,9 @@ struct AgendaScreen: View {
                 onNewEvent: { openCreate(.event) },
                 onNewTodo: { openCreate(.todo) }
             )
-            .padding(.bottom, DashboardDesign.spaceS)
+            .padding(.bottom, Theme.Space.x8)
         }
-        .tint(DashboardDesign.accent)
+        .tint(Color.accentColor)
     }
 
     private func goToToday() {
@@ -477,7 +477,7 @@ struct AgendaScreen: View {
     private var calendarsControl: some View {
         calendarOptionsMenu
             // Neutral, like the date beside it; the accent is kept for actions.
-            .tint(.primary)
+            .tint(Color.hpText)
             .popover(isPresented: $showsManageCalendars) { manageCalendarsPopover }
     }
 
@@ -588,7 +588,7 @@ struct AgendaScreen: View {
             if !entityId.isEmpty, colours[entityId] == nil { colours[entityId] = item.agendaColorHex }
         }
         return calendarEntityIds.map {
-            AgendaCalendarOption(id: $0, name: AgendaDesign.calendarName(entityId: $0) ?? $0, colorHex: colours[$0])
+            AgendaCalendarOption(id: $0, name: AgendaDateFormat.calendarName(entityId: $0) ?? $0, colorHex: colours[$0])
         }
     }
 
@@ -609,8 +609,8 @@ struct AgendaScreen: View {
             if let device = viewModel.deviceCalendars.first(where: { $0.id == e.entityId }) {
                 return device.title
             }
-            return AgendaDesign.calendarName(entityId: e.entityId)
-        case let t as AgendaItem.Todo: return AgendaDesign.calendarName(entityId: t.entityId)
+            return AgendaDateFormat.calendarName(entityId: e.entityId)
+        case let t as AgendaItem.Todo: return AgendaDateFormat.calendarName(entityId: t.entityId)
         default: return nil
         }
     }

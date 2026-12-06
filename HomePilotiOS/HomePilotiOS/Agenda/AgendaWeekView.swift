@@ -141,7 +141,7 @@ struct AgendaWeekView: View {
                         .offset(x: stripOffset)
                     }
                     .frame(width: dayStripWidth, alignment: .leading)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, Theme.Space.x8)
                     .clipped()
                     .padding(.leading, Self.timeColWidth)
 
@@ -253,7 +253,7 @@ struct AgendaWeekView: View {
 
                         }
                         .frame(minHeight: 25 * hourHeight)
-                        .padding(.top, 8)
+                        .padding(.top, Theme.Space.x8)
                         .id("grid")
                     }
                     .scrollPosition($scrollPosition)

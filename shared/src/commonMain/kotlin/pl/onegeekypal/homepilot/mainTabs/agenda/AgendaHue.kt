@@ -30,6 +30,8 @@ object AgendaHuePalette {
     /** The default calendar blue, used when a colour can't be read. */
     const val DEFAULT_HEX = "#4A90D9"
 
+    private const val MIN_TEXT_CONTRAST = 4.5
+
     /** [surfaceArgb] is the card colour the events sit on in that appearance. */
     fun colors(
         baseHex: String,
@@ -41,7 +43,7 @@ object AgendaHuePalette {
         val fill = surface.mix(base, if (dark) 0.38 else 0.20)
         val pastFill = surface.mix(base, if (dark) 0.22 else 0.10)
         val ink = if (dark) base.mix(Rgb.WHITE, 0.74) else base.mix(Rgb.BLACK, 0.62)
-        val pastInk = ink.mix(pastFill, 0.08)
+        val pastInk = ink.readableMix(pastFill, 0.08)
         val rim = if (dark) fill.mix(Rgb.WHITE, 0.16) else fill.mix(base, 0.35)
         return AgendaHueColors(
             swatch = base.argb,
@@ -49,8 +51,8 @@ object AgendaHuePalette {
             pastFill = pastFill.argb,
             text = ink.argb,
             pastText = pastInk.argb,
-            secondaryText = ink.mix(fill, 0.12).argb,
-            pastSecondaryText = pastInk.mix(pastFill, 0.12).argb,
+            secondaryText = ink.readableMix(fill, 0.12).argb,
+            pastSecondaryText = pastInk.readableMix(pastFill, 0.12).argb,
             rim = rim.argb,
         )
     }
@@ -78,6 +80,16 @@ object AgendaHuePalette {
         ): Rgb {
             val t = amount.coerceIn(0.0, 1.0)
             return Rgb(r + (other.r - r) * t, g + (other.g - g) * t, b + (other.b - b) * t)
+        }
+
+        /** [mix] toward [fill], backing off until text of the result still reaches 4.5:1 on it. */
+        fun readableMix(
+            fill: Rgb,
+            amount: Double,
+        ): Rgb {
+            var t = amount
+            while (t > 0 && contrast(mix(fill, t).argb, fill.argb) < MIN_TEXT_CONTRAST) t -= 0.01
+            return mix(fill, t.coerceAtLeast(0.0))
         }
 
         val argb: Long

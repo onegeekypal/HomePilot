@@ -144,10 +144,10 @@ struct AgendaCreateItemSheet: View {
             .safeAreaInset(edge: .bottom) {
                 if endBeforeStart {
                     Text("End time must be after start time")
-                        .font(.footnote)
-                        .foregroundStyle(.red)
+                        .font(.hpFootnote)
+                        .foregroundStyle(Color.hpAttentionText)
                         .padding(.horizontal)
-                        .padding(.bottom, 8)
+                        .padding(.bottom, Theme.Space.x8)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(.regularMaterial)
                 }
@@ -182,8 +182,8 @@ struct AgendaCreateItemSheet: View {
         Section("Calendar") {
             if calendarEntityIds.isEmpty {
                 Text("No calendar entities found in Home Assistant.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.hpFootnote)
+                    .foregroundStyle(Color.hpTextSecondary)
             } else {
                 Picker("Calendar", selection: $selectedCalendarId) {
                     ForEach(calendarEntityIds, id: \.self) { id in
@@ -213,8 +213,8 @@ struct AgendaCreateItemSheet: View {
         Section("To-do list") {
             if todoEntityIds.isEmpty {
                 Text("No to-do list entities found in Home Assistant.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.hpFootnote)
+                    .foregroundStyle(Color.hpTextSecondary)
             } else {
                 Picker("List", selection: $selectedTodoId) {
                     ForEach(todoEntityIds, id: \.self) { id in

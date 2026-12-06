@@ -14,8 +14,8 @@ struct DashboardLevelControl: View {
         GeometryReader { geometry in
             let displayed = drag.value ?? value
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 16).fill(tint.opacity(0.10))
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: Theme.Radius.lg).fill(tint.opacity(0.10))
+                RoundedRectangle(cornerRadius: Theme.Radius.lg)
                     .fill(tint.opacity(0.28))
                     .frame(width: geometry.size.width * (displayed ?? 0) / 100)
                 HStack {
@@ -24,11 +24,11 @@ struct DashboardLevelControl: View {
                     Text(displayed.map { "\(Int($0.rounded()))%" } ?? "—").monospacedDigit()
                 }
                 .font(.subheadline.bold())
-                .foregroundStyle(Color.primary)
-                .padding(.horizontal, 12)
+                .foregroundStyle(Color.hpText)
+                .padding(.horizontal, Theme.Space.x12)
                 .accessibilityHidden(true)
             }
-            .contentShape(RoundedRectangle(cornerRadius: 16))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg))
             .simultaneousGesture(
                 DragGesture(minimumDistance: 12)
                     .updating($drag) { gesture, state, _ in

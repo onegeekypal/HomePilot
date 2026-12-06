@@ -19,6 +19,7 @@ extension DeviceRegistryEntry: @retroactive Identifiable {
 }
 
 struct DevicesListView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var placeholderIconSize: CGFloat = 64
     @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     @State private var isLoading = false
     @State private var searchText = ""
@@ -43,23 +44,23 @@ struct DevicesListView: View {
                         ProgressView("Loading devices...")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
-                        VStack(spacing: 16) {
+                        VStack(spacing: Theme.Space.x16) {
                             Image(systemName: "app.connected.to.app.below.fill")
-                                .font(.system(size: 64))
-                                .foregroundStyle(.secondary)
+                                .font(.system(size: placeholderIconSize))
+                                .foregroundStyle(Color.hpTextSecondary)
                             Text("No Devices")
                                 .font(.title2)
                                 .fontWeight(.semibold)
                             Text("Tap the button below to load devices from Home Assistant")
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.hpTextSecondary)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal)
                             
                             if let error = errorMessage {
                                 Text(error)
-                                    .font(.caption)
-                                    .foregroundStyle(.red)
+                                    .font(.hpCaption)
+                                    .foregroundStyle(Color.hpAttentionText)
                                     .padding(.horizontal)
                                     .multilineTextAlignment(.center)
                             }
@@ -80,7 +81,7 @@ struct DevicesListView: View {
                                     isLoading = false
                                 }
                             }
-                            .buttonStyle(.borderedProminent)
+                            .prominentAccentButton()
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
@@ -90,16 +91,16 @@ struct DevicesListView: View {
                             NavigationLink {
                                 DeviceDetailView(device: device, homeAssistantViewModel: homeAssistantViewModel)
                             } label: {
-                                VStack(alignment: .leading, spacing: 8) {
+                                VStack(alignment: .leading, spacing: Theme.Space.x8) {
                                     HStack {
-                                        VStack(alignment: .leading, spacing: 4) {
+                                        VStack(alignment: .leading, spacing: Theme.Space.x4) {
                                             Text(device.nameByUser ?? device.name ?? "Unknown Device")
-                                                .font(.headline)
+                                                .font(.hpHeadline)
                                             
                                             if let manufacturer = device.manufacturer, let model = device.model {
                                                 Text("\(manufacturer) · \(model)")
                                                     .font(.subheadline)
-                                                    .foregroundStyle(.secondary)
+                                                    .foregroundStyle(Color.hpTextSecondary)
                                             }
                                         }
                                         
@@ -107,26 +108,26 @@ struct DevicesListView: View {
                                         
                                         if device.disabled {
                                             Image(systemName: "exclamationmark.triangle")
-                                                .foregroundStyle(.orange)
+                                                .foregroundStyle(Color.hpTextSecondary)
                                         }
                                     }
                                     
                                     if let areaId = device.areaId {
-                                        HStack(spacing: 4) {
+                                        HStack(spacing: Theme.Space.x4) {
                                             Image(systemName: "location")
-                                                .font(.caption)
+                                                .font(.hpCaption)
                                             Text(areaName(for: areaId))
-                                                .font(.caption)
+                                                .font(.hpCaption)
                                         }
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color.hpTextSecondary)
                                     }
                                     
                                     // Use the Identifiable computed `id` (reads underlying ObjC/Swift `id`)
                                     Text(device.id)
-                                        .font(.caption2)
+                                        .font(.hpCaption2)
                                         .foregroundStyle(.tertiary)
                                 }
-                                .padding(.vertical, 4)
+                                .padding(.vertical, Theme.Space.x4)
                             }
                         }
                     }

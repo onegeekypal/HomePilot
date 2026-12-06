@@ -56,7 +56,7 @@ struct DashboardCardControlsView: View {
     }
 
     private var fullBody: some View {
-        VStack(spacing: DashboardDesign.spaceS) {
+        VStack(spacing: Theme.Space.x8) {
             if showLevel {
                 DashboardLevelControl(title: levelTitle, value: card.percentage?.doubleValue,
                                       step: card.kind == .fan ? card.entityCard?.speedStep ?? 1 : 1,
@@ -72,7 +72,7 @@ struct DashboardCardControlsView: View {
                     coverControls
                 }
             } else if card.kind == .toggle {
-                DashboardRockerControl(isOn: card.isOn?.boolValue == true, showsState: !card.displayState.isEmpty, tint: card.dashboardTint) {
+                DashboardRockerControl(isOn: card.isOn?.boolValue == true, showsState: !card.displayState.isEmpty, tint: card.toneColors.glyph) {
                     setPower(card.isOn?.boolValue != true)
                 }
                 .disabled(busy || card.isOn == nil)
@@ -117,23 +117,23 @@ struct DashboardCardControlsView: View {
         let climate = card.entityCard?.climate
         if let climate, climate.supportsRange && (card.selectedMode == "heat_cool" || !climate.supportsTarget) {
             DashboardTemperatureControl(title: "Heat below", value: climate.low?.doubleValue, unit: card.unit ?? "°",
-                minimum: climate.minimum?.doubleValue, maximum: climate.high.map { $0.doubleValue - climate.step }, step: climate.step, tint: card.dashboardTint) { low in
+                minimum: climate.minimum?.doubleValue, maximum: climate.high.map { $0.doubleValue - climate.step }, step: climate.step, tint: card.toneColors.glyph) { low in
                     if let high = climate.high?.doubleValue { viewModel.setTemperatureRange(itemId: card.itemId, low: low, high: high) }
                 }
             DashboardTemperatureControl(title: "Cool above", value: climate.high?.doubleValue, unit: card.unit ?? "°",
-                minimum: climate.low.map { $0.doubleValue + climate.step }, maximum: climate.maximum?.doubleValue, step: climate.step, tint: card.dashboardTint) { high in
+                minimum: climate.low.map { $0.doubleValue + climate.step }, maximum: climate.maximum?.doubleValue, step: climate.step, tint: card.toneColors.glyph) { high in
                     if let low = climate.low?.doubleValue { viewModel.setTemperatureRange(itemId: card.itemId, low: low, high: high) }
                 }
         } else {
             DashboardTemperatureControl(title: "Target", value: climate?.target?.doubleValue ?? card.value?.doubleValue,
                 unit: card.unit ?? "°", minimum: climate?.minimum?.doubleValue, maximum: climate?.maximum?.doubleValue,
-                step: climate?.step ?? 0.5, tint: card.dashboardTint, commit: setTemperature)
+                step: climate?.step ?? 0.5, tint: card.toneColors.glyph, commit: setTemperature)
                 .disabled(busy || climate?.supportsTarget == false)
         }
     }
 
     private var coverControls: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Space.x4) {
             if card.entityCard?.canOpen == true { actionButton("Open", icon: "arrow.up") { cover("open") }.disabled(busy) }
             if card.entityCard?.canStop == true { actionButton("Stop", icon: "pause.fill") { cover("stop") } }
             if card.entityCard?.canClose == true { actionButton("Close", icon: "arrow.down") { cover("close") }.disabled(busy) }
@@ -145,7 +145,7 @@ struct DashboardCardControlsView: View {
             ForEach(card.modes, id: \.self) { mode in Button(mode.capitalized) { setMode(mode) } }
         }
         .frame(maxWidth: .infinity, minHeight: 44)
-        .tint(card.dashboardTint)
+        .tint(card.toneColors.glyph)
         .disabled(busy)
     }
 
@@ -171,12 +171,12 @@ struct DashboardCardControlsView: View {
             }
                 .font(.subheadline)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(RoundedRectangle(cornerRadius: 12))
+                .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.md))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
-        .foregroundStyle(card.dashboardTint)
-        .background(card.dashboardTint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+        .foregroundStyle(card.toneColors.glyph)
+        .background(card.toneColors.glyph.opacity(0.12), in: RoundedRectangle(cornerRadius: Theme.Radius.md))
     }
 
     private func setPower(_ on: Bool) {

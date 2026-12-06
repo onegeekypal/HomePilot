@@ -13,16 +13,16 @@ struct InfiniteDayChip: View {
     @ScaledMetric(relativeTo: .body) private var circle: CGFloat = 36
 
     private var numberColor: Color {
-        if isSelected { return .white }
-        if isToday { return DashboardDesign.accent }
-        return isWeekend ? .secondary : .primary
+        if isSelected { return isToday ? .hpOnGlyph : .hpOnAccent }
+        if isToday { return Color.accentColor }
+        return isWeekend ? Color.hpTextSecondary : Color.hpText
     }
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: Theme.Space.x4) {
             Text(weekday.uppercased())
                 .font(AgendaDesign.weekday)
-                .foregroundStyle(isToday ? DashboardDesign.accent : .secondary)
+                .foregroundStyle(isToday ? Color.accentColor : Color.hpTextSecondary)
 
             Text("\(day)")
                 .font(AgendaDesign.dayNumber.monospacedDigit())
@@ -30,16 +30,16 @@ struct InfiniteDayChip: View {
                 .frame(width: circle, height: circle)
                 .background {
                     if isSelected {
-                        Circle().fill(isToday ? AgendaDesign.nowLine : DashboardDesign.accent)
+                        Circle().fill(isToday ? AgendaDesign.nowLine : Color.accentColor)
                     }
                 }
 
             Circle()
-                .fill(hasItems ? Color.secondary.opacity(0.6) : .clear)
+                .fill(hasItems ? Color.hpTextSecondary.opacity(0.6) : .clear)
                 .frame(width: 5, height: 5)
         }
         .frame(minWidth: 40, maxWidth: .infinity)
-        .padding(.vertical, 4)
+        .padding(.vertical, Theme.Space.x4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(weekday) \(day)\(isToday ? ", today" : "")\(hasItems ? ", has events" : "")")

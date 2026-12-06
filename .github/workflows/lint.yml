@@ -64,6 +64,10 @@ jobs:
           xcodebuild -version
           echo "DEVELOPER_DIR=$(xcode-select --print-path)" >> $GITHUB_ENV
 
+      # Theme guard ────────────────────────────────────────────────────────────
+      - name: iOS raw colour check
+        run: ./scripts/check-ios-colors.sh
+
       # ktlint ─────────────────────────────────────────────────────────────────
       - name: ktlint — shared
         if: github.event_name != 'workflow_dispatch' || inputs.run_ktlint

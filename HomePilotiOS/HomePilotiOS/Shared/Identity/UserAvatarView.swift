@@ -54,11 +54,11 @@ struct UserAvatarView: View {
     private var initialsOrIcon: some View {
         if initials.isEmpty {
             Circle()
-                .fill(Color.secondary.opacity(0.25))
+                .fill(Color.hpTextSecondary.opacity(0.25))
                 .overlay(
                     Image(systemName: "person")
                         .font(.system(size: size * 0.45))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.hpTextSecondary)
                 )
         } else {
             Circle()
@@ -66,7 +66,7 @@ struct UserAvatarView: View {
                 .overlay(
                     Text(initials)
                         .font(.system(size: size * 0.36, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.hpOnAccent)
                 )
         }
     }

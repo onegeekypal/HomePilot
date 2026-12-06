@@ -26,9 +26,10 @@ struct AgendaFloatingActions: View {
                     .buttonBorderShape(.circle)
                     .controlSize(.extraLarge)
                     .buttonStyle(.glassProminent)
+                    .foregroundStyle(Color.hpOnAccent)
             }
         }
-        .padding(.horizontal, DashboardDesign.spaceM)
+        .padding(.horizontal, Theme.Space.x16)
     }
 }
 
@@ -68,7 +69,7 @@ struct AgendaTodayButton: View {
                     .foregroundStyle(AgendaDesign.nowLine)
                 Text(today.formatted(.dateTime.day()))
                     .font(.system(.body, design: .rounded).weight(.semibold).monospacedDigit())
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color.hpText)
             }
             // A calendar-page glyph, not running text: capped so it stays inside the circle.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -92,6 +93,6 @@ struct AgendaTodayButton: View {
         Spacer()
         AgendaFloatingActions(onGoToToday: {}, onNewEvent: {}, onNewTodo: {})
     }
-    .background(Color(uiColor: .systemGroupedBackground))
-    .tint(DashboardDesign.accent)
+    .background(Color.hpCanvas)
+    .tint(Color.accentColor)
 }

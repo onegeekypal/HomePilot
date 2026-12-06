@@ -21,9 +21,9 @@ struct DiscoveryScreen: View {
                 if bonjourBrowser.servers.isEmpty && !bonjourBrowser.isScanning {
                     VStack {
                         Spacer()
-                        Text("No servers found").foregroundStyle(.secondary)
+                        Text("No servers found").foregroundStyle(Color.hpTextSecondary)
                         Text("Try again, or enter your Home Assistant URL below.")
-                            .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            .font(.hpFootnote).foregroundStyle(Color.hpTextSecondary).multilineTextAlignment(.center)
                         Spacer()
                     }
                 } else {
@@ -46,8 +46,8 @@ struct DiscoveryScreen: View {
             .safeAreaInset(edge: .bottom) {
                 VStack {
                     if let candidate = appViewModel.authorization.candidate {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Confirm account").font(.headline)
+                        VStack(alignment: .leading, spacing: Theme.Space.x8) {
+                            Text("Confirm account").font(.hpHeadline)
                             Text("\(candidate.accountName) on \(candidate.serverName)")
                             HStack {
                                 Button("Cancel") { cancelAuthorization() }
@@ -57,12 +57,12 @@ struct DiscoveryScreen: View {
                                             onAuthenticated()
                                         }
                                     }
-                                }.buttonStyle(.borderedProminent)
+                                }.prominentAccentButton()
                             }
                         }.padding()
                     }
                     if let error = appViewModel.authorization.error {
-                        Text(error).font(.caption).foregroundStyle(.secondary)
+                        Text(error).font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
                     }
                     if ["validating", "verifying"].contains(appViewModel.authorization.stage) {
                         ProgressView("Signing in…")

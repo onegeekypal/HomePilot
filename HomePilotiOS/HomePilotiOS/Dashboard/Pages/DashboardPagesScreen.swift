@@ -42,7 +42,7 @@ struct DashboardPagesScreen: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: DashboardDesign.spaceL) {
+                VStack(alignment: .leading, spacing: Theme.Space.x24) {
                     header.id("top")
                     if page.isLoading && page.sections.allSatisfy({ $0.widgets.isEmpty }) {
                         DashboardLoadingView()
@@ -50,20 +50,20 @@ struct DashboardPagesScreen: View {
                         content
                     }
                 }
-                .padding(.horizontal, DashboardDesign.spaceM)
+                .padding(.horizontal, Theme.Space.x16)
                 .padding(.bottom, DashboardDesign.spaceXL)
                 .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: page.route)
             }
             .accessibilityIdentifier("dashboardPagesScroll")
             .onChange(of: page.route) { _, _ in proxy.scrollTo("top", anchor: .top) }
         }
-        .background(DashboardDesign.canvas.opacity(0.001))
-        .tint(DashboardDesign.accent)
+        .background(Color.hpCanvas.opacity(0.001))
+        .tint(Color.accentColor)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let connectionState, !(connectionState is ConnectionState.Connected) {
                 DashboardConnectionBanner(connectionState: connectionState, reconnect: onReconnect ?? {})
-                    .padding(.horizontal, DashboardDesign.spaceM)
-                    .padding(.bottom, DashboardDesign.spaceS)
+                    .padding(.horizontal, Theme.Space.x16)
+                    .padding(.bottom, Theme.Space.x8)
             }
         }
         .toolbar {
@@ -116,7 +116,7 @@ struct DashboardPagesScreen: View {
     // MARK: - Header
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: DashboardDesign.spaceM) {
+        VStack(alignment: .leading, spacing: Theme.Space.x16) {
             if page.isEditing { editingBar }
             if let error = page.error {
                 LayoutErrorBanner(
@@ -132,7 +132,7 @@ struct DashboardPagesScreen: View {
                         dashboardViewModel.navigate(route: DashboardRoute.companion.home)
                     } label: {
                         Label("Home", systemImage: "chevron.left")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.hpLabel)
                             .frame(minHeight: 32)
                     }
                     .accessibilityIdentifier("pageBackHome")
@@ -155,7 +155,7 @@ struct DashboardPagesScreen: View {
                 AttentionBanner(issues: page.attention)
             }
         }
-        .padding(.top, DashboardDesign.spaceS)
+        .padding(.top, Theme.Space.x8)
     }
 
     // MARK: - Content
@@ -192,14 +192,14 @@ struct DashboardPagesScreen: View {
             } actions: {
                 if page.route.kind == .custom {
                     Button("Add Devices") { dashboardViewModel.beginPageEditing() }
-                        .buttonStyle(.borderedProminent)
+                        .prominentAccentButton()
                         .accessibilityIdentifier("customDashboardAddDevices")
                 }
             }
             .frame(maxWidth: .infinity)
         } else {
             ForEach(page.sections, id: \.id) { section in
-                VStack(alignment: .leading, spacing: DashboardDesign.spaceS) {
+                VStack(alignment: .leading, spacing: Theme.Space.x8) {
                     if page.isEditing && section.isUserSection {
                         sectionEditingHeader(section)
                     }
@@ -225,22 +225,22 @@ struct DashboardPagesScreen: View {
     /// Custom dashboards on Home, so they are one tap away and not only in the title menu.
     @ViewBuilder private var dashboardsList: some View {
         let dashboards = page.navigation.filter { $0.route.kind == .custom }
-        VStack(alignment: .leading, spacing: DashboardDesign.spaceS + 4) {
-            Text("Dashboards").font(DashboardDesign.section)
+        VStack(alignment: .leading, spacing: Theme.Space.x8 + 4) {
+            Text("Dashboards").font(Font.hpTitle)
             VStack(spacing: 0) {
                 ForEach(Array(dashboards.enumerated()), id: \.element.route) { index, entry in
                     if index > 0 { Divider().padding(.leading, 56) }
                     Button { dashboardViewModel.navigate(route: entry.route) } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: Theme.Space.x12) {
                             Image(systemName: entry.icon ?? "rectangle.grid.2x2")
-                                .foregroundStyle(DashboardDesign.accent)
+                                .foregroundStyle(Color.accentColor)
                                 .frame(width: 32, height: 32)
-                                .background(DashboardDesign.accent.opacity(0.12), in: Circle())
-                            Text(entry.title).foregroundStyle(.primary)
+                                .background(Color.accentColor.opacity(0.12), in: Circle())
+                            Text(entry.title).foregroundStyle(Color.hpText)
                             Spacer()
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                            Image(systemName: "chevron.right").font(.hpFootnote.weight(.semibold)).foregroundStyle(.tertiary)
                         }
-                        .padding(.horizontal, 14)
+                        .padding(.horizontal, Theme.Space.x16)
                         .frame(minHeight: 52)
                         .contentShape(Rectangle())
                     }
@@ -250,18 +250,18 @@ struct DashboardPagesScreen: View {
                 if !dashboards.isEmpty { Divider().padding(.leading, 56) }
                 Button { showNewDashboard = true } label: {
                     Label("New Dashboard", systemImage: "plus")
-                        .padding(.horizontal, 14)
+                        .padding(.horizontal, Theme.Space.x16)
                         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(DashboardDesign.accent)
+                .foregroundStyle(Color.accentColor)
                 .accessibilityIdentifier("newDashboardButton")
             }
-            .background(DashboardDesign.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Color.hpCard, in: RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(DashboardDesign.cardOutline, lineWidth: 0.5)
+                RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                    .strokeBorder(Color.hpOutline, lineWidth: 0.5)
             }
         }
     }
@@ -321,8 +321,8 @@ struct DashboardPagesScreen: View {
                 .accessibilityIdentifier("customDashboardOptions")
             } else {
                 Text("Drag to arrange")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.hpFootnote)
+                    .foregroundStyle(Color.hpTextSecondary)
             }
             Spacer()
             Button("Done") {
@@ -332,12 +332,12 @@ struct DashboardPagesScreen: View {
                     isSaving = false
                 }
             }
-            .buttonStyle(.borderedProminent)
+            .prominentAccentButton()
             .buttonBorderShape(.capsule)
             .disabled(isSaving)
             .accessibilityIdentifier("pageEditDone")
         }
-        .font(.subheadline.weight(.semibold))
+        .font(.hpLabel)
     }
 
     private var emptyDescription: String {

@@ -40,7 +40,7 @@ extension WidgetView {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
             Text(title)
-                .font(.caption2)
+                .font(.hpCaption2)
                 .foregroundStyle(palette.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -52,10 +52,10 @@ extension WidgetView {
     private var label: some View {
         Group {
             if size == .large || size == .hero {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Theme.Space.x8) {
                     icon(diameter: 44)
                     Spacer(minLength: 0)
-                    identity(nameFont: .headline, nameLines: 3)
+                    identity(nameFont: .hpHeadline, nameLines: 3)
                 }
             } else {
                 HStack(alignment: .center, spacing: 10) {
@@ -71,29 +71,29 @@ extension WidgetView {
     /// A reading first: the value large, the name under it.
     private var reading: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Space.x4) {
                 Image(systemName: card.widgetSymbol)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(isFilled ? palette.primary : card.widgetTint)
+                    .font(.hpFootnote.weight(.semibold))
+                    .foregroundStyle(palette.accent)
                     .accessibilityHidden(true)
                 Text(title)
-                    .font(.footnote.weight(.medium))
+                    .font(.hpFootnote.weight(.medium))
                     .foregroundStyle(palette.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }
             Spacer(minLength: 0)
-            HStack(alignment: .lastTextBaseline, spacing: 6) {
-                readingText(size: 28)
+            HStack(alignment: .lastTextBaseline, spacing: Theme.Space.x8) {
+                readingText(.title)
                 if card.kind == .climate {
                     Text(climateActivity)
-                        .font(.caption)
+                        .font(.hpCaption)
                         .foregroundStyle(palette.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 } else if let roomName {
                     Text(roomName)
-                        .font(.caption)
+                        .font(.hpCaption)
                         .foregroundStyle(palette.secondary)
                         .lineLimit(1)
                 }
@@ -104,7 +104,7 @@ extension WidgetView {
     // MARK: Wide
 
     private func wideRow(@ViewBuilder trailing: () -> some View) -> some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: Theme.Space.x12) {
             icon(diameter: 40)
             identity(nameLines: 1)
                 .frame(minWidth: 84, maxWidth: .infinity, alignment: .leading)
@@ -132,7 +132,7 @@ extension WidgetView {
     /// Identity and a brightness or speed bar; colour lights show their colour as a dot.
     private var levelBar: some View {
         wideRow {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Space.x8) {
                 if let color = card.widgetLightColor {
                     swatch(color, diameter: 22)
                 }
@@ -145,7 +145,7 @@ extension WidgetView {
 
     /// Identity with a thin position track, then open, stop and close.
     private var coverBar: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: Theme.Space.x12) {
             icon(diameter: 40)
             VStack(alignment: .leading, spacing: 5) {
                 identity(nameLines: 1)
@@ -153,7 +153,7 @@ extension WidgetView {
                     GeometryReader { geometry in
                         ZStack(alignment: .leading) {
                             Capsule().fill(palette.track)
-                            Capsule().fill(card.widgetTint).frame(width: max(4, geometry.size.width * position / 100))
+                            Capsule().fill(palette.accent).frame(width: max(4, geometry.size.width * position / 100))
                         }
                     }
                     .frame(height: 4)
@@ -171,14 +171,14 @@ extension WidgetView {
     private var switchRow: some View {
         Group {
             if size == .large || size == .hero {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Theme.Space.x8) {
                     HStack(alignment: .top) {
                         icon(diameter: 44)
                         Spacer(minLength: 0)
                         powerSwitch
                     }
                     Spacer(minLength: 0)
-                    identity(nameFont: .headline, nameLines: 2)
+                    identity(nameFont: .hpHeadline, nameLines: 2)
                 }
             } else {
                 wideRow { powerSwitch }
@@ -187,7 +187,7 @@ extension WidgetView {
     }
 
     private var powerSwitch: some View {
-        WidgetSwitch(label: title, isOn: card.isOn?.boolValue == true, tint: card.widgetTint) { on in
+        WidgetSwitch(label: title, isOn: card.isOn?.boolValue == true, tint: palette.role.glyph) { on in
             if canCommand { viewModel.setPower(itemId: card.itemId, on: on) }
         }
         .disabled(!canCommand)
@@ -195,11 +195,11 @@ extension WidgetView {
 
     /// The room reading and the target stepper.
     private var stepperRow: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: Theme.Space.x12) {
             icon(diameter: 40)
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
-                    .font(DashboardDesign.cardTitle)
+                    .font(Font.hpLabel)
                     .foregroundStyle(palette.primary)
                     .lineLimit(1)
                 stateLine
@@ -214,7 +214,7 @@ extension WidgetView {
                     maximum: climate.maximum?.doubleValue,
                     step: climate.step,
                     palette: palette,
-                    valueFont: .headline
+                    valueFont: .hpHeadline
                 ) { value in
                     if canCommand { viewModel.setTargetTemperature(itemId: card.itemId, value: value) }
                 }
@@ -243,7 +243,7 @@ extension WidgetView {
                 perform(action)
             } label: {
                 Label(action.label, systemImage: action.label == "Unlock" ? "lock.open" : "lock.fill")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.hpLabel)
                     .frame(maxWidth: .infinity, minHeight: 40)
                     .foregroundStyle(palette.primary)
                     .background(palette.control, in: Capsule())
@@ -256,23 +256,23 @@ extension WidgetView {
 
     /// The reading and its last 24 hours.
     private var sparklineRow: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: Theme.Space.x12) {
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.Space.x4) {
                     Image(systemName: card.widgetSymbol)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(card.widgetTint)
+                        .font(.hpFootnote.weight(.semibold))
+                        .foregroundStyle(palette.accent)
                         .accessibilityHidden(true)
                     Text(roomName.map { "\($0) · \(title)" } ?? title)
-                        .font(.footnote.weight(.medium))
+                        .font(.hpFootnote.weight(.medium))
                         .foregroundStyle(palette.secondary)
                         .lineLimit(1)
                 }
-                readingText(size: 26)
+                readingText(.title)
             }
             .frame(minWidth: 100, alignment: .leading)
             .layoutPriority(1)
-            WidgetSparkline(history: history, tint: card.widgetTint, palette: palette, unit: sparklineUnit)
+            WidgetSparkline(history: history, tint: palette.accent, palette: palette, unit: sparklineUnit)
                 .frame(maxWidth: .infinity, maxHeight: 52)
         }
         .frame(maxHeight: .infinity)
@@ -280,11 +280,11 @@ extension WidgetView {
 
     /// State with how long, over the last 24 hours as an on/off strip.
     private var timelineRow: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: Theme.Space.x12) {
             icon(diameter: 40)
             identity(nameLines: 1)
                 .frame(minWidth: 84, maxWidth: .infinity, alignment: .leading)
-            WidgetTimeline(history: history, tint: card.widgetTint, palette: palette)
+            WidgetTimeline(history: history, tint: palette.accent, palette: palette)
                 .frame(minWidth: 120, maxWidth: 150)
         }
         .frame(maxHeight: .infinity)
@@ -295,7 +295,7 @@ extension WidgetView {
     /// Identity on the left; a tall brightness or speed slab on the right.
     private var slab: some View {
         HStack(alignment: .top, spacing: 10) {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Theme.Space.x8) {
                 icon(diameter: 44)
                 Spacer(minLength: 0)
                 if let color = card.widgetLightColor {
@@ -309,7 +309,7 @@ extension WidgetView {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Colour")
                 }
-                identity(nameFont: .headline, nameLines: 2)
+                identity(nameFont: .hpHeadline, nameLines: 2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             WidgetLevelSlab(label: levelLabel, value: levelValue, step: levelStep, palette: palette, commit: setLevel)
@@ -320,7 +320,7 @@ extension WidgetView {
 
     /// A blind lowered to the position, the name, then open, stop and close.
     private var blind: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Space.x8) {
             HStack(alignment: .top) {
                 icon(diameter: 44)
                 Spacer(minLength: 0)
@@ -328,7 +328,7 @@ extension WidgetView {
                     .frame(width: 46, height: 54)
             }
             Spacer(minLength: 0)
-            identity(nameFont: .headline, nameLines: 1)
+            identity(nameFont: .hpHeadline, nameLines: 1)
             coverButtons(vertical: false)
         }
     }
@@ -350,21 +350,21 @@ extension WidgetView {
     }
 
     private var dialHeader: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.Space.x4) {
             Image(systemName: card.widgetSymbol)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(isFilled ? palette.primary : card.widgetTint)
+                .font(.hpFootnote.weight(.semibold))
+                .foregroundStyle(palette.accent)
                 .accessibilityHidden(true)
             Text(title)
-                .font(.footnote.weight(.semibold))
+                .font(.hpFootnote.weight(.semibold))
                 .foregroundStyle(palette.primary)
                 .lineLimit(1)
             Spacer(minLength: 4)
             // At accessibility sizes the name needs the width; the dial and modes show the state.
             if !dynamicTypeSize.isAccessibilitySize || card.actionStatus != .idle {
                 Text(climateActivity)
-                    .font(.caption)
-                    .foregroundStyle(card.actionStatus == .failed ? Color.red : palette.secondary)
+                    .font(.hpCaption)
+                    .foregroundStyle(card.actionStatus == .failed ? Color.hpAttentionText : palette.secondary)
                     .lineLimit(1)
             }
         }
@@ -380,7 +380,7 @@ extension WidgetView {
             step: climate?.step ?? 0.5,
             unit: "°",
             palette: palette,
-            tint: card.widgetTint,
+            tint: palette.accent,
             compact: compact
         ) { value in
             if canCommand { viewModel.setTargetTemperature(itemId: card.itemId, value: value) }
@@ -390,9 +390,9 @@ extension WidgetView {
 
     /// A big round lock: the state at a glance and the action in one tap (unlock asks first).
     private var lockPad: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Space.x8) {
             Text(title)
-                .font(.headline)
+                .font(.hpHeadline)
                 .foregroundStyle(palette.primary)
                 .lineLimit(1)
             stateLine
@@ -403,13 +403,13 @@ extension WidgetView {
                     if let action = spec.quickAction { perform(action) }
                 } label: {
                     ZStack {
-                        Circle().fill(isFilled ? card.widgetTint : palette.control)
+                        Circle().fill(isFilled ? palette.role.glyph : palette.control)
                         if card.actionStatus == .pending {
-                            ProgressView().tint(isFilled ? .white : .secondary)
+                            ProgressView().tint(isFilled ? Color.hpOnGlyph : .hpTextSecondary)
                         } else {
                             Image(systemName: card.widgetSymbol)
-                                .font(.system(size: 34, weight: .semibold))
-                                .foregroundStyle(isFilled ? Color.white : card.widgetTint)
+                                .font(.largeTitle.weight(.semibold))
+                                .foregroundStyle(isFilled ? Color.hpOnGlyph : palette.role.glyph)
                                 .contentTransition(.symbolEffect(.replace))
                         }
                     }
@@ -427,19 +427,19 @@ extension WidgetView {
 
     /// The reading large, its last 24 hours, and the day's low and high.
     private var valueGraph: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Space.x4) {
+            HStack(spacing: Theme.Space.x4) {
                 Image(systemName: card.widgetSymbol)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(card.widgetTint)
+                    .font(.hpFootnote.weight(.semibold))
+                    .foregroundStyle(palette.accent)
                     .accessibilityHidden(true)
                 Text(roomName.map { "\($0) · \(title)" } ?? title)
-                    .font(.footnote.weight(.medium))
+                    .font(.hpFootnote.weight(.medium))
                     .foregroundStyle(palette.secondary)
                     .lineLimit(1)
             }
-            readingText(size: 34)
-            WidgetSparkline(history: history, tint: card.widgetTint, palette: palette, unit: sparklineUnit)
+            readingText(.largeTitle)
+            WidgetSparkline(history: history, tint: palette.accent, palette: palette, unit: sparklineUnit)
                 .frame(maxHeight: .infinity)
             lowHigh(history)
         }
@@ -449,18 +449,18 @@ extension WidgetView {
 
     /// The dial beside the room's last 24 hours, with the modes underneath.
     private var dialGraph: some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .top, spacing: Theme.Space.x16) {
             VStack(alignment: .leading, spacing: 0) {
                 dialHeader
                 dialControl(compact: false)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .frame(maxWidth: .infinity)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Theme.Space.x8) {
                 Text("Last 24 hours")
-                    .font(.caption)
+                    .font(.hpCaption)
                     .foregroundStyle(palette.secondary)
-                WidgetSparkline(history: history, tint: card.widgetTint, palette: palette, unit: "°")
+                WidgetSparkline(history: history, tint: palette.accent, palette: palette, unit: "°")
                     .frame(maxHeight: .infinity)
                 modeButtons
             }
@@ -475,18 +475,18 @@ extension WidgetView {
     @ViewBuilder private var modeButtonRow: some View {
         let modes = Array(card.modes.prefix(3))
         if modes.count > 1 {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Space.x8) {
                 ForEach(modes, id: \.self) { mode in
                     let selected = card.selectedMode == mode
                     Button(mode.replacingOccurrences(of: "_", with: " ").capitalized) {
                         if canCommand { viewModel.setHvacMode(itemId: card.itemId, mode: mode) }
                     }
-                    .font(.caption.weight(.semibold))
+                    .font(.hpCaption.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                    .foregroundStyle(selected ? Color.white : palette.primary)
+                    .foregroundStyle(selected ? Color.hpOnGlyph : palette.primary)
                     .frame(maxWidth: .infinity, minHeight: 32)
-                    .background(selected ? card.widgetTint : palette.control, in: Capsule())
+                    .background(selected ? palette.role.glyph : palette.control, in: Capsule())
                     .buttonStyle(.plain)
                     .disabled(!canCommand)
                     .accessibilityAddTraits(selected ? .isSelected : [])
@@ -497,19 +497,19 @@ extension WidgetView {
 
     /// A full-width 24-hour chart with labels.
     private var chart: some View {
-        HStack(alignment: .top, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .top, spacing: Theme.Space.x16) {
+            VStack(alignment: .leading, spacing: Theme.Space.x4) {
                 icon(diameter: 36)
                 Spacer(minLength: 0)
                 Text(title)
-                    .font(.headline)
+                    .font(.hpHeadline)
                     .foregroundStyle(palette.primary)
                     .lineLimit(2)
-                readingText(size: 34)
+                readingText(.largeTitle)
                 lowHigh(history)
             }
             .frame(width: 130, alignment: .leading)
-            WidgetSparkline(history: history, tint: card.widgetTint, palette: palette, showsAxes: true, unit: sparklineUnit)
+            WidgetSparkline(history: history, tint: palette.accent, palette: palette, showsAxes: true, unit: sparklineUnit)
         }
     }
 
@@ -522,7 +522,7 @@ extension WidgetView {
     private func swatch(_ color: Color, diameter: CGFloat) -> some View {
         Circle()
             .fill(color)
-            .overlay(Circle().strokeBorder(Color.black.opacity(0.15), lineWidth: 1))
+            .overlay(Circle().strokeBorder(Color.hpOutline, lineWidth: 1))
             .frame(width: diameter, height: diameter)
             .accessibilityHidden(true)
     }

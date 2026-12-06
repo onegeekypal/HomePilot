@@ -37,12 +37,12 @@ struct AgendaControlRow<Calendars: View>: View {
             if isRegular {
                 // Date far left, picker centred, calendars and Today far right: equal
                 // flexible sides keep the picker centred whatever the date's length.
-                HStack(spacing: DashboardDesign.spaceS) {
+                HStack(spacing: Theme.Space.x8) {
                     AgendaDateButton(label: dateLabel, isSyncing: isSyncing, action: onOpenDatePicker)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     AgendaViewPicker(mode: mode, onSelect: onSelectMode)
                         .fixedSize()
-                    HStack(spacing: DashboardDesign.spaceS) {
+                    HStack(spacing: Theme.Space.x8) {
                         calendars()
                         Button("Today", action: onGoToToday)
                             .accessibilityIdentifier("agendaTodayButton")
@@ -56,8 +56,8 @@ struct AgendaControlRow<Calendars: View>: View {
             }
         }
         .controlSize(.large)
-        .padding(.horizontal, DashboardDesign.spaceM)
-        .padding(.top, DashboardDesign.spaceXS)
+        .padding(.horizontal, Theme.Space.x16)
+        .padding(.top, Theme.Space.x4)
     }
 }
 
@@ -70,7 +70,7 @@ struct AgendaDateButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Space.x8) {
                 // A nav bar item is offered almost no width and would truncate the date
                 // to its first letter, so the label keeps its natural width.
                 Text(label)
@@ -79,7 +79,7 @@ struct AgendaDateButton: View {
                 ZStack {
                     Image(systemName: "chevron.down")
                         .imageScale(.small)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.hpTextSecondary)
                         .opacity(isSyncing ? 0 : 1)
                     ProgressView()
                         .controlSize(.mini)
@@ -91,7 +91,7 @@ struct AgendaDateButton: View {
             .fontWeight(.semibold)
         }
         // Neutral (white in dark mode): it shows where you are; the accent is for actions.
-        .tint(.primary)
+        .tint(Color.hpText)
         .accessibilityLabel(isSyncing ? "\(label), updating" : label)
         .accessibilityHint("Choose a date")
         .accessibilityIdentifier("agendaDateButton")
@@ -109,5 +109,5 @@ struct AgendaDateButton: View {
         onGoToToday: {},
         calendars: { Button("Calendars", systemImage: "calendar") {} }
     )
-    .tint(DashboardDesign.accent)
+    .tint(Color.accentColor)
 }

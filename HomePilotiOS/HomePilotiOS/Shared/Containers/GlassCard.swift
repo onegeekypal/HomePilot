@@ -19,7 +19,7 @@ public struct GlassCard<Content: View>: View {
 	private let shadowRadius: CGFloat
 
 	public init(
-		cornerRadius: CGFloat = 8,
+		cornerRadius: CGFloat = Theme.Radius.sm,
 		padding: CGFloat = 16,
 		interactive: Bool = true,
 		shadowRadius: CGFloat = 16,
@@ -34,7 +34,7 @@ public struct GlassCard<Content: View>: View {
 
 	public var body: some View {
 		// Content drives the size; background wraps the content with padding
-		VStack(alignment: .leading, spacing: 8) {
+		VStack(alignment: .leading, spacing: Theme.Space.x8) {
 			content
 		}
 		.padding(padding)
@@ -60,7 +60,7 @@ private extension View {
     VStack(spacing: 20) {
         GlassCard {
             Text("This is a GlassCard")
-                .font(.headline)
+                .font(.hpHeadline)
             Text("It adapts to the OS capabilities, using Liquid Glass on supported versions and falling back to frosted material otherwise.")
                 .font(.subheadline)
         }

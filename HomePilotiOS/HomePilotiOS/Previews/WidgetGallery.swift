@@ -15,9 +15,9 @@ struct WidgetGallery: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Widgets").font(DashboardDesign.display)
-                    Text("Sample devices · no commands").font(.subheadline).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: Theme.Space.x4) {
+                    Text("Widgets").font(Font.hpLargeTitle)
+                    Text("Sample devices · no commands").font(.subheadline).foregroundStyle(Color.hpTextSecondary)
                 }
                 Picker("State", selection: $phase) {
                     Text("Reported").tag(DashboardCommandPhase.idle)
@@ -33,9 +33,9 @@ struct WidgetGallery: View {
                     }
                 }
             }
-            .padding(16)
+            .padding(Theme.Space.x16)
         }
-        .background(DashboardDesign.canvas)
+        .background(Color.hpCanvas)
     }
 
     private let sizes: [WidgetSize] = [.mini, .small, .wide, .large, .hero]
@@ -84,8 +84,8 @@ struct WidgetGallery: View {
     }
 
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(DashboardDesign.section)
+        VStack(alignment: .leading, spacing: Theme.Space.x12) {
+            Text(title).font(Font.hpTitle)
             content()
         }
     }

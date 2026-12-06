@@ -6,9 +6,9 @@ struct ManualServerEntryView: View {
     let onConnect: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Space.x8) {
             Text("Connect manually")
-                .font(.footnote.weight(.semibold))
+                .font(.hpFootnote.weight(.semibold))
             HStack {
                 TextField("http://192.168.x.x:8123", text: $url)
                     .textInputAutocapitalization(.never)
@@ -20,11 +20,11 @@ struct ManualServerEntryView: View {
             }
             if let message {
                 Text(message)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.hpCaption)
+                    .foregroundStyle(Color.hpTextSecondary)
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Theme.Space.x16)
         .padding(.vertical, 10)
         .background(.bar)
     }

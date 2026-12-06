@@ -48,19 +48,19 @@ public extension View {
 }
 
 #Preview("GlassSurface") {
-    VStack(spacing: 16) {
+    VStack(spacing: Theme.Space.x16) {
         Text("Glass Surface Preview")
-            .font(.headline)
+            .font(.hpHeadline)
             .padding()
-            .glassSurfaceBackground(cornerRadius: 12, tintColor: .blue)
+            .glassSurfaceBackground(cornerRadius: Theme.Radius.md, tintColor: .accentColor)
 
         ZStack {
-            Color.blue.opacity(0.2)
+            Color.accentColor.opacity(0.2)
             Text("Direct use of GlassSurface")
-                .padding(24)
+                .padding(Theme.Space.x24)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .background(GlassSurface(cornerRadius: 12, tintColor: .blue))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.md, style: .continuous))
+        .background(GlassSurface(cornerRadius: Theme.Radius.md, tintColor: .accentColor))
     }
     .padding()
 }

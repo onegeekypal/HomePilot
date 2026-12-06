@@ -27,7 +27,7 @@ struct AgendaSyncStatusView: View {
     /// One quiet line of text under the header title.
     var body: some View {
         if let message {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Space.x8) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .accessibilityHidden(true)
 
@@ -41,8 +41,8 @@ struct AgendaSyncStatusView: View {
                         .frame(minHeight: 44)
                 }
             }
-            .font(.footnote)
-            .foregroundStyle(isError ? AgendaDesign.overdue : Color.secondary)
+            .font(.hpFootnote)
+            .foregroundStyle(isError ? AgendaDesign.overdue : Color.hpTextSecondary)
             .accessibilityElement(children: .combine)
         }
     }

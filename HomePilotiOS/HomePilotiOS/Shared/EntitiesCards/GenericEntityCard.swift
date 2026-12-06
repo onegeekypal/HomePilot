@@ -33,16 +33,16 @@ struct GenericEntityCard: View {
 
     var body: some View {
         Button(action: { onTap?() }) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Space.x8) {
+                HStack(alignment: .center, spacing: Theme.Space.x8) {
                     iconView
                     VStack(alignment: .leading, spacing: 2) {
                         Text(model.friendlyName ?? shortEntityId(model.entityId))
-                            .font(.headline)
+                            .font(.hpHeadline)
                             .lineLimit(1)
                         Text(model.state.capitalized)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.hpTextSecondary)
                             .lineLimit(1)
                     }
                     Spacer(minLength: 0)
@@ -51,16 +51,16 @@ struct GenericEntityCard: View {
                 // Show up to two attributes beneath state
                 attributeRows(limit: 2)
             }
-            .padding(12)
+            .padding(Theme.Space.x12)
             .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.Radius.md, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.md, style: .continuous)
                     .strokeBorder(.quaternary, lineWidth: 0.5)
             )
         }
         .buttonStyle(.plain)
-        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.md, style: .continuous))
     }
 
     private var iconView: some View {
@@ -76,7 +76,7 @@ struct GenericEntityCard: View {
                     .foregroundStyle(.tint)
             }
         }
-        .font(.system(size: 28, weight: .semibold))
+        .font(.title.weight(.semibold))
     }
 
     private func attributeRows(limit: Int) -> some View {
@@ -85,16 +85,16 @@ struct GenericEntityCard: View {
             .sorted { $0.key < $1.key }
             .prefix(limit)
 
-        return VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: Theme.Space.x4) {
             ForEach(Array(filtered.enumerated()), id: \.0) { _, pair in
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.Space.x8) {
                     Text(prettyKey(pair.key) + ":")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.hpCaption)
+                        .foregroundStyle(Color.hpTextSecondary)
                         .lineLimit(1)
                     Text(pair.value)
-                        .font(.caption)
-                        .foregroundStyle(.primary)
+                        .font(.hpCaption)
+                        .foregroundStyle(Color.hpText)
                         .lineLimit(1)
                 }
             }
@@ -137,7 +137,7 @@ extension GenericEntityCard: @MainActor Equatable {
     let columns = [GridItem(.flexible()), GridItem(.flexible())]
 
     ScrollView {
-        LazyVGrid(columns: columns, spacing: 12) {
+        LazyVGrid(columns: columns, spacing: Theme.Space.x12) {
             ForEach(sample) { model in
                 GenericEntityCard(model: model) { }
             }

@@ -1,45 +1,10 @@
 import SwiftUI
 import shared
 
+/// Dashboard layout constants. Colour, type, radii and spacing live in `Theme/`.
 enum DashboardDesign {
-    // Plain system palette: stock grouped backgrounds and the system accent, so the app
-    // reads as native iOS in both appearances and increased contrast.
-    static let accent = Color.accentColor
-    static let canvas = Color(uiColor: .systemGroupedBackground)
-    static let surface = Color(uiColor: .secondarySystemGroupedBackground)
-    static let activeSurface = Color("DashboardActive")
-    static let liquidMaterial: Material = .ultraThinMaterial
-    static let liquidControlMaterial: Material = .ultraThinMaterial
-    static let liquidHighlight = Color.white.opacity(0.56)
-    static let liquidShadow = Color.black.opacity(0.12)
-    static let liquidPressedOpacity = 0.84
-    static let liquidPressScale: CGFloat = 0.98
-    static let liquidAnimation = Animation.easeOut(duration: 0.16)
-    static let spaceXS: CGFloat = 4
-    static let spaceS: CGFloat = 8
-    static let spaceM: CGFloat = 16
-    static let spaceL: CGFloat = 24
     static let spaceXL: CGFloat = 32
-    static let cardGap: CGFloat = 12
-
-    static let controlRadius: CGFloat = 12
-    static let cardRadius: CGFloat = 20
-    static let tileRadius: CGFloat = 18
-    static let cardOutline = Color.secondary.opacity(0.16)
-
     static let editorRowMinHeight: CGFloat = 56
-    static let editorIndent: CGFloat = 20
-    static let editorIconSize: CGFloat = 28
-    static let editorDropSlotHeight: CGFloat = 18
-    static let editorSelection = activeSurface
-    static let editorSeparator = Color.secondary.opacity(0.16)
-
-    static let display = Font.system(.largeTitle, design: .rounded).weight(.bold)
-    // Hierarchy: dashboard title > section > room > card name. Each level is one clear step.
-    static let section = Font.system(.title2, design: .default).weight(.bold)
-    static let roomTitle = Font.system(.title3, design: .default).weight(.semibold)
-    static let value = Font.system(.title2, design: .rounded).weight(.semibold)
-    static let cardTitle = Font.system(.subheadline, design: .default).weight(.semibold)
 }
 
 extension DashboardCard {
@@ -70,17 +35,6 @@ extension DashboardCard {
     }
 
     var dashboardIsActive: Bool { isActive }
-
-    var dashboardTint: Color {
-        switch kind {
-        case .light: return Color("CardAmber")
-        case .toggle, .lock: return Color("CardSage")
-        case .fan, .cover: return Color("CardBlue")
-        case .climate: return Color("CardTerracotta")
-        case .sensor, .binarysensor: return Color("CardTeal")
-        default: return .secondary
-        }
-    }
 }
 
 extension DashboardPageUiState {
@@ -97,8 +51,8 @@ extension DashboardCard {
     var dashboardControlTint: Color {
         guard dashboardIsActive, let light = entityCard?.light,
               light.colorMode != "color_temp", let hue = light.hue?.doubleValue,
-              let saturation = light.saturation?.doubleValue else { return dashboardTint }
-        return Color(hue: hue / 360, saturation: saturation / 100, brightness: 0.7)
+              let saturation = light.saturation?.doubleValue else { return toneColors.glyph }
+        return .bulb(hue: hue, saturation: saturation, brightness: 0.7)
     }
 
     var dashboardStateLabel: String {

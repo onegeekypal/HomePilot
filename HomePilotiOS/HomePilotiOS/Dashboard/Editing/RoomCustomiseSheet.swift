@@ -97,7 +97,7 @@ struct RoomCustomiseSheet: View {
                 HStack {
                     Text("Buttons")
                     Spacer()
-                    EditButton().font(.footnote)
+                    EditButton().font(.hpFootnote)
                 }
             } footer: {
                 Text("Up to four one-tap buttons. Large cards show three, Wide cards four, Small cards none.")
@@ -118,12 +118,12 @@ struct RoomCustomiseSheet: View {
     private var colours: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
-                swatch(nil, color: RoomAccent.automatic, name: "Automatic")
+                swatch(nil, color: RoomAccent.colors(for: nil).glyph, name: "Automatic")
                 ForEach(RoomAccent.all, id: \.self) { option in
-                    swatch(option, color: option.color, name: option.displayName)
+                    swatch(option, color: option.colors.glyph, name: option.displayName)
                 }
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, Theme.Space.x4)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Colour")
@@ -140,12 +140,12 @@ struct RoomCustomiseSheet: View {
                 .overlay {
                     if option == nil {
                         Image(systemName: "wand.and.stars")
-                            .font(.footnote.weight(.bold))
-                            .foregroundStyle(.white)
+                            .font(.hpFootnote.weight(.bold))
+                            .foregroundStyle(Color.hpOnGlyph)
                     }
                 }
                 .frame(width: 32, height: 32)
-                .overlay { if selected { Circle().strokeBorder(Color.primary, lineWidth: 2.5).padding(-4) } }
+                .overlay { if selected { Circle().strokeBorder(Color.hpText, lineWidth: 2.5).padding(-4) } }
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -155,13 +155,13 @@ struct RoomCustomiseSheet: View {
     }
 
     private var icons: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.Space.x8), count: 6), spacing: Theme.Space.x8) {
             iconButton(nil, symbol: "wand.and.stars", name: "Automatic")
             ForEach(RoomIcon.choices, id: \.self) { choice in
                 iconButton(choice, symbol: RoomIcon.symbol(for: choice), name: choice.replacingOccurrences(of: "mdi:", with: ""))
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Theme.Space.x4)
     }
 
     private func iconButton(_ choice: String?, symbol: String, name: String) -> some View {
@@ -171,12 +171,12 @@ struct RoomCustomiseSheet: View {
             viewModel.setRoomCardIcon(areaId: areaId, icon: choice)
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(selected ? Color.white : (accent?.color ?? RoomAccent.automatic))
+                .font(.hpBody.weight(.semibold))
+                .foregroundStyle(selected ? Color.hpOnGlyph : RoomAccent.colors(for: accent).glyph)
                 .frame(width: 44, height: 44)
                 .background(
-                    selected ? (accent?.color ?? RoomAccent.automatic) : Color.primary.opacity(0.06),
-                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    selected ? RoomAccent.colors(for: accent).glyph : Color.hpText.opacity(0.06),
+                    in: RoundedRectangle(cornerRadius: Theme.Radius.md, style: .continuous)
                 )
         }
         .buttonStyle(.plain)
