@@ -260,41 +260,41 @@ fun ProfileBottomSheet(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 32.dp)
+                    .padding(horizontal = Space.x16)
+                    .padding(bottom = Space.x24)
                     .testTag("profileSheetList"),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.x16),
         ) {
             item {
                 // ── User identity ────────────────────────────────────────
                 if (isLoading && currentUser == null) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.x12),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(44.dp))
                         Text(
                             "Loading profile…",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = HomePilotType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 } else if (currentUser != null) {
                     val user = currentUser!!
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.x16),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         UserAvatarView(name = user.name, imageUrl = profileViewModel.avatarUrl, size = 64.dp)
 
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(Space.x4)) {
                             Text(
                                 text = user.name,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = HomePilotType.title,
                             )
 
                             // Role / MFA badges
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
                                 if (user.isOwner) {
                                     SmallBadge("Owner", MaterialTheme.colorScheme.tertiary)
                                 }
@@ -323,7 +323,7 @@ fun ProfileBottomSheet(
                                     }
                                 Text(
                                     text = label,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = HomePilotType.footnote,
                                     color = color,
                                 )
                             }
@@ -335,7 +335,7 @@ fun ProfileBottomSheet(
                                         cred.authProviderType
                                             .replace('_', ' ')
                                             .replaceFirstChar { it.uppercaseChar() },
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = HomePilotType.footnote,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
@@ -343,13 +343,13 @@ fun ProfileBottomSheet(
                     }
                 } else {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.x12),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         UserAvatarView(name = null, size = 44.dp)
                         Text(
                             "Not signed in",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = HomePilotType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -368,7 +368,7 @@ fun ProfileBottomSheet(
             item {
                 Text(
                     text = "AGENDA",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HomePilotType.caption,
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
@@ -395,7 +395,7 @@ fun ProfileBottomSheet(
                 // ── Home Assistant connection ────────────────────────────
                 Text(
                     text = "HOME ASSISTANT",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HomePilotType.caption,
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
@@ -404,14 +404,14 @@ fun ProfileBottomSheet(
                 item {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.x8),
                     ) {
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
-                        Text("Integration connected", style = MaterialTheme.typography.bodyLarge)
+                        Text("Integration connected", style = HomePilotType.body)
                     }
                 }
 
@@ -430,10 +430,10 @@ fun ProfileBottomSheet(
                     ) {
                         Text(
                             "Status",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = HomePilotType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text(statusText, style = MaterialTheme.typography.bodyMedium)
+                        Text(statusText, style = HomePilotType.body)
                     }
                 }
 
@@ -466,7 +466,7 @@ fun ProfileBottomSheet(
                 item {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.x8),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Warning,
@@ -475,7 +475,7 @@ fun ProfileBottomSheet(
                         )
                         Text(
                             "Not configured",
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = HomePilotType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -489,7 +489,7 @@ fun ProfileBottomSheet(
                 }
             }
 
-            item { Spacer(Modifier.height(8.dp)) }
+            item { Spacer(Modifier.height(Space.x8)) }
         }
     }
 }
@@ -526,13 +526,13 @@ private fun AgendaViewModePreferenceRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text("Default view", style = MaterialTheme.typography.bodyMedium)
+        Text("Default view", style = HomePilotType.body)
         ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
             OutlinedButton(
                 onClick = {},
                 modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
             ) {
-                Text(selectedLabel, style = MaterialTheme.typography.bodySmall)
+                Text(selectedLabel, style = HomePilotType.footnote)
                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
             }
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -585,13 +585,13 @@ private fun AgendaShowTodosPreferenceRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text("Show To-Dos", style = MaterialTheme.typography.bodyMedium)
+        Text("Show To-Dos", style = HomePilotType.body)
         ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
             OutlinedButton(
                 onClick = {},
                 modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
             ) {
-                Text(selectedLabel, style = MaterialTheme.typography.bodySmall)
+                Text(selectedLabel, style = HomePilotType.footnote)
                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
             }
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -635,11 +635,11 @@ private fun SmallBadge(
             Modifier
                 .clip(Radius.pill)
                 .background(color.copy(alpha = 0.12f))
-                .padding(horizontal = 8.dp, vertical = 3.dp),
+                .padding(horizontal = Space.x8, vertical = Space.x4),
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+            style = HomePilotType.caption2.copy(fontWeight = FontWeight.SemiBold),
             color = color,
         )
     }

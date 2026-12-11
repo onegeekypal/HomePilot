@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.discovery.DiscoveredServer
@@ -119,10 +117,10 @@ fun DiscoverySheetContent(
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.x16, vertical = Space.x16),
+        verticalArrangement = Arrangement.spacedBy(Space.x12),
     ) {
-        Text("Connect Home Assistant", style = MaterialTheme.typography.titleLarge)
+        Text("Connect Home Assistant", style = HomePilotType.title)
         OutlinedTextField(
             value = manual,
             onValueChange = { manual = it },
@@ -143,16 +141,16 @@ fun DiscoverySheetContent(
             }
         }) { Text("Continue") }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
             Button(onClick = discoveryViewModel::startScan, enabled = !discovery.isScanning) { Text("Discover") }
             if (discovery.isScanning) {
                 CircularProgressIndicator()
                 TextButton(onClick = discoveryViewModel::stopScan) { Text("Stop") }
             }
         }
-        discovery.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        auth.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        discovery.error?.let { Text(it, color = HomePilotTheme.colors.attentionText) }
+        message?.let { Text(it, color = HomePilotTheme.colors.attentionText) }
+        auth.error?.let { Text(it, color = HomePilotTheme.colors.attentionText) }
         when (auth.stage) {
             "validating", "verifying" -> Text("Checking the server and account…")
             "browser" -> {
@@ -163,7 +161,7 @@ fun DiscoverySheetContent(
                 auth.candidate?.let { candidate ->
                     Text("Signed in as ${candidate.accountName} on ${candidate.serverName}.")
                     Text("The existing connection remains active until you confirm.")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
                         Button(
                             onClick = { scope.launch { appViewModel.confirmAuthorization(candidate.id) } },
                         ) { Text("Save connection") }
@@ -172,12 +170,12 @@ fun DiscoverySheetContent(
                 }
         }
         if (discovery.servers.isNotEmpty()) {
-            Text("Discovered servers", style = MaterialTheme.typography.titleMedium)
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Discovered servers", style = HomePilotType.headline)
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.x4)) {
                 items(discovery.servers) { server ->
-                    Column(Modifier.fillMaxWidth().clickable { select(server) }.padding(8.dp)) {
+                    Column(Modifier.fillMaxWidth().clickable { select(server) }.padding(Space.x8)) {
                         Text(server.name ?: "Home Assistant")
-                        Text(endpointFor(server), style = MaterialTheme.typography.bodySmall)
+                        Text(endpointFor(server), style = HomePilotType.footnote)
                     }
                 }
             }

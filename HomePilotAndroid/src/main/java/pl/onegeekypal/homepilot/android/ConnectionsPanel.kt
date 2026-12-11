@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
@@ -16,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.connection.ConnectionRecord
 
@@ -40,43 +40,51 @@ fun ConnectionsPanel(
     var local by remember { mutableStateOf(true) }
     var approved by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { viewModel.refreshConnections() }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Connections")
+    val colors = HomePilotTheme.colors
+    // Destructive actions are attention red (DESIGN.md), as on iOS.
+    val destructive = ButtonDefaults.textButtonColors(contentColor = colors.attentionText)
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x8)) {
+        Text("CONNECTIONS", style = HomePilotType.caption, color = colors.textSecondary)
         if (cacheCleanupPending) {
-            Text("Cached data cleanup pending. Profile or agenda data may remain on this device. Unlock it and retry.")
+            Text(
+                "Cached data cleanup pending. Profile or agenda data may remain on this device. Unlock it and retry.",
+                style = HomePilotType.callout,
+            )
             TextButton(
                 enabled = !busy,
                 onClick = viewModel::retryCacheCleanup,
             ) { Text("Retry cached data cleanup") }
         }
         if (cleanupPending) {
-            Text("Credential cleanup pending. Protected credentials may remain on this device. Unlock it and retry.")
+            Text(
+                "Credential cleanup pending. Protected credentials may remain on this device. Unlock it and retry.",
+                style = HomePilotType.callout,
+            )
             TextButton(
                 enabled = !busy,
                 onClick = viewModel::retryCredentialCleanup,
             ) { Text("Retry credential cleanup") }
         }
         message?.let {
-            Text(it)
+            Text(it, style = HomePilotType.callout)
             TextButton(onClick = viewModel::clearConnectionMessage) { Text("Dismiss") }
         }
         for (connection in connections) {
             val current = selected == connection.id.value
-            Text(connection.displayName + if (current) " — Current" else "")
-            Text(connection.accountName)
-            Text(
-                if (connection.grant ==
-                    null
-                ) {
-                    "Sign-in needed"
-                } else if (!current) {
-                    "Not checked"
-                } else {
-                    "Selected connection"
-                },
-            )
+            Text(connection.displayName + if (current) " — Current" else "", style = HomePilotType.headline)
+            Text(connection.accountName, style = HomePilotType.footnote, color = colors.textSecondary)
+            val status =
+                when {
+                    connection.grant == null -> "Sign-in needed"
+                    !current -> "Not checked"
+                    else -> "Selected connection"
+                }
+            Text(status, style = HomePilotType.footnote, color = colors.textSecondary)
             for (route in connection.routes) {
-                Text(route.endpoint + if (route.endpoint.startsWith("http://")) " — Unencrypted" else "")
+                Text(
+                    route.endpoint + if (route.endpoint.startsWith("http://")) " — Unencrypted" else "",
+                    style = HomePilotType.body,
+                )
                 Row {
                     TextButton(enabled = !busy && connection.grant != null, onClick = {
                         requestChange {
@@ -90,7 +98,7 @@ fun ConnectionsPanel(
                             }
                         }
                     }) { Text(if (current && connection.selectedRouteId == route.id) "Reconnect" else "Use address") }
-                    TextButton(enabled = !busy, onClick = {
+                    TextButton(enabled = !busy, colors = destructive, onClick = {
                         requestChange { viewModel.removeRoute(connection.id.value, route.id.value) }
                     }) { Text("Remove address") }
                 }
@@ -105,10 +113,10 @@ fun ConnectionsPanel(
                     address = ""
                     approved = false
                 }) { Text("Add address") }
-                TextButton(enabled = !busy, onClick = { removing = connection }) { Text("Remove") }
+                TextButton(enabled = !busy, colors = destructive, onClick = { removing = connection }) { Text("Remove") }
             }
             if (connection.grant != null) {
-                TextButton(enabled = !busy, onClick = {
+                TextButton(enabled = !busy, colors = destructive, onClick = {
                     requestChange { viewModel.signOutConnection(connection.id.value) }
                 }) { Text("Sign out") }
             }
@@ -173,7 +181,7 @@ fun ConnectionsPanel(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(colors = destructive, onClick = {
                     requestChange { viewModel.removeConnection(connection.id.value) }
                     removing =
                         null

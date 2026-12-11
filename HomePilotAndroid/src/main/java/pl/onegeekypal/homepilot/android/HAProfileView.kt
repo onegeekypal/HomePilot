@@ -28,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
@@ -79,17 +78,17 @@ fun HAProfileView(
         modifier =
             Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = Space.x16, vertical = Space.x24),
+        verticalArrangement = Arrangement.spacedBy(Space.x16),
     ) {
-        Text("Profile", style = MaterialTheme.typography.headlineMedium)
+        Text("Profile", style = HomePilotType.largeTitle)
 
         HorizontalDivider()
 
         // ── Home Assistant section ─────────────────────────────────────────
         Text(
             text = "HOME ASSISTANT",
-            style = MaterialTheme.typography.labelSmall,
+            style = HomePilotType.caption,
             color = MaterialTheme.colorScheme.secondary,
         )
 
@@ -97,7 +96,7 @@ fun HAProfileView(
             // ── Configured state ───────────────────────────────────────────
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.x8),
             ) {
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
@@ -106,7 +105,7 @@ fun HAProfileView(
                 )
                 Text(
                     text = "Integration connected",
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = HomePilotType.body,
                 )
             }
 
@@ -125,13 +124,13 @@ fun HAProfileView(
             ) {
                 Text(
                     "Status",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = HomePilotType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(statusText, style = MaterialTheme.typography.bodyMedium)
+                Text(statusText, style = HomePilotType.body)
             }
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.x4))
 
             OutlinedButton(
                 onClick = { homeAssistantViewModel.restartSession() },
@@ -162,7 +161,7 @@ fun HAProfileView(
             // ── Not configured state ───────────────────────────────────────
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.x8),
             ) {
                 Icon(
                     imageVector = Icons.Default.Warning,
@@ -171,7 +170,7 @@ fun HAProfileView(
                 )
                 Text(
                     text = "Not configured",
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = HomePilotType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
