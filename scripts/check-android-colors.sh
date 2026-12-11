@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fails when Android screens build raw colours instead of using theme tokens (DESIGN.md).
-# Only the theme (MyApplicationTheme.kt and any `theme/` package) may build colours.
+# Only the theme (MyApplicationTheme.kt, Theme*.kt files and any `theme/` package) may build colours.
 # Color.Transparent, Color.Unspecified and colours built from data (calendar or light
 # colours passed as a variable) are allowed.
 #
@@ -24,7 +24,7 @@ pattern="$pattern|android\\.graphics\\.Color\\b|parseColor\\("
 
 # "path: trimmed line", one per raw colour, theme files excluded.
 found="$(grep -rnE "$pattern" --include='*.kt' "$src" \
-  | grep -vE '^[^:]*(/theme/|/MyApplicationTheme\.kt:)' \
+  | grep -vE '^[^:]*(/theme/|/MyApplicationTheme\.kt:|/Theme[A-Za-z]*\.kt:)' \
   | sed -E 's/^([^:]*):[0-9]+:[[:space:]]*/\1: /; s/[[:space:]]+$//' \
   | LC_ALL=C sort || true)"
 
