@@ -71,85 +71,43 @@ struct PageTitleMenu: View {
 struct StatusChipsRow: View {
     let chips: [DashboardStatusChipUiState]
     let onSelect: (DashboardCategory) -> Void
-    @ScaledMetric(relativeTo: .subheadline) private var disc: CGFloat = 28
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Theme.Space.x8) {
                 ForEach(chips, id: \.category) { chip in
-                    Button { onSelect(chip.category) } label: { label(for: chip) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("\(chip.title), \(chip.value)")
-                        .accessibilityHint("Opens \(chip.title)")
-                        .accessibilityIdentifier("statusChip_\(chip.category.name)")
+                    StatusChip(
+                        systemImage: chip.category.symbol,
+                        title: chip.title,
+                        value: chip.temperature.map { "\($0.doubleValue.formatted(.number.precision(.fractionLength(0...1))))°" } ?? chip.value,
+                        tint: ColorRole(chip.tone.role).colors.glyph,
+                        filled: chip.tone.filled
+                    ) { onSelect(chip.category) }
+                    .accessibilityIdentifier("statusChip_\(chip.category.name)")
                 }
             }
             .padding(.vertical, 2)
         }
         .scrollClipDisabled()
     }
-
-    private func label(for chip: DashboardStatusChipUiState) -> some View {
-        let tint = ColorRole(chip.tone.role).colors.glyph
-        let filled = chip.tone.filled
-        return HStack(spacing: Theme.Space.x8) {
-            Image(systemName: chip.category.symbol)
-                .font(.hpLabel)
-                .foregroundStyle(filled ? Color.hpOnGlyph : tint)
-                .frame(width: disc, height: disc)
-                .background(filled ? tint : tint.opacity(0.14), in: Circle())
-            VStack(alignment: .leading, spacing: 0) {
-                Text(chip.title).font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
-                Text(chip.temperature.map { "\($0.doubleValue.formatted(.number.precision(.fractionLength(0...1))))°" } ?? chip.value)
-                    .font(.hpLabel).monospacedDigit().foregroundStyle(Color.hpText)
-            }
-            .lineLimit(1)
-        }
-        .padding(.leading, Theme.Space.x8)
-        .padding(.trailing, Theme.Space.x16)
-        .frame(minHeight: 44)
-        .background(Color.hpCard, in: Capsule())
-        .overlay { Capsule().strokeBorder(Color.hpOutline, lineWidth: 0.5) }
-    }
 }
 
-/// Only shown while something needs action: a leak, smoke, a low battery.
-struct AttentionBanner: View {
-    let issues: [DashboardOverviewIssue]
-    @ScaledMetric(relativeTo: .body) private var disc: CGFloat = 32
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(issues.enumerated()), id: \.element.entityId) { index, issue in
-                if index > 0 { Divider().padding(.leading, 56) }
-                HStack(spacing: Theme.Space.x12) {
-                    Image(systemName: symbol(issue.category))
-                        .font(.hpBody.weight(.semibold))
-                        .foregroundStyle(isSafety(issue.category) ? Color.hpOnGlyph : text)
-                        .frame(width: disc, height: disc)
-                        .background(isSafety(issue.category) ? Color.hpAttentionGlyph : text.opacity(0.08), in: Circle())
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(issue.title).font(Font.hpLabel).lineLimit(2)
-                        Text(label(issue.category)).font(.hpFootnote).foregroundStyle(hasSafetyIssue ? text : Color.hpTextSecondary)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, Theme.Space.x12)
-                .padding(.vertical, 10)
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .foregroundStyle(text)
-        .background(hasSafetyIssue ? Color.hpAttentionFill : .hpCard, in: RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
-                .strokeBorder(hasSafetyIssue ? Color.hpAttentionGlyph.opacity(0.35) : .hpOutline, lineWidth: 1)
-        }
-        .accessibilityIdentifier("attentionBanner")
+/// The dashboard's attention banner: only shown while something needs action.
+extension AttentionBanner {
+    init(issues: [DashboardOverviewIssue]) {
+        self.init(items: issues.map { issue in
+            AttentionItem(
+                id: issue.entityId,
+                systemImage: Self.symbol(issue.category),
+                title: issue.title,
+                message: Self.label(issue.category),
+                // A low battery is a quiet warning; everything else here is a safety alert.
+                severity: issue.category == .lowbattery ? .notice : .safety
+            )
+        })
     }
 
-    private func symbol(_ category: DashboardAttentionCategory) -> String {
+    private static func symbol(_ category: DashboardAttentionCategory) -> String {
         switch category {
         case .smoke: "smoke.fill"
         case .gas: "aqi.high"
@@ -159,14 +117,7 @@ struct AttentionBanner: View {
         }
     }
 
-    /// A low battery is a quiet warning; everything else here is a safety alert.
-    private func isSafety(_ category: DashboardAttentionCategory) -> Bool { category != .lowbattery }
-
-    private var hasSafetyIssue: Bool { issues.contains { isSafety($0.category) } }
-
-    private var text: Color { hasSafetyIssue ? .hpAttentionInk : .hpText }
-
-    private func label(_ category: DashboardAttentionCategory) -> String {
+    private static func label(_ category: DashboardAttentionCategory) -> String {
         switch category {
         case .smoke: "Smoke detected"
         case .gas: "Gas detected"
@@ -187,25 +138,13 @@ struct ScenesRow: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Theme.Space.x8) {
                 ForEach(scenes, id: \.identity) { scene in
-                    Button { onActivate(scene) } label: {
-                        HStack(spacing: Theme.Space.x8) {
-                            if scene.isPending {
-                                ProgressView().controlSize(.small)
-                            } else {
-                                Image(systemName: scene.error == nil ? (scene.isScript ? "play.fill" : "sparkles") : "exclamationmark.circle")
-                                    .foregroundStyle(scene.error == nil ? Color.accentColor : Color.hpAttentionText)
-                            }
-                            Text(scene.title).lineLimit(1)
-                        }
-                        .font(.hpLabel)
-                        .padding(.horizontal, Theme.Space.x16)
-                        .frame(minHeight: 44)
-                        .background(Color.hpCard, in: Capsule())
-                        .overlay { Capsule().strokeBorder(Color.hpOutline, lineWidth: 0.5) }
-                    }
-                    .buttonStyle(.plain)
+                    ScenePill(
+                        title: scene.title,
+                        systemImage: scene.isScript ? "play.fill" : "sparkles",
+                        isPending: scene.isPending,
+                        errorText: scene.error
+                    ) { onActivate(scene) }
                     .disabled(!isEnabled || !scene.isAvailable || scene.isPending || scene.isScript)
-                    .accessibilityHint(scene.error ?? "Activates scene")
                     .accessibilityIdentifier("scene_\(scene.entityId)")
                 }
             }
@@ -244,18 +183,13 @@ struct LayoutErrorBanner: View {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.hpAttentionText)
             }
             .font(.subheadline)
-            HStack {
-                if isUnsupportedFile {
-                    Button("Reset Page Layouts", role: .destructive) { confirmReset = true }
-                        .buttonStyle(.borderedProminent)
-                        .accessibilityIdentifier("layoutErrorReset")
-                } else {
-                    Button("Dismiss", action: onDismiss)
-                        .buttonStyle(.bordered)
-                        .accessibilityIdentifier("layoutErrorDismiss")
-                }
+            if isUnsupportedFile {
+                HPButton("Reset Page Layouts", variant: .destructive) { confirmReset = true }
+                    .accessibilityIdentifier("layoutErrorReset")
+            } else {
+                HPButton("Dismiss", variant: .secondary, action: onDismiss)
+                    .accessibilityIdentifier("layoutErrorDismiss")
             }
-            .buttonBorderShape(.capsule)
         }
         .padding(Theme.Space.x16)
         .frame(maxWidth: .infinity, alignment: .leading)

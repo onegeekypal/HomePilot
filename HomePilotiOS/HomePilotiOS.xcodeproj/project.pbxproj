@@ -29,7 +29,6 @@
 		2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* iOSApp.swift */; };
 		55F72DE890E0439AA040D59A /* RegistriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE133482771C4740BF90C93A /* RegistriesView.swift */; };
 		7555FF83242A565900829871 /* AppRootScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7555FF82242A565900829871 /* AppRootScreen.swift */; };
-		9500C8562EA69F03003C0EC6 /* GlassButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9500C8552EA69F03003C0EC6 /* GlassButton.swift */; };
 		952B0CF42CFD079A00251FE5 /* KMPObservableViewModelCore in Frameworks */ = {isa = PBXBuildFile; productRef = 952B0CF32CFD079A00251FE5 /* KMPObservableViewModelCore */; };
 		952B0CF62CFD079A00251FE5 /* KMPObservableViewModelSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 952B0CF52CFD079A00251FE5 /* KMPObservableViewModelSwiftUI */; };
 		9537C0FF2CE14B5C00661C61 /* KMPObservableViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */; };
@@ -129,6 +128,12 @@
 		EC9DD219EDF840FCB0095D99 /* EntityDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */; };
 		UITEST0C000000000000000015 /* AgendaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UITEST0D000000000000000014 /* AgendaUITests.swift */; };
 		UITEST0C000000000000000012 /* DashboardUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UITEST0D000000000000000013 /* DashboardUITests.swift */; };
+		AE3500000000000000000101 /* HPButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3500000000000000000102 /* HPButton.swift */; };
+		AE3500000000000000000201 /* StatusChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3500000000000000000202 /* StatusChip.swift */; };
+		AE3500000000000000000301 /* ScenePill.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3500000000000000000302 /* ScenePill.swift */; };
+		AE3500000000000000000401 /* SectionHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3500000000000000000402 /* SectionHeader.swift */; };
+		AE3500000000000000000501 /* ListRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3500000000000000000502 /* ListRow.swift */; };
+		AE3500000000000000000601 /* AttentionBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3500000000000000000602 /* AttentionBanner.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -179,7 +184,6 @@
 		7555FF8C242A565B00829871 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntityDetailView.swift; sourceTree = "<group>"; };
 		918FB8658076475686C8096D /* AreaDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaDetailView.swift; sourceTree = "<group>"; };
-		9500C8552EA69F03003C0EC6 /* GlassButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassButton.swift; sourceTree = "<group>"; };
 		9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KMPObservableViewModel.swift; sourceTree = "<group>"; };
 		95635DA32E942BAD008C4738 /* GlassSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassSurface.swift; sourceTree = "<group>"; };
 		956F68D1305575CF003A21E7 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
@@ -274,6 +278,12 @@
 		UITEST06000000000000000006 /* HomePilotiOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HomePilotiOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		UITEST0D000000000000000014 /* AgendaUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaUITests.swift; sourceTree = "<group>"; };
 		UITEST0D000000000000000013 /* DashboardUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardUITests.swift; sourceTree = "<group>"; };
+		AE3500000000000000000102 /* HPButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HPButton.swift; sourceTree = "<group>"; };
+		AE3500000000000000000202 /* StatusChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusChip.swift; sourceTree = "<group>"; };
+		AE3500000000000000000302 /* ScenePill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScenePill.swift; sourceTree = "<group>"; };
+		AE3500000000000000000402 /* SectionHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectionHeader.swift; sourceTree = "<group>"; };
+		AE3500000000000000000502 /* ListRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListRow.swift; sourceTree = "<group>"; };
+		AE3500000000000000000602 /* AttentionBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttentionBanner.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -430,6 +440,7 @@
 				AA0048 /* AppBackgroundPicker.swift */,
 				95B323972EF9F2E9006848AD /* EntitiesCards */,
 				95DE918C2E89968C000442CF /* Containers */,
+				AE3500000000000000000000 /* Components */,
 				95E88B922D95D9D000B52F79 /* FormComponents */,
 				959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */,
 				AA0011 /* NotConfiguredView.swift */,
@@ -439,12 +450,24 @@
 			path = Shared;
 			sourceTree = "<group>";
 		};
+		AE3500000000000000000000 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				AE3500000000000000000102 /* HPButton.swift */,
+				AE3500000000000000000202 /* StatusChip.swift */,
+				AE3500000000000000000302 /* ScenePill.swift */,
+				AE3500000000000000000402 /* SectionHeader.swift */,
+				AE3500000000000000000502 /* ListRow.swift */,
+				AE3500000000000000000602 /* AttentionBanner.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
 		95E88B922D95D9D000B52F79 /* FormComponents */ = {
 			isa = PBXGroup;
 			children = (
 				95E88B952D95DC9100B52F79 /* FormFocusableField.swift */,
 				95E88B932D95D9E300B52F79 /* FormTextField.swift */,
-				9500C8552EA69F03003C0EC6 /* GlassButton.swift */,
 			);
 			path = FormComponents;
 			sourceTree = "<group>";
@@ -751,10 +774,15 @@
 				959EF0E12D9AA98000DA089B /* AnimatedTitleView.swift in Sources */,
 				AA0010 /* NotConfiguredView.swift in Sources */,
 				95E88B942D95D9E300B52F79 /* FormTextField.swift in Sources */,
+				AE3500000000000000000101 /* HPButton.swift in Sources */,
+				AE3500000000000000000201 /* StatusChip.swift in Sources */,
+				AE3500000000000000000301 /* ScenePill.swift in Sources */,
+				AE3500000000000000000401 /* SectionHeader.swift in Sources */,
+				AE3500000000000000000501 /* ListRow.swift in Sources */,
+				AE3500000000000000000601 /* AttentionBanner.swift in Sources */,
 				957B6F282D58F6240044B28C /* MainTabScreen.swift in Sources */,
 				95635DA42E942BAD008C4738 /* GlassSurface.swift in Sources */,
 				7555FF83242A565900829871 /* AppRootScreen.swift in Sources */,
-				9500C8562EA69F03003C0EC6 /* GlassButton.swift in Sources */,
 				95E88B962D95DC9800B52F79 /* FormFocusableField.swift in Sources */,
 				95DE918E2E8996A9000442CF /* GlassCard.swift in Sources */,
 				95B323992EF9F312006848AD /* GenericEntityCard.swift in Sources */,

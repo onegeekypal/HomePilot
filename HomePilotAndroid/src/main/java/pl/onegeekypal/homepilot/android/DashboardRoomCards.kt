@@ -89,6 +89,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import pl.onegeekypal.homepilot.android.components.HPButton
+import pl.onegeekypal.homepilot.android.components.HPButtonVariant
+import pl.onegeekypal.homepilot.android.components.SectionHeader
 import pl.onegeekypal.homepilot.dashboard.CardActionStatus
 import pl.onegeekypal.homepilot.dashboard.DashboardRoomButtonUiState
 import pl.onegeekypal.homepilot.dashboard.DashboardRoomCustomisationUiState
@@ -153,15 +156,17 @@ internal fun RoomCards(
     var customising by remember { mutableStateOf<String?>(null) }
     val sizes = rooms.map { shownWidgetSize(it.size) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionTitle("Rooms")
-            Spacer(Modifier.weight(1f))
+        SectionHeader("Rooms") {
             if (page.isEditing && hiddenRooms.isNotEmpty()) {
                 var menu by remember { mutableStateOf(false) }
                 Box {
-                    FilledTonalButton(onClick = { menu = true }, modifier = Modifier.testTag("showHiddenRooms")) {
-                        Text("Show Rooms")
-                    }
+                    HPButton(
+                        text = "Show Rooms",
+                        onClick = { menu = true },
+                        variant = HPButtonVariant.Secondary,
+                        icon = Icons.Default.Add,
+                        modifier = Modifier.testTag("showHiddenRooms"),
+                    )
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         hiddenRooms.forEach { room ->
                             DropdownMenuItem(

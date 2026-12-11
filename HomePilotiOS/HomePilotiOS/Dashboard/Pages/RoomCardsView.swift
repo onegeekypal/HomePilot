@@ -19,9 +19,7 @@ struct RoomCardsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.x8 + 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Rooms").font(Font.hpTitle)
-                Spacer(minLength: Theme.Space.x8)
+            SectionHeader("Rooms") {
                 if isEditing && !hiddenRooms.isEmpty {
                     Menu {
                         ForEach(hiddenRooms, id: \.areaId) { room in
@@ -33,8 +31,7 @@ struct RoomCardsView: View {
                         Label("Show Rooms", systemImage: "plus")
                             .font(.hpLabel)
                     }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
+                    .buttonStyle(.hp(.secondary))
                     .accessibilityIdentifier("showHiddenRooms")
                 }
             }

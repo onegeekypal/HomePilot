@@ -153,6 +153,7 @@ struct DashboardPagesScreen: View {
             }
             if !page.attention.isEmpty && !page.isEditing {
                 AttentionBanner(issues: page.attention)
+                    .accessibilityIdentifier("attentionBanner")
             }
         }
         .padding(.top, Theme.Space.x8)
@@ -192,7 +193,7 @@ struct DashboardPagesScreen: View {
             } actions: {
                 if page.route.kind == .custom {
                     Button("Add Devices") { dashboardViewModel.beginPageEditing() }
-                        .prominentAccentButton()
+                        .buttonStyle(.hp(.primary))
                         .accessibilityIdentifier("customDashboardAddDevices")
                 }
             }
@@ -215,8 +216,7 @@ struct DashboardPagesScreen: View {
                 Button("Add Section", systemImage: "plus.rectangle.on.rectangle") {
                     dashboardViewModel.addCustomSection(title: "New section")
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
+                .buttonStyle(.hp(.secondary))
                 .accessibilityIdentifier("addCustomSection")
             }
         }
@@ -226,7 +226,7 @@ struct DashboardPagesScreen: View {
     @ViewBuilder private var dashboardsList: some View {
         let dashboards = page.navigation.filter { $0.route.kind == .custom }
         VStack(alignment: .leading, spacing: Theme.Space.x8 + 4) {
-            Text("Dashboards").font(Font.hpTitle)
+            SectionHeader("Dashboards")
             VStack(spacing: 0) {
                 ForEach(Array(dashboards.enumerated()), id: \.element.route) { index, entry in
                     if index > 0 { Divider().padding(.leading, 56) }
@@ -332,8 +332,7 @@ struct DashboardPagesScreen: View {
                     isSaving = false
                 }
             }
-            .prominentAccentButton()
-            .buttonBorderShape(.capsule)
+            .buttonStyle(.hp(.primary))
             .disabled(isSaving)
             .accessibilityIdentifier("pageEditDone")
         }
