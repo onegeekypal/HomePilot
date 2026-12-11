@@ -68,6 +68,12 @@ jobs:
       - name: iOS raw colour check
         run: ./scripts/check-ios-colors.sh
 
+      - name: Android raw colour check
+        run: ./scripts/check-android-colors.sh
+
+      - name: Theme tokens match DESIGN.md (parity + contrast)
+        run: python3 ./scripts/check-theme-tokens.py
+
       # ktlint ─────────────────────────────────────────────────────────────────
       - name: ktlint — shared
         if: github.event_name != 'workflow_dispatch' || inputs.run_ktlint

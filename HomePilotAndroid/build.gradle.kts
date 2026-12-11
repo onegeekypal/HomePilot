@@ -100,6 +100,13 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
 }
 
+// DesignTokenSpec reads DESIGN.md's tokens from docs/design-tokens.json (HP-36): rerun tests when it changes.
+tasks.withType<Test>().configureEach {
+    val designTokens = rootProject.layout.projectDirectory.file("docs/design-tokens.json")
+    inputs.file(designTokens).withPropertyName("designTokens").withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("homepilot.designTokens", designTokens.asFile.absolutePath)
+}
+
 tasks.withType<KotlinCompile>().configureEach {
     compilerOptions.jvmTarget.set(JvmTarget.JVM_23)
 }

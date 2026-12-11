@@ -16,8 +16,11 @@ code ownership are in [`docs/DASHBOARD_ARCHITECTURE.md`](docs/DASHBOARD_ARCHITEC
 Native first: each platform keeps its own look (iOS system styles and glass materials,
 Android Material 3), joined by one set of tokens, one palette and one set of component
 names. Tokens are defined natively on each platform (Compose theme, SwiftUI theme
-namespace over the asset catalog); this file is the canonical table, and HP-36 adds a
-check that both platforms match it. Everything but the Agenda's source calendar colours
+namespace over the asset catalog); this file is the canonical table.
+`scripts/check-theme-tokens.py` (HP-36) reads the colour tables below, checks every
+contrast minimum they state in all four appearances, compares iOS's `Colors.xcassets`
+with them and exports `docs/design-tokens.json`, which Android's parity test reads. Keep
+the tables' layout: the script parses them. Everything but the Agenda's source calendar colours
 comes from a token. No raw colours in screens.
 
 ### Decisions
