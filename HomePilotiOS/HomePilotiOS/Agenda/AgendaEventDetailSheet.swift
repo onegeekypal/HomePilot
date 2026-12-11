@@ -122,7 +122,7 @@ struct AgendaEventDetailContent: View {
                 .accessibilityLabel("Calendar: \(calendarName)")
             }
             Text(item.title)
-                .font(.system(.title, design: .rounded).weight(.bold))
+                .font(.hpTitle)
                 .strikethrough(item.agendaIsCompleted)
                 .textSelection(.enabled)
                 .accessibilityAddTraits(.isHeader)
@@ -174,7 +174,7 @@ struct AgendaEventDetailContent: View {
             Spacer(minLength: Theme.Space.x8)
             if let detail {
                 Text(detail)
-                    .font(.subheadline.monospacedDigit())
+                    .font(.hpCallout.monospacedDigit())
                     .foregroundStyle(Color.hpTextSecondary)
             }
         }

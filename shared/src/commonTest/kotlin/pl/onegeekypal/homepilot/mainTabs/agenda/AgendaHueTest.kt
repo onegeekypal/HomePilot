@@ -64,10 +64,66 @@ class AgendaHueTest {
     }
 
     @Test
+    fun extremeCalendarColoursStayReadableOnAnySurface() {
+        val extremes =
+            listOf(
+                "#FFFFFF",
+                "#000000",
+                "#FFFF00",
+                "#00FFFF",
+                "#FF00FF",
+                "#00FF00",
+                "#FEFEFE",
+                "#F2F4F7",
+                "#1B1E24",
+                "#0F1115",
+                "#777777",
+                "#767676",
+                "#7F7F7F",
+            )
+        // DESIGN.md card and canvas in both appearances, Material containers and the extremes.
+        val surfaces =
+            listOf(
+                0xFFFFFFFFL to false,
+                0xFFF2F4F7L to false,
+                0xFFF7F2FAL to false,
+                0xFF1B1E24L to true,
+                0xFF0F1115L to true,
+                0xFF1D1B20L to true,
+                0xFF000000L to true,
+            )
+        for (hex in extremes) {
+            for ((surface, dark) in surfaces) {
+                val c = AgendaHuePalette.colors(hex, surface, dark)
+                val pairs =
+                    listOf(
+                        c.text to c.fill,
+                        c.secondaryText to c.fill,
+                        c.pastText to c.pastFill,
+                        c.pastSecondaryText to c.pastFill,
+                        c.surfaceText to surface,
+                    )
+                for ((text, fill) in pairs) {
+                    assertTrue(AgendaHuePalette.contrast(text, fill) >= 4.5, "$hex on $surface dark=$dark")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun commonHuesKeepTheirTintedInk() {
+        // The guard only steps in when needed: the default blue keeps a tinted, non-grey ink.
+        val c = AgendaHuePalette.colors(AgendaHuePalette.DEFAULT_HEX, lightSurface, dark = false)
+        val r = (c.text shr 16) and 0xFF
+        val b = c.text and 0xFF
+        assertTrue(b > r, "ink should stay blue-tinted")
+    }
+
+    @Test
     fun colorsAreOpaqueAndTheSwatchIsTheCalendarColour() {
         val c = AgendaHuePalette.colors("#007AFF", lightSurface, dark = false)
         assertEquals(0xFF007AFFL, c.swatch)
-        for (argb in listOf(c.fill, c.pastFill, c.text, c.pastText, c.secondaryText, c.rim)) {
+        for (argb in listOf(c.fill, c.pastFill, c.text, c.pastText, c.secondaryText, c.rim, c.surfaceText)) {
             assertEquals(0xFFL, argb shr 24)
         }
     }

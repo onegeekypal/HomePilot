@@ -119,7 +119,11 @@ secondary text on a card at least 5.9:1.
 
 Warnings such as a low battery, an offline connection or presence have no colour of their
 own: a quiet card with an icon and text. **Agenda** events keep the colour their calendar
-supplies; the app computes a readable text colour for each event (at least 4.5:1). A light's
+supplies; the app computes a readable text colour for each event (at least 4.5:1), for any
+source colour: shared `AgendaHuePalette` tints the ink with the calendar's hue and, only when
+that falls short, moves it toward black or white until it reads. Outlined to-dos on the bare
+card get their own ink checked against the card. The now line, today's marker and overdue
+to-dos use attention red; the Year view's busy days use the primary blue in three strengths. A light's
 reported colour (swatch and colour picker) is device data and shown as reported, never used
 behind text.
 

@@ -458,8 +458,10 @@ private fun SyncFailed(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = DashboardDesign.spaceM, vertical = 4.dp)
-            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-            .padding(horizontal = 12.dp),
+            .background(
+                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
+                RoundedCornerShape(AgendaUi.radiusMd),
+            ).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

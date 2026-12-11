@@ -3,6 +3,7 @@ package pl.onegeekypal.homepilot.android
 import android.text.format.DateFormat
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -19,10 +20,21 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Agenda look, matching the iOS redesign in Material terms. */
+/**
+ * Agenda look, matching iOS in Material terms. Colours come from the theme's colour scheme
+ * (DESIGN.md roles) apart from the calendars' own colours, which go through [agendaHue].
+ */
 internal object AgendaUi {
-    val cardRadius = 20.dp
-    val eventRadius = 8.dp
+    // DESIGN.md radius scale: sm 8, md 12, lg 18. Swap for the Android theme's shape
+    // tokens once HP-33 lands; until then these are the only radii the Agenda uses.
+    val radiusSm = 8.dp
+    val radiusMd = 12.dp
+    val radiusLg = 18.dp
+
+    /** Calendar grids and list day cards: the card radius (lg). */
+    val cardRadius = radiusLg
+    val eventRadius = radiusSm
+    val chipRadius = radiusSm
     val timeColumnWidth = 52.dp
     val hourHeight = 56.dp
 
@@ -42,17 +54,28 @@ internal object AgendaUi {
     /** Room scrolling content leaves under the floating Today and + buttons. */
     val floatingInset = 88.dp
 
-    val nowLine = Color(0xFFFF3B30)
-    val overdue = Color(0xFFFF9500)
+    /** The now line, the time badge and today's marker: attention red (DESIGN.md, Red). */
+    val nowLine: Color
+        @Composable @ReadOnlyComposable
+        get() = MaterialTheme.colorScheme.error
 
-    /** Year heat map, quiet to busy. */
-    val heat =
-        listOf(
-            Color(0x38FFB300),
-            Color(0x6BFFB300),
-            Color(0xADFFA000),
-        )
+    /** Overdue to-dos are attention red too. */
+    val overdue: Color
+        @Composable @ReadOnlyComposable
+        get() = MaterialTheme.colorScheme.error
+
+    /**
+     * Year heat map, quiet to busy: the primary blue in three strengths (as iOS). Capped so
+     * body text on the busiest step keeps 4.5:1 with the DESIGN.md accent in both themes.
+     */
+    val heat: List<Color>
+        @Composable @ReadOnlyComposable
+        get() = listOf(0.16f, 0.30f, 0.48f).map { MaterialTheme.colorScheme.primary.copy(alpha = it) }
 }
+
+/** The overdue colour as a hex, so overdue to-dos get a readable fill through [agendaHue]. */
+@Composable
+internal fun agendaOverdueHex(): String = "#%06X".format(AgendaUi.overdue.toArgb() and 0xFFFFFF)
 
 /** The device's locale, read so that a language change recomposes the agenda. */
 @Composable

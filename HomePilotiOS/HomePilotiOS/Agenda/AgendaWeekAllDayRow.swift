@@ -63,7 +63,7 @@ private struct WeekAllDayCell: View {
                     .font(.hpCaption2.weight(.semibold))
                     .foregroundStyle(Color.hpTextSecondary)
                     .buttonStyle(.borderless)
-                    .padding(.horizontal, 7)
+                    .padding(.horizontal, Theme.Space.x8)
                     .accessibilityHint("Opens this day")
             }
         }

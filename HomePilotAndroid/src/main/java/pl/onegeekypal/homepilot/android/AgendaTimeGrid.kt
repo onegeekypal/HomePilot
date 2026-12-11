@@ -247,7 +247,7 @@ private fun AllDayCell(
     Column(modifier.padding(2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         items.take(2).forEach { item ->
             val overdue = item is AgendaItem.Todo && item.isOverdue && !item.isCompleted
-            val hue = agendaHue(if (overdue) "#FF9500" else item.hueHex)
+            val hue = agendaHue(if (overdue) agendaOverdueHex() else item.hueHex)
             Text(
                 item.title,
                 style = MaterialTheme.typography.labelSmall,
@@ -257,8 +257,10 @@ private fun AllDayCell(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .background((if (isPast) hue.pastFill else hue.fill).agendaColor(), RoundedCornerShape(6.dp))
-                        .clickable { onSelectItem(item) }
+                        .background(
+                            (if (isPast) hue.pastFill else hue.fill).agendaColor(),
+                            RoundedCornerShape(AgendaUi.chipRadius),
+                        ).clickable { onSelectItem(item) }
                         .padding(horizontal = 6.dp, vertical = 2.dp),
             )
         }
@@ -297,7 +299,7 @@ private fun HourRail(
                 modifier =
                     Modifier
                         .offset(x = 4.dp, y = hourHeight * (nowMinutes / 60f) - 8.dp)
-                        .background(AgendaUi.nowLine, RoundedCornerShape(6.dp))
+                        .background(AgendaUi.nowLine, RoundedCornerShape(AgendaUi.chipRadius))
                         .padding(horizontal = 4.dp, vertical = 1.dp),
             )
         }
@@ -413,7 +415,8 @@ internal fun AgendaEventBlock(
         } else {
             (if (isPast) hue.pastFill else hue.fill).agendaColor()
         }
-    val text = (if (isPast) hue.pastText else hue.text).agendaColor()
+    // To-dos sit on the bare card, so their text is checked against the card, not a fill.
+    val text = if (isTodo) hue.surfaceText.agendaColor() else (if (isPast) hue.pastText else hue.text).agendaColor()
     val outline =
         when {
             isSelected -> text
@@ -433,7 +436,8 @@ internal fun AgendaEventBlock(
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (item is AgendaItem.Todo) AgendaTodoCheck(item, hue.swatch.agendaColor(), onCompleteTodo)
-            val secondary = (if (isPast) hue.pastSecondaryText else hue.secondaryText).agendaColor()
+            val secondary =
+                if (isTodo) text else (if (isPast) hue.pastSecondaryText else hue.secondaryText).agendaColor()
             val titleStyle = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium
             Column {
                 if (showsTime || compact) {
