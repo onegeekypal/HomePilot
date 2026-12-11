@@ -99,7 +99,7 @@ private class NativeKeychainDriver : KeychainDriver {
                 result.value = null
                 val status = SecItemCopyMatching(query, result.ptr)
                 val data = result.value?.let { CFBridgingRelease(it) } as? NSData
-                val value = data?.let { NSString.create(it, NSUTF8StringEncoding) as String? }
+                val value = data?.let { NSString.create(it, NSUTF8StringEncoding)?.toString() }
                 status to value
             }
         }

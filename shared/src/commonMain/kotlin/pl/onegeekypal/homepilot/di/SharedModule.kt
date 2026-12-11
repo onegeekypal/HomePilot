@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import pl.onegeekypal.homepilot.auth.HAOAuthRepository
+import pl.onegeekypal.homepilot.background.BackgroundRepository
 import pl.onegeekypal.homepilot.connection.AtomicConnectionFiles
 import pl.onegeekypal.homepilot.connection.ConnectionCredentialStore
 import pl.onegeekypal.homepilot.connection.ConnectionPrivateCaches
@@ -101,6 +102,10 @@ val sharedModule =
 
         // Raw delegate owned by ConnectionPrivateCaches in production.
         single { ProfileCache() }
+
+        // ── App background ────────────────────────────────────────────────────────
+
+        single { BackgroundRepository(get<CoroutineScope>(), get<HomeAssistantRepository>()) }
     }
 
 /**

@@ -41,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,15 +52,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import coil.compose.SubcomposeAsyncImage
 import pl.onegeekypal.homepilot.auth.AuthViewModel
+import pl.onegeekypal.homepilot.background.BackgroundViewModel
 import pl.onegeekypal.homepilot.dashboard.DashboardViewModel
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
@@ -169,6 +175,7 @@ fun ProfileBottomSheet(
     discoveryViewModel: DiscoveryViewModel,
     appViewModel: AuthViewModel,
     dashboardViewModel: DashboardViewModel,
+    backgroundViewModel: BackgroundViewModel,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -184,6 +191,7 @@ fun ProfileBottomSheet(
     var showDiscovery by remember { mutableStateOf(false) }
     val agendaSettingsViewModel = remember { AgendaSettingsViewModel() }
     val agendaPrefs by agendaSettingsViewModel.preferences.collectAsState()
+    val backgroundState by backgroundViewModel.state.collectAsState()
 
     // A connection change ends layout editing, so unfinished edits are saved or discarded first.
     var pendingConnectionChange by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -248,6 +256,7 @@ fun ProfileBottomSheet(
         onDismissRequest = { onDismiss() },
         sheetState = sheetState,
     ) {
+        SheetSystemBarIcons()
         LazyColumn(
             modifier =
                 Modifier
@@ -350,6 +359,10 @@ fun ProfileBottomSheet(
             item { HorizontalDivider() }
 
             item { ConnectionsPanel(appViewModel, ::requestConnectionChange) { showDiscovery = true } }
+
+            backgroundSettingsItems(backgroundState, backgroundViewModel)
+
+            item { HorizontalDivider() }
 
             // ── Agenda settings ───────────────────────────────────────────────
             item {
@@ -629,5 +642,22 @@ private fun SmallBadge(
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
             color = color,
         )
+    }
+}
+
+/**
+ * The sheet has its own window and picks the bar icon colour only when it opens, so follow
+ * the theme here: Appearance can change while this sheet is showing.
+ */
+@Composable
+private fun SheetSystemBarIcons() {
+    val view = LocalView.current
+    val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    SideEffect {
+        val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+        }
     }
 }

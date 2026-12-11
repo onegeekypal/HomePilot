@@ -264,7 +264,7 @@ internal class ConnectionStore(
         if ((grant != null) != (newRef != null) ||
             (
                 grant != null &&
-                    (grant.connectionId != id || grant.epoch != newRef?.epoch || grant.revision != newRef?.revision)
+                    (grant.connectionId != id || grant.epoch != newRef?.epoch || grant.revision != newRef.revision)
             )
         ) {
             throw ConnectionStorageException("Grant reference mismatch")

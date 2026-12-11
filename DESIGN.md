@@ -34,7 +34,7 @@ comes from a token. No raw colours in screens.
 | Type | System fonts, named roles |
 | Shape | Shared radius scale, native materials |
 | Agenda | Source calendar colours kept, readable text computed per event |
-| Backgrounds | Redesigned ground-up, ambient and state-aware (HP-40); principles below |
+| Backgrounds | Plain, Sky light (time of day, weather, season) or four abstract moving styles (HP-40); below |
 
 ### Colour
 
@@ -156,12 +156,95 @@ and error state, avatar. Variants and states are documented here as each is unif
 
 ### Backgrounds
 
-Redesigned from the ground up on both platforms (HP-40): an **ambient, state-aware**
-background (for example time of day or lit rooms) plus a static option. Principles: the
-background never lowers widget or text contrast (contrast is guaranteed through surface
-tokens); it respects reduced motion and battery; it uses the same concepts and names on
-both platforms. Persistence is current-format only; old iOS preset choices are not
-migrated.
+One background for the whole app (HP-40). Its job is to set a mood and otherwise stay out
+of the way: tiles, cards and the agenda are the content. Same names and behaviour on both
+platforms; the logic lives in shared `background/`.
+
+| Style | What it is |
+| --- | --- |
+| **Plain** (default) | The canvas, with one faint neutral pool of light wandering across the top (80-second loop). |
+| **Sky light** | A soft wash of the sky's colour, solid to about 8% of the height and gone into the canvas by about 42%, so it sits behind the title and status chips and fades before the tiles. Its lower edge breathes slowly (50-second loop). |
+| **Drift** | Three soft colour fields wandering slowly over a light wash of the palette (60-second loop). |
+| **Aurora** | Three soft ribbons undulating across the top, each a chain of overlapping soft dots so it has no hard edge (45-second loop). |
+| **Horizon** | Colour rising softly from the bottom edge, its fields swelling and sliding (55-second loop). |
+| **Tilt light** | A pool of light that shifts as the device tilts, with a slow idle sway (30-second loop). |
+
+Sky light has three signals. Each one is a setting, off by default except time of day:
+
+- **Time of day:** dawn, day, dusk or night, from Home Assistant's `sun.sun` elevation
+  (above 6° day; −6° to 6° dawn while rising, dusk while setting; below −6° night). Without
+  `sun.sun` it uses the device clock (05–07 dawn, 07–18 day, 18–20 dusk). Off: always day.
+- **Weather:** a `weather.*` entity the user picks (the first one by default). Clear and
+  partly cloudy leave the sky as it is; cloudy, fog and snow make it **overcast**; rain,
+  pouring, hail and lightning make it **rain**. No entity or no connection counts as clear.
+- **Season:** from the date, flipped for the southern hemisphere using `zone.home`'s
+  latitude. Summer warms the hue slightly, winter cools and greys it.
+
+Top colour of the wash, in OKLCH (lightness, chroma, hue):
+
+| Phase | Light | Dark |
+| --- | --- | --- |
+| Dawn (dusty rose) | 0.935, 0.040, 12 | 0.310, 0.055, 12 |
+| Day (pale blue) | 0.935, 0.042, 238 | 0.320, 0.080, 238 |
+| Dusk (muted violet) | 0.925, 0.040, 305 | 0.310, 0.080, 305 |
+| Night (deep indigo) | 0.928, 0.030, 272 | 0.280, 0.070, 272 |
+
+| Modifier | Chroma × | Lightness | Hue |
+| --- | --- | --- | --- |
+| Overcast | 0.35 | −0.008 (dark −0.011) | — |
+| Rain | 0.55 | −0.018 (dark −0.025) | −12 |
+| Summer | 1.1 | — | +6 |
+| Winter | 0.85 | — | −6 |
+
+Rules:
+
+- Light-mode lightness never drops below 0.925. With Increase Contrast, lightness and
+  chroma move 40% back toward the canvas.
+- Hues stay clear of amber, orange, green and red, which mean lights, heating and security.
+- System light/dark always wins: night in light mode is only a cooler, deeper tint.
+- Secondary text stays at 4.5:1 or more on every combination (lowest: 4.7:1 light, 4.9:1
+  dark). A shared test sweeps them all.
+- Every style moves slowly. A change of colour (a new sky, another palette, light/dark)
+  crossfades over 3 seconds; instant with Reduce Motion.
+
+#### Abstract styles
+
+Drift, Aurora, Horizon and Tilt light are not tied to any entity. The shapes and motion of
+every style come from shared `background/AbstractScene.kt`, so both platforms move alike.
+The abstract styles use one of
+eight palettes of three colours, all at OKLCH lightness 0.93 (light) or 0.31 (dark), so
+secondary text keeps 4.78:1 or more wherever a shape lands (a shared test checks every
+colour). Shapes use soft radial or vertical gradients, blended over the canvas with normal
+alpha only. The canvas covers them from 28% to 55% of the height, except Horizon, where it
+covers the top and clears from 45% to 78%. Plain's pool is `#FAFBFC` light and `#1A1D23`
+dark (`#161920` with Increase Contrast), between the canvas and the card.
+
+| Palette | Hues | Chroma light / dark |
+| --- | --- | --- |
+| Lagoon | 200, 222, 248 | 0.045 / 0.075 |
+| Mist | 225, 250, 272 | 0.025 / 0.045 |
+| Heather | 282, 302, 322 | 0.045 / 0.080 |
+| Rosewood | 322, 338, 354 | 0.040 / 0.060 |
+| Glacier | 195, 212, 285 | 0.040 / 0.070 |
+| Twilight | 262, 290, 330 | 0.045 / 0.080 |
+| Ocean | 232, 246, 262 | 0.050 / 0.090 |
+| Sea Glass | 192, 205, 218 | 0.040 / 0.065 |
+
+Motion: at most 30 frames a second, only while visible. Reduce Motion (Android: animations
+off) or Low Power Mode (battery saver) holds one still frame. Tilt light reads the gravity
+sensor only while it is on screen and moving is allowed.
+
+#### Appearance
+
+Profile → Appearance: **System** (default), Light or Dark, applied to the whole app on both
+platforms.
+
+Settings live in Profile → Background on both platforms: the style with a preview, then
+the palette grid for the abstract styles, or the three signal switches and the weather
+entity picker for Sky light. Stored on
+the device; current format only, old iOS preset choices are not migrated. A **Material**
+style (quiet textures) was tried and deferred: a texture visible enough to notice lowered
+light-mode contrast below 4.5:1.
 
 ### Rollout
 

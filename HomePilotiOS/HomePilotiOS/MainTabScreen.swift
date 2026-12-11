@@ -95,7 +95,7 @@ struct MainTabScreen: View {
                                 }
                             }
                             .toolbarBackground(.hidden, for: .navigationBar)
-                            .containerBackground(for: .navigation) { AppBackgroundView() }
+                            .containerBackground(for: .navigation) { HomeBackgroundView() }
                     }
                     .tag(Tab.dashboard)
                     .tabItem {
@@ -121,7 +121,7 @@ struct MainTabScreen: View {
                         // agenda's own toolbar ends with the avatar, which opens connections.
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbarBackground(.hidden, for: .navigationBar)
-                        .containerBackground(for: .navigation) { AppBackgroundView() }
+                        .containerBackground(for: .navigation) { HomeBackgroundView() }
                     }
                     .tag(Tab.agenda)
                     .tabItem {
@@ -135,7 +135,7 @@ struct MainTabScreen: View {
                             .navigationTitle("Registries")
                             .navigationBarTitleDisplayMode(.large)
                             .toolbarBackground(.hidden, for: .navigationBar)
-                            .containerBackground(for: .navigation) { AppBackgroundView() }
+                            .containerBackground(for: .navigation) { HomeBackgroundView() }
                             .toolbar { avatarToolbarItem }
                     }
                     .tag(Tab.registries)
@@ -156,7 +156,7 @@ struct MainTabScreen: View {
                         .navigationTitle("Messages")
                         .navigationBarTitleDisplayMode(.large)
                         .toolbarBackground(.hidden, for: .navigationBar)
-                        .containerBackground(for: .navigation) { AppBackgroundView() }
+                        .containerBackground(for: .navigation) { HomeBackgroundView() }
                         .toolbar { avatarToolbarItem }
                     }
                     .tag(Tab.messages)

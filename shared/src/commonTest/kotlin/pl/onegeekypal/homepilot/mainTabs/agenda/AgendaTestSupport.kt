@@ -77,7 +77,9 @@ internal suspend fun ViewModel.awaitIdle() =
         withTimeout(REAL_TIME_TIMEOUT) {
             val scope = viewModelScope.coroutineScope.coroutineContext.job
             while (true) {
-                val active = scope.children.filter { it.isActive }.toList()
+                // Not isActive: a cancelled job (a superseded fetch) is inactive while it is
+                // still inside a store call, and must finish too.
+                val active = scope.children.filterNot { it.isCompleted }.toList()
                 if (active.isEmpty()) break
                 active.joinAll()
             }

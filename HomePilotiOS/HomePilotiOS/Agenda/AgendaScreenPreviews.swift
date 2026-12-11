@@ -6,6 +6,6 @@ import shared
     NavigationStack {
         AgendaScreen(viewModel: MockAgendaViewModel())
             .navigationBarTitleDisplayMode(.inline)
-            .containerBackground(for: .navigation) { AppBackgroundView() }
+            .containerBackground(for: .navigation) { HomeBackgroundView() }
     }
 }

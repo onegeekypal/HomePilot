@@ -195,7 +195,7 @@ struct UserProfileSheet: View {
     @State private var modal: ProfileModal?
     @State private var afterModalDismiss: (() -> Void)?
     @State private var pendingConnectionAction: PendingConnectionAction?
-    @AppStorage(AppBackgroundPreference.storageKey) private var rawBackgroundPreset = ""
+    @StateViewModel private var backgroundViewModel: BackgroundViewModel = BackgroundViewModel()
     @Environment(\.dismiss) private var dismiss
 
     // ── Computed helpers ──────────────────────────────────────────────────────
@@ -356,10 +356,19 @@ struct UserProfileSheet: View {
                 }
 
                 Section("Appearance") {
+                    Picker("Appearance", selection: Binding(
+                        get: { backgroundViewModel.state.preferences.appearance },
+                        set: { backgroundViewModel.setAppearance(appearance: $0) }
+                    )) {
+                        ForEach([AppAppearance.system, .light, .dark], id: \.self) { option in
+                            Text(option.title).tag(option)
+                        }
+                    }
+                    .accessibilityIdentifier("profileAppearancePicker")
                     NavigationLink {
-                        AppBackgroundPicker()
+                        BackgroundSettingsScreen(viewModel: backgroundViewModel)
                     } label: {
-                        LabeledContent("Background", value: selectedBackground.title)
+                        LabeledContent("Background", value: backgroundViewModel.state.preferences.style.title)
                     }
                     .accessibilityIdentifier("profileBackgroundPicker")
                 }
@@ -471,11 +480,5 @@ struct UserProfileSheet: View {
         case .operation(let action):
             action()
         }
-    }
-
-    private var selectedBackground: AppBackgroundPreset {
-        AppBackgroundPreference.resolve(
-            rawValue: rawBackgroundPreset
-        )
     }
 }
