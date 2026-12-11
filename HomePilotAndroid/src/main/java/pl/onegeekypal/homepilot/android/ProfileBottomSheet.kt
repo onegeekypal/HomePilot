@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.CalendarViewDay
@@ -303,7 +302,7 @@ fun ProfileBottomSheet(
                                     SmallBadge("Admin", MaterialTheme.colorScheme.primary)
                                 }
                                 if (user.mfaModules.any { it.enabled }) {
-                                    SmallBadge("2FA", Color(0xFF34A853))
+                                    SmallBadge("2FA", HomePilotTheme.colors.secure.glyph)
                                 }
                             }
 
@@ -316,10 +315,11 @@ fun ProfileBottomSheet(
                                         else -> "○ ${ps.presenceState.replace('_', ' ')}"
                                     }
                                 val color =
+                                    // Presence has no colour of its own (DESIGN.md): text, quieter when away.
                                     if (ps.presenceState == "home") {
-                                        Color(0xFF34A853)
+                                        HomePilotTheme.colors.text
                                     } else {
-                                        MaterialTheme.colorScheme.outline
+                                        HomePilotTheme.colors.textSecondary
                                     }
                                 Text(
                                     text = label,
@@ -633,7 +633,7 @@ private fun SmallBadge(
     Box(
         modifier =
             Modifier
-                .clip(RoundedCornerShape(50))
+                .clip(Radius.pill)
                 .background(color.copy(alpha = 0.12f))
                 .padding(horizontal = 8.dp, vertical = 3.dp),
     ) {

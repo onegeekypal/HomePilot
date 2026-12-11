@@ -42,16 +42,24 @@ internal object AgendaUi {
     /** Room scrolling content leaves under the floating Today and + buttons. */
     val floatingInset = 88.dp
 
-    val nowLine = Color(0xFFFF3B30)
-    val overdue = Color(0xFFFF9500)
+    /** The now line, today's marker: attention red (DESIGN.md "Red"). */
+    val nowLine: Color
+        @Composable get() = HomePilotTheme.colors.attentionText
 
-    /** Year heat map, quiet to busy. */
-    val heat =
-        listOf(
-            Color(0x38FFB300),
-            Color(0x6BFFB300),
-            Color(0xADFFA000),
-        )
+    /** Overdue to-dos are attention red. */
+    val overdue: Color
+        @Composable get() = HomePilotTheme.colors.attentionText
+
+    /** Year heat map, quiet to busy, in the lights amber. */
+    val heat: List<Color>
+        @Composable get() =
+            HomePilotTheme.colors.lights.glyph.let { amber ->
+                listOf(amber.copy(alpha = 0.22f), amber.copy(alpha = 0.42f), amber.copy(alpha = 0.68f))
+            }
+
+    /** Text on the busiest heat-map shade. */
+    val heatInk: Color
+        @Composable get() = HomePilotTheme.colors.lights.ink
 }
 
 /** The device's locale, read so that a language change recomposes the agenda. */

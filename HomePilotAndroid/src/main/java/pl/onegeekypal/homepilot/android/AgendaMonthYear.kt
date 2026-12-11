@@ -333,7 +333,7 @@ private fun HeatDay(
     val text =
         when {
             isToday -> MaterialTheme.colorScheme.surface
-            level == 2 -> Color.Black
+            level == 2 -> AgendaUi.heatInk
             isPast -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             else -> MaterialTheme.colorScheme.onSurface
         }

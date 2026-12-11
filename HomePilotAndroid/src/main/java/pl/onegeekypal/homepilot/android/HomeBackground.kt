@@ -1,8 +1,5 @@
 package pl.onegeekypal.homepilot.android
 
-import android.app.UiModeManager
-import android.content.Context
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -73,11 +69,11 @@ fun HomeBackground(
 
 /** True when the current theme is dark (follows the Appearance setting, not only the system). */
 @Composable
-internal fun isDarkBackground(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
+internal fun isDarkBackground(): Boolean = HomePilotTheme.colors.isDark
 
 /** The canvas token for the current theme. */
 @Composable
-internal fun canvasColor(): Color = Color(if (isDarkBackground()) SkyPalette.CANVAS_DARK else SkyPalette.CANVAS_LIGHT)
+internal fun canvasColor(): Color = HomePilotTheme.colors.canvas
 
 @Composable
 internal fun rememberIncreasedContrast(): Boolean {
@@ -95,11 +91,6 @@ internal fun BackgroundColor.value(
         increasedContrast -> lightIncreasedContrast
         else -> light
     }
-
-/** The system contrast setting (Android 14+); older versions have none. */
-private fun Context.prefersIncreasedContrast(): Boolean =
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
-        (getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager)?.contrast?.let { it > 0f } == true
 
 private val clearDay = SkyMood(SkyPhase.Day, SkyWeather.Clear, SkySeason.Spring)
 
