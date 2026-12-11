@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Air
@@ -63,7 +61,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -92,60 +89,51 @@ import kotlin.math.roundToInt
 
 // MARK: - Palette
 
-/** Device colours, matching the iOS asset catalogue (light / dark variants). */
-internal object WidgetColors {
-    val amber = Color(0xFF8C5708) to Color(0xFFF3C66F)
-    val blue = Color(0xFF315F8C) to Color(0xFF98C6F2)
-    val sage = Color(0xFF356344) to Color(0xFFA0D3A9)
-    val teal = Color(0xFF226B69) to Color(0xFF8DD2CD)
-    val terracotta = Color(0xFF9B4934) to Color(0xFFF3AF96)
-    val orange = Color(0xFFE07A10) to Color(0xFFFFA94D)
-
-    /**
-     * [onLightFill] picks the light-theme colour: filled tiles are light in both themes, so the
-     * deeper colour keeps white glyphs, controls and graphs readable in dark mode.
-     */
-    @Composable
-    fun pick(
-        pair: Pair<Color, Color>,
-        onLightFill: Boolean = false,
-    ): Color = if (isSystemInDarkTheme() && !onLightFill) pair.second else pair.first
-}
-
-/** What colours a widget's contents use on its current fill. */
+/** What colours a widget's contents use on its current fill (DESIGN.md roles). */
 internal data class WidgetPalette(
     val filled: Boolean,
+    /** The tile's background: the role fill when active, otherwise the quiet card. */
+    val surface: Color,
+    /** The glyph disc colour, and the icon colour on a quiet tile. */
     val tint: Color,
     val primary: Color,
     val secondary: Color,
     val track: Color,
     val fill: Color,
     val control: Color,
+    /** Icons and short labels on a solid [tint] disc. */
+    val onTint: Color,
 )
 
 @Composable
 internal fun widgetPalette(card: DashboardCard): WidgetPalette {
+    val tokens = HomePilotTheme.colors
     val filled = card.widgetIsActive && card.actionStatus != CardActionStatus.Failed
-    val onSurface = MaterialTheme.colorScheme.onSurface
+    val role = card.toneColors()
     return if (filled) {
         WidgetPalette(
             filled = true,
-            tint = card.widgetTint(onLightFill = true),
-            primary = Color.Black.copy(alpha = 0.86f),
-            secondary = Color.Black.copy(alpha = 0.58f),
-            track = Color.Black.copy(alpha = 0.10f),
-            fill = Color.White.copy(alpha = 0.9f),
-            control = Color.Black.copy(alpha = 0.08f),
+            surface = role.fill,
+            tint = role.glyph,
+            // On a fill all text uses the role ink.
+            primary = role.ink,
+            secondary = role.ink,
+            track = role.ink.copy(alpha = 0.10f),
+            fill = tokens.levelFill,
+            control = role.ink.copy(alpha = 0.08f),
+            onTint = tokens.onGlyph,
         )
     } else {
         WidgetPalette(
             filled = false,
-            tint = card.widgetTint(),
-            primary = onSurface,
-            secondary = MaterialTheme.colorScheme.onSurfaceVariant,
-            track = onSurface.copy(alpha = 0.08f),
-            fill = card.widgetTint().copy(alpha = 0.55f),
-            control = onSurface.copy(alpha = 0.07f),
+            surface = tokens.card,
+            tint = role.glyph,
+            primary = tokens.text,
+            secondary = tokens.textSecondary,
+            track = tokens.text.copy(alpha = 0.08f),
+            fill = role.glyph.copy(alpha = 0.35f),
+            control = tokens.text.copy(alpha = 0.07f),
+            onTint = tokens.onGlyph,
         )
     }
 }
@@ -225,23 +213,11 @@ internal fun DashboardWidget(
     val page by viewModel.pageState.collectAsState()
     val spec = WidgetSpecs.spec(card)
     val palette = widgetPalette(card)
-    val dark = isSystemInDarkTheme()
-    val fill by animateColorAsState(
-        if (palette.filled) {
-            lerp(
-                palette.tint,
-                Color.White,
-                if (dark) 0.55f else 0.78f,
-            )
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        label = "widgetFill",
-    )
+    val fill by animateColorAsState(palette.surface, label = "widgetFill")
     val canCommand =
         interactive && page.isConnected && !page.isEditing && card.actionStatus != CardActionStatus.Pending
     var confirmUnlock by remember(card.itemId) { mutableStateOf(false) }
-    val shape = RoundedCornerShape(if (size == WidgetSize.Mini) 20.dp else 22.dp)
+    val shape = Radius.lgShape
     val content = WidgetSpecs.content(card, size)
     val showsLevelBar = content == WidgetContent.LevelBar || content == WidgetContent.Slab
     val state =
@@ -352,7 +328,7 @@ internal fun WidgetIconDisc(
             CircularProgressIndicator(
                 Modifier.size((diameter * 0.45).dp),
                 strokeWidth = 2.dp,
-                color = if (palette.filled) Color.White else palette.tint,
+                color = if (palette.filled) palette.onTint else palette.tint,
             )
         } else {
             Icon(
@@ -360,7 +336,7 @@ internal fun WidgetIconDisc(
                 contentDescription = null,
                 tint =
                     when {
-                        palette.filled -> Color.White
+                        palette.filled -> palette.onTint
                         card.kind == DashboardCardKind.Unavailable -> palette.secondary
                         else -> palette.tint
                     },
@@ -402,7 +378,7 @@ internal fun WidgetRoundButton(
         modifier =
             modifier
                 .height(44.dp)
-                .clip(RoundedCornerShape(50))
+                .clip(Radius.pill)
                 .background(palette.control)
                 .clickable(enabled = enabled, onClickLabel = label, onClick = onClick)
                 .semantics { contentDescription = label },
@@ -436,7 +412,7 @@ internal fun WidgetLevelBar(
             Modifier
                 .fillMaxWidth()
                 .height(42.dp)
-                .clip(RoundedCornerShape(50))
+                .clip(Radius.pill)
                 .background(palette.track)
                 .pointerInput(enabled) {
                     if (!enabled) return@pointerInput
@@ -473,7 +449,7 @@ internal fun WidgetLevelBar(
                 Modifier
                     .fillMaxHeight()
                     .fillMaxWidth((shown / 100f).coerceIn(0.12f, 1f))
-                    .clip(RoundedCornerShape(50))
+                    .clip(Radius.pill)
                     .background(palette.fill),
             )
         }
@@ -505,7 +481,7 @@ internal fun WidgetStepper(
         Modifier
             .fillMaxWidth()
             .height(42.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(Radius.pill)
             .background(palette.control),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -544,37 +520,9 @@ internal val DashboardCard.widgetIsActive: Boolean
             else -> isOn == true
         }
 
+/** The glyph colour of a device's role (DESIGN.md): blue, or lights, heating or security. */
 @Composable
-internal fun DashboardCard.widgetTint(onLightFill: Boolean = false): Color =
-    when (kind) {
-        DashboardCardKind.Light -> WidgetColors.pick(WidgetColors.amber, onLightFill)
-        DashboardCardKind.Toggle -> WidgetColors.pick(WidgetColors.sage, onLightFill)
-        DashboardCardKind.Fan, DashboardCardKind.Cover -> WidgetColors.pick(WidgetColors.blue, onLightFill)
-        DashboardCardKind.Climate -> {
-            val cooling =
-                entityCard
-                    ?.climate
-                    ?.activity
-                    .orEmpty()
-                    .contains("cool") ||
-                    selectedMode == "cool"
-            WidgetColors.pick(if (cooling) WidgetColors.blue else WidgetColors.terracotta, onLightFill)
-        }
-        DashboardCardKind.Lock ->
-            WidgetColors.pick(
-                if (entityCard?.reportedState ==
-                    "unlocked"
-                ) {
-                    WidgetColors.orange
-                } else {
-                    WidgetColors.sage
-                },
-                onLightFill,
-            )
-        DashboardCardKind.Sensor, DashboardCardKind.BinarySensor -> WidgetColors.pick(WidgetColors.teal, onLightFill)
-        else ->
-            MaterialTheme.colorScheme.onSurfaceVariant
-    }
+internal fun DashboardCard.widgetTint(): Color = toneColors().glyph
 
 internal fun DashboardCard.widgetIcon(): ImageVector =
     when (kind) {

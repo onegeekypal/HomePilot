@@ -460,7 +460,7 @@ private fun SyncFailed(
             .padding(horizontal = DashboardDesign.spaceM, vertical = 4.dp)
             .background(
                 MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
-                RoundedCornerShape(AgendaUi.radiusMd),
+                Radius.mdShape,
             ).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
