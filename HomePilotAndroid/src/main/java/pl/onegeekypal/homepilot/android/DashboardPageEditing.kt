@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
@@ -69,7 +68,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -362,8 +360,8 @@ internal fun EditableSectionGrid(
         Box(
             Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(22.dp))
-                .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+                .clip(Radius.lgShape)
+                .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), Radius.lgShape)
                 .clickable(onClickLabel = "Add devices", onClick = onAdd)
                 .testTag("editAdd_${section.id}"),
             contentAlignment = Alignment.Center,
@@ -391,8 +389,8 @@ internal fun EditBadge(
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFF595959)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+        Box(Modifier.size(28.dp).clip(CircleShape).background(HomePilotTheme.colors.text), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = HomePilotTheme.colors.card, modifier = Modifier.size(16.dp))
         }
     }
 }
@@ -582,7 +580,7 @@ internal fun NewDashboardSheet(
                         Icon(
                             dashboardIcon(key),
                             contentDescription = key,
-                            tint = if (chosen) Color.White else MaterialTheme.colorScheme.primary,
+                            tint = if (chosen) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
@@ -671,7 +669,7 @@ internal fun LayoutErrorBanner(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(Radius.lgShape)
             .background(MaterialTheme.colorScheme.errorContainer)
             .padding(16.dp)
             .testTag("layoutErrorBanner"),

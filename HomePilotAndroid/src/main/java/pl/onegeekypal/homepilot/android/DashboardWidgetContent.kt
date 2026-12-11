@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -307,6 +306,7 @@ private val DashboardCard.lightColor: Color?
         if (light.colorMode in setOf("hs", "xy", "rgb") && hue != null && saturation != null) {
             return Color.hsv(hue.toFloat().coerceIn(0f, 360f), (saturation / 100).toFloat().coerceIn(0f, 1f), 1f)
         }
+        // Device data, shown as reported (DESIGN.md): the light's own colour, never a token.
         val kelvin = light.kelvin ?: return null
         val warmth = ((6500 - kelvin) / 4500).toFloat().coerceIn(0f, 1f)
         return Color(1f, 1f - 0.25f * warmth, 1f - 0.55f * warmth)
@@ -322,7 +322,7 @@ private fun Swatch(
             .size(diameter.dp)
             .clip(CircleShape)
             .background(color)
-            .border(1.dp, Color.Black.copy(alpha = 0.15f), CircleShape),
+            .border(1.dp, HomePilotTheme.colors.text.copy(alpha = 0.15f), CircleShape),
     )
 }
 
@@ -465,7 +465,7 @@ private fun CoverBarRow(scope: WidgetScope) {
                     Modifier
                         .fillMaxWidth()
                         .height(4.dp)
-                        .clip(RoundedCornerShape(50))
+                        .clip(Radius.pill)
                         .background(scope.palette.track),
                 ) {
                     Box(
@@ -694,7 +694,7 @@ private fun LockPad(scope: WidgetScope) {
                     Icon(
                         scope.card.widgetIcon(),
                         contentDescription = null,
-                        tint = if (scope.palette.filled) Color.White else scope.palette.tint,
+                        tint = if (scope.palette.filled) scope.palette.onTint else scope.palette.tint,
                         modifier = Modifier.size(36.dp),
                     )
                 }
@@ -767,8 +767,8 @@ private fun ModeButtons(scope: WidgetScope) {
                 Modifier
                     .weight(1f)
                     .height(36.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(if (selected) scope.palette.tint else scope.palette.control)
+                    .clip(Radius.pill)
+                    .background(if (selected) scope.palette.primary else scope.palette.control)
                     .clickable(enabled = scope.canCommand) { scope.viewModel.setHvacMode(scope.card.itemId, mode) }
                     .semantics { stateDescription = if (selected) "Selected" else "" },
                 contentAlignment = Alignment.Center,
@@ -776,7 +776,7 @@ private fun ModeButtons(scope: WidgetScope) {
                 Text(
                     mode.replace('_', ' ').replaceFirstChar(Char::uppercase),
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (selected) Color.White else scope.palette.primary,
+                    color = if (selected) scope.palette.surface else scope.palette.primary,
                     maxLines = 1,
                 )
             }
@@ -852,7 +852,7 @@ internal fun WidgetLevelSlab(
     var dragValue by remember { mutableStateOf<Float?>(null) }
     var height by remember { mutableFloatStateOf(1f) }
     val shown = dragValue ?: value ?: 0f
-    val shape = RoundedCornerShape(16.dp)
+    val shape = Radius.mdShape
     BoxWithConstraints(
         modifier =
             modifier
@@ -1043,7 +1043,7 @@ internal fun WidgetBlindVisual(
 ) {
     val slat = palette.primary.copy(alpha = 0.35f)
     val frame = palette.primary.copy(alpha = 0.35f)
-    val pane = Color.White.copy(alpha = if (isOpen) 0.55f else 0.25f)
+    val pane = palette.onTint.copy(alpha = if (isOpen) 0.55f else 0.25f)
     Canvas(modifier) {
         val corner =
             androidx.compose.ui.geometry
@@ -1144,7 +1144,7 @@ internal fun WidgetTimeline(
     ) {
         val tint = palette.tint
         val track = palette.track
-        Canvas(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(50))) {
+        Canvas(Modifier.fillMaxWidth().height(12.dp).clip(Radius.pill)) {
             drawRect(track)
             spans.forEach { span ->
                 drawRect(
