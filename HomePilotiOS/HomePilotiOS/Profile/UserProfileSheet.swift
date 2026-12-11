@@ -52,7 +52,7 @@ private struct ConnectionDetail: View {
                         VStack(alignment: .leading, spacing: Theme.Space.x8) {
                             HStack {
                                 Text(route.endpoint).textSelection(.enabled)
-                                Spacer(minLength: 8)
+                                Spacer(minLength: Theme.Space.x8)
                                 if model.selectedConnectionId == connectionId,
                                    connection.selectedRouteId?.value == route.id.value {
                                     Image(systemName: "checkmark.circle.fill")
@@ -246,7 +246,7 @@ struct UserProfileSheet: View {
 
                             VStack(alignment: .leading, spacing: Theme.Space.x8) {
                                 Text(user.name)
-                                    .font(.title3.weight(.semibold))
+                                    .font(.hpTitle)
 
                                 // Role & MFA badges
                                 HStack(spacing: Theme.Space.x8) {

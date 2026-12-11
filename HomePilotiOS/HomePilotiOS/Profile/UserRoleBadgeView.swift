@@ -6,8 +6,8 @@ struct UserRoleBadgeView: View {
     var body: some View {
         Text(label)
             .font(.hpCaption2.weight(.semibold))
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
+            .padding(.horizontal, Theme.Space.x8)
+            .padding(.vertical, Theme.Space.x4)
             .background(Color.hpText.opacity(0.08), in: Capsule())
             .foregroundStyle(Color.hpText)
     }

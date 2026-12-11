@@ -25,7 +25,7 @@ struct ManualServerEntryView: View {
             }
         }
         .padding(.horizontal, Theme.Space.x16)
-        .padding(.vertical, 10)
+        .padding(.vertical, Theme.Space.x12)
         .background(.bar)
     }
 }

@@ -19,7 +19,6 @@ extension DeviceRegistryEntry: @retroactive Identifiable {
 }
 
 struct DevicesListView: View {
-    @ScaledMetric(relativeTo: .largeTitle) private var placeholderIconSize: CGFloat = 64
     @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     @State private var isLoading = false
     @State private var searchText = ""
@@ -44,27 +43,12 @@ struct DevicesListView: View {
                         ProgressView("Loading devices...")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
-                        VStack(spacing: Theme.Space.x16) {
-                            Image(systemName: "app.connected.to.app.below.fill")
-                                .font(.system(size: placeholderIconSize))
-                                .foregroundStyle(Color.hpTextSecondary)
-                            Text("No Devices")
-                                .font(.title2)
-                                .fontWeight(.semibold)
-                            Text("Tap the button below to load devices from Home Assistant")
-                                .font(.subheadline)
-                                .foregroundStyle(Color.hpTextSecondary)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal)
-                            
-                            if let error = errorMessage {
-                                Text(error)
-                                    .font(.hpCaption)
-                                    .foregroundStyle(Color.hpAttentionText)
-                                    .padding(.horizontal)
-                                    .multilineTextAlignment(.center)
-                            }
-                            
+                        EmptyStateView(
+                            systemImage: "app.connected.to.app.below.fill",
+                            title: "No Devices",
+                            message: "Tap the button below to load devices from Home Assistant",
+                            errorText: errorMessage
+                        ) {
                             Button("Load Devices") {
                                 Task {
                                     isLoading = true
@@ -83,7 +67,6 @@ struct DevicesListView: View {
                             }
                             .prominentAccentButton()
                         }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 } else {
                     List {
@@ -99,7 +82,7 @@ struct DevicesListView: View {
                                             
                                             if let manufacturer = device.manufacturer, let model = device.model {
                                                 Text("\(manufacturer) · \(model)")
-                                                    .font(.subheadline)
+                                                    .font(.hpCallout)
                                                     .foregroundStyle(Color.hpTextSecondary)
                                             }
                                         }

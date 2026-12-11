@@ -11,7 +11,6 @@ import SwiftUI
 import shared
 
 struct AreaDetailView: View {
-    @ScaledMetric(relativeTo: .largeTitle) private var placeholderIconSize: CGFloat = 48
     let area: AreaInfo
     @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     
@@ -41,20 +40,8 @@ struct AreaDetailView: View {
             
             Section {
                 if devicesInArea.isEmpty {
-                    HStack {
-                        Spacer()
-                        VStack(spacing: Theme.Space.x12) {
-                            Image(systemName: "app.connected.to.app.below.fill")
-                                .font(.system(size: placeholderIconSize))
-                                .foregroundStyle(Color.hpTextSecondary)
-                            Text("No devices in this area")
-                                .font(.subheadline)
-                                .foregroundStyle(Color.hpTextSecondary)
-                        }
-                        .padding(.vertical, 32)
-                        Spacer()
-                    }
-                    .listRowBackground(Color.clear)
+                    EmptyStateView(systemImage: "app.connected.to.app.below.fill", message: "No devices in this area", size: .section)
+                        .listRowBackground(Color.clear)
                 } else {
                     ForEach(devicesInArea) { device in
                         NavigationLink {
@@ -68,7 +55,7 @@ struct AreaDetailView: View {
                                         
                                         if let manufacturer = device.manufacturer, let model = device.model {
                                             Text("\(manufacturer) · \(model)")
-                                                .font(.subheadline)
+                                                .font(.hpCallout)
                                                 .foregroundStyle(Color.hpTextSecondary)
                                         }
                                     }

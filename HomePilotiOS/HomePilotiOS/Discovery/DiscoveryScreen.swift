@@ -19,13 +19,11 @@ struct DiscoveryScreen: View {
         NavigationStack {
             Group {
                 if bonjourBrowser.servers.isEmpty && !bonjourBrowser.isScanning {
-                    VStack {
-                        Spacer()
-                        Text("No servers found").foregroundStyle(Color.hpTextSecondary)
-                        Text("Try again, or enter your Home Assistant URL below.")
-                            .font(.hpFootnote).foregroundStyle(Color.hpTextSecondary).multilineTextAlignment(.center)
-                        Spacer()
-                    }
+                    EmptyStateView(
+                        systemImage: "network",
+                        title: "No servers found",
+                        message: "Try again, or enter your Home Assistant URL below."
+                    )
                 } else {
                     List(bonjourBrowser.servers, id: \.id) { server in
                         Button { requestAuthorization(server) } label: { DiscoveryRowView(server: server) }
@@ -59,10 +57,14 @@ struct DiscoveryScreen: View {
                                     }
                                 }.prominentAccentButton()
                             }
-                        }.padding()
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(Theme.Space.x16)
+                        .cardSurface()
+                        .padding(.horizontal, Theme.Space.x16)
                     }
                     if let error = appViewModel.authorization.error {
-                        Text(error).font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
+                        Text(error).font(.hpFootnote).foregroundStyle(Color.hpAttentionText)
                     }
                     if ["validating", "verifying"].contains(appViewModel.authorization.stage) {
                         ProgressView("Signing in…")

@@ -18,7 +18,6 @@ extension EntityRegistryEntry: @retroactive Identifiable {
 }
 
 struct EntitiesListView: View {
-    @ScaledMetric(relativeTo: .largeTitle) private var placeholderIconSize: CGFloat = 64
     @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     @State private var isLoading = false
     @State private var searchText = ""
@@ -47,27 +46,12 @@ struct EntitiesListView: View {
                         ProgressView("Loading entities...")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
-                        VStack(spacing: Theme.Space.x16) {
-                            Image(systemName: "list.bullet.rectangle")
-                                .font(.system(size: placeholderIconSize))
-                                .foregroundStyle(Color.hpTextSecondary)
-                            Text("No Entities")
-                                .font(.title2)
-                                .fontWeight(.semibold)
-                            Text("Tap the button below to load entities from Home Assistant")
-                                .font(.subheadline)
-                                .foregroundStyle(Color.hpTextSecondary)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal)
-                            
-                            if let error = errorMessage {
-                                Text(error)
-                                    .font(.hpCaption)
-                                    .foregroundStyle(Color.hpAttentionText)
-                                    .padding(.horizontal)
-                                    .multilineTextAlignment(.center)
-                            }
-                            
+                        EmptyStateView(
+                            systemImage: "list.bullet.rectangle",
+                            title: "No Entities",
+                            message: "Tap the button below to load entities from Home Assistant",
+                            errorText: errorMessage
+                        ) {
                             Button("Load Entities") {
                                 Task {
                                     isLoading = true
@@ -86,7 +70,6 @@ struct EntitiesListView: View {
                             }
                             .prominentAccentButton()
                         }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 } else {
                     List {
@@ -101,7 +84,7 @@ struct EntitiesListView: View {
                                                 .font(.hpHeadline)
                                             
                                             Text(entity.platform.capitalized)
-                                                .font(.subheadline)
+                                                .font(.hpCallout)
                                                 .foregroundStyle(Color.hpTextSecondary)
                                         }
                                         

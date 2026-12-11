@@ -20,7 +20,7 @@ extension AreaInfo: @retroactive Identifiable {
 }
 
 struct AreasListView: View {
-    @ScaledMetric(relativeTo: .largeTitle) private var placeholderIconSize: CGFloat = 64
+    @ScaledMetric(relativeTo: .title2) private var rowIconWidth: CGFloat = 40
     @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     @State private var isLoading = false
     @State private var errorMessage: String?
@@ -33,27 +33,12 @@ struct AreasListView: View {
                         ProgressView("Loading areas...")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
-                        VStack(spacing: Theme.Space.x16) {
-                            Image(systemName: "square.grid.2x2")
-                                .font(.system(size: placeholderIconSize))
-                                .foregroundStyle(Color.hpTextSecondary)
-                            Text("No Areas")
-                                .font(.title2)
-                                .fontWeight(.semibold)
-                            Text("Tap the button below to load areas from Home Assistant")
-                                .font(.subheadline)
-                                .foregroundStyle(Color.hpTextSecondary)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal)
-                            
-                            if let error = errorMessage {
-                                Text(error)
-                                    .font(.hpCaption)
-                                    .foregroundStyle(Color.hpAttentionText)
-                                    .padding(.horizontal)
-                                    .multilineTextAlignment(.center)
-                            }
-                            
+                        EmptyStateView(
+                            systemImage: "square.grid.2x2",
+                            title: "No Areas",
+                            message: "Tap the button below to load areas from Home Assistant",
+                            errorText: errorMessage
+                        ) {
                             Button("Load Areas") {
                                 Task {
                                     isLoading = true
@@ -72,7 +57,6 @@ struct AreasListView: View {
                             }
                             .prominentAccentButton()
                         }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 } else {
                     List {
@@ -83,14 +67,14 @@ struct AreasListView: View {
                                 HStack(spacing: Theme.Space.x12) {
                                     if let icon = area.icon {
                                         Image(systemName: mapMaterialDesignToSF(icon))
-                                            .font(.title2)
+                                            .font(.hpTitle)
                                             .foregroundStyle(.tint)
-                                            .frame(width: 40)
+                                            .frame(width: rowIconWidth)
                                     } else {
                                         Image(systemName: "square.dashed")
-                                            .font(.title2)
+                                            .font(.hpTitle)
                                             .foregroundStyle(Color.hpTextSecondary)
-                                            .frame(width: 40)
+                                            .frame(width: rowIconWidth)
                                     }
                                     
                                     VStack(alignment: .leading, spacing: Theme.Space.x4) {
