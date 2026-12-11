@@ -34,11 +34,11 @@ enum class EmptyStateSize {
 @Composable
 fun EmptyStateView(
     icon: ImageVector,
-    modifier: Modifier = Modifier,
     title: String? = null,
     message: String? = null,
     errorText: String? = null,
     size: EmptyStateSize = EmptyStateSize.Screen,
+    modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
 ) {
     val screen = size == EmptyStateSize.Screen
