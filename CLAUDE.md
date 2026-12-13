@@ -4,6 +4,17 @@ HomePilot is a Home Assistant client. Business logic, networking, persistence an
 
 Architecture, data flow and feature ownership: @docs/PROJECT_KNOWLEDGE.md
 
+## Public repository
+
+This repository is public (or about to be). Everything committed, pushed, or written in a PR, issue, review or commit message can be read by anyone and stays in history. Before you write any of it:
+
+- **No secrets or service config:** API keys, tokens, passwords, `.env` files, `google-services.json`, `GoogleService-Info.plist` or other service configs, signing keys, keystores (`.jks`, `.keystore`, `.p12`), provisioning profiles, `local.properties`, personal `.xcconfig` files.
+- **No personal data:** real names, personal email addresses, home or street addresses, local absolute paths (`/Users/…`, `C:\…`), device or computer names, the owner's Home Assistant URLs, IPs, hostnames or tokens.
+- **Commit identity:** commit as `onegeekypal <15200017+onegeekypal@users.noreply.github.com>`, never a personal mailbox. Check `git config user.email` before committing.
+- **Check before committing:** read `git diff --staged` for anything above. If a secret was ever committed, stop and tell the user; deleting it in a later commit does not remove it from history.
+- **Fixtures, screenshots and logs:** use made-up entities, names and hosts (`homeassistant.local`, `example.com`, RFC 5737 IPs). No real home data, entity IDs, calendars, locations or network details.
+- **Issues and PRs:** no private business, customer or personal details.
+
 ## Where code goes
 
 - `shared/src/commonMain/` — default home for anything both platforms need: HA REST/WebSocket (`homeassistant/`), OAuth (`auth/`), connections and secrets (`connection/`, `store/`), dashboards (`dashboard/`), agenda (`mainTabs/agenda/`), profile, discovery. Rules for shared code are in `shared/CLAUDE.md`.
