@@ -32,6 +32,7 @@ A feature normally touches all three: shared state/logic first, then the Compose
 - Persistence is current-format only. No migrations or legacy imports (`docs/CURRENT_FORMAT_POLICY.md`).
 - Colour, type, radii and spacing come from each platform's theme tokens, defined in `DESIGN.md` (design system). No raw colours or ad hoc sizes in screens. Android theme: `MyApplicationTheme.kt`; iOS: `HomePilotiOS/HomePilotiOS/Theme/` and `Colors.xcassets` (Android once HP-33 lands). Calendar colours from Home Assistant or Apple calendars are the one exception.
 - Keep changes focused. No new dependencies or cross-module refactors unless the task needs them.
+- After adding, removing or upgrading a dependency (Gradle or Swift package), run `./scripts/check-licences.sh` and fix what it reports (`docs/THIRD_PARTY_LICENSES.md`). It does not build the apps, so it needs no separate request.
 - Conventional commits, scoped by module: `feat(shared): …`, `fix(ios): …`, `refactor(android): …`.
 
 ## Builds, tests and lint

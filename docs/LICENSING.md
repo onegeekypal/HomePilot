@@ -22,36 +22,9 @@ Unless stated otherwise, contributions are accepted under Apache-2.0 (section 5 
 
 ## Third-party dependencies
 
-Direct dependencies and their declared licences. Versions come from `gradle/libs.versions.toml` and the Xcode project's Swift package references. All are compatible with Apache-2.0.
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) lists every third-party component that ships in the Android and iOS apps, including transitive ones, with its version, licence and notices. All are compatible with Apache-2.0. It also explains how to update the list when a dependency changes.
 
-### Kotlin Multiplatform and Android
-
-| Library | Version | Licence |
-| --- | --- | --- |
-| Kotlin standard library, kotlinx-coroutines, kotlinx-serialization, kotlinx-datetime (JetBrains) | see catalog | Apache-2.0 |
-| Ktor client (core, websockets, content negotiation, OkHttp, Darwin) | 3.5.1 | Apache-2.0 |
-| OkHttp, Okio (transitive via Ktor and Coil) | transitive | Apache-2.0 |
-| Koin | 4.2.2 | Apache-2.0 |
-| KStore (`io.github.xxfast`) | 1.1.0 | Apache-2.0 |
-| dns-sd-kt (`com.appstractive`) | 1.1.0 | Apache-2.0 |
-| KVault (`com.liftric`) | 1.12.0 | MIT |
-| KMP-ObservableViewModel | 1.1.0 | MIT |
-| KMP-NativeCoroutines | 1.0.6 | MIT |
-| Coil | 2.7.0 | Apache-2.0 |
-| AndroidX (Compose UI, Material 3, Material Icons Extended, Activity, Navigation, Browser, Core KTX) | see catalog | Apache-2.0 |
-| AndroidX Test, Espresso, Compose UI Test (tests only, not shipped) | see catalog | Apache-2.0 |
-
-### iOS (Swift Package Manager)
-
-| Package | Licence |
-| --- | --- |
-| KMP-ObservableViewModel (Swift) | MIT |
-| KMP-NativeCoroutines (Swift) | MIT |
-| Nuke | MIT |
-
-### Build tooling (not shipped)
-
-Gradle wrapper, Android Gradle Plugin, KSP, ktlint Gradle plugin: Apache-2.0 or MIT. They do not affect the app's licence.
+Build tools (Gradle wrapper, Android Gradle Plugin, KSP, ktlint) and test libraries do not ship and do not affect the app's licence.
 
 ### Platform resources
 
@@ -59,8 +32,4 @@ SF Symbols are used through the system API only and are not bundled; Apple's ter
 
 ## Obligations when shipping
 
-MIT and Apache-2.0 both require the copyright and licence text of each dependency to ship with the binary. The Android build drops dependency licence files from `META-INF`, so the app needs an offline "Open source licences" screen on both platforms before release (tracked in HP-49).
-
-## Open items
-
-- Transitive dependency inventory: the table above was built from declared dependencies and their published POM licence fields. Generate a full transitive report (for example with a Gradle licence plugin and a Swift package licence tool) before the first store release.
+The licences of the bundled components require their copyright lines, licence texts and NOTICE files to reach everyone who receives the app. The Android build drops dependency licence files from `META-INF`, so both apps need an offline Settings → About → Open Source Licences screen before a store release. The texts for it are collected in `third-party/`; the screens are not built yet.
