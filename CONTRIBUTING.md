@@ -1,13 +1,21 @@
 # Contributing to HomePilot
 
-Thanks for helping. Bug reports, ideas and pull requests are welcome. By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+Thanks for your interest. Bug reports, ideas and pull requests are welcome, but please read what to expect first. By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Found a security problem? Don't open an issue. Follow [SECURITY.md](SECURITY.md).
+
+## What to expect
+
+HomePilot is first and foremost a personal project. [onegeekypal](https://github.com/onegeekypal) maintains it in their spare time and decides where it goes.
+
+- There is no promise to review, answer or merge anything, and no response time.
+- An issue or pull request may be declined, closed or left unanswered, even if it is good work. It may simply not fit the project.
+- If you need a change, you don't have to wait for it. Forks are encouraged: the [licence](LICENSE) allows them, as long as they use [their own name and icon](docs/LICENSING.md#names-logo-and-app-icon).
 
 ## Before you start
 
 - **Bugs and ideas:** search the [issues](https://github.com/onegeekypal/HomePilot/issues) first, then use a template.
-- **Larger changes:** open an issue before writing code, so we can agree on the approach. This includes new features, new dependencies and changes to the architecture or design.
+- **Larger changes:** open an issue before writing code, so you don't spend time on something that won't be merged. This includes new features, new dependencies and changes to the architecture or design.
 - **Small fixes:** go straight to a pull request.
 
 ## Set up

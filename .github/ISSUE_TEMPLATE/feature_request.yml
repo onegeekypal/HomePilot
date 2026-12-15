@@ -2,6 +2,10 @@ name: Feature request
 description: Suggest an improvement or a new feature
 labels: [enhancement]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        HomePilot is a personal project maintained in spare time. Ideas are welcome, but they may be declined or go unanswered. You are free to build them in your own fork.
   - type: textarea
     id: problem
     attributes:

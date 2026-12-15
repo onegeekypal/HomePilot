@@ -5,6 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        HomePilot is a personal project maintained in spare time. Reports are welcome, but a reply or a fix isn't guaranteed.
+
         Issues are public. Remove tokens, server addresses, names and calendar content from text, logs and screenshots.
         For a security problem, use the [private report form](https://github.com/onegeekypal/HomePilot/security/advisories/new) instead.
   - type: textarea

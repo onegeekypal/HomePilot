@@ -8,9 +8,9 @@ Please report security problems privately. Don't open an issue, pull request or 
 2. Describe the problem, its impact and the steps to reproduce it. Include the platform, the OS version and the commit you built.
 3. Remove access tokens, passwords, server addresses and personal data from logs and screenshots. If a real token was exposed, revoke it in Home Assistant first.
 
-Only you and the maintainer can see the report. We discuss the problem and the fix there, and publish an advisory once a fix is available. You will be credited if you want to be.
+Only you and the maintainer can see the report. Any discussion of the problem and the fix happens there. If an advisory is published, you can be credited in it.
 
-HomePilot is maintained by one person in their spare time, so there is no guaranteed response time.
+HomePilot is a personal project that [onegeekypal](https://github.com/onegeekypal) maintains in their spare time. Security reports are appreciated, but there is no guaranteed response or fix time.
 
 ## Supported versions
 
@@ -23,6 +23,6 @@ In scope: the code in this repository, such as sign-in, token storage, connectio
 Report problems in other projects to them:
 
 - Home Assistant itself: its [security page](https://www.home-assistant.io/security/)
-- A third-party library: its own maintainers. Tell us too if HomePilot needs to update or work around it.
+- A third-party library: its own maintainers. Report it here too if HomePilot needs to update or work around it.
 
 Only test against servers and accounts you own or have permission to use.

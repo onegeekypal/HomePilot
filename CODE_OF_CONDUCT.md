@@ -6,7 +6,7 @@ Everyone is welcome to take part in HomePilot, whatever their background, identi
 
 - Be kind and patient. Assume good intent.
 - Discuss the work, not the person. Give feedback that helps.
-- Accept that people disagree, and that the maintainer has to make the final call.
+- Accept the maintainer's decisions. HomePilot is a personal project, so an idea or pull request may be declined or go unanswered.
 
 ## What is not acceptable
 
