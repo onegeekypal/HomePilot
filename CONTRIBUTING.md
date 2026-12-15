@@ -28,7 +28,12 @@ Read [Project knowledge](docs/PROJECT_KNOWLEDGE.md) before changing code. In sho
 - When a shared API changes, update both apps in the same pull request.
 - A new Swift file must be registered in `project.pbxproj`, or it isn't compiled. See [HomePilotiOS/CLAUDE.md](HomePilotiOS/CLAUDE.md).
 
-The `CLAUDE.md` files hold the detailed coding rules for each module. They are written for coding agents but apply to everyone, apart from the sections about the maintainer's project board and agent tooling.
+The detailed coding rules are in these files:
+
+- the [Where code goes](CLAUDE.md#where-code-goes) and [Ground rules](CLAUDE.md#ground-rules) sections of the root `CLAUDE.md`
+- [shared/CLAUDE.md](shared/CLAUDE.md) and [HomePilotiOS/CLAUDE.md](HomePilotiOS/CLAUDE.md), for the module you change
+
+These files are written for the maintainer's coding agents. The rest of the root file, such as its commit identity and project board, doesn't apply to you. Neither do instructions to run builds or tests only when asked: please do run them.
 
 ## Workflow
 
@@ -50,7 +55,7 @@ Pull request titles and commit subjects follow Conventional Commits with a story
 For example, `fix(android): HP-30 prevent duplicate calendar events`.
 
 - **Type:** `feat`, `fix`, `refactor`, `docs`, `test`, `ci` or `chore`.
-- **Scope:** `shared`, `android` or `ios`. Leave it out when the change spans modules or isn't code.
+- **Scope:** the part of the project that changes, such as `shared`, `android`, `ios` or `licence`. Any short, sensible scope is fine. Leave it out when the change is broader than one part.
 - **`HP-NN`:** a key from the maintainer's private board. If you don't have one, leave it out and link the GitHub issue in the description. The maintainer adds the key to the title before merging.
 
 ## Build and test

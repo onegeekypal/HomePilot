@@ -95,7 +95,11 @@ xcodebuild -quiet -project HomePilotiOS/HomePilotiOS.xcodeproj -scheme HomePilot
   ARCHS=arm64 -derivedDataPath build/ios-derived build CODE_SIGNING_ALLOWED=NO
 ```
 
-To run on a physical device, select your own team under Signing & Capabilities and don't commit that change. A free Apple account also needs the [Personal Team setup](HomePilotiOS/OAUTH_DEPLOYMENT.md#personal-team-development).
+To run on a physical device, select your own team under Signing & Capabilities and don't commit that change. With a free Apple account, also follow the next section.
+
+#### Building on iOS with a free Apple account
+
+A free account (Personal Team) can't sign the Associated Domains capability, so Xcode refuses the default setup on a physical device. Simulator builds aren't affected. Debug builds can leave the capability out: create the local settings file described in [Personal Team development](HomePilotiOS/OAUTH_DEPLOYMENT.md#personal-team-development).
 
 ### Try it without a server
 
