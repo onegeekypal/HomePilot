@@ -628,7 +628,7 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 1130;
 				LastUpgradeCheck = 2700;
-				ORGANIZATIONNAME = orgName;
+				ORGANIZATIONNAME = onegeekypal;
 				TargetAttributes = {
 					7555FF7A242A565900829871 = {
 						CreatedOnToolsVersion = 11.3.1;
