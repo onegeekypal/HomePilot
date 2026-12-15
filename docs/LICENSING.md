@@ -10,9 +10,11 @@ All layers of the app icon, including the bitmap `Home Pilot.icon/Assets/Window.
 
 Home Assistant is a trademark of its owner. Home Pilot is an independent client and is not affiliated with or endorsed by the Home Assistant project.
 
-## Earlier versions
+## Project history
 
-Commits made before the licence change were published under the GNU General Public License v3.0. Anyone who received a copy of that code under GPL-3.0 keeps those rights for that copy; the change cannot revoke them. New commits are Apache-2.0 only. The copyright holder can relicense the earlier code because all project code was written by the maintainer or generated with AI coding tools on the maintainer's behalf; there are no third-party contributions.
+Home Pilot was developed in a private repository. No version was published or distributed during that time, so there are no earlier versions available under another licence. The project as a whole is licensed under Apache-2.0 from that first public release.
+
+Commits from the private period carry a GPL-3.0 `LICENSE` file. Nobody other than the project owner received that code under GPL-3.0. All project code was written by the maintainer or generated with AI coding tools on the maintainer's behalf; there are no third-party contributions.
 
 ## Contributions
 

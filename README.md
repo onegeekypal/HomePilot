@@ -72,5 +72,3 @@ Configure the Home Assistant instance from the app's discovery and sign-in flow.
 ## License
 
 Home Pilot is licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution and trademark notes, and [docs/LICENSING.md](docs/LICENSING.md) for third-party licences.
-
-Versions published before the licence change remain available under the GNU General Public License v3.0.
