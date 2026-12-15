@@ -48,6 +48,11 @@ project.extensions.configure<ApplicationExtension>("android") {
         resValues = true
     }
 
+    // The third-party notices and licence texts, shown under Profile → About.
+    sourceSets.named("main") {
+        assets.directories += rootProject.file("third-party").path
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

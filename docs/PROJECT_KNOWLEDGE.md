@@ -55,6 +55,7 @@ coordinator → raw delegates; cache operations never call back into the reposit
 - `mainTabs/agenda/`: agenda data, preferences, cache, and state.
 - `profile/`: user profile and cached profile data.
 - `background/`: app background style, sky mood from `sun.sun`, weather and season, and its palette (`BackgroundRepository` singleton).
+- `licences/`: reads the bundled third-party notices for Profile → About (`docs/THIRD_PARTY_LICENSES.md`).
 - `store/`: platform storage, cache paths, and secret storage.
 
 ### ViewModels and Swift interop
