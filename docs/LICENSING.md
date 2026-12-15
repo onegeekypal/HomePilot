@@ -6,6 +6,8 @@ Home Pilot is licensed under the [Apache License 2.0](../LICENSE) (SPDX: `Apache
 
 The Apache License grants no trademark rights (section 6). The name "Home Pilot", the logo (`Home Pilot Horizontal` image set) and the app icon (`Home Pilot.icon`) identify this project. Forks must use their own name and icon.
 
+All layers of the app icon, including the bitmap `Home Pilot.icon/Assets/Window.png`, and the "Home Pilot" wordmark are original work by the project owner. The artwork files are licensed under Apache-2.0 like the rest of the repository; that licence does not include the right to use the name, logo or icon as a trademark.
+
 Home Assistant is a trademark of its owner. Home Pilot is an independent client and is not affiliated with or endorsed by the Home Assistant project.
 
 ## Earlier versions
@@ -60,4 +62,3 @@ MIT and Apache-2.0 both require the copyright and licence text of each dependenc
 ## Open items
 
 - Transitive dependency inventory: the table above was built from declared dependencies and their published POM licence fields. Generate a full transitive report (for example with a Gradle licence plugin and a Swift package licence tool) before the first store release.
-- Provenance of the bitmap `Home Pilot.icon/Assets/Window.png` is not recorded.
