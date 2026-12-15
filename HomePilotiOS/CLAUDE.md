@@ -5,7 +5,8 @@
 - Shared ViewModels are observed through `Extensions/KMPObservableViewModel.swift`. Previews use the shared `Mock*ViewModel` classes.
 - Apple-only services (`Agenda/AppleCalendarService.swift`, `Discovery/HomeAssistantBonjourBrowser.swift`, `Discovery/NativeAuthorizationSession.swift`) stay here.
 - Colours, type, radii and spacing come from the theme tokens in `DESIGN.md` (design system), not raw `Color(red:)` or `.rgb(0x…)` values: colours are the `hp…` sets in `Colors.xcassets`, roles, type, spacing and radii are in `Theme/`, and `scripts/check-ios-colors.sh` guards this. System text styles stay for type (Dynamic Type).
-- OAuth values (`HOMEPILOT_OAUTH_*`) and Personal Team signing come from the git-ignored `PersonalTeam.local.xcconfig`. Don't read or edit it, and don't hard-code those values (`OAUTH_DEPLOYMENT.md`).
+- The signing team, bundle IDs and OAuth values (`HOMEPILOT_OAUTH_*`) come from the git-ignored `Local.xcconfig`; the repo only holds placeholders. Don't read or edit that file, and never commit a real team, bundle ID or domain (`OAUTH_DEPLOYMENT.md`).
+- Schemes: `HomePilot Debug` (no Associated Domains, any Apple team), `HomePilot Release` (the full setup, needs a paid team and a domain) and `HomePilot Tests` (UI tests, Debug).
 
 ## New Swift files must be registered in `project.pbxproj`
 
@@ -22,7 +23,7 @@ Pick unused 24-character hex IDs, copy the formatting of a neighbouring entry, a
 
 ```bash
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
-xcodebuild -quiet -project HomePilotiOS/HomePilotiOS.xcodeproj -scheme HomePilotiOS \
+xcodebuild -quiet -project HomePilotiOS/HomePilotiOS.xcodeproj -scheme "HomePilot Debug" \
   -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   ARCHS=arm64 -derivedDataPath build/ios-derived build CODE_SIGNING_ALLOWED=NO
 ```

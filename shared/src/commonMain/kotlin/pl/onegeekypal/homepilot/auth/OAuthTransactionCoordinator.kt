@@ -11,7 +11,10 @@ internal data class OAuthClientConfiguration(
     val platformPath: String,
 )
 
-internal const val IOS_DEVELOPMENT_CALLBACK = "pl.onegeekypal.homepilot.dev://oauth/callback"
+private val iosDevelopmentCallback = Regex("[a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)+://oauth/callback")
+
+/** iOS Debug builds return through a reverse-domain custom URL scheme chosen by the build. */
+internal fun isIosDevelopmentCallback(callback: String): Boolean = iosDevelopmentCallback.matches(callback)
 
 internal data class OAuthLaunch(
     val url: String,
@@ -55,7 +58,7 @@ internal class OAuthTransactionCoordinator(
         val developmentCallback = configuration.platformPath == "ios-development"
         require(
             if (developmentCallback) {
-                configuration.callbackBase == IOS_DEVELOPMENT_CALLBACK
+                isIosDevelopmentCallback(configuration.callbackBase)
             } else {
                 configuration.platformPath in listOf("android", "ios") &&
                     configuration.callbackBase.matches(Regex("https://[A-Za-z0-9.-]+(?::[0-9]+)?"))

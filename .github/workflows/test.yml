@@ -191,7 +191,7 @@ jobs:
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v5
 
-      # The HomePilotiOS scheme builds the shared framework through Gradle first.
+      # The HomePilot Tests scheme builds the shared framework through Gradle first.
       - name: Set up JDK 27
         uses: actions/setup-java@v5
         with:
@@ -232,7 +232,7 @@ jobs:
           set -o pipefail
           xcodebuild test \
             -project HomePilotiOS/HomePilotiOS.xcodeproj \
-            -scheme HomePilotiOS \
+            -scheme "HomePilot Tests" \
             -configuration Debug \
             -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }},arch=arm64" \
             -only-testing:HomePilotiOSUITests \

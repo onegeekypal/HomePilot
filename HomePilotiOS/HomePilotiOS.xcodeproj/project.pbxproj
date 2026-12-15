@@ -587,7 +587,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7555FFA5242A565B00829871 /* Build configuration list for PBXNativeTarget "Home Pilot" */;
 			buildPhases = (
-				7555FFB6242A651A00829871 /* Check Release OAuth Settings */,
+				7555FFB6242A651A00829871 /* Check Release Settings */,
 				7555FFB5242A651A00829871 /* ShellScript */,
 				7555FF77242A565900829871 /* Sources */,
 				7555FF78242A565900829871 /* Frameworks */,
@@ -678,7 +678,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		7555FFB6242A651A00829871 /* Check Release OAuth Settings */ = {
+		7555FFB6242A651A00829871 /* Check Release Settings */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -688,14 +688,14 @@
 			);
 			inputPaths = (
 			);
-			name = "Check Release OAuth Settings";
+			name = "Check Release Settings";
 			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"$CONFIGURATION\" != \"Release\" ]; then\n  exit 0\nfi\nmissing=0\nfor name in HOMEPILOT_OAUTH_CLIENT_ID HOMEPILOT_OAUTH_CALLBACK_BASE HOMEPILOT_OAUTH_DOMAIN; do\n  if [ -z \"$(printenv \"$name\")\" ]; then\n    echo \"error: $name must be set for Release builds. See HomePilotiOS/OAUTH_DEPLOYMENT.md.\"\n    missing=1\n  fi\ndone\nexit $missing\n";
+			shellScript = "# Placeholders are fine for building; an archive needs real values.\nif [ \"$CONFIGURATION\" != \"Release\" ]; then\n  exit 0\nfi\nlevel=warning\nif [ \"$ACTION\" = \"install\" ]; then\n  level=error\nfi\nmissing=0\nfor name in DEVELOPMENT_TEAM HOMEPILOT_RELEASE_BUNDLE_ID HOMEPILOT_OAUTH_CLIENT_ID HOMEPILOT_OAUTH_CALLBACK_BASE HOMEPILOT_OAUTH_DOMAIN; do\n  case \"$(printenv \"$name\")\" in\n    \"\"|com.example.*|oauth.invalid)\n      echo \"$level: $name is not set in HomePilotiOS/Local.xcconfig. See HomePilotiOS/OAUTH_DEPLOYMENT.md.\"\n      missing=1\n      ;;\n  esac\ndone\nif [ \"$level\" = \"error\" ]; then\n  exit $missing\nfi\n";
 		};
 		7555FFB5242A651A00829871 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -882,7 +882,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -947,7 +946,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -976,17 +974,15 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Home Pilot";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
-				CODE_SIGN_ENTITLEMENTS = "$(HOMEPILOT_DEBUG_ENTITLEMENTS)";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_ASSET_PATHS = "\"HomePilotiOS/Preview Content\"";
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 				);
-				INFOPLIST_FILE = "$(HOMEPILOT_DEBUG_INFO_PLIST)";
+				INFOPLIST_FILE = "HomePilotiOS/Info-Debug.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Home Pilot";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
@@ -1022,7 +1018,6 @@
 				CODE_SIGN_ENTITLEMENTS = HomePilotiOS/HomePilotiOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_ASSET_PATHS = "\"HomePilotiOS/Preview Content\"";
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1041,7 +1036,7 @@
 					"-framework",
 					shared,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = pl.onegeekypal.homepilot;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HOMEPILOT_RELEASE_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -1060,7 +1055,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				PRODUCT_BUNDLE_IDENTIFIER = pl.onegeekypal.homepilot.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HOMEPILOT_DEBUG_BUNDLE_ID).uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
@@ -1076,7 +1071,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				PRODUCT_BUNDLE_IDENTIFIER = pl.onegeekypal.homepilot.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HOMEPILOT_RELEASE_BUNDLE_ID).uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;

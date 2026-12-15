@@ -83,23 +83,37 @@ Build the debug app, or install it on a connected device or running emulator:
 
 In Android Studio, run the `HomePilotAndroid` configuration.
 
+The debug build installs as `com.example.homepilot.debug`, beside a release build. The application ID in the repository is a placeholder; [Android OAuth setup](docs/ANDROID_OAUTH_SETUP.md) shows how to set your own.
+
 ### iOS
 
-Open `HomePilotiOS/HomePilotiOS.xcodeproj` in Xcode, choose the `HomePilotiOS` scheme and an iPhone or iPad simulator, and run. Xcode builds the shared Kotlin framework through Gradle first, so the first build takes longer.
+Open `HomePilotiOS/HomePilotiOS.xcodeproj` in Xcode, choose the **HomePilot Debug** scheme and an iPhone or iPad simulator, and run. Xcode builds the shared Kotlin framework through Gradle first, so the first build takes longer.
 
 To check that it compiles from the command line:
 
 ```bash
-xcodebuild -quiet -project HomePilotiOS/HomePilotiOS.xcodeproj -scheme HomePilotiOS \
+xcodebuild -quiet -project HomePilotiOS/HomePilotiOS.xcodeproj -scheme "HomePilot Debug" \
   -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   ARCHS=arm64 -derivedDataPath build/ios-derived build CODE_SIGNING_ALLOWED=NO
 ```
 
-To run on a physical device, select your own team under Signing & Capabilities and don't commit that change. With a free Apple account, also follow the next section.
+The scheme menu next to the Run button has three entries:
 
-#### Building on iOS with a free Apple account
+| Scheme | What it does | What it needs |
+| --- | --- | --- |
+| **HomePilot Debug** | Everyday development. Leaves out Associated Domains. | Any Apple account, including a free one |
+| **HomePilot Release** | The full setup for TestFlight and the App Store, with Associated Domains. | A paid Apple Developer membership and a domain you own, to run on a device or archive. The simulator needs neither. |
+| **HomePilot Tests** | Runs the UI tests on a Debug build. | A simulator |
 
-A free account (Personal Team) can't sign the Associated Domains capability, so Xcode refuses the default setup on a physical device. Simulator builds aren't affected. Debug builds can leave the capability out: create the local settings file described in [Personal Team development](HomePilotiOS/OAUTH_DEPLOYMENT.md#personal-team-development).
+#### Running on your own iPhone or iPad
+
+The repository contains no Apple team, and its bundle identifiers are placeholders. Create `HomePilotiOS/Local.xcconfig`, which Git ignores, with your team ID:
+
+```xcconfig
+DEVELOPMENT_TEAM = YOURTEAMID
+```
+
+Then run **HomePilot Debug**. A free Apple account (Personal Team) works, because this scheme doesn't use the Associated Domains capability. [iOS signing and sign-in](HomePilotiOS/OAUTH_DEPLOYMENT.md) covers the other values.
 
 ### Try it without a server
 
@@ -108,7 +122,7 @@ Debug builds include a sample home with made-up devices. It never connects to Ho
 - **Android:** install the debug build, then run:
 
   ```bash
-  adb shell am start -n pl.onegeekypal.homepilot.android/pl.onegeekypal.homepilot.android.DashboardPagesPreviewActivity
+  adb shell am start -n com.example.homepilot.debug/pl.onegeekypal.homepilot.android.DashboardPagesPreviewActivity
   ```
 
 - **iOS:** in Xcode, edit the scheme and add `-pages-ui-test` under Run > Arguments Passed On Launch.
@@ -119,9 +133,11 @@ You supply these values yourself. Keep them out of commits.
 
 | Platform | What to supply | Where | Guide |
 | --- | --- | --- | --- |
-| Android | An HTTPS host you own, as `homepilotOAuthCallbackHost` and `homepilotOAuthClientId` | `-P` options, or `gradle.properties` in your Gradle user home (`~/.gradle`), not the one in this repository | [Android OAuth setup](docs/ANDROID_OAUTH_SETUP.md) |
-| iOS, Personal Team | A client metadata URL you own, your bundle identifier and Personal Team settings | `HomePilotiOS/PersonalTeam.local.xcconfig`, ignored by Git | [Personal Team development](HomePilotiOS/OAUTH_DEPLOYMENT.md#personal-team-development) |
-| iOS, paid team or release | `HOMEPILOT_OAUTH_DOMAIN`, `HOMEPILOT_OAUTH_CALLBACK_BASE` and `HOMEPILOT_OAUTH_CLIENT_ID` | Private Xcode configuration or CI | [iOS OAuth deployment](HomePilotiOS/OAUTH_DEPLOYMENT.md) |
+| Android | An HTTPS host you own, as `homepilotOAuthCallbackHost` and `homepilotOAuthClientId` | `local.properties`, ignored by Git, or `-P` options | [Android OAuth setup](docs/ANDROID_OAUTH_SETUP.md) |
+| iOS, HomePilot Debug | `HOMEPILOT_OAUTH_CLIENT_ID`, the HTTPS address of a client page you host | `HomePilotiOS/Local.xcconfig`, ignored by Git | [Sign-in in Debug](HomePilotiOS/OAUTH_DEPLOYMENT.md#sign-in-in-debug) |
+| iOS, HomePilot Release | `HOMEPILOT_OAUTH_DOMAIN`, `HOMEPILOT_OAUTH_CALLBACK_BASE` and `HOMEPILOT_OAUTH_CLIENT_ID` | `HomePilotiOS/Local.xcconfig`, ignored by Git | [Release](HomePilotiOS/OAUTH_DEPLOYMENT.md#release) |
+
+Until you do, the apps build and open, but sign-in says it isn't set up.
 
 ## How it is built
 

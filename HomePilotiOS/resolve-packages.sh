@@ -21,6 +21,6 @@ echo "Resolving SPM packages to: $PACKAGES_DIR"
 xcodebuild \
   -resolvePackageDependencies \
   -project "$PROJECT_FILE_PATH" \
-  -scheme HomePilotiOS \
+  -scheme "HomePilot Debug" \
   -clonedSourcePackagesDirPath "$PACKAGES_DIR" || true
 
