@@ -1,0 +1,67 @@
+name: Bug report
+description: Something in HomePilot doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Remove tokens, server addresses, names and calendar content from text, logs and screenshots.
+        For a security problem, use the [private report form](https://github.com/onegeekypal/HomePilot/security/advisories/new) instead.
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the Agenda
+        2. Switch to Week
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - Android phone
+        - Android tablet
+        - iPhone
+        - iPad
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and OS version
+      placeholder: Pixel 9, Android 16
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: HomePilot commit
+      description: The output of `git rev-parse --short HEAD` for the code you built.
+    validations:
+      required: true
+  - type: input
+    id: ha-version
+    attributes:
+      label: Home Assistant version
+      description: In Home Assistant, see Settings > About. Leave empty if the bug happens without a server.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Logs and screenshots
+      description: Optional. Check them for private data first.

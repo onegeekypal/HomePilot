@@ -1,0 +1,98 @@
+# Contributing to HomePilot
+
+Thanks for helping. Bug reports, ideas and pull requests are welcome. By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Found a security problem? Don't open an issue. Follow [SECURITY.md](SECURITY.md).
+
+## Before you start
+
+- **Bugs and ideas:** search the [issues](https://github.com/onegeekypal/HomePilot/issues) first, then use a template.
+- **Larger changes:** open an issue before writing code, so we can agree on the approach. This includes new features, new dependencies and changes to the architecture or design.
+- **Small fixes:** go straight to a pull request.
+
+## Set up
+
+Follow [Build from source](README.md#build-from-source). You can build and test without a Home Assistant server. [Try it without a server](README.md#try-it-without-a-server) shows the dashboard on sample data, and [Configure sign-in](README.md#configure-sign-in) lists the values you supply yourself to use a real one.
+
+Read [Project knowledge](docs/PROJECT_KNOWLEDGE.md) before changing code. In short:
+
+- Logic, networking, storage and ViewModels go in `shared/`. The Android and iOS folders hold interface code and platform-only features.
+- When a shared API changes, update both apps in the same pull request.
+- A new Swift file must be registered in `project.pbxproj`, or it isn't compiled. See [HomePilotiOS/CLAUDE.md](HomePilotiOS/CLAUDE.md).
+
+The `CLAUDE.md` files hold the detailed coding rules for each module. They are written for coding agents but apply to everyone, apart from the sections about the maintainer's project board and agent tooling.
+
+## Workflow
+
+1. Fork the repository and create a branch from `main`, named `<type>/<short-description>`, for example `fix/calendar-reconnect`.
+2. Make one focused change. Add or update tests for changed logic.
+3. Run the [checks](#build-and-test) that cover your change.
+4. Open a pull request to `main` and fill in the template. Say what you tested and what you didn't.
+
+Pull requests are **squash merged only**: the title becomes the commit subject on `main`.
+
+### Titles and commits
+
+Pull request titles and commit subjects follow Conventional Commits with a story key:
+
+```text
+<type>(<scope>): HP-NN <outcome>
+```
+
+For example, `fix(android): HP-30 prevent duplicate calendar events`.
+
+- **Type:** `feat`, `fix`, `refactor`, `docs`, `test`, `ci` or `chore`.
+- **Scope:** `shared`, `android` or `ios`. Leave it out when the change spans modules or isn't code.
+- **`HP-NN`:** a key from the maintainer's private board. If you don't have one, leave it out and link the GitHub issue in the description. The maintainer adds the key to the title before merging.
+
+## Build and test
+
+| What | Command |
+| --- | --- |
+| Android build | `./gradlew :HomePilotAndroid:assembleDebug` |
+| iOS build | the `xcodebuild` command in the [README](README.md#ios) |
+| Shared tests on the JVM (fastest) | `./gradlew :shared:testAndroidHostTest` |
+| All shared tests, with the iOS simulator (Mac only) | `./gradlew :shared:check` |
+| Android unit tests | `./gradlew :HomePilotAndroid:testDebugUnitTest` |
+| Kotlin style | `./gradlew :shared:ktlintCheck :HomePilotAndroid:ktlintCheck` |
+| Fix Kotlin style | `./gradlew :shared:ktlintFormat :HomePilotAndroid:ktlintFormat` |
+| Android Lint | `./gradlew :HomePilotAndroid:lintDebug` |
+| iOS colour tokens | `./scripts/check-ios-colors.sh` |
+| Third-party licences | `./scripts/check-licences.sh` |
+
+[Tests and checks](docs/TESTING.md) has more detail, including how to run a single test and what CI runs.
+
+## Design tokens
+
+Colours, type, spacing and corner radii come from the tokens defined in [DESIGN.md](DESIGN.md#design-system). In screens:
+
+- Don't use raw colours or one-off sizes. Use the Compose theme (`MyApplicationTheme.kt`) on Android, and `Theme/` with the `hp…` colours in `Colors.xcassets` on iOS.
+- Don't rely on colour alone to show a state. Add an icon or text.
+- If a token is missing, propose it in `DESIGN.md` and add it on both platforms.
+
+Colours that come from calendars or from a light itself are data, so they are the exception.
+
+## Dependencies
+
+Add a dependency only when the change needs it. After adding, removing or upgrading one (Gradle or Swift package), run:
+
+```bash
+./scripts/check-licences.sh
+```
+
+Fix what it reports, as described in [Third-party licences](docs/THIRD_PARTY_LICENSES.md#updating-after-a-dependency-change), and commit the result. CI runs the same check.
+
+## Keep private data out
+
+Everything in this repository is public and stays in its history. Before you commit, or post a log or screenshot, check that it has no:
+
+- tokens, passwords, API keys, signing keys or service config files
+- real names, personal email addresses, home addresses or calendar content
+- addresses or hostnames of a real Home Assistant server
+- local paths that contain your user name, or your Apple team ID
+
+Use made-up data instead: `homeassistant.local`, `example.com` and the documentation addresses `192.0.2.0/24`. To keep your email address out of commits, use [GitHub's noreply address](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
+
+## Licence of contributions
+
+Contributions are accepted under the [Apache License 2.0](LICENSE), the same licence as the project. There is no separate agreement to sign. Only submit work you have the right to license this way. [Licensing](docs/LICENSING.md#contributions) has the details.
