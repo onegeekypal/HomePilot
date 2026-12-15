@@ -10,9 +10,9 @@ This is an engineering review of published licence files, not legal advice.
 
 | Part of the app | Source of the inventory |
 | --- | --- |
-| Android app | Gradle `releaseRuntimeClasspath` of `:HomePilotAndroid`, direct and transitive: 141 modules |
-| Shared Kotlin framework in the iOS app | Gradle `iosArm64CompileKlibraries` of `:shared`, the same libraries that `linkReleaseFrameworkIosArm64` links, plus the Kotlin/Native runtime: 39 modules |
-| Swift packages in the iOS app | `Package.resolved`: 4 packages |
+| Android app | Gradle `releaseRuntimeClasspath` of `:HomePilotAndroid`, direct and transitive |
+| Shared Kotlin framework in the iOS app | Gradle `iosArm64CompileKlibraries` of `:shared`, the same libraries that `linkReleaseFrameworkIosArm64` links, plus the Kotlin/Native runtime |
+| Swift packages in the iOS app | `Package.resolved` |
 | Code copied into those libraries | Their licence files, notices and published sources, searched for other projects' licences |
 
 Not covered because it does not ship: test dependencies, debug-only dependencies, Gradle and Xcode build tools, and Apple's and Android's own system frameworks. The Android list is the state before R8 removes unused code, so it can name a little more than the release APK contains.
@@ -153,12 +153,13 @@ Texts are unmodified upstream copies, so don't reformat or translate them. The e
 ## Updating after a dependency change
 
 ```bash
-./gradlew -I scripts/licence-inventory.init.gradle --no-configuration-cache licenceInventory
-python3 scripts/third_party_notices.py
+./scripts/check-licences.sh
 ```
 
-The first command resolves dependencies without building the app. The second reports modules that are missing, stale or under a licence nobody has reviewed, then rewrites the tables here. For each one it reports, update `notices.json` and add any new text from the upstream repository at the released version.
+The report is checked automatically but updated by hand, because someone has to read the licence of anything new. The command resolves the shipped dependencies without building the apps, then fails if one is missing from `notices.json`, no longer ships, changed version or has a licence nobody has reviewed. It also rewrites the tables here from `notices.json`. CI runs it on every pull request and on `main`.
 
-The script cannot see code copied into a library. When you add or upgrade one, look at its licence folder, NOTICE file and bundled binaries as well.
+When it fails:
 
-`Package.resolved` is git-ignored and Nuke is allowed to float within version 13, so another machine can resolve a newer Nuke or RxSwift than the ones listed. Run the check on the machine that builds the release.
+1. Update the reported entries in `notices.json`, and add any new licence text or NOTICE from the upstream repository at the released version.
+2. For a library with code copied into it, check its licence folder, NOTICE file and bundled binaries again. The script asks for this when such a library changes version, but it cannot find newly copied code by itself.
+3. Run the command again and commit the result.

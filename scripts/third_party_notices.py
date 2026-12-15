@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check third-party/notices.json and refresh the tables in docs/THIRD_PARTY_LICENSES.md.
 
-Run the Gradle licenceInventory task first (see the doc). Exits 1 if a shipped module is
-missing or stale, a licence needs review, or a licence text is missing or unused.
+Run through scripts/check-licences.sh. Exits 1 if a shipped module is missing or stale, a
+licence needs review, a licence text is missing or unused, or the tables were out of date.
 """
 import json
 import pathlib
@@ -27,12 +27,17 @@ REVIEWED = {
 
 def check(components):
     problems = []
-    ids = {c["id"] for c in components}
+    versions = {c["id"]: c["version"] for c in components}
     for c in components:
         if c["licence"] not in REVIEWED:
             problems.append(f"{c['id']}: licence {c['licence']} is not reviewed")
-        if c.get("embeddedIn", c["id"]) not in ids:
+        if c.get("embeddedIn", c["id"]) not in versions:
             problems.append(f"{c['id']}: unknown embeddedIn {c['embeddedIn']}")
+        # "okhttp 5.3.2" means the copied code was reviewed in that version of the library.
+        for part in c["version"].split(", ") if "embeddedIn" in c and " " in c["version"] else []:
+            library, reviewed = part.rsplit(" ", 1)
+            if versions.get(library) != reviewed:
+                problems.append(f"{c['id']}: review the code copied into {library} {versions.get(library)}")
         if c["licence"] == "MPL-2.0" and "https://" not in c.get("remark", ""):
             problems.append(f"{c['id']}: MPL-2.0 needs a source link in remark")
 
@@ -47,7 +52,7 @@ def check(components):
             problems += [f"{platform}: not listed {m}" for m in sorted(set(modules) - listed)]
             problems += [f"{platform}: no longer shipped {m}" for m in sorted(listed - set(modules))]
     else:
-        problems.append(f"{INVENTORY.relative_to(ROOT)} not found; run the licenceInventory task")
+        problems.append(f"{INVENTORY.relative_to(ROOT)} not found; run scripts/check-licences.sh")
 
     if SWIFT_PINS.exists():
         pins = {(p["identity"], p["state"].get("version"), p["state"]["revision"])
@@ -76,17 +81,19 @@ def render(components):
     # A version such as "okhttp 5.3.2" already names the containing library.
     embedded = [c if " " in c["version"] else dict(c, version=f"{c['version']}, in {c['embeddedIn']}")
                 for c in components if "embeddedIn" in c]
-    report = REPORT.read_text()
+    old = report = REPORT.read_text()
     for marker, rows in (("components", direct), ("embedded", embedded)):
         block = f"<!-- {marker}:start -->\n{table(rows)}\n<!-- {marker}:end -->"
         report = re.sub(f"<!-- {marker}:start -->.*?<!-- {marker}:end -->", lambda _: block, report, flags=re.S)
     REPORT.write_text(report)
+    return report != old
 
 
 def main():
     components = json.loads(NOTICES.read_text())["components"]
     problems = check(components)
-    render(components)
+    if render(components):
+        problems.append(f"{REPORT.relative_to(ROOT)} was out of date and has been rewritten; commit it")
     print("\n".join(problems) or f"OK: {len(components)} components")
     return 1 if problems else 0
 
