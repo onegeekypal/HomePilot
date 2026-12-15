@@ -1,0 +1,23 @@
+//
+//  NoAssociatedDomains.xcconfig
+//  HomePilotiOS
+//
+//  Used by the Debug-NoAssociatedDomains and Release-NoAssociatedDomains
+//  configurations. They build without entitlements, for teams that cannot sign
+//  Associated Domains, and sign in through a custom URL scheme.
+//  See OAUTH_DEPLOYMENT.md.
+//
+
+ENABLE_USER_SCRIPT_SANDBOXING = NO
+HOMEPILOT_PERSONAL_TEAM = YES
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) NO_ASSOCIATED_DOMAINS
+// Bundle IDs are unique across Apple teams, so the default includes yours.
+HOMEPILOT_DEBUG_BUNDLE_ID = pl.onegeekypal.homepilot.dev.$(DEVELOPMENT_TEAM:default=local)
+// The shared framework has no x86_64 slice, so build only for the selected destination.
+ONLY_ACTIVE_ARCH = YES
+
+// Your own signing team (DEVELOPMENT_TEAM), kept out of Git. Simulator builds don't need it.
+#include? "Signing.local.xcconfig"
+
+// Optional local overrides, such as HOMEPILOT_OAUTH_CLIENT_ID.
+#include? "PersonalTeam.local.xcconfig"

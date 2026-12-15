@@ -104,7 +104,7 @@ struct DiscoveryScreen: View {
 
     private func begin(_ server: DiscoveredServer, approvedEndpoint: String?) {
         let client = (Bundle.main.object(forInfoDictionaryKey: "HomePilotOAuthClientID") as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        #if DEBUG
+        #if DEBUG || NO_ASSOCIATED_DOMAINS
         let personalTeam = Bundle.main.object(forInfoDictionaryKey: "HomePilotPersonalTeam") as? String == "YES"
         #else
         let personalTeam = false
@@ -113,7 +113,9 @@ struct DiscoveryScreen: View {
         let base = personalTeam ? "pl.onegeekypal.homepilot.dev://oauth/callback" : configuredBase
         let platformPath = personalTeam ? "ios-development" : "ios"
         guard !client.isEmpty, !base.isEmpty, !client.contains("$("), !base.contains("$(") else {
-            manualURLMessage = "Sign-in is unavailable. Configure the OAuth client ID and owned HTTPS callback domain in the iOS build settings."
+            manualURLMessage = personalTeam
+                ? "Sign-in is not set up for this build. Set HOMEPILOT_OAUTH_CLIENT_ID as described in OAUTH_DEPLOYMENT.md."
+                : "Sign-in is unavailable. Configure the OAuth client ID and owned HTTPS callback domain in the iOS build settings."
             return
         }
         manualURLMessage = nil

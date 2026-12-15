@@ -15,5 +15,8 @@ HOMEPILOT_DEBUG_INFO_PLIST = HomePilotiOS/Info.plist
 HOMEPILOT_DEBUG_BUNDLE_ID = pl.onegeekypal.homepilot
 HOMEPILOT_PERSONAL_TEAM = NO
 
+// Your own signing team (DEVELOPMENT_TEAM), kept out of Git. Simulator builds don't need it.
+#include? "Signing.local.xcconfig"
+
 // Optional local overrides; never applies to Release.
 #include? "PersonalTeam.local.xcconfig"

@@ -9,3 +9,6 @@
 // https://developer.apple.com/documentation/xcode/adding-a-build-configuration-file-to-your-project
 
 ENABLE_USER_SCRIPT_SANDBOXING = NO
+
+// Your own signing team (DEVELOPMENT_TEAM), kept out of Git. Simulator builds don't need it.
+#include? "Signing.local.xcconfig"
