@@ -18,7 +18,7 @@ project.extensions.configure<ApplicationExtension>("android") {
         minSdk = 30
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // An unconfigured build uses a reserved, non-deployed host and cannot launch sign-in.
         val callbackHost =
