@@ -94,7 +94,7 @@ jobs:
         run: |
           xcodebuild -quiet \
             -project HomePilotiOS/HomePilotiOS.xcodeproj \
-            -scheme HomePilotiOS \
+            -scheme "HomePilot Debug" \
             -configuration Debug \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \

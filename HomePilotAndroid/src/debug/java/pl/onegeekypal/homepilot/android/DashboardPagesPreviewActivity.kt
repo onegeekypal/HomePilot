@@ -26,7 +26,7 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 
 /**
  * Debug-only: the dashboard pages on the shared sample home, for previews and screenshots.
- * `adb shell am start -n pl.onegeekypal.homepilot.android/pl.onegeekypal.homepilot.android.DashboardPagesPreviewActivity`
+ * `adb shell am start -n com.example.homepilot.debug/pl.onegeekypal.homepilot.android.DashboardPagesPreviewActivity`
  * Add `--ez gallery true` for every widget kind at every size it supports.
  * Sample data only; no Home Assistant connection and no device commands.
  */

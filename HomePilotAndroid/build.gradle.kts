@@ -1,6 +1,7 @@
 import com.android.build.api.dsl.ApplicationExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -9,31 +10,34 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
+// Private build values: a -P option wins, then the git-ignored local.properties.
+val localProperties =
+    Properties().apply {
+        providers
+            .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+            .asText
+            .orNull
+            ?.let { load(it.reader()) }
+    }
+
+fun privateValue(name: String): String =
+    (providers.gradleProperty(name).orNull ?: localProperties.getProperty(name)).orEmpty().trim()
+
 project.extensions.configure<ApplicationExtension>("android") {
     namespace = "pl.onegeekypal.homepilot.android"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "pl.onegeekypal.homepilot.android"
+        // Placeholder: the real ID stays out of the repository. See docs/ANDROID_OAUTH_SETUP.md.
+        applicationId = privateValue("homepilotApplicationId").ifEmpty { "com.example.homepilot" }
         minSdk = 30
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // An unconfigured build uses a reserved, non-deployed host and cannot launch sign-in.
-        val callbackHost =
-            providers
-                .gradleProperty("homepilotOAuthCallbackHost")
-                .orNull
-                .orEmpty()
-                .trim()
-                .lowercase()
-        val clientId =
-            providers
-                .gradleProperty("homepilotOAuthClientId")
-                .orNull
-                .orEmpty()
-                .trim()
+        val callbackHost = privateValue("homepilotOAuthCallbackHost").lowercase()
+        val clientId = privateValue("homepilotOAuthClientId")
         require(
             callbackHost.isEmpty() || callbackHost.matches(Regex("[A-Za-z0-9.-]+")),
         ) { "Invalid OAuth callback host" }
@@ -60,7 +64,13 @@ project.extensions.configure<ApplicationExtension>("android") {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            // Debug doesn't need a domain with a deployed assetlinks.json.
+            manifestPlaceholders["oauthAutoVerify"] = "false"
+        }
         release {
+            manifestPlaceholders["oauthAutoVerify"] = "true"
             // R8 shrinking/obfuscation. Libraries ship their own consumer rules; app rules are in proguard-rules.pro.
             isMinifyEnabled = true
             isShrinkResources = true
