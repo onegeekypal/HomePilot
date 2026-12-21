@@ -17,18 +17,20 @@ Gradle provisions its own daemon JDK (25) from `gradle/gradle-daemon-jvm.propert
 | Android Lint | `./gradlew :HomePilotAndroid:lintDebug` |
 | iOS compile check | `xcodebuild` command in `HomePilotiOS/CLAUDE.md` |
 
-Not run in CI: Android instrumented tests (`HomePilotAndroid/src/androidTest`, needs an emulator:
-`./gradlew :HomePilotAndroid:connectedDebugAndroidTest`) and iOS UI tests (`HomePilotiOS/HomePilotiOSUITests`, run from Xcode).
+Android instrumented tests (`HomePilotAndroid/src/androidTest`, needs an emulator:
+`./gradlew :HomePilotAndroid:connectedDebugAndroidTest`) and iOS UI tests (`HomePilotiOS/HomePilotiOSUITests`, run from
+Xcode) don't run on pull requests. CI runs them weekly and on request.
 
 ## CI
 
 Both workflows run on pushes to `main`, on pull requests to `main` (opened, synchronized, reopened) and on
 manual dispatch, in a single macOS job each:
 
-- **`lint.yml`**: ktlint (shared, Android), Android Lint, and the Xcode simulator compiler build.
+- **`lint.yml`**: iOS raw colour check, third-party licence check, ktlint (shared, Android), Android Lint, and the Xcode
+  simulator compiler build.
 - **`test.yml`**: `:shared:check`, `:HomePilotAndroid:testDebugUnitTest` and `:shared:iosSimulatorArm64Test`, then
-  publishes JUnit results.
+  publishes JUnit results. It also runs weekly, and then only runs the Android instrumented and iOS UI tests.
 
-Manual runs have boolean inputs to skip individual stages.
+Manual runs have boolean inputs to choose individual stages.
 
 In Claude Code, `/verify` runs the stages that match your changes, and `/verify full` runs everything CI runs.

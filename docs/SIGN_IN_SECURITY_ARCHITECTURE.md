@@ -131,7 +131,7 @@ using the environment in the command example below:
 ./gradlew :shared:ktlintCheck :HomePilotAndroid:ktlintCheck :HomePilotAndroid:lintDebug --continue --no-daemon
 ./gradlew :shared:compileKotlinMetadata :HomePilotAndroid:assembleDebug --continue --no-daemon
 xcodebuild -quiet -project HomePilotiOS/HomePilotiOS.xcodeproj \
-  -scheme HomePilotiOS -configuration Debug -sdk iphonesimulator \
+  -scheme "HomePilot Debug" -configuration Debug -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath /private/tmp/homepilot-cache-cleanup-validation \
   ARCHS=arm64 build CODE_SIGNING_ALLOWED=NO
@@ -173,7 +173,7 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 ./gradlew :shared:ktlintCheck :HomePilotAndroid:ktlintCheck :HomePilotAndroid:lintDebug --continue --no-daemon
 ./gradlew :shared:compileKotlinMetadata :HomePilotAndroid:assembleDebug --continue --no-daemon
 xcodebuild -quiet -project HomePilotiOS/HomePilotiOS.xcodeproj \
-  -scheme HomePilotiOS -configuration Debug -sdk iphonesimulator \
+  -scheme "HomePilot Debug" -configuration Debug -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath /private/tmp/homepilot-signout-refresh-validation \
   ARCHS=arm64 build CODE_SIGNING_ALLOWED=NO

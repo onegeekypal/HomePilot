@@ -4,8 +4,17 @@
 //
 //  Created by onegeekypal on 12/09/2026.
 //
-
-// Configuration settings file format documentation can be found at:
-// https://developer.apple.com/documentation/xcode/adding-a-build-configuration-file-to-your-project
+//  Uses Associated Domains, so signing it needs a paid Apple Developer team
+//  and a domain you own. See OAUTH_DEPLOYMENT.md.
+//
 
 ENABLE_USER_SCRIPT_SANDBOXING = NO
+// The shared framework has no x86_64 simulator slice.
+ONLY_ACTIVE_ARCH[sdk=iphonesimulator*] = YES
+
+// Placeholders. Archiving fails until Local.xcconfig replaces them.
+HOMEPILOT_RELEASE_BUNDLE_ID = com.example.homepilot
+HOMEPILOT_OAUTH_DOMAIN = oauth.invalid
+
+// Your own team, identifiers and OAuth values, kept out of Git.
+#include? "Local.xcconfig"
