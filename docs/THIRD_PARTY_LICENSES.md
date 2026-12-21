@@ -132,7 +132,7 @@ Not covered because it does not ship: test dependencies, debug-only dependencies
 
 ## Notices for the apps
 
-[`third-party/notices.json`](../third-party/notices.json) is the source of truth for the tables above and is meant to be bundled, with [`third-party/texts/`](../third-party/texts/), by a future Settings → About → Open Source Licences screen on both platforms. The apps do not bundle or show them yet, and **they must before a store release**: MIT, BSD and Apache-2.0 all require the notices to reach the people who receive the app.
+[`third-party/notices.json`](../third-party/notices.json) is the source of truth for the tables above and for **Profile → About → Open source licences** in both apps. Each build bundles the whole [`third-party/`](../third-party/) folder as it is, so the screen works offline and there is no second copy to update: Android adds it to the assets in `HomePilotAndroid/build.gradle.kts`, and iOS has it as a folder reference in the Xcode project. Shared `licences/ThirdPartyNotices.kt` reads the file.
 
 Each entry in `components`, sorted by name, has:
 

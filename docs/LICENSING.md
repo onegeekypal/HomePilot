@@ -34,4 +34,4 @@ SF Symbols are used through the system API only and are not bundled; Apple's ter
 
 ## Obligations when shipping
 
-The licences of the bundled components require their copyright lines, licence texts and NOTICE files to reach everyone who receives the app. The Android build drops dependency licence files from `META-INF`, so both apps need an offline Settings → About → Open Source Licences screen before a store release. The texts for it are collected in `third-party/`; the screens are not built yet.
+The licences of the bundled components require their copyright lines, licence texts and NOTICE files to reach everyone who receives the app. The Android build drops dependency licence files from `META-INF`, so both apps bundle `third-party/` and show it offline under Profile → About → Open source licences.

@@ -33,7 +33,7 @@ project.extensions.configure<ApplicationExtension>("android") {
         minSdk = 30
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // An unconfigured build uses a reserved, non-deployed host and cannot launch sign-in.
         val callbackHost = privateValue("homepilotOAuthCallbackHost").lowercase()
@@ -50,6 +50,11 @@ project.extensions.configure<ApplicationExtension>("android") {
     buildFeatures {
         compose = true
         resValues = true
+    }
+
+    // The third-party notices and licence texts, shown under Profile → About.
+    sourceSets.named("main") {
+        assets.directories += rootProject.file("third-party").path
     }
 
     packaging {
