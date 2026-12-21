@@ -4,9 +4,12 @@ import io.ktor.http.Url
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+
+internal const val DEVELOPMENT_CALLBACK = "com.example.homepilot.debug://oauth/callback"
 
 class OAuthTransactionCoordinatorTest {
     private fun coordinator(clock: () -> Long = { 1000L }): OAuthTransactionCoordinator {
@@ -55,25 +58,38 @@ class OAuthTransactionCoordinatorTest {
             OAuthTransactionCoordinator(
                 OAuthClientConfiguration(
                     "https://client.example/metadata",
-                    IOS_DEVELOPMENT_CALLBACK,
+                    DEVELOPMENT_CALLBACK,
                     "ios-development",
                 ),
             )
         val launch = coordinator.begin("https://ha.example/auth/authorize", "https://ha.example", null)
         val state = Url(launch.url).parameters["state"]!!
-        assertEquals(IOS_DEVELOPMENT_CALLBACK, launch.callback)
+        assertEquals(DEVELOPMENT_CALLBACK, launch.callback)
         assertEquals("S256", Url(launch.url).parameters["code_challenge_method"])
-        assertNull(coordinator.consume("$IOS_DEVELOPMENT_CALLBACK/other?state=$state&code=x"))
-        assertNull(coordinator.consume("$IOS_DEVELOPMENT_CALLBACK?state=wrong&code=x"))
+        assertNull(coordinator.consume("$DEVELOPMENT_CALLBACK/other?state=$state&code=x"))
+        assertNull(coordinator.consume("$DEVELOPMENT_CALLBACK?state=wrong&code=x"))
         assertEquals(
-            IOS_DEVELOPMENT_CALLBACK,
-            assertNotNull(coordinator.consume("$IOS_DEVELOPMENT_CALLBACK?state=$state&code=x")).redirectUri,
+            DEVELOPMENT_CALLBACK,
+            assertNotNull(coordinator.consume("$DEVELOPMENT_CALLBACK?state=$state&code=x")).redirectUri,
         )
-        assertNull(coordinator.consume("$IOS_DEVELOPMENT_CALLBACK?state=$state&code=x"))
+        assertNull(coordinator.consume("$DEVELOPMENT_CALLBACK?state=$state&code=x"))
         assertFails {
             OAuthTransactionCoordinator(
-                OAuthClientConfiguration("https://client.example/", IOS_DEVELOPMENT_CALLBACK, "ios"),
+                OAuthClientConfiguration("https://client.example/", DEVELOPMENT_CALLBACK, "ios"),
             ).begin("https://ha.example/auth/authorize", "https://ha.example", null)
         }
+    }
+
+    @Test
+    fun developmentCallbackNeedsAReverseDomainSchemeAndExactPath() {
+        assertTrue(isIosDevelopmentCallback(DEVELOPMENT_CALLBACK))
+        listOf(
+            "https://oauth/callback",
+            "homepilot://oauth/callback",
+            "com.example.homepilot.debug://oauth/other",
+            "com.example.homepilot.debug://evil/oauth/callback",
+            "\$(HOMEPILOT_DEBUG_URL_SCHEME)://oauth/callback",
+            "://oauth/callback",
+        ).forEach { assertFalse(isIosDevelopmentCallback(it), it) }
     }
 }

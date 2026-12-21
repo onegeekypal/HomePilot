@@ -1,6 +1,6 @@
 # Third-party licences
 
-Everything from other projects that ships inside the Home Pilot apps, with its licence. The project's own licence is in [LICENSE](../LICENSE) and is explained in [LICENSING.md](LICENSING.md).
+Everything from other projects that ships inside the HomePilot apps, with its licence. The project's own licence is in [LICENSE](../LICENSE) and is explained in [LICENSING.md](LICENSING.md).
 
 **Result (2026-12-15): no incompatible and no unknown licence is left unresolved.** Every component is under Apache-2.0, MIT, BSD, Boost or Unicode terms, except one data file under MPL-2.0, which is compatible (see [Findings](#findings)). Nothing shipped is under the GPL, LGPL or AGPL.
 
