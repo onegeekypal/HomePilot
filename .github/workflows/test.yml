@@ -46,8 +46,6 @@ on:
 
 permissions:
   contents: read
-  checks: write
-  pull-requests: write
 
 concurrency:
   # Event name keeps a scheduled run on main from being cancelled by a push to main (and vice versa).
@@ -61,19 +59,23 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
       - name: Validate Gradle wrapper
-        uses: gradle/actions/wrapper-validation@v5
+        uses: gradle/actions/wrapper-validation@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
       - name: Set up JDK 27
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: zulu
           java-version: '27'
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Select Xcode 27.1
         run: |
@@ -94,22 +96,17 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.run_ios_tests
         run: ./gradlew :shared:iosSimulatorArm64Test --no-daemon
 
-      - name: Publish test results
-        if: always()
-        uses: EnricoMi/publish-unit-test-result-action/macos@v2
-        with:
-          check_name: Test Results
-          files: |
-            **/build/test-results/**/*.xml
-          comment_mode: off
-
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: test-reports
           path: |
-            **/build/reports/tests/**
+            shared/build/reports/tests/**
+            shared/build/test-results/**/*.xml
+            HomePilotAndroid/build/reports/tests/**
+            HomePilotAndroid/build/test-results/testDebugUnitTest/*.xml
+          retention-days: 7
           if-no-files-found: warn
 
   android-instrumented-tests:
@@ -122,19 +119,23 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
       - name: Validate Gradle wrapper
-        uses: gradle/actions/wrapper-validation@v5
+        uses: gradle/actions/wrapper-validation@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
       - name: Set up JDK 27
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: zulu
           java-version: '27'
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Enable KVM
         run: |
@@ -148,7 +149,7 @@ jobs:
         run: ./gradlew :HomePilotAndroid:assembleDebug :HomePilotAndroid:assembleDebugAndroidTest --no-daemon
 
       - name: Run connected tests on emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ inputs.android_api_level || '35' }}
           target: google_apis
@@ -158,23 +159,15 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: ./gradlew :HomePilotAndroid:connectedDebugAndroidTest --no-daemon
 
-      - name: Publish test results
-        if: always()
-        uses: EnricoMi/publish-unit-test-result-action@v2
-        with:
-          check_name: Android Instrumented Test Results
-          files: |
-            **/build/outputs/androidTest-results/connected/**/*.xml
-          comment_mode: off
-
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: android-instrumented-test-reports
           path: |
-            **/build/reports/androidTests/**
-            **/build/outputs/androidTest-results/**
+            HomePilotAndroid/build/reports/androidTests/connected/debug/**
+            HomePilotAndroid/build/outputs/androidTest-results/connected/debug/**/*.xml
+          retention-days: 7
           if-no-files-found: warn
 
   ios-ui-tests:
@@ -186,20 +179,24 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
       - name: Validate Gradle wrapper
-        uses: gradle/actions/wrapper-validation@v5
+        uses: gradle/actions/wrapper-validation@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
       # The HomePilot Tests scheme builds the shared framework through Gradle first.
       - name: Set up JDK 27
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: zulu
           java-version: '27'
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Select Xcode 27.1
         run: |
@@ -210,20 +207,20 @@ jobs:
       - name: Pick and boot an iPhone simulator
         id: simulator
         run: |
-          # Newest available iOS runtime, first iPhone in it; avoids hard-coding a device name.
+          set -o pipefail
+          SDK_VERSION=$(xcrun --sdk iphonesimulator --show-sdk-version)
           UDID=$(xcrun simctl list devices available --json | python3 -c '
-          import json, re, sys
+          import json, sys
+
+          sdk_version = sys.argv[1]
+          runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + sdk_version.replace(".", "-")
           devices = json.load(sys.stdin)["devices"]
-          def version(runtime):
-              return tuple(int(n) for n in re.findall(r"\d+", runtime.rsplit(".", 1)[-1]))
-          runtimes = sorted((r for r in devices if ".SimRuntime.iOS-" in r), key=version, reverse=True)
-          for runtime in runtimes:
-              for device in devices[runtime]:
-                  if device.get("isAvailable") and device["name"].startswith("iPhone"):
-                      print(device["udid"])
-                      sys.exit(0)
-          sys.exit("No available iPhone simulator")
-          ')
+          for device in devices.get(runtime, []):
+              if device.get("isAvailable") and device["name"].startswith("iPhone"):
+                  print(device["udid"])
+                  sys.exit(0)
+          sys.exit(f"No available iPhone simulator for the selected Xcode iOS {sdk_version} SDK")
+          ' "$SDK_VERSION")
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           xcrun simctl bootstatus "$UDID" -b
 
@@ -243,8 +240,9 @@ jobs:
 
       - name: Upload result bundle
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: ios-ui-test-results
           path: build/ios-ui-tests.xcresult
+          retention-days: 7
           if-no-files-found: warn
