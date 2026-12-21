@@ -1,5 +1,7 @@
 # HomePilot
 
+**Early work in progress.**
+
 HomePilot is a native Android and iOS app for controlling a [Home Assistant](https://www.home-assistant.io/) home. It builds a dashboard from the areas and devices you already have, and puts your calendars and to-do lists next to it.
 
 It is for people who run Home Assistant and want a phone and tablet app that works well before they customise anything.
@@ -8,7 +10,7 @@ It is for people who run Home Assistant and want a phone and tablet app that wor
 
 **This is a personal project.** [onegeekypal](https://github.com/onegeekypal) builds it in their spare time, first of all for their own use. You are welcome to use it, fork it and suggest changes, but there is no promise of support, replies or merged contributions. See [Contributing](CONTRIBUTING.md#what-to-expect).
 
-**Status:** in development. There is no App Store, Google Play or other packaged release yet, so for now you have to [build it yourself](#build-from-source).
+There is no App Store, Google Play or other packaged release yet, so for now you have to [build it yourself](#build-from-source).
 
 ## What it does
 
