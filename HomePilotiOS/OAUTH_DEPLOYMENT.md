@@ -1,8 +1,9 @@
 # iOS signing and sign-in
 
 The repository holds placeholders only: no Apple team, no real bundle identifier
-and no domain. Your own values go in `HomePilotiOS/Local.xcconfig`, which Git
-ignores. Both the Debug and Release configurations read it.
+and no domain. Copy [Local.xcconfig.example](Local.xcconfig.example) to
+`HomePilotiOS/Local.xcconfig` and uncomment the settings you need. Git ignores
+the local file. Both the Debug and Release configurations read it.
 
 | Setting | Used by | Placeholder |
 | --- | --- | --- |
@@ -28,16 +29,20 @@ set `DEVELOPMENT_TEAM`.
 ### Sign-in in Debug
 
 The app builds and opens without further setup, but sign-in stays unavailable until
-you set a client ID. The browser returns to the app through a custom URL scheme, so
-you need no callback domain or association file, only one JSON document at an HTTPS
-URL you control:
+you set a client ID. That ID is the address of a page Home Assistant reads to find
+out how to return to the app. Debug uses a custom URL scheme for that return trip
+and works without Associated Domains.
+
+Use an existing OAuth metadata document or publish a JSON document to a static
+HTTPS host such as Cloudflare Pages. The Home Assistant server must be able to
+fetch it. Set the exact URL in `HomePilotiOS/Local.xcconfig`, then rebuild using
+**HomePilot Debug**:
 
 ```xcconfig
 HOMEPILOT_OAUTH_CLIENT_ID = https:/$()/your-owned-domain.example/oauth/metadata.json
 ```
 
-The Home Assistant server must be able to fetch that URL. It must return HTTP 200
-directly, without redirects, with JSON such as:
+The JSON URL must return HTTP 200 directly, without redirects, with JSON such as:
 
 ```json
 {

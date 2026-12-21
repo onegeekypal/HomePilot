@@ -107,13 +107,13 @@ The scheme menu next to the Run button has three entries:
 
 #### Running on your own iPhone or iPad
 
-The repository contains no Apple team, and its bundle identifiers are placeholders. Create `HomePilotiOS/Local.xcconfig`, which Git ignores, with your team ID:
+Copy [Local.xcconfig.example](HomePilotiOS/Local.xcconfig.example) to `HomePilotiOS/Local.xcconfig` if you don't already have a local file:
 
-```xcconfig
-DEVELOPMENT_TEAM = YOURTEAMID
+```bash
+cp -n HomePilotiOS/Local.xcconfig.example HomePilotiOS/Local.xcconfig
 ```
 
-Then run **HomePilot Debug**. A free Apple account (Personal Team) works, because this scheme doesn't use the Associated Domains capability. [iOS signing and sign-in](HomePilotiOS/OAUTH_DEPLOYMENT.md) covers the other values.
+Uncomment `DEVELOPMENT_TEAM`, replace `YOURTEAMID` with your team ID, and run **HomePilot Debug**. A free Apple account (Personal Team) works because this scheme does not use Associated Domains. The simulator does not need a team. Git ignores `Local.xcconfig`.
 
 ### Try it without a server
 
@@ -134,7 +134,7 @@ You supply these values yourself. Keep them out of commits.
 | Platform | What to supply | Where | Guide |
 | --- | --- | --- | --- |
 | Android | An HTTPS host you own, as `homepilotOAuthCallbackHost` and `homepilotOAuthClientId` | `local.properties`, ignored by Git, or `-P` options | [Android OAuth setup](docs/ANDROID_OAUTH_SETUP.md) |
-| iOS, HomePilot Debug | `HOMEPILOT_OAUTH_CLIENT_ID`, the HTTPS address of a client page you host | `HomePilotiOS/Local.xcconfig`, ignored by Git | [Sign-in in Debug](HomePilotiOS/OAUTH_DEPLOYMENT.md#sign-in-in-debug) |
+| iOS, HomePilot Debug | `HOMEPILOT_OAUTH_CLIENT_ID`, the public HTTPS address of the client page. Set `HOMEPILOT_DEBUG_URL_SCHEME` if the page declares a different scheme from the default. | `HomePilotiOS/Local.xcconfig`, ignored by Git | [Sign-in in Debug](HomePilotiOS/OAUTH_DEPLOYMENT.md#sign-in-in-debug) |
 | iOS, HomePilot Release | `HOMEPILOT_OAUTH_DOMAIN`, `HOMEPILOT_OAUTH_CALLBACK_BASE` and `HOMEPILOT_OAUTH_CLIENT_ID` | `HomePilotiOS/Local.xcconfig`, ignored by Git | [Release](HomePilotiOS/OAUTH_DEPLOYMENT.md#release) |
 
 Until you do, the apps build and open, but sign-in says it isn't set up.
