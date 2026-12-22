@@ -36,4 +36,12 @@ class DesignTokenSpecTest {
         val partial = DesignTokenSpec.tokens.mapValues { it.value.getValue(mode) } - "accent"
         assertFailsWith<AssertionError> { DesignTokenSpec.assertMatches(mode, partial) }
     }
+
+    @Test
+    fun unexpectedTokenFails() {
+        val mode = DesignTokenSpec.Mode.DarkHighContrast
+        val extra = DesignTokenSpec.tokens.mapValues { it.value.getValue(mode) } + ("unused" to Color.Black)
+        val error = assertFailsWith<AssertionError> { DesignTokenSpec.assertMatches(mode, extra) }
+        assertTrue(error.message.orEmpty().contains("unused is not a DESIGN.md token"))
+    }
 }

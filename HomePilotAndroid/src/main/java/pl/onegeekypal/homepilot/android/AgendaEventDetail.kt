@@ -46,7 +46,7 @@ internal fun AgendaEventDetailSheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("agendaEventDetail")) {
-        AgendaEventDetailContent(item, calendarName, onCompleteTodo, Modifier.padding(bottom = 24.dp))
+        AgendaEventDetailContent(item, calendarName, onCompleteTodo, Modifier.padding(bottom = Space.x24))
     }
 }
 
@@ -70,7 +70,7 @@ internal fun AgendaDayDetailPane(
             Column(
                 Modifier.fillMaxSize().padding(DashboardDesign.spaceL),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(Space.x12, Alignment.CenterVertically),
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.EventNote,
@@ -80,8 +80,7 @@ internal fun AgendaDayDetailPane(
                 )
                 Text(
                     "No Event Selected",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = HomePilotType.headline,
                 )
                 Text(
                     if (dayHasItems) "Tap an event to see its details." else "Nothing is planned for this day.",
@@ -123,7 +122,10 @@ private fun AgendaEventDetailContent(
             modifier = Modifier.semantics { heading() },
         )
         if (calendarName != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.x8),
+            ) {
                 Box(Modifier.size(10.dp).background(hue.swatch.agendaColor(), CircleShape))
                 Text(
                     calendarName,

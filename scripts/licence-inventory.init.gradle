@@ -1,0 +1,32 @@
+// Writes the exact third-party modules that ship in each app to build/licence-inventory.json.
+// Resolves dependency graphs only; nothing is compiled. See docs/THIRD_PARTY_LICENSES.md.
+//   ./gradlew -I scripts/licence-inventory.init.gradle --no-configuration-cache licenceInventory
+gradle.projectsEvaluated {
+    rootProject.tasks.register("licenceInventory") {
+        def output = rootProject.file("build/licence-inventory.json")
+        def graphs = [
+            android: rootProject.project(":HomePilotAndroid").configurations.getByName("releaseRuntimeClasspath"),
+            // Same libraries as linkReleaseFrameworkIosArm64, plus the stdlib that Kotlin/Native adds itself.
+            ios    : rootProject.project(":shared").configurations.getByName("iosArm64CompileKlibraries"),
+        ]
+        doLast {
+            def inventory = graphs.collectEntries { platform, configuration ->
+                def incoming = configuration.incoming
+                def unresolved = incoming.resolutionResult.allDependencies.findAll {
+                    it instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult
+                }
+                if (unresolved) throw new GradleException("Unresolved dependencies: $unresolved")
+                // Modules without an artifact (BOMs, multiplatform root modules) ship nothing.
+                def shipped = incoming.artifactView { lenient(true) }.artifacts.artifacts
+                    .collect { it.id.componentIdentifier }
+                def stdlib = incoming.resolutionResult.allComponents.collect { it.id }
+                    .findAll { it.toString().startsWith("org.jetbrains.kotlin:kotlin-stdlib:") }
+                def modules = (shipped + stdlib)
+                    .findAll { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+                [platform, modules.collect { it.toString() }.unique().sort()]
+            }
+            output.parentFile.mkdirs()
+            output.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(inventory)) + "\n"
+        }
+    }
+}

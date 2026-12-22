@@ -93,7 +93,7 @@ internal class AuthorizationSession(
             } catch (_: Exception) {
                 null
             }
-        val developmentCallback = platformPath == "ios-development" && callbackBase == IOS_DEVELOPMENT_CALLBACK
+        val developmentCallback = platformPath == "ios-development" && isIosDevelopmentCallback(callbackBase)
         if ((!server.isSecure && approvedHttpEndpoint != endpoint) || server.port !in 1..65535 ||
             !server.host.removeSurrounding("[", "]").matches(Regex("[A-Za-z0-9:._%~-]+")) ||
             client == null || client.protocol.name != "https" ||

@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest an improvement or a new feature
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        HomePilot is a personal project maintained in spare time. Ideas are welcome, but they may be declined or go unanswered. You are free to build them in your own fork.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe what you are trying to do and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Both
+        - Android
+        - iOS
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Alternatives and context
+      description: Optional. Other ways you considered, or how other apps do it. Use sample data in screenshots.

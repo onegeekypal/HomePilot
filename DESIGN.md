@@ -9,7 +9,8 @@ code ownership are in [`docs/DASHBOARD_ARCHITECTURE.md`](docs/DASHBOARD_ARCHITEC
 
 > **Status: design plan approved (HP-32).** The design system section is decided and is what
 > HP-33 to HP-40 build. iOS tokens are in `HomePilotiOS/HomePilotiOS/Theme/` and
-> `Colors.xcassets` (HP-34); Android tokens are not implemented yet.
+> `Colors.xcassets` (HP-34); Android tokens are in `MyApplicationTheme.kt`, `ThemeColors.kt`
+> and `ThemeMetrics.kt` (HP-33).
 
 ## Design system
 

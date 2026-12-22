@@ -3,7 +3,6 @@
 //  Home Pilot
 //
 //  Created by onegeekypal on 20/10/2025.
-//  Copyright © 2025 orgName. All rights reserved.
 //
 
 import SwiftUI

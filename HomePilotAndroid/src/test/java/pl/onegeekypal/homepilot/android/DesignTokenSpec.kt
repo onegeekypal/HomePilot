@@ -1,6 +1,7 @@
 package pl.onegeekypal.homepilot.android
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -68,10 +69,7 @@ object DesignTokenSpec {
         return Color(hex.substring(1).toLong(16))
     }
 
-    private fun Color.sameAs(other: Color): Boolean = hex() == other.hex()
+    private fun Color.sameAs(other: Color): Boolean = toArgb() == other.toArgb()
 
-    private fun Color.hex(): String {
-        fun channel(value: Float) = Math.round(value * 255).toString(16).padStart(2, '0').uppercase()
-        return "#" + channel(alpha) + channel(red) + channel(green) + channel(blue)
-    }
+    private fun Color.hex(): String = "#%08X".format(toArgb())
 }

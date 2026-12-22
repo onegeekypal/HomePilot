@@ -1,0 +1,1767 @@
+{
+  "schemaVersion": 1,
+  "components": [
+    {
+      "id": "accompanist",
+      "name": "Accompanist Drawable Painter",
+      "version": "0.32.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2021 The Android Open Source Project",
+      "url": "https://github.com/google/accompanist",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "com.google.accompanist:accompanist-drawablepainter:0.32.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-activity",
+      "name": "AndroidX activity",
+      "version": "1.13.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.activity:activity-compose:1.13.0",
+          "androidx.activity:activity-ktx:1.13.0",
+          "androidx.activity:activity:1.13.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-annotation-1.10.0",
+      "name": "AndroidX annotation",
+      "version": "1.10.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.annotation:annotation-jvm:1.10.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-annotation-1.4.1",
+      "name": "AndroidX annotation",
+      "version": "1.4.1",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.annotation:annotation-experimental:1.4.1"
+        ]
+      }
+    },
+    {
+      "id": "androidx-annotation-1.9.1",
+      "name": "AndroidX annotation",
+      "version": "1.9.1",
+      "platforms": [
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "ios": [
+          "androidx.annotation:annotation-iosarm64:1.9.1"
+        ]
+      }
+    },
+    {
+      "id": "androidx-appcompat",
+      "name": "AndroidX appcompat",
+      "version": "1.7.1",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.appcompat:appcompat-resources:1.7.1",
+          "androidx.appcompat:appcompat:1.7.1"
+        ]
+      }
+    },
+    {
+      "id": "androidx-arch-core",
+      "name": "AndroidX arch.core",
+      "version": "2.2.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.arch.core:core-common:2.2.0",
+          "androidx.arch.core:core-runtime:2.2.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-autofill",
+      "name": "AndroidX autofill",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.autofill:autofill:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-browser",
+      "name": "AndroidX browser",
+      "version": "1.9.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.browser:browser:1.9.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-collection",
+      "name": "AndroidX collection",
+      "version": "1.5.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.collection:collection-jvm:1.5.0",
+          "androidx.collection:collection-ktx:1.5.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-compose-animation",
+      "name": "AndroidX compose.animation",
+      "version": "1.8.1",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.compose.animation:animation-android:1.8.1",
+          "androidx.compose.animation:animation-core-android:1.8.1"
+        ]
+      }
+    },
+    {
+      "id": "androidx-compose-foundation",
+      "name": "AndroidX compose.foundation",
+      "version": "1.8.1",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.compose.foundation:foundation-android:1.8.1",
+          "androidx.compose.foundation:foundation-layout-android:1.8.1"
+        ]
+      }
+    },
+    {
+      "id": "androidx-compose-material-1.7.8",
+      "name": "AndroidX compose.material",
+      "version": "1.7.8",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.compose.material:material-icons-core-android:1.7.8",
+          "androidx.compose.material:material-icons-extended-android:1.7.8"
+        ]
+      }
+    },
+    {
+      "id": "androidx-compose-material-1.8.1",
+      "name": "AndroidX compose.material",
+      "version": "1.8.1",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.compose.material:material-ripple-android:1.8.1"
+        ]
+      }
+    },
+    {
+      "id": "androidx-compose-material3",
+      "name": "AndroidX compose.material3",
+      "version": "1.4.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.compose.material3:material3-android:1.4.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-compose-runtime",
+      "name": "AndroidX compose.runtime",
+      "version": "1.11.4",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.compose.runtime:runtime-android:1.11.4",
+          "androidx.compose.runtime:runtime-annotation-android:1.11.4",
+          "androidx.compose.runtime:runtime-retain-android:1.11.4",
+          "androidx.compose.runtime:runtime-saveable-android:1.11.4"
+        ]
+      }
+    },
+    {
+      "id": "androidx-compose-ui",
+      "name": "AndroidX compose.ui",
+      "version": "1.11.4",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.compose.ui:ui-android:1.11.4",
+          "androidx.compose.ui:ui-geometry-android:1.11.4",
+          "androidx.compose.ui:ui-graphics-android:1.11.4",
+          "androidx.compose.ui:ui-text-android:1.11.4",
+          "androidx.compose.ui:ui-tooling-preview-android:1.11.4",
+          "androidx.compose.ui:ui-unit-android:1.11.4",
+          "androidx.compose.ui:ui-util-android:1.11.4"
+        ]
+      }
+    },
+    {
+      "id": "androidx-concurrent",
+      "name": "AndroidX concurrent",
+      "version": "1.1.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.concurrent:concurrent-futures:1.1.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-core-1.0.0",
+      "name": "AndroidX core",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.core:core-viewtree:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-core-1.19.0",
+      "name": "AndroidX core",
+      "version": "1.19.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.core:core-ktx:1.19.0",
+          "androidx.core:core:1.19.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-cursoradapter",
+      "name": "AndroidX cursoradapter",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.cursoradapter:cursoradapter:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-customview",
+      "name": "AndroidX customview",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.customview:customview-poolingcontainer:1.0.0",
+          "androidx.customview:customview:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-documentfile",
+      "name": "AndroidX documentfile",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.documentfile:documentfile:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-drawerlayout",
+      "name": "AndroidX drawerlayout",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.drawerlayout:drawerlayout:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-dynamicanimation",
+      "name": "AndroidX dynamicanimation",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.dynamicanimation:dynamicanimation:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-emoji2",
+      "name": "AndroidX emoji2",
+      "version": "1.4.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.emoji2:emoji2-views-helper:1.4.0",
+          "androidx.emoji2:emoji2:1.4.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-exifinterface",
+      "name": "AndroidX exifinterface",
+      "version": "1.3.7",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.exifinterface:exifinterface:1.3.7"
+        ]
+      }
+    },
+    {
+      "id": "androidx-fragment",
+      "name": "AndroidX fragment",
+      "version": "1.8.9",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.fragment:fragment-ktx:1.8.9",
+          "androidx.fragment:fragment:1.8.9"
+        ]
+      }
+    },
+    {
+      "id": "androidx-graphics",
+      "name": "AndroidX graphics",
+      "version": "1.0.1",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.graphics:graphics-path:1.0.1"
+        ]
+      }
+    },
+    {
+      "id": "androidx-interpolator",
+      "name": "AndroidX interpolator",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.interpolator:interpolator:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-legacy",
+      "name": "AndroidX legacy",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.legacy:legacy-support-core-utils:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-lifecycle-2.10.0",
+      "name": "AndroidX lifecycle",
+      "version": "2.10.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.lifecycle:lifecycle-common-java8:2.10.0",
+          "androidx.lifecycle:lifecycle-common-jvm:2.10.0",
+          "androidx.lifecycle:lifecycle-livedata-core-ktx:2.10.0",
+          "androidx.lifecycle:lifecycle-livedata-core:2.10.0",
+          "androidx.lifecycle:lifecycle-livedata:2.10.0",
+          "androidx.lifecycle:lifecycle-process:2.10.0",
+          "androidx.lifecycle:lifecycle-runtime-android:2.10.0",
+          "androidx.lifecycle:lifecycle-runtime-compose-android:2.10.0",
+          "androidx.lifecycle:lifecycle-runtime-ktx-android:2.10.0",
+          "androidx.lifecycle:lifecycle-viewmodel-android:2.10.0",
+          "androidx.lifecycle:lifecycle-viewmodel-compose-android:2.10.0",
+          "androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0",
+          "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.10.0",
+          "androidx.lifecycle:lifecycle-viewmodel:2.10.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-lifecycle-2.9.2",
+      "name": "AndroidX lifecycle",
+      "version": "2.9.2",
+      "platforms": [
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "ios": [
+          "androidx.lifecycle:lifecycle-viewmodel-iosarm64:2.9.2"
+        ]
+      }
+    },
+    {
+      "id": "androidx-loader",
+      "name": "AndroidX loader",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.loader:loader:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-localbroadcastmanager",
+      "name": "AndroidX localbroadcastmanager",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.localbroadcastmanager:localbroadcastmanager:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-navigation",
+      "name": "AndroidX navigation",
+      "version": "2.9.8",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.navigation:navigation-common-android:2.9.8",
+          "androidx.navigation:navigation-compose-android:2.9.8",
+          "androidx.navigation:navigation-runtime-android:2.9.8"
+        ]
+      }
+    },
+    {
+      "id": "androidx-navigationevent",
+      "name": "AndroidX navigationevent",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.navigationevent:navigationevent-android:1.0.0",
+          "androidx.navigationevent:navigationevent-compose-android:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-print",
+      "name": "AndroidX print",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.print:print:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-profileinstaller",
+      "name": "AndroidX profileinstaller",
+      "version": "1.4.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.profileinstaller:profileinstaller:1.4.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-resourceinspection",
+      "name": "AndroidX resourceinspection",
+      "version": "1.0.1",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.resourceinspection:resourceinspection-annotation:1.0.1"
+        ]
+      }
+    },
+    {
+      "id": "androidx-savedstate",
+      "name": "AndroidX savedstate",
+      "version": "1.4.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.savedstate:savedstate-android:1.4.0",
+          "androidx.savedstate:savedstate-compose-android:1.4.0",
+          "androidx.savedstate:savedstate-ktx:1.4.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-security",
+      "name": "AndroidX security",
+      "version": "1.1.0-alpha06",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.security:security-crypto:1.1.0-alpha06"
+        ]
+      }
+    },
+    {
+      "id": "androidx-startup",
+      "name": "AndroidX startup",
+      "version": "1.2.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.startup:startup-runtime:1.2.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-tracing",
+      "name": "AndroidX tracing",
+      "version": "1.2.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.tracing:tracing:1.2.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-transition",
+      "name": "AndroidX transition",
+      "version": "1.6.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.transition:transition:1.6.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-vectordrawable",
+      "name": "AndroidX vectordrawable",
+      "version": "1.1.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.vectordrawable:vectordrawable-animated:1.1.0",
+          "androidx.vectordrawable:vectordrawable:1.1.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-versionedparcelable",
+      "name": "AndroidX versionedparcelable",
+      "version": "1.1.1",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.versionedparcelable:versionedparcelable:1.1.1"
+        ]
+      }
+    },
+    {
+      "id": "androidx-viewpager",
+      "name": "AndroidX viewpager",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.viewpager:viewpager:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "androidx-window",
+      "name": "AndroidX window",
+      "version": "1.5.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/androidx/androidx",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "androidx.window:window-core-android:1.5.0",
+          "androidx.window:window:1.5.0"
+        ]
+      }
+    },
+    {
+      "id": "apache-harmony",
+      "name": "Apache Harmony",
+      "version": "kotlin 2.4.20",
+      "platforms": [
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2006, 2010 The Apache Software Foundation",
+      "url": "https://github.com/JetBrains/kotlin/tree/v2.4.20/kotlin-native/runtime/src/main/cpp/dtoa",
+      "texts": [
+        "Apache-2.0.txt",
+        "NOTICE-apache-harmony.txt"
+      ],
+      "embeddedIn": "kotlin",
+      "remark": "Number parsing and regular expressions adapted in Kotlin/Native."
+    },
+    {
+      "id": "boost",
+      "name": "Boost",
+      "version": "kotlin 2.4.20",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "BSL-1.0",
+      "copyright": "Copyright Eric Ford & Hubert Holin 2001; Copyright 2005-2014 Daniel James",
+      "url": "https://www.boost.org/",
+      "texts": [
+        "BSL-1.0.txt"
+      ],
+      "embeddedIn": "kotlin",
+      "remark": "Math functions (Android) and hash functions (iOS) adapted in Kotlin."
+    },
+    {
+      "id": "vyukov-bounded-queue",
+      "name": "Bounded MPMC queue",
+      "version": "kotlin 2.4.20",
+      "platforms": [
+        "ios"
+      ],
+      "licence": "BSD-2-Clause-Views",
+      "copyright": "Copyright (c) 2010-2011, Dmitry Vyukov",
+      "url": "https://github.com/JetBrains/kotlin/tree/v2.4.20/kotlin-native/runtime/src/main/cpp/BoundedQueue.hpp",
+      "texts": [
+        "vyukov-bounded-queue.txt"
+      ],
+      "embeddedIn": "kotlin"
+    },
+    {
+      "id": "coil",
+      "name": "Coil",
+      "version": "2.7.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2023 Coil Contributors",
+      "url": "https://github.com/coil-kt/coil",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "io.coil-kt:coil-base:2.7.0",
+          "io.coil-kt:coil-compose-base:2.7.0",
+          "io.coil-kt:coil-compose:2.7.0",
+          "io.coil-kt:coil:2.7.0"
+        ]
+      }
+    },
+    {
+      "id": "curve25519-donna",
+      "name": "curve25519-donna",
+      "version": "tink 1.8.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "BSD-3-Clause",
+      "copyright": "Copyright 2008, Google Inc.",
+      "url": "https://github.com/agl/curve25519-donna",
+      "texts": [
+        "curve25519-donna.txt"
+      ],
+      "embeddedIn": "tink",
+      "remark": "Ported to Java in Tink (Field25519)."
+    },
+    {
+      "id": "dns-sd-kt",
+      "name": "dns-sd-kt",
+      "version": "1.1.0",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": null,
+      "url": "https://github.com/Appstractive/dns-sd-kt",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "com.appstractive:dns-sd-kt-android:1.1.0"
+        ],
+        "ios": [
+          "com.appstractive:dns-sd-kt-iosarm64:1.1.0"
+        ]
+      },
+      "remark": "Upstream publishes no copyright line."
+    },
+    {
+      "id": "gson",
+      "name": "Gson",
+      "version": "2.8.9",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2008-2011 Google Inc.",
+      "url": "https://github.com/google/gson",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "com.google.code.gson:gson:2.8.9"
+        ]
+      }
+    },
+    {
+      "id": "guava-listenablefuture",
+      "name": "Guava ListenableFuture",
+      "version": "1.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright (C) 2007 The Guava Authors",
+      "url": "https://github.com/google/guava",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "com.google.guava:listenablefuture:1.0"
+        ]
+      }
+    },
+    {
+      "id": "jetbrains-annotations",
+      "name": "JetBrains Java Annotations",
+      "version": "23.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2000-2021 JetBrains s.r.o.",
+      "url": "https://github.com/JetBrains/java-annotations",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "org.jetbrains:annotations:23.0.0"
+        ]
+      }
+    },
+    {
+      "id": "jspecify",
+      "name": "JSpecify annotations",
+      "version": "1.0.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2018-2022 The JSpecify Authors",
+      "url": "https://github.com/jspecify/jspecify",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "org.jspecify:jspecify:1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "kmp-nativecoroutines",
+      "name": "KMP-NativeCoroutines",
+      "version": "1.0.6",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "MIT",
+      "copyright": "Copyright (c) 2021 Rick Clephas",
+      "url": "https://github.com/rickclephas/KMP-NativeCoroutines",
+      "texts": [
+        "kmp-nativecoroutines.txt"
+      ],
+      "modules": {
+        "android": [
+          "com.rickclephas.kmp:kmp-nativecoroutines-annotations-jvm:1.0.6",
+          "com.rickclephas.kmp:kmp-nativecoroutines-core-jvm:1.0.6"
+        ],
+        "ios": [
+          "com.rickclephas.kmp:kmp-nativecoroutines-annotations-iosarm64:1.0.6",
+          "com.rickclephas.kmp:kmp-nativecoroutines-core-iosarm64:1.0.6"
+        ]
+      },
+      "swiftPackage": {
+        "identity": "kmp-nativecoroutines",
+        "revision": "54a45fbb15bc0bebc54081f87683830d3bc9e84e"
+      }
+    },
+    {
+      "id": "kmp-observableviewmodel",
+      "name": "KMP-ObservableViewModel",
+      "version": "1.1.0",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "MIT",
+      "copyright": "Copyright (c) 2022 Rick Clephas",
+      "url": "https://github.com/rickclephas/KMP-ObservableViewModel",
+      "texts": [
+        "kmp-observableviewmodel.txt"
+      ],
+      "modules": {
+        "android": [
+          "com.rickclephas.kmp:kmp-observableviewmodel-core-android:1.1.0"
+        ],
+        "ios": [
+          "com.rickclephas.kmp:kmp-observableviewmodel-core-iosarm64:1.1.0"
+        ]
+      },
+      "swiftPackage": {
+        "identity": "kmp-observableviewmodel",
+        "revision": "9c73fbf9c879131715fd71e9e243a4ba10fd53a3"
+      }
+    },
+    {
+      "id": "koin",
+      "name": "Koin",
+      "version": "4.2.2",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2017-present Arnaud GIULIANI",
+      "url": "https://github.com/InsertKoinIO/koin",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "io.insert-koin:koin-android:4.2.2",
+          "io.insert-koin:koin-core-jvm:4.2.2",
+          "io.insert-koin:koin-core-viewmodel-android:4.2.2"
+        ],
+        "ios": [
+          "io.insert-koin:koin-core-iosarm64:4.2.2"
+        ]
+      }
+    },
+    {
+      "id": "kotlin",
+      "name": "Kotlin standard library and Native runtime",
+      "version": "2.4.20",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2010-2024 JetBrains s.r.o and respective authors and developers",
+      "url": "https://github.com/JetBrains/kotlin",
+      "texts": [
+        "Apache-2.0.txt",
+        "NOTICE-kotlin.txt"
+      ],
+      "modules": {
+        "android": [
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10",
+          "org.jetbrains.kotlin:kotlin-stdlib:2.4.20"
+        ],
+        "ios": [
+          "org.jetbrains.kotlin:kotlin-stdlib:2.4.20"
+        ]
+      }
+    },
+    {
+      "id": "kotlinx-datetime",
+      "name": "kotlinx-datetime",
+      "version": "0.8.0",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2019-2023 JetBrains s.r.o. and contributors",
+      "url": "https://github.com/Kotlin/kotlinx-datetime",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "org.jetbrains.kotlinx:kotlinx-datetime-jvm:0.8.0"
+        ],
+        "ios": [
+          "org.jetbrains.kotlinx:kotlinx-datetime-iosarm64:0.8.0"
+        ]
+      }
+    },
+    {
+      "id": "kotlinx-io",
+      "name": "kotlinx-io",
+      "version": "0.9.1",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2017-2023 JetBrains s.r.o and respective authors and developers; portions Copyright (C) 2014-2019 Square, Inc.",
+      "url": "https://github.com/Kotlin/kotlinx-io",
+      "texts": [
+        "Apache-2.0.txt",
+        "NOTICE-kotlinx-io.txt"
+      ],
+      "modules": {
+        "android": [
+          "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:0.9.1",
+          "org.jetbrains.kotlinx:kotlinx-io-core-jvm:0.9.1"
+        ],
+        "ios": [
+          "org.jetbrains.kotlinx:kotlinx-io-bytestring-iosarm64:0.9.1",
+          "org.jetbrains.kotlinx:kotlinx-io-core-iosarm64:0.9.1"
+        ]
+      }
+    },
+    {
+      "id": "kotlinx-atomicfu",
+      "name": "kotlinx.atomicfu",
+      "version": "0.32.1",
+      "platforms": [
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2017 JetBrains s.r.o and respective authors and developers",
+      "url": "https://github.com/Kotlin/kotlinx-atomicfu",
+      "texts": [
+        "Apache-2.0.txt",
+        "NOTICE-kotlinx-atomicfu.txt"
+      ],
+      "modules": {
+        "ios": [
+          "org.jetbrains.kotlinx:atomicfu-iosarm64:0.32.1"
+        ]
+      }
+    },
+    {
+      "id": "kotlinx-coroutines",
+      "name": "kotlinx.coroutines",
+      "version": "1.11.0",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2016-2025 JetBrains s.r.o and contributors",
+      "url": "https://github.com/Kotlin/kotlinx.coroutines",
+      "texts": [
+        "Apache-2.0.txt",
+        "NOTICE-kotlinx-coroutines.txt"
+      ],
+      "modules": {
+        "android": [
+          "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0",
+          "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
+          "org.jetbrains.kotlinx:kotlinx-coroutines-slf4j:1.11.0"
+        ],
+        "ios": [
+          "org.jetbrains.kotlinx:kotlinx-coroutines-core-iosarm64:1.11.0"
+        ]
+      }
+    },
+    {
+      "id": "kotlinx-serialization",
+      "name": "kotlinx.serialization",
+      "version": "1.11.0",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2017-2019 JetBrains s.r.o and respective authors and developers",
+      "url": "https://github.com/Kotlin/kotlinx.serialization",
+      "texts": [
+        "Apache-2.0.txt",
+        "NOTICE-kotlinx-serialization.txt"
+      ],
+      "modules": {
+        "android": [
+          "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.11.0",
+          "org.jetbrains.kotlinx:kotlinx-serialization-json-io-jvm:1.11.0",
+          "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.11.0"
+        ],
+        "ios": [
+          "org.jetbrains.kotlinx:kotlinx-serialization-core-iosarm64:1.11.0",
+          "org.jetbrains.kotlinx:kotlinx-serialization-json-io-iosarm64:1.11.0",
+          "org.jetbrains.kotlinx:kotlinx-serialization-json-iosarm64:1.11.0"
+        ]
+      }
+    },
+    {
+      "id": "kstore",
+      "name": "KStore",
+      "version": "1.1.0",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": null,
+      "url": "https://github.com/xxfast/KStore",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "io.github.xxfast:kstore-android:1.1.0",
+          "io.github.xxfast:kstore-file-android:1.1.0"
+        ],
+        "ios": [
+          "io.github.xxfast:kstore-file-iosarm64:1.1.0",
+          "io.github.xxfast:kstore-iosarm64:1.1.0"
+        ]
+      },
+      "remark": "Upstream publishes no copyright line."
+    },
+    {
+      "id": "ktor",
+      "name": "Ktor client",
+      "version": "3.5.1",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2000-2023 JetBrains s.r.o.",
+      "url": "https://github.com/ktorio/ktor",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "io.ktor:ktor-client-content-negotiation-jvm:3.5.1",
+          "io.ktor:ktor-client-core-jvm:3.5.1",
+          "io.ktor:ktor-client-okhttp-jvm:3.5.1",
+          "io.ktor:ktor-client-websockets-jvm:3.5.1",
+          "io.ktor:ktor-events-jvm:3.5.1",
+          "io.ktor:ktor-http-cio-jvm:3.5.1",
+          "io.ktor:ktor-http-jvm:3.5.1",
+          "io.ktor:ktor-io-jvm:3.5.1",
+          "io.ktor:ktor-network-jvm:3.5.1",
+          "io.ktor:ktor-serialization-jvm:3.5.1",
+          "io.ktor:ktor-serialization-kotlinx-json-jvm:3.5.1",
+          "io.ktor:ktor-serialization-kotlinx-jvm:3.5.1",
+          "io.ktor:ktor-sse-jvm:3.5.1",
+          "io.ktor:ktor-utils-jvm:3.5.1",
+          "io.ktor:ktor-websocket-serialization-jvm:3.5.1",
+          "io.ktor:ktor-websockets-jvm:3.5.1"
+        ],
+        "ios": [
+          "io.ktor:ktor-client-content-negotiation-iosarm64:3.5.1",
+          "io.ktor:ktor-client-core-iosarm64:3.5.1",
+          "io.ktor:ktor-client-darwin-iosarm64:3.5.1",
+          "io.ktor:ktor-client-websockets-iosarm64:3.5.1",
+          "io.ktor:ktor-events-iosarm64:3.5.1",
+          "io.ktor:ktor-http-cio-iosarm64:3.5.1",
+          "io.ktor:ktor-http-iosarm64:3.5.1",
+          "io.ktor:ktor-io-iosarm64:3.5.1",
+          "io.ktor:ktor-network-iosarm64:3.5.1",
+          "io.ktor:ktor-network-tls-iosarm64:3.5.1",
+          "io.ktor:ktor-serialization-iosarm64:3.5.1",
+          "io.ktor:ktor-serialization-kotlinx-iosarm64:3.5.1",
+          "io.ktor:ktor-serialization-kotlinx-json-iosarm64:3.5.1",
+          "io.ktor:ktor-sse-iosarm64:3.5.1",
+          "io.ktor:ktor-utils-iosarm64:3.5.1",
+          "io.ktor:ktor-websocket-serialization-iosarm64:3.5.1",
+          "io.ktor:ktor-websockets-iosarm64:3.5.1"
+        ]
+      }
+    },
+    {
+      "id": "kvault",
+      "name": "KVault",
+      "version": "1.12.0",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "MIT",
+      "copyright": "Copyright (c) 2020 Liftric GmbH",
+      "url": "https://github.com/Liftric/kvault",
+      "texts": [
+        "kvault.txt"
+      ],
+      "modules": {
+        "android": [
+          "com.liftric:kvault-android:1.12.0"
+        ],
+        "ios": [
+          "com.liftric:kvault-iosarm64:1.12.0"
+        ]
+      }
+    },
+    {
+      "id": "libbacktrace",
+      "name": "libbacktrace",
+      "version": "kotlin 2.4.20",
+      "platforms": [
+        "ios"
+      ],
+      "licence": "BSD-3-Clause",
+      "copyright": "Copyright (C) 2012-2016 Free Software Foundation, Inc.",
+      "url": "https://github.com/ianlancetaylor/libbacktrace",
+      "texts": [
+        "libbacktrace.txt"
+      ],
+      "embeddedIn": "kotlin",
+      "remark": "Held by the FSF but under a BSD licence, not the GPL."
+    },
+    {
+      "id": "nuke",
+      "name": "Nuke and NukeUI",
+      "version": "13.2.3",
+      "platforms": [
+        "ios"
+      ],
+      "licence": "MIT",
+      "copyright": "Copyright (c) 2015-2026 Alexander Grebenyuk",
+      "url": "https://github.com/kean/Nuke",
+      "texts": [
+        "nuke.txt"
+      ],
+      "swiftPackage": {
+        "identity": "nuke",
+        "revision": "9e37a277bdb527bf3ae71156ded1423f495f5168"
+      }
+    },
+    {
+      "id": "okhttp",
+      "name": "OkHttp",
+      "version": "5.3.2",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright (C) 2019 Square, Inc.",
+      "url": "https://github.com/square/okhttp",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "com.squareup.okhttp3:okhttp-android:5.3.2"
+        ]
+      },
+      "remark": "Includes a file from Apache HttpComponents (The Apache Software Foundation, Apache-2.0)."
+    },
+    {
+      "id": "okio",
+      "name": "Okio",
+      "version": "3.17.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright (C) 2014 Square, Inc.",
+      "url": "https://github.com/square/okio",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "com.squareup.okio:okio-jvm:3.17.0"
+        ]
+      }
+    },
+    {
+      "id": "protobuf-javalite",
+      "name": "Protocol Buffers Java Lite",
+      "version": "3.19.6",
+      "platforms": [
+        "android"
+      ],
+      "licence": "BSD-3-Clause",
+      "copyright": "Copyright 2008 Google Inc.",
+      "url": "https://github.com/protocolbuffers/protobuf",
+      "texts": [
+        "protobuf.txt"
+      ],
+      "embeddedIn": "tink",
+      "remark": "Repackaged inside Tink as com.google.crypto.tink.shaded.protobuf."
+    },
+    {
+      "id": "public-suffix-list",
+      "name": "Public Suffix List",
+      "version": "okhttp 5.3.2",
+      "platforms": [
+        "android"
+      ],
+      "licence": "MPL-2.0",
+      "copyright": null,
+      "url": "https://publicsuffix.org/list/",
+      "texts": [
+        "MPL-2.0.txt"
+      ],
+      "embeddedIn": "okhttp",
+      "remark": "Upstream publishes no copyright line. The app contains this data in the compact form that OkHttp generates. The source form is available under MPL-2.0 from https://publicsuffix.org/list/public_suffix_list.dat and https://github.com/square/okhttp/tree/parent-5.3.2."
+    },
+    {
+      "id": "rxswift",
+      "name": "RxSwift",
+      "version": "6.10.2",
+      "platforms": [
+        "ios"
+      ],
+      "licence": "MIT",
+      "copyright": "Copyright © 2015 Shai Mishali, Krunoslav Zaher",
+      "url": "https://github.com/ReactiveX/RxSwift",
+      "texts": [
+        "rxswift.txt"
+      ],
+      "swiftPackage": {
+        "identity": "rxswift",
+        "revision": "132aea4f236ccadc51590b38af0357a331d51fa2"
+      },
+      "remark": "Linked through the KMPNativeCoroutinesRxSwift product. No app code imports it."
+    },
+    {
+      "id": "slf4j",
+      "name": "SLF4J API",
+      "version": "2.0.18",
+      "platforms": [
+        "android"
+      ],
+      "licence": "MIT",
+      "copyright": "Copyright (c) 2004-2023 QOS.ch",
+      "url": "https://github.com/qos-ch/slf4j",
+      "texts": [
+        "slf4j.txt"
+      ],
+      "modules": {
+        "android": [
+          "org.slf4j:slf4j-api:2.0.18"
+        ]
+      }
+    },
+    {
+      "id": "stately",
+      "name": "Stately",
+      "version": "2.1.0",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright (C) 2018 Touchlab, Inc.",
+      "url": "https://github.com/touchlab/Stately",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "co.touchlab:stately-concurrency-jvm:2.1.0",
+          "co.touchlab:stately-concurrent-collections-jvm:2.1.0",
+          "co.touchlab:stately-strict-jvm:2.1.0"
+        ],
+        "ios": [
+          "co.touchlab:stately-concurrency-iosarm64:2.1.0",
+          "co.touchlab:stately-concurrent-collections-iosarm64:2.1.0",
+          "co.touchlab:stately-strict-iosarm64:2.1.0"
+        ]
+      }
+    },
+    {
+      "id": "swift-async-dns-resolver",
+      "name": "SwiftAsyncDNSResolver",
+      "version": "dns-sd-kt 1.1.0",
+      "platforms": [
+        "ios"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2020-2024 Apple Inc. and the SwiftAsyncDNSResolver project authors",
+      "url": "https://github.com/apple/swift-async-dns-resolver",
+      "texts": [
+        "Apache-2.0.txt",
+        "NOTICE-swift-async-dns-resolver.txt"
+      ],
+      "embeddedIn": "dns-sd-kt",
+      "remark": "Compiled into dns-sd-kt, which does not pass on the NOTICE; it is included here. Only the dnssd resolver is used, so c-ares is not part of the app."
+    },
+    {
+      "id": "threetenbp",
+      "name": "ThreeTen backport",
+      "version": "kotlin 2.4.20, kotlinx-datetime 0.8.0",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "licence": "BSD-3-Clause",
+      "copyright": "Copyright (c) 2007-present, Stephen Colebourne & Michael Nascimento Santos",
+      "url": "https://github.com/ThreeTen/threetenbp",
+      "texts": [
+        "threetenbp.txt"
+      ],
+      "embeddedIn": "kotlin",
+      "remark": "Date and time code adapted in kotlin.time and kotlinx-datetime."
+    },
+    {
+      "id": "tink",
+      "name": "Tink Cryptography API for Android",
+      "version": "1.8.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Apache-2.0",
+      "copyright": "Copyright 2017 Google Inc.; Copyright 2018-2022 Google LLC",
+      "url": "https://github.com/tink-crypto/tink-java",
+      "texts": [
+        "Apache-2.0.txt"
+      ],
+      "modules": {
+        "android": [
+          "com.google.crypto.tink:tink-android:1.8.0"
+        ]
+      },
+      "remark": "Its Poly1305 code is based on poly1305-donna, which is in the public domain."
+    },
+    {
+      "id": "unicode-kotlin-native",
+      "name": "Unicode character data",
+      "version": "kotlin 2.4.20",
+      "platforms": [
+        "ios"
+      ],
+      "licence": "LicenseRef-Unicode-UCD",
+      "copyright": "Copyright © 1991-2005 Unicode, Inc.",
+      "url": "https://www.unicode.org/",
+      "texts": [
+        "unicode-kotlin-native.txt"
+      ],
+      "embeddedIn": "kotlin",
+      "remark": "Early wording of the permissive Unicode data files licence."
+    },
+    {
+      "id": "unicode-idna",
+      "name": "Unicode IDNA mapping table",
+      "version": "15.1.0",
+      "platforms": [
+        "android"
+      ],
+      "licence": "Unicode-3.0",
+      "copyright": "Copyright © 1991-2026 Unicode, Inc.",
+      "url": "https://www.unicode.org/reports/tr46/",
+      "texts": [
+        "Unicode-3.0.txt"
+      ],
+      "embeddedIn": "okhttp"
+    },
+    {
+      "id": "utfcpp",
+      "name": "UTF8-CPP",
+      "version": "2.3.4",
+      "platforms": [
+        "ios"
+      ],
+      "licence": "BSL-1.0",
+      "copyright": "Copyright 2006 Nemanja Trifunovic",
+      "url": "https://github.com/nemtrif/utfcpp",
+      "texts": [
+        "BSL-1.0.txt"
+      ],
+      "embeddedIn": "kotlin"
+    }
+  ]
+}

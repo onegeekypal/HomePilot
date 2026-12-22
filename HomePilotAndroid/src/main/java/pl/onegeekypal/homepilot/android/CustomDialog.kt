@@ -31,9 +31,9 @@ fun CustomDialog(
 ) {
     if (showDialog) {
         Dialog(onDismissRequest = onDismiss) {
-            Card(modifier = Modifier.padding(16.dp)) {
+            Card(modifier = Modifier.padding(Space.x16)) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(Space.x16),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(title, style = MaterialTheme.typography.titleMedium)

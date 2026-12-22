@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AE4900000000000000000101 /* OpenSourceLicencesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4900000000000000000102 /* OpenSourceLicencesScreen.swift */; };
+		AE4900000000000000000201 /* third-party in Resources */ = {isa = PBXBuildFile; fileRef = AE4900000000000000000202 /* third-party */; };
 		90BAAC4409E0DD6070562D84 /* NewDashboardSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71AEA185B4E2820665366B04 /* NewDashboardSheet.swift */; };
 		BB29BBEEC2DB07B919117041 /* RoomCustomiseSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7375D1B94DB05106F3524CAB /* RoomCustomiseSheet.swift */; };
 		C3F5CF68EE6DF59F934B76E4 /* AddWidgetSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7964EDE576F9525D33FED390 /* AddWidgetSheet.swift */; };
@@ -147,6 +149,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		AE4900000000000000000102 /* OpenSourceLicencesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSourceLicencesScreen.swift; sourceTree = "<group>"; };
+		AE4900000000000000000202 /* third-party */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "third-party"; path = "../third-party"; sourceTree = SOURCE_ROOT; };
 		71AEA185B4E2820665366B04 /* NewDashboardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewDashboardSheet.swift; sourceTree = "<group>"; };
 		7375D1B94DB05106F3524CAB /* RoomCustomiseSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomCustomiseSheet.swift; sourceTree = "<group>"; };
 		7964EDE576F9525D33FED390 /* AddWidgetSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWidgetSheet.swift; sourceTree = "<group>"; };
@@ -355,6 +359,7 @@
 				955B10BE2CE52C4000DA5097 /* Extensions */,
 				058557BA273AAA24004C7B11 /* Assets.xcassets */,
 				95D1362F2DF9982D00863161 /* Colors.xcassets */,
+				AE4900000000000000000202 /* third-party */,
 				AE3400000000000000000000 /* Theme */,
 				957B6F272D58F6210044B28C /* MainTabScreen.swift */,
 				7555FF82242A565900829871 /* AppRootScreen.swift */,
@@ -443,6 +448,7 @@
 				AA001B /* ImagePipelineConfig.swift */,
 				ACF103300000000000000000 /* AgendaSettingsSection.swift */,
 				AE4000000000000000000202 /* BackgroundSettingsScreen.swift */,
+				AE4900000000000000000102 /* OpenSourceLicencesScreen.swift */,
 				ACF103400000000000000000 /* UserProfilePreviews.swift */,
 				ACF103500000000000000000 /* UserRoleBadgeView.swift */,
 			);
@@ -587,7 +593,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7555FFA5242A565B00829871 /* Build configuration list for PBXNativeTarget "Home Pilot" */;
 			buildPhases = (
-				7555FFB6242A651A00829871 /* Check Release OAuth Settings */,
+				7555FFB6242A651A00829871 /* Check Release Settings */,
 				7555FFB5242A651A00829871 /* ShellScript */,
 				7555FF77242A565900829871 /* Sources */,
 				7555FF78242A565900829871 /* Frameworks */,
@@ -628,7 +634,7 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 1130;
 				LastUpgradeCheck = 2700;
-				ORGANIZATIONNAME = orgName;
+				ORGANIZATIONNAME = onegeekypal;
 				TargetAttributes = {
 					7555FF7A242A565900829871 = {
 						CreatedOnToolsVersion = 11.3.1;
@@ -671,6 +677,7 @@
 				058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */,
 				957D1AB52E08374F00ECB5B9 /* Home Pilot.icon in Resources */,
 				95D136302DF9982D00863161 /* Colors.xcassets in Resources */,
+				AE4900000000000000000201 /* third-party in Resources */,
 				058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -678,7 +685,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		7555FFB6242A651A00829871 /* Check Release OAuth Settings */ = {
+		7555FFB6242A651A00829871 /* Check Release Settings */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -688,14 +695,14 @@
 			);
 			inputPaths = (
 			);
-			name = "Check Release OAuth Settings";
+			name = "Check Release Settings";
 			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"$CONFIGURATION\" != \"Release\" ]; then\n  exit 0\nfi\nmissing=0\nfor name in HOMEPILOT_OAUTH_CLIENT_ID HOMEPILOT_OAUTH_CALLBACK_BASE HOMEPILOT_OAUTH_DOMAIN; do\n  if [ -z \"$(printenv \"$name\")\" ]; then\n    echo \"error: $name must be set for Release builds. See HomePilotiOS/OAUTH_DEPLOYMENT.md.\"\n    missing=1\n  fi\ndone\nexit $missing\n";
+			shellScript = "# Placeholders are fine for building; an archive needs real values.\nif [ \"$CONFIGURATION\" != \"Release\" ]; then\n  exit 0\nfi\nlevel=warning\nif [ \"$ACTION\" = \"install\" ]; then\n  level=error\nfi\nmissing=0\nfor name in DEVELOPMENT_TEAM HOMEPILOT_RELEASE_BUNDLE_ID HOMEPILOT_OAUTH_CLIENT_ID HOMEPILOT_OAUTH_CALLBACK_BASE HOMEPILOT_OAUTH_DOMAIN; do\n  case \"$(printenv \"$name\")\" in\n    \"\"|com.example.*|oauth.invalid)\n      echo \"$level: $name is not set in HomePilotiOS/Local.xcconfig. See HomePilotiOS/OAUTH_DEPLOYMENT.md.\"\n      missing=1\n      ;;\n  esac\ndone\nif [ \"$level\" = \"error\" ]; then\n  exit $missing\nfi\n";
 		};
 		7555FFB5242A651A00829871 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -818,6 +825,7 @@
 				ACB103E00000000000000000 /* DashboardCardControlsView.swift in Sources */,
 				ACB103200000000000000000 /* MainTabScreenPreviews.swift in Sources */,
 				ACB103300000000000000000 /* AgendaSettingsSection.swift in Sources */,
+				AE4900000000000000000101 /* OpenSourceLicencesScreen.swift in Sources */,
 				ACB103400000000000000000 /* UserProfilePreviews.swift in Sources */,
 				ACB103500000000000000000 /* UserRoleBadgeView.swift in Sources */,
 				ACB103700000000000000000 /* ProfileAvatarButton.swift in Sources */,
@@ -882,7 +890,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -947,7 +954,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -976,17 +982,15 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Home Pilot";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
-				CODE_SIGN_ENTITLEMENTS = "$(HOMEPILOT_DEBUG_ENTITLEMENTS)";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_ASSET_PATHS = "\"HomePilotiOS/Preview Content\"";
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 				);
-				INFOPLIST_FILE = "$(HOMEPILOT_DEBUG_INFO_PLIST)";
+				INFOPLIST_FILE = "HomePilotiOS/Info-Debug.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Home Pilot";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
@@ -1022,7 +1026,6 @@
 				CODE_SIGN_ENTITLEMENTS = HomePilotiOS/HomePilotiOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_ASSET_PATHS = "\"HomePilotiOS/Preview Content\"";
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1041,7 +1044,7 @@
 					"-framework",
 					shared,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = pl.onegeekypal.homepilot;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HOMEPILOT_RELEASE_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -1060,7 +1063,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				PRODUCT_BUNDLE_IDENTIFIER = pl.onegeekypal.homepilot.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HOMEPILOT_DEBUG_BUNDLE_ID).uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
@@ -1076,7 +1079,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				PRODUCT_BUNDLE_IDENTIFIER = pl.onegeekypal.homepilot.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HOMEPILOT_RELEASE_BUNDLE_ID).uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;

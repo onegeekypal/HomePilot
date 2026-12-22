@@ -83,6 +83,31 @@ final class DashboardUITests: XCTestCase {
     }
 
 
+    func testOpenSourceLicencesOpenFromTheProfile() {
+        let app = XCUIApplication()
+        app.launchArguments.append("-global-background-ui-test")
+        app.launch()
+
+        openProfile(in: app)
+        let link = app.descendants(matching: .any)["openSourceLicencesButton"].firstMatch
+        scroll(app, to: link)
+        link.tap()
+
+        XCTAssertTrue(app.navigationBars["Open source licences"].waitForExistence(timeout: 3))
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("RxSwift")
+        // The bundled licence text, in full, on the component's own page.
+        let row = app.descendants(matching: .any)["licence.rxswift"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 3))
+        row.tap()
+        XCTAssertTrue(app.navigationBars["RxSwift"].waitForExistence(timeout: 3))
+        let text = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Permission is hereby granted"))
+        XCTAssertTrue(text.firstMatch.waitForExistence(timeout: 3))
+    }
+
+
     private func openProfile(in app: XCUIApplication) {
         let accountButton = app.buttons["accountToolbarButton"]
         XCTAssertTrue(accountButton.waitForExistence(timeout: 5))

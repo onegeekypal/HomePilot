@@ -104,16 +104,17 @@ struct DiscoveryScreen: View {
 
     private func begin(_ server: DiscoveredServer, approvedEndpoint: String?) {
         let client = (Bundle.main.object(forInfoDictionaryKey: "HomePilotOAuthClientID") as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        // Debug has no Associated Domains, so its callback is a custom URL scheme.
         #if DEBUG
-        let personalTeam = Bundle.main.object(forInfoDictionaryKey: "HomePilotPersonalTeam") as? String == "YES"
+        let platformPath = "ios-development"
+        let setupMessage = "Sign-in is not set up in this Debug build. It needs an OAuth client ID page you host over HTTPS. See HomePilotiOS/OAUTH_DEPLOYMENT.md."
         #else
-        let personalTeam = false
+        let platformPath = "ios"
+        let setupMessage = "Sign-in is unavailable. Configure the OAuth client ID and owned HTTPS callback domain in the iOS build settings."
         #endif
-        let configuredBase = (Bundle.main.object(forInfoDictionaryKey: "HomePilotOAuthCallbackBase") as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let base = personalTeam ? "pl.onegeekypal.homepilot.dev://oauth/callback" : configuredBase
-        let platformPath = personalTeam ? "ios-development" : "ios"
+        let base = (Bundle.main.object(forInfoDictionaryKey: "HomePilotOAuthCallbackBase") as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !client.isEmpty, !base.isEmpty, !client.contains("$("), !base.contains("$(") else {
-            manualURLMessage = "Sign-in is unavailable. Configure the OAuth client ID and owned HTTPS callback domain in the iOS build settings."
+            manualURLMessage = setupMessage
             return
         }
         manualURLMessage = nil
@@ -133,7 +134,7 @@ struct DiscoveryScreen: View {
                     }
                 }
             }) {
-                manualURLMessage = "Could not open the sign-in browser. Check the associated-domain configuration."
+                manualURLMessage = "Could not open the sign-in browser. Check the OAuth callback configuration."
                 try? await asyncFunction(for: appViewModel.cancelAuthorization())
             }
         }

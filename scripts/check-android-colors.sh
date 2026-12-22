@@ -1,61 +1,54 @@
 #!/usr/bin/env bash
 # Fails when Android screens build raw colours instead of using theme tokens (DESIGN.md).
-# Only the theme (MyApplicationTheme.kt, Theme*.kt files and any `theme/` package) may build colours.
-# Color.Transparent, Color.Unspecified and colours built from data (calendar or light
-# colours passed as a variable) are allowed.
-#
-# scripts/android-color-baseline.txt lists the raw colours that were in screens when this
-# check was added (before HP-33). New ones fail; a listed line that no longer exists fails
-# too, so the list only shrinks. HP-33 removes the file.
-#   --write-baseline   rewrite the baseline from the current sources (only to shrink it)
 set -euo pipefail
-root="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$root"
-baseline="scripts/android-color-baseline.txt"
-src="HomePilotAndroid/src/main"
+cd "$(dirname "$0")/.."
 
-named='White|Black|Red|Green|Blue|Gray|DarkGray|LightGray|Yellow|Cyan|Magenta'
-pattern="Color\\(0x[0-9A-Fa-f]"
-pattern="$pattern|Color\\((red|green|blue|alpha) *="
-pattern="$pattern|Color\\([0-9.]+f? *,"
-pattern="$pattern|Color\\.($named)\\b"
-pattern="$pattern|Color\\.(hsv|hsl)\\("
-pattern="$pattern|android\\.graphics\\.Color\\b|parseColor\\("
+python3 - <<'PY'
+from pathlib import Path
+import re
+import sys
 
-# "path: trimmed line", one per raw colour, theme files excluded.
-found="$(grep -rnE "$pattern" --include='*.kt' "$src" \
-  | grep -vE '^[^:]*(/theme/|/MyApplicationTheme\.kt:|/Theme[A-Za-z]*\.kt:)' \
-  | sed -E 's/^([^:]*):[0-9]+:[[:space:]]*/\1: /; s/[[:space:]]+$//' \
-  | LC_ALL=C sort || true)"
+source_root = Path("HomePilotAndroid/src/main/java")
+app_package = source_root / "pl/onegeekypal/homepilot/android"
+theme_files = {app_package / "ThemeColors.kt", app_package / "MyApplicationTheme.kt"}
+number = r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?[fF]?"
+named = r"White|Black|Red|Green|Blue|Gray|DarkGray|LightGray|Yellow|Cyan|Magenta"
+raw = re.compile(
+    rf"\bColor\s*\(\s*(?:0[xX][\da-fA-F]|[0-9_]+[uUlL]*\s*\)|"
+    rf"(?:red|green|blue|alpha)\s*=|{number}\s*,)"
+    rf"|\bColor\s*\.\s*(?:(?:{named})\b|(?:hsv|hsl)\s*\()"
+    r"|\bandroid\.graphics\.Color\b|\bparseColor\s*\("
+)
 
-if [ "${1:-}" = "--write-baseline" ]; then
-  if [ -n "$found" ]; then
-    {
-      echo "# Raw colours in Android screens before HP-33. Do not add lines; see check-android-colors.sh."
-      printf '%s\n' "$found"
-    } > "$baseline"
-  else
-    rm -f "$baseline"
-  fi
-  echo "Baseline written: $(printf '%s' "$found" | grep -c . || true) line(s)."
-  exit 0
-fi
+# The light swatch displays reported hue/saturation or kelvin. Verify the input
+# assignments alongside the two conversion calls and keep scanning the file.
+device_swatch = re.compile(
+    r'val hue = light\.hue\s+val saturation = light\.saturation\s+'
+    r'if \(light\.colorMode in setOf\("hs", "xy", "rgb"\) && hue != null && saturation != null\) \{\s+'
+    r'return (?P<hs>Color\.hsv\(hue\.toFloat\(\)\.coerceIn\(0f, 360f\), '
+    r'\(saturation / 100\)\.toFloat\(\)\.coerceIn\(0f, 1f\), 1f\))\s+\}\s+'
+    r'// [^\n]*\n\s*val kelvin = light\.kelvin \?: return null\s+'
+    r'val warmth = \(\(6500 - kelvin\) / 4500\)\.toFloat\(\)\.coerceIn\(0f, 1f\)\s+'
+    r'return (?P<temperature>Color\(1f, 1f - 0\.25f \* warmth, 1f - 0\.55f \* warmth\))'
+)
 
-listed=""
-if [ -f "$baseline" ]; then listed="$(grep -v '^#' "$baseline" | grep . | LC_ALL=C sort || true)"; fi
+if not source_root.is_dir():
+    sys.exit(f"Android source directory is missing: {source_root}")
 
-new="$(LC_ALL=C comm -23 <(printf '%s\n' "$found" | grep . || true) <(printf '%s\n' "$listed" | grep . || true))"
-stale="$(LC_ALL=C comm -13 <(printf '%s\n' "$found" | grep . || true) <(printf '%s\n' "$listed" | grep . || true))"
+violations = False
+for path in sorted(source_root.rglob("*.kt")):
+    if path in theme_files or "theme" in path.relative_to(source_root).parts[:-1]:
+        continue
+    text = path.read_text(encoding="utf-8")
+    swatch = device_swatch.search(text) if path == app_package / "DashboardWidgetContent.kt" else None
+    allowed = {swatch.start("hs"), swatch.start("temperature")} if swatch else set()
+    for match in raw.finditer(text):
+        if match.start() not in allowed:
+            line = text.count("\n", 0, match.start()) + 1
+            snippet = text[match.start():].splitlines()[0]
+            print(f"{path}:{line}: {snippet}", file=sys.stderr)
+            violations = True
 
-status=0
-if [ -n "$new" ]; then
-  printf '%s\n' "$new" >&2
-  echo "Raw colours found. Use a theme token (DESIGN.md) instead." >&2
-  status=1
-fi
-if [ -n "$stale" ]; then
-  printf '%s\n' "$stale" >&2
-  echo "These baseline lines are gone. Delete them from $baseline (run with --write-baseline)." >&2
-  status=1
-fi
-exit $status
+if violations:
+    sys.exit("Raw colours found. Use a theme token (DESIGN.md) instead.")
+PY
