@@ -166,7 +166,7 @@ internal class HomeAssistantRepository(
                     withContext(NonCancellable) {
                         val updated =
                             try {
-                                runtimeConnectionStore?.updateGrant(session.copy(grant = latest), token)
+                                runtimeConnectionStore.updateGrant(session.copy(grant = latest), token)
                             } catch (_: Exception) {
                                 null
                             }
@@ -1442,7 +1442,7 @@ internal class HomeAssistantRepository(
                 throw e
             } catch (e: RefreshFailure) {
                 if (e.kind == RefreshFailureKind.INVALID_GRANT) {
-                    runtimeConnectionStore?.invalidateGrant(session)
+                    runtimeConnectionStore.invalidateGrant(session)
                     sessionMutex.withLock {
                         if (lifecycleGeneration ==
                             expectedGeneration

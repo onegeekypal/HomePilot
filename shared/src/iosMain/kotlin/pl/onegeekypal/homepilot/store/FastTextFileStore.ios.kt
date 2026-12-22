@@ -60,7 +60,7 @@ actual object FastTextFileStore {
                 val failure = error.value
                 check(
                     failure != null && failure.domain == NSCocoaErrorDomain &&
-                        failure.code.toLong() == NSFileNoSuchFileError.toLong(),
+                        failure.code == NSFileNoSuchFileError,
                 ) {
                     "Cache file deletion failed"
                 }

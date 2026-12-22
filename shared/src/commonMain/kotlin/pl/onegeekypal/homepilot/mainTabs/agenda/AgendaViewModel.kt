@@ -512,7 +512,7 @@ open class AgendaViewModel internal constructor(
         updateDerivedState(selectedLocalDate, cachedItems)
         viewModelScope.launch {
             if (owner != null) {
-                repository?.withActiveConnectionOwner(owner) {
+                repository.withActiveConnectionOwner(owner) {
                     AgendaVisibilityStore.save(owner.connectionId, current)
                 }
             } else {

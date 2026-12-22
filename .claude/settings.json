@@ -20,12 +20,15 @@
     ],
     "deny": [
       "Read(./local.properties)",
+      "Read(./HomePilotiOS/Local.xcconfig)",
       "Read(./HomePilotiOS/PersonalTeam.local.xcconfig)",
       "Read(./.netrc)",
       "Read(**/.env)",
       "Edit(./local.properties)",
+      "Edit(./HomePilotiOS/Local.xcconfig)",
       "Edit(./HomePilotiOS/PersonalTeam.local.xcconfig)",
       "Bash(cat local.properties:*)",
+      "Bash(cat HomePilotiOS/Local.xcconfig:*)",
       "Bash(cat HomePilotiOS/PersonalTeam.local.xcconfig:*)"
     ]
   },

@@ -16,7 +16,7 @@ struct iOSApp: App {
 
 	var body: some Scene {
 		WindowGroup {
-            appContent
+            AppearanceRoot { appContent }
 		}
         // Agenda keyboard shortcuts (⌘N, ⌘T, ⌘R, ⌘1–5); active while the Agenda is shown.
         .commands { AgendaCommands() }
@@ -53,7 +53,7 @@ struct iOSApp: App {
             // The Agenda on a repository-less view model: no network, empty calendars.
             NavigationStack {
                 AgendaScreen(viewModel: MockAgendaViewModel(), onShowProfile: {})
-                    .containerBackground(for: .navigation) { AppBackgroundView() }
+                    .containerBackground(for: .navigation) { HomeBackgroundView() }
             }
         } else if arguments.contains("-global-background-ui-test") {
             MainTabScreen(

@@ -19,6 +19,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -58,6 +60,7 @@ fun MainPageView(
     val discoveryViewModel: DiscoveryViewModel = sharedViewModels.discoveryViewModel
     val profileViewModel: ProfileViewModel = sharedViewModels.profileViewModel
     val agendaViewModel: AgendaViewModel = sharedViewModels.agendaViewModel
+    val backgroundViewModel = sharedViewModels.backgroundViewModel
     DisposableEffect(Unit) { onDispose { discoveryViewModel.stopScan() } }
 
     val connectionState by homeAssistantViewModel.connectionState.collectAsState()
@@ -157,6 +160,7 @@ fun MainPageView(
             discoveryViewModel = discoveryViewModel,
             appViewModel = appViewModel,
             dashboardViewModel = dashboardViewModel,
+            backgroundViewModel = backgroundViewModel,
             onDismiss = { showProfileSheet = false },
         )
     }
@@ -176,11 +180,13 @@ fun MainPageView(
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             if (selectedTab == 1) {
                 // The Agenda draws its own top bar (date, calendars, avatar).
             } else if (selectedTab == 0 && isConfigured) {
                 TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     title = {},
                     actions = {
                         if (!dashboardPage.isEditing && !dashboardPage.isLoading) {
@@ -194,6 +200,7 @@ fun MainPageView(
                 )
             } else {
                 TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     title = { Text("HomePilot") },
                     actions = { avatarButton() },
                 )

@@ -22,7 +22,7 @@ final class DashboardUITests: XCTestCase {
     }
 
 
-    func testBackgroundPickerPersistsSelectionAcrossTabs() {
+    func testBackgroundStylePersistsAcrossTabs() {
         let app = XCUIApplication()
         app.launchArguments.append("-global-background-ui-test")
         app.launch()
@@ -34,13 +34,16 @@ final class DashboardUITests: XCTestCase {
         backgroundLink.tap()
 
         XCTAssertTrue(app.navigationBars["Background"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.staticTexts["Plain"].exists)
-        XCTAssertTrue(app.staticTexts["Gradients"].exists)
+        let plain = app.descendants(matching: .any)["backgroundStyle.plain"]
+        let sky = app.descendants(matching: .any)["backgroundStyle.sky"]
+        XCTAssertTrue(sky.waitForExistence(timeout: 3))
+        XCTAssertTrue(plain.exists)
 
-        let linen = app.descendants(matching: .any)["appBackgroundOption.warmLinen"]
-        XCTAssertTrue(linen.waitForExistence(timeout: 3))
-        linen.tap()
-        XCTAssertEqual(linen.value as? String, "Selected")
+        sky.tap()
+        XCTAssertEqual(sky.value as? String, "Selected")
+        XCTAssertTrue(app.switches["Time of day"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.switches["Weather"].exists)
+        XCTAssertTrue(app.switches["Season"].exists)
 
         app.navigationBars["Background"].buttons.firstMatch.tap()
         app.navigationBars["Profile"].buttons["Done"].tap()
@@ -58,10 +61,11 @@ final class DashboardUITests: XCTestCase {
         openProfile(in: app)
         scroll(app, to: backgroundLink)
         backgroundLink.tap()
-        XCTAssertEqual(
-            app.descendants(matching: .any)["appBackgroundOption.warmLinen"].value as? String,
-            "Selected"
-        )
+        XCTAssertEqual(app.descendants(matching: .any)["backgroundStyle.sky"].value as? String, "Selected")
+
+        // Leave the device on the default for other tests.
+        app.descendants(matching: .any)["backgroundStyle.plain"].tap()
+        XCTAssertFalse(app.switches["Time of day"].exists)
     }
 
 
@@ -76,6 +80,31 @@ final class DashboardUITests: XCTestCase {
         openProfile(in: app)
         let section = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Connections")).firstMatch
         scroll(app, to: section)
+    }
+
+
+    func testOpenSourceLicencesOpenFromTheProfile() {
+        let app = XCUIApplication()
+        app.launchArguments.append("-global-background-ui-test")
+        app.launch()
+
+        openProfile(in: app)
+        let link = app.descendants(matching: .any)["openSourceLicencesButton"].firstMatch
+        scroll(app, to: link)
+        link.tap()
+
+        XCTAssertTrue(app.navigationBars["Open source licences"].waitForExistence(timeout: 3))
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("RxSwift")
+        // The bundled licence text, in full, on the component's own page.
+        let row = app.descendants(matching: .any)["licence.rxswift"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 3))
+        row.tap()
+        XCTAssertTrue(app.navigationBars["RxSwift"].waitForExistence(timeout: 3))
+        let text = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Permission is hereby granted"))
+        XCTAssertTrue(text.firstMatch.waitForExistence(timeout: 3))
     }
 
 

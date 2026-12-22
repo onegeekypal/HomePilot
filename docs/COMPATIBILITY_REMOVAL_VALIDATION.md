@@ -12,7 +12,7 @@ Each Gradle command used this environment (no credentials or local.properties ne
 HOMEPILOT_JAVA_HOME="$(/usr/libexec/java_home -v 27)"
 GRADLE_USER_HOME=/private/tmp/homepilot-gradle \
 JAVA_HOME="$HOMEPILOT_JAVA_HOME" \
-ANDROID_HOME=/Users/onegeekypal/Library/Android/sdk \
+ANDROID_HOME="$HOME/Library/Android/sdk" \
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 ./gradlew <tasks> --no-daemon
 ```
