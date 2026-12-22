@@ -44,7 +44,11 @@ internal fun DashboardConnectionBanner(
         ) {
             if (offline) {
                 // Offline is a quiet warning (DESIGN.md): no colour of its own.
-                Icon(Icons.Default.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(
+                    Icons.Default.WarningAmber,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             } else {
                 CircularProgressIndicator(Modifier.width(20.dp), strokeWidth = 2.dp)
             }

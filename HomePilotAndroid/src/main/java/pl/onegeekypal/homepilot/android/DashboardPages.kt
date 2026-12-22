@@ -395,6 +395,7 @@ private fun DashboardStatusChipUiState.displayValue(): String = temperature?.let
 @Composable
 private fun AttentionBanner(issues: List<DashboardOverviewIssue>) {
     val tokens = HomePilotTheme.colors
+
     fun isSafety(issue: DashboardOverviewIssue) = issue.category != DashboardAttentionCategory.LowBattery
     val hasSafetyIssue = issues.any(::isSafety)
     val text = if (hasSafetyIssue) tokens.attention.ink else tokens.text

@@ -526,7 +526,11 @@ private fun RoomQuickButton(
                 .background(
                     when {
                         active -> tint
-                        onFilled -> room.accent.colors().ink.copy(alpha = 0.08f)
+                        onFilled ->
+                            room.accent
+                                .colors()
+                                .ink
+                                .copy(alpha = 0.08f)
                         else -> tokens.text.copy(alpha = 0.07f)
                     },
                 ),

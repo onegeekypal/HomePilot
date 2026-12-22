@@ -389,7 +389,10 @@ internal fun EditBadge(
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(28.dp).clip(CircleShape).background(HomePilotTheme.colors.text), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(28.dp).clip(CircleShape).background(HomePilotTheme.colors.text),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(icon, contentDescription = null, tint = HomePilotTheme.colors.card, modifier = Modifier.size(16.dp))
         }
     }
@@ -580,7 +583,12 @@ internal fun NewDashboardSheet(
                         Icon(
                             dashboardIcon(key),
                             contentDescription = key,
-                            tint = if (chosen) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+                            tint =
+                                if (chosen) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
                         )
                     }
                 }
