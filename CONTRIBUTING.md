@@ -109,3 +109,30 @@ Use made-up data instead: `homeassistant.local`, `example.com` and the documenta
 ## Licence of contributions
 
 Contributions are accepted under the [Apache License 2.0](LICENSE), the same licence as the project. There is no separate agreement to sign. Only submit work you have the right to license this way. [Licensing](docs/LICENSING.md#contributions) has the details.
+
+## Continuous integration
+
+Every pull request into `main` runs Linux lint, policy checks, Android Debug
+build and JVM tests, and one Xcode 27 job for the unsigned iOS Debug build
+and shared Kotlin simulator tests. The required checks are
+`Lint (ktlint + Android + Xcode)` and `validate-and-test`. Each requires
+successful results from its Linux job and the combined iOS job.
+
+Relevant pushes to `main` run Android and unsigned iOS Debug smoke builds.
+To run Android instrumented or native iOS UI tests, open **Actions → CI -
+Device Tests → Run workflow**, pick the ref, and enable either suite or both.
+Download available lint and test reports from the workflow run's artifacts.
+
+If an Actions job has zero executed steps and a check annotation says the
+hosted runner was “not acquired”, rerun that specific job after the run
+finishes. In the workflow run, use the job's rerun control, or use the CLI.
+Look up the job's `databaseId` and pass it as `JOB_ID`.
+
+```sh
+gh run view RUN_ID --repo onegeekypal/unofficial-ha-client --json jobs --jq '.jobs[] | {name, databaseId}'
+gh run rerun RUN_ID --repo onegeekypal/unofficial-ha-client --job JOB_ID
+```
+
+GitHub reruns downstream jobs too, so the required checks evaluate
+the new result. For a build, lint or test failure after execution starts,
+inspect the logs and reports and fix the underlying failure.
