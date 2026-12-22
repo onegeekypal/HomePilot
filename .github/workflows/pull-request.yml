@@ -161,36 +161,3 @@ jobs:
             shared/build/test-results/**/*.xml
           retention-days: 7
           if-no-files-found: warn
-
-  # Keep both required check names until the main ruleset requires the three jobs above.
-  lint:
-    name: Lint (ktlint + Android + Xcode)
-    if: always()
-    needs: [linux_lint, ios]
-    permissions: {}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Require successful prerequisite jobs
-        env:
-          LINUX_LINT: ${{ needs.linux_lint.result }}
-          IOS: ${{ needs.ios.result }}
-        run: |
-          printf "%s\n" "linux_lint: $LINUX_LINT" "ios: $IOS"
-          test "$LINUX_LINT" = success && test "$IOS" = success
-
-  validate-and-test:
-    name: validate-and-test
-    if: always()
-    needs: [linux_tests, ios]
-    permissions: {}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Require successful prerequisite jobs
-        env:
-          LINUX_TESTS: ${{ needs.linux_tests.result }}
-          IOS: ${{ needs.ios.result }}
-        run: |
-          printf "%s\n" "linux_tests: $LINUX_TESTS" "ios: $IOS"
-          test "$LINUX_TESTS" = success && test "$IOS" = success
