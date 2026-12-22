@@ -118,9 +118,7 @@ Every pull request into `main` starts three jobs in parallel.
 - **Android build & tests** runs the Android Debug build, shared metadata compilation, Android unit tests and shared Android-host tests on Ubuntu.
 - **iOS build & tests** runs the unsigned iOS Debug build and shared Kotlin simulator tests on one Xcode 27 runner.
 
-During the ruleset transition, GitHub requires `Lint (ktlint + Android + Xcode)`
-and `validate-and-test`. Each requires success from its Ubuntu job and
-the iOS job. Open the corresponding build, test or lint job for logs and reports.
+GitHub requires all three jobs to pass before merging. Open each job for its logs and reports.
 
 Relevant pushes to `main` run Android and unsigned iOS Debug smoke builds.
 To run Android instrumented or native iOS UI tests, open **Actions → CI -
@@ -137,6 +135,5 @@ gh run view RUN_ID --repo onegeekypal/unofficial-ha-client --json jobs --jq '.jo
 gh run rerun RUN_ID --repo onegeekypal/unofficial-ha-client --job JOB_ID
 ```
 
-GitHub reruns downstream jobs too, so the required checks evaluate
-the new result. For a build, lint or test failure after execution starts,
-inspect the logs and reports and fix the underlying failure.
+For a build, lint or test failure after execution starts, inspect the logs
+and reports and fix the underlying failure.
