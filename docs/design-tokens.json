@@ -1,0 +1,842 @@
+{
+  "_comment": "Generated from DESIGN.md by scripts/check-theme-tokens.py --write. Do not edit by hand.",
+  "format": "#AARRGGBB",
+  "modes": [
+    "light",
+    "dark",
+    "lightHighContrast",
+    "darkHighContrast"
+  ],
+  "tokens": {
+    "accent": {
+      "light": "#FF0062D6",
+      "dark": "#FF6FB1FF",
+      "lightHighContrast": "#FF004A9F",
+      "darkHighContrast": "#FF9FCBFF"
+    },
+    "attentionFill": {
+      "light": "#FFFFD8D6",
+      "dark": "#FF5C1D20",
+      "lightHighContrast": "#FFFFD8D6",
+      "darkHighContrast": "#FF451618"
+    },
+    "attentionGlyph": {
+      "light": "#FFC62828",
+      "dark": "#FFD93D42",
+      "lightHighContrast": "#FFAA2222",
+      "darkHighContrast": "#FFD73C41"
+    },
+    "attentionInk": {
+      "light": "#FF3E0808",
+      "dark": "#FFFFFFFF",
+      "lightHighContrast": "#FF1F0404",
+      "darkHighContrast": "#FFFFFFFF"
+    },
+    "attentionText": {
+      "light": "#FFC62828",
+      "dark": "#FFFF8A85",
+      "lightHighContrast": "#FFAA2222",
+      "darkHighContrast": "#FFFFB3AF"
+    },
+    "canvas": {
+      "light": "#FFF2F4F7",
+      "dark": "#FF0F1115",
+      "lightHighContrast": "#FFF2F4F7",
+      "darkHighContrast": "#FF0F1115"
+    },
+    "card": {
+      "light": "#FFFFFFFF",
+      "dark": "#FF1B1E24",
+      "lightHighContrast": "#FFFFFFFF",
+      "darkHighContrast": "#FF1B1E24"
+    },
+    "heatingFill": {
+      "light": "#FFFFE0CE",
+      "dark": "#FF552813",
+      "lightHighContrast": "#FFFFE0CE",
+      "darkHighContrast": "#FF401E0E"
+    },
+    "heatingGlyph": {
+      "light": "#FFC74E16",
+      "dark": "#FFD95F24",
+      "lightHighContrast": "#FF973B11",
+      "darkHighContrast": "#FFC15520"
+    },
+    "heatingInk": {
+      "light": "#FF3A1404",
+      "dark": "#FFFFFFFF",
+      "lightHighContrast": "#FF1D0A02",
+      "darkHighContrast": "#FFFFFFFF"
+    },
+    "levelFill": {
+      "light": "#E6FFFFFF",
+      "dark": "#47FFFFFF",
+      "lightHighContrast": "#E6FFFFFF",
+      "darkHighContrast": "#47FFFFFF"
+    },
+    "lightsFill": {
+      "light": "#FFFFEDB8",
+      "dark": "#FF4A3A0C",
+      "lightHighContrast": "#FFFFEDB8",
+      "darkHighContrast": "#FF382C09"
+    },
+    "lightsGlyph": {
+      "light": "#FFA86E00",
+      "dark": "#FFB98200",
+      "lightHighContrast": "#FF7B5000",
+      "darkHighContrast": "#FF9D6E00"
+    },
+    "lightsInk": {
+      "light": "#FF2E2100",
+      "dark": "#FFFFFFFF",
+      "lightHighContrast": "#FF171000",
+      "darkHighContrast": "#FFFFFFFF"
+    },
+    "onAccent": {
+      "light": "#FFFFFFFF",
+      "dark": "#FF00315C",
+      "lightHighContrast": "#FFFFFFFF",
+      "darkHighContrast": "#FF001D38"
+    },
+    "primaryFill": {
+      "light": "#FFDCEBFF",
+      "dark": "#FF17345F",
+      "lightHighContrast": "#FFDCEBFF",
+      "darkHighContrast": "#FF112747"
+    },
+    "primaryGlyph": {
+      "light": "#FF0062D6",
+      "dark": "#FF2F7FE6",
+      "lightHighContrast": "#FF0054B8",
+      "darkHighContrast": "#FF2B75D4"
+    },
+    "primaryInk": {
+      "light": "#FF0B1F3A",
+      "dark": "#FFFFFFFF",
+      "lightHighContrast": "#FF06101D",
+      "darkHighContrast": "#FFFFFFFF"
+    },
+    "roomGraphiteFill": {
+      "light": "#FFE2E4E8",
+      "dark": "#FF2F333B",
+      "lightHighContrast": "#FFE2E4E8",
+      "darkHighContrast": "#FF23262C"
+    },
+    "roomGraphiteGlyph": {
+      "light": "#FF5F6672",
+      "dark": "#FF7D8593",
+      "lightHighContrast": "#FF535963",
+      "darkHighContrast": "#FF6F7683"
+    },
+    "roomGraphiteInk": {
+      "light": "#FF14171C",
+      "dark": "#FFFFFFFF",
+      "lightHighContrast": "#FF0A0C0E",
+      "darkHighContrast": "#FFFFFFFF"
+    },
+    "roomPlumFill": {
+      "light": "#FFEEDFF0",
+      "dark": "#FF3F2742",
+      "lightHighContrast": "#FFEEDFF0",
+      "darkHighContrast": "#FF2F1D32"
+    },
+    "roomPlumGlyph": {
+      "light": "#FF8C608F",
+      "dark": "#FFA474A8",
+      "lightHighContrast": "#FF704D72",
+      "darkHighContrast": "#FF926796"
+    },
+    "roomPlumInk": {
+      "light": "#FF2A1230",
+      "dark": "#FFFFFFFF",
+      "lightHighContrast": "#FF150918",
+      "darkHighContrast": "#FFFFFFFF"
+    },
+    "roomSageFill": {
+      "light": "#FFDDEBDD",
+      "dark": "#FF25382A",
+      "lightHighContrast": "#FFDDEBDD",
+      "darkHighContrast": "#FF1C2A20"
+    },
+    "roomSageGlyph": {
+      "light": "#FF4F7A58",
+      "dark": "#FF5E9169",
+      "lightHighContrast": "#FF3E6046",
+      "darkHighContrast": "#FF53805C"
+    },
+    "roomSageInk": {
+      "light": "#FF14260F",
+      "dark": "#FFFFFFFF",
+      "lightHighContrast": "#FF0A1308",
+      "darkHighContrast": "#FFFFFFFF"
+    },
+    "roomTealFill": {
+      "light": "#FFD2ECEA",
+      "dark": "#FF13403E",
+      "lightHighContrast": "#FFD2ECEA",
+      "darkHighContrast": "#FF0E302E"
+    },
+    "roomTealGlyph": {
+      "light": "#FF22756F",
+      "dark": "#FF2E948D",
+      "lightHighContrast": "#FF1D635E",
+      "darkHighContrast": "#FF28827C"
+    },
+    "roomTealInk": {
+      "light": "#FF06292A",
+      "dark": "#FFFFFFFF",
+      "lightHighContrast": "#FF031415",
+      "darkHighContrast": "#FFFFFFFF"
+    },
+    "roomTerracottaFill": {
+      "light": "#FFF8DDD4",
+      "dark": "#FF4D271E",
+      "lightHighContrast": "#FFF8DDD4",
+      "darkHighContrast": "#FF3A1D16"
+    },
+    "roomTerracottaGlyph": {
+      "light": "#FFA8503A",
+      "dark": "#FFC2664E",
+      "lightHighContrast": "#FF8D4331",
+      "darkHighContrast": "#FFB25E48"
+    },
+    "roomTerracottaInk": {
+      "light": "#FF33110A",
+      "dark": "#FFFFFFFF",
+      "lightHighContrast": "#FF1A0805",
+      "darkHighContrast": "#FFFFFFFF"
+    },
+    "secureFill": {
+      "light": "#FFD3EFDD",
+      "dark": "#FF17402A",
+      "lightHighContrast": "#FFD3EFDD",
+      "darkHighContrast": "#FF113020"
+    },
+    "secureGlyph": {
+      "light": "#FF1B7F45",
+      "dark": "#FF279A58",
+      "lightHighContrast": "#FF166637",
+      "darkHighContrast": "#FF22864D"
+    },
+    "secureInk": {
+      "light": "#FF06301A",
+      "dark": "#FFFFFFFF",
+      "lightHighContrast": "#FF03180D",
+      "darkHighContrast": "#FFFFFFFF"
+    },
+    "text": {
+      "light": "#FF14171C",
+      "dark": "#FFECEEF2",
+      "lightHighContrast": "#FF14171C",
+      "darkHighContrast": "#FFECEEF2"
+    },
+    "textSecondary": {
+      "light": "#FF5B6472",
+      "dark": "#FF9AA3B2",
+      "lightHighContrast": "#FF4D5561",
+      "darkHighContrast": "#FFB3BAC5"
+    }
+  },
+  "contrast": [
+    {
+      "mode": "light",
+      "pair": "primaryInk on primaryFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "light",
+      "pair": "white on primaryGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "light",
+      "pair": "lightsInk on lightsFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "light",
+      "pair": "white on lightsGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "light",
+      "pair": "heatingInk on heatingFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "light",
+      "pair": "white on heatingGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "light",
+      "pair": "secureInk on secureFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "light",
+      "pair": "white on secureGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "light",
+      "pair": "attentionInk on attentionFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "light",
+      "pair": "white on attentionGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "light",
+      "pair": "roomSageInk on roomSageFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "light",
+      "pair": "white on roomSageGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "light",
+      "pair": "roomTerracottaInk on roomTerracottaFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "light",
+      "pair": "white on roomTerracottaGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "light",
+      "pair": "roomTealInk on roomTealFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "light",
+      "pair": "white on roomTealGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "light",
+      "pair": "roomPlumInk on roomPlumFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "light",
+      "pair": "white on roomPlumGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "light",
+      "pair": "roomGraphiteInk on roomGraphiteFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "light",
+      "pair": "white on roomGraphiteGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "light",
+      "pair": "text on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "light",
+      "pair": "textSecondary on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "light",
+      "pair": "accent on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "light",
+      "pair": "attentionText on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "light",
+      "pair": "text on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "light",
+      "pair": "textSecondary on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "light",
+      "pair": "accent on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "light",
+      "pair": "attentionText on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "light",
+      "pair": "textSecondary on card",
+      "minimum": 5.9
+    },
+    {
+      "mode": "light",
+      "pair": "onAccent on accent",
+      "minimum": 4.5
+    },
+    {
+      "mode": "dark",
+      "pair": "primaryInk on primaryFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "dark",
+      "pair": "white on primaryGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "dark",
+      "pair": "lightsInk on lightsFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "dark",
+      "pair": "white on lightsGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "dark",
+      "pair": "heatingInk on heatingFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "dark",
+      "pair": "white on heatingGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "dark",
+      "pair": "secureInk on secureFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "dark",
+      "pair": "white on secureGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "dark",
+      "pair": "attentionInk on attentionFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "dark",
+      "pair": "white on attentionGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "dark",
+      "pair": "roomSageInk on roomSageFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "dark",
+      "pair": "white on roomSageGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "dark",
+      "pair": "roomTerracottaInk on roomTerracottaFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "dark",
+      "pair": "white on roomTerracottaGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "dark",
+      "pair": "roomTealInk on roomTealFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "dark",
+      "pair": "white on roomTealGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "dark",
+      "pair": "roomPlumInk on roomPlumFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "dark",
+      "pair": "white on roomPlumGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "dark",
+      "pair": "roomGraphiteInk on roomGraphiteFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "dark",
+      "pair": "white on roomGraphiteGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "dark",
+      "pair": "text on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "dark",
+      "pair": "textSecondary on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "dark",
+      "pair": "accent on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "dark",
+      "pair": "attentionText on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "dark",
+      "pair": "text on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "dark",
+      "pair": "textSecondary on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "dark",
+      "pair": "accent on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "dark",
+      "pair": "attentionText on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "dark",
+      "pair": "textSecondary on card",
+      "minimum": 5.9
+    },
+    {
+      "mode": "dark",
+      "pair": "onAccent on accent",
+      "minimum": 4.5
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "primaryInk on primaryFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "white on primaryGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "lightsInk on lightsFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "white on lightsGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "heatingInk on heatingFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "white on heatingGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "secureInk on secureFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "white on secureGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "attentionInk on attentionFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "white on attentionGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "roomSageInk on roomSageFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "white on roomSageGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "roomTerracottaInk on roomTerracottaFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "white on roomTerracottaGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "roomTealInk on roomTealFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "white on roomTealGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "roomPlumInk on roomPlumFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "white on roomPlumGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "roomGraphiteInk on roomGraphiteFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "white on roomGraphiteGlyph",
+      "minimum": 4.2
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "text on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "textSecondary on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "accent on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "attentionText on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "text on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "textSecondary on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "accent on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "attentionText on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "textSecondary on card",
+      "minimum": 5.9
+    },
+    {
+      "mode": "lightHighContrast",
+      "pair": "onAccent on accent",
+      "minimum": 4.5
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "primaryInk on primaryFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "white on primaryGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "lightsInk on lightsFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "white on lightsGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "heatingInk on heatingFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "white on heatingGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "secureInk on secureFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "white on secureGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "attentionInk on attentionFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "white on attentionGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "roomSageInk on roomSageFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "white on roomSageGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "roomTerracottaInk on roomTerracottaFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "white on roomTerracottaGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "roomTealInk on roomTealFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "white on roomTealGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "roomPlumInk on roomPlumFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "white on roomPlumGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "roomGraphiteInk on roomGraphiteFill",
+      "minimum": 11.0
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "white on roomGraphiteGlyph",
+      "minimum": 3.3
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "text on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "textSecondary on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "accent on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "attentionText on canvas",
+      "minimum": 4.5
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "text on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "textSecondary on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "accent on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "attentionText on card",
+      "minimum": 4.5
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "textSecondary on card",
+      "minimum": 5.9
+    },
+    {
+      "mode": "darkHighContrast",
+      "pair": "onAccent on accent",
+      "minimum": 4.5
+    }
+  ]
+}

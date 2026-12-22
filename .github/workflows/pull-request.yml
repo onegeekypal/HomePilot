@@ -39,6 +39,15 @@ jobs:
       - name: iOS raw colour check
         run: ./scripts/check-ios-colors.sh
 
+      - name: Android raw colour check
+        run: ./scripts/check-android-colors.sh
+
+      - name: Design token parity and contrast
+        run: python3 scripts/check-theme-tokens.py
+
+      - name: Theme guard regression tests
+        run: python3 scripts/test-theme-guards.py
+
       # Third-party licences ───────────────────────────────────────────────────
       - name: Third-party licence check
         run: ./scripts/check-licences.sh
