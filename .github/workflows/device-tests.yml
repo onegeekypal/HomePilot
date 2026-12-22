@@ -1,32 +1,10 @@
-name: CI - Tests
+name: CI - Device Tests
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
-      run_shared_tests:
-        description: Run shared metadata compile and shared tests
-        required: true
-        default: true
-        type: boolean
-      run_android_tests:
-        description: Run Android unit tests
-        required: true
-        default: true
-        type: boolean
-      run_ios_tests:
-        description: 'Run iOS simulator tests (Kotlin shared)'
-        required: false
-        default: true
-        type: boolean
       run_android_instrumented_tests:
-        description: 'Run Android instrumented tests on an emulator (slow; also runs on the weekly schedule)'
+        description: 'Run Android instrumented tests on an emulator'
         required: false
         default: false
         type: boolean
@@ -36,84 +14,18 @@ on:
         default: '35'
         type: string
       run_ios_ui_tests:
-        description: 'Run iOS UI tests on an arm64 simulator (slow; also runs on the weekly schedule)'
+        description: 'Run iOS UI tests on an arm64 simulator'
         required: false
         default: false
         type: boolean
-  schedule:
-    # Weekly device-level run (Mondays 03:00 UTC). Only the instrumented / UI test jobs run on this trigger.
-    - cron: '0 3 * * 1'
 
 permissions:
   contents: read
 
-concurrency:
-  # Event name keeps a scheduled run on main from being cancelled by a push to main (and vice versa).
-  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  validate-and-test:
-    if: github.event_name != 'schedule'
-    runs-on: xcode-27
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Validate Gradle wrapper
-        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-
-      - name: Set up JDK 27
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: zulu
-          java-version: '27'
-
-      - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-
-      - name: Select Xcode 27.1
-        run: |
-          sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
-          xcodebuild -version
-          # Make DEVELOPER_DIR available to Gradle (used to locate Swift runtime dylibs)
-          echo "DEVELOPER_DIR=$(xcode-select --print-path)" >> $GITHUB_ENV
-
-      - name: Run shared tests
-        if: github.event_name != 'workflow_dispatch' || inputs.run_shared_tests
-        run: ./gradlew :shared:check --no-daemon
-
-      - name: Run Android unit tests
-        if: github.event_name != 'workflow_dispatch' || inputs.run_android_tests
-        run: ./gradlew :HomePilotAndroid:testDebugUnitTest --no-daemon
-
-      - name: Run iOS simulator tests (Kotlin shared)
-        if: github.event_name != 'workflow_dispatch' || inputs.run_ios_tests
-        run: ./gradlew :shared:iosSimulatorArm64Test --no-daemon
-
-      - name: Upload test reports
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-reports
-          path: |
-            shared/build/reports/tests/**
-            shared/build/test-results/**/*.xml
-            HomePilotAndroid/build/reports/tests/**
-            HomePilotAndroid/build/test-results/testDebugUnitTest/*.xml
-          retention-days: 7
-          if-no-files-found: warn
-
   android-instrumented-tests:
     name: Android instrumented tests (emulator)
-    if: >-
-      github.event_name == 'schedule' ||
-      (github.event_name == 'workflow_dispatch' && inputs.run_android_instrumented_tests)
+    if: inputs.run_android_instrumented_tests
     # Linux runners expose KVM, which the x86_64 emulator needs for acceptable speed.
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -163,7 +75,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android-instrumented-test-reports
+          name: android-instrumented-test-reports-attempt-${{ github.run_attempt }}
           path: |
             HomePilotAndroid/build/reports/androidTests/connected/debug/**
             HomePilotAndroid/build/outputs/androidTest-results/connected/debug/**/*.xml
@@ -172,9 +84,7 @@ jobs:
 
   ios-ui-tests:
     name: iOS UI tests (arm64 simulator)
-    if: >-
-      github.event_name == 'schedule' ||
-      (github.event_name == 'workflow_dispatch' && inputs.run_ios_ui_tests)
+    if: inputs.run_ios_ui_tests
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
@@ -202,7 +112,7 @@ jobs:
         run: |
           sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
           xcodebuild -version
-          echo "DEVELOPER_DIR=$(xcode-select --print-path)" >> $GITHUB_ENV
+          echo "DEVELOPER_DIR=$(xcode-select --print-path)" >> "$GITHUB_ENV"
 
       - name: Pick and boot an iPhone simulator
         id: simulator
@@ -242,7 +152,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-ui-test-results
+          name: ios-ui-test-results-attempt-${{ github.run_attempt }}
           path: build/ios-ui-tests.xcresult
           retention-days: 7
           if-no-files-found: warn

@@ -52,7 +52,7 @@ Reference commands, for when the user asks:
 
 - Gradle uses the normal `~/.gradle` cache and daemon. The daemon JVM (JDK 25) is provisioned by Gradle from `gradle/gradle-daemon-jvm.properties`; any JDK 17+ can launch the wrapper.
 - Android bytecode targets JVM 23. Don't change `sourceCompatibility`, `targetCompatibility` or `JvmTarget`.
-- CI (`.github/workflows/lint.yml`, `test.yml`) is the source of truth for which checks gate a PR.
+- CI (`.github/workflows/pull-request.yml`) is the source of truth for which checks gate a PR.
 
 ## Automatic hooks
 
