@@ -385,7 +385,7 @@ private fun Reading(scope: WidgetScope) {
                     color = scope.palette.secondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(bottom = 4.dp),
+                    modifier = Modifier.padding(bottom = Space.x4),
                 )
             }
         }
@@ -404,7 +404,7 @@ private fun WideRow(
     Row(
         Modifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.x12),
     ) {
         scope.icon(40)
         Box(Modifier.weight(1f)) { Identity(scope, nameLines = 1) }
@@ -415,7 +415,7 @@ private fun WideRow(
 @Composable
 private fun LevelBarRow(scope: WidgetScope) {
     WideRow(scope, 140, 190) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
             scope.card.lightColor?.let { Swatch(it, 22) }
             WidgetLevelBar(scope.levelLabel, scope.levelValue, scope.palette, scope.canCommand) { scope.setLevel(it) }
         }
@@ -425,7 +425,7 @@ private fun LevelBarRow(scope: WidgetScope) {
 @Composable
 private fun CoverButtons(scope: WidgetScope) {
     val entity = scope.card.entityCard
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
         if (entity?.canOpen == true) {
             WidgetRoundButton(Icons.Default.ArrowUpward, "Open", scope.palette, scope.canCommand, Modifier.weight(1f)) {
                 scope.viewModel.openCover(scope.card.itemId)
@@ -455,7 +455,7 @@ private fun CoverBarRow(scope: WidgetScope) {
     Row(
         Modifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.x12),
     ) {
         scope.icon(40)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -515,7 +515,7 @@ private fun StepperRow(scope: WidgetScope) {
     Row(
         Modifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.x12),
     ) {
         scope.icon(40)
         Box(Modifier.weight(1f)) { Identity(scope, nameLines = 1) }
@@ -565,7 +565,7 @@ private fun SparklineRow(scope: WidgetScope) {
     Row(
         Modifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.x12),
     ) {
         Column(Modifier.weight(1f)) {
             Caption(scope, scope.roomName?.let { "$it · ${scope.title}" } ?: scope.title)
@@ -665,11 +665,10 @@ private fun DialContent(scope: WidgetScope) {
 @Composable
 private fun LockPad(scope: WidgetScope) {
     val action = scope.quickAction
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.x4)) {
         Text(
             scope.title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = HomePilotType.headline,
             color = scope.palette.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -731,7 +730,7 @@ private fun LowHigh(scope: WidgetScope) {
 
 @Composable
 private fun ValueGraph(scope: WidgetScope) {
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.x4)) {
         Caption(scope, scope.roomName?.let { "$it · ${scope.title}" } ?: scope.title)
         ReadingText(scope, 32)
         WidgetSparkline(scope.history, scope.palette, Modifier.weight(1f).fillMaxWidth())
@@ -789,13 +788,12 @@ private fun ChartContent(scope: WidgetScope) {
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         // The reading column widens with the text, so "Low" and "High" stay on one line.
         val columnWidth = 130.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
-        Column(Modifier.width(columnWidth).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.width(columnWidth).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Space.x4)) {
             scope.icon(36)
             Spacer(Modifier.weight(1f))
             Text(
                 scope.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = HomePilotType.headline,
                 color = scope.palette.primary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -907,7 +905,7 @@ internal fun WidgetLevelSlab(
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = palette.primary.copy(alpha = if (enabled) 1f else 0.55f),
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = Space.x8),
         )
     }
 }
@@ -933,7 +931,7 @@ internal fun WidgetDial(
             Modifier
                 .fillMaxHeight()
                 .aspectRatio(1f)
-                .padding(4.dp)
+                .padding(Space.x4)
                 .semantics {
                     contentDescription = "Target temperature"
                     stateDescription = target?.let { "${formatNumber(it)}°" } ?: "Unavailable"

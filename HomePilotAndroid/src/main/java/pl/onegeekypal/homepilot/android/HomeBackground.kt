@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -197,15 +196,15 @@ private fun BackgroundStyleRow(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.x12),
         modifier =
             Modifier
                 .fillMaxWidth()
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
                 .testTag("backgroundStyle.${style.name.lowercase()}")
-                .padding(vertical = 4.dp),
+                .padding(vertical = Space.x4),
     ) {
-        val shape = RoundedCornerShape(8.dp)
+        val shape = Radius.smShape
         val previewModifier =
             Modifier
                 .size(width = 44.dp, height = 60.dp)
@@ -232,13 +231,13 @@ private fun PaletteRow(
     val dark = isDarkBackground()
     val increasedContrast = rememberIncreasedContrast()
     Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.x12),
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
     ) {
         BackgroundPaletteName.entries.forEach { palette ->
             val isSelected = palette == selected
             val scheme = MaterialTheme.colorScheme
-            val shape = RoundedCornerShape(12.dp)
+            val shape = Radius.mdShape
             val colors = AbstractPalettes.colors(palette).map { Color(it.value(dark, increasedContrast)) }
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -262,7 +261,7 @@ private fun PaletteRow(
                     palette.title,
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isSelected) scheme.onSurface else scheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = Space.x4),
                 )
             }
         }

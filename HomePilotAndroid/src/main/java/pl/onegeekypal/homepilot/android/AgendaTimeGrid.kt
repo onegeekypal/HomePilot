@@ -298,7 +298,7 @@ private fun HourRail(
                     Modifier
                         .offset(x = 4.dp, y = hourHeight * (nowMinutes / 60f) - 8.dp)
                         .background(AgendaUi.nowLine, RoundedCornerShape(6.dp))
-                        .padding(horizontal = 4.dp, vertical = 1.dp),
+                        .padding(horizontal = Space.x4, vertical = 1.dp),
             )
         }
     }
@@ -431,7 +431,7 @@ internal fun AgendaEventBlock(
             .semantics { contentDescription = "${item.title}, ${item.timeLabel()}" }
             .padding(horizontal = 6.dp, vertical = 3.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.x4)) {
             if (item is AgendaItem.Todo) AgendaTodoCheck(item, hue.swatch.agendaColor(), onCompleteTodo)
             val secondary = (if (isPast) hue.pastSecondaryText else hue.secondaryText).agendaColor()
             val titleStyle = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium
@@ -447,7 +447,7 @@ internal fun AgendaEventBlock(
                     )
                 } else {
                     // A short block: the start time beside the title, on one line.
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.x4)) {
                         Text(
                             item.title,
                             style = titleStyle,

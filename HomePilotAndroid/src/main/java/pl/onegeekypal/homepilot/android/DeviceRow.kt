@@ -12,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import pl.onegeekypal.homepilot.homeassistant.dataModels.DeviceRegistryEntry
 
 @Composable
@@ -26,7 +25,7 @@ fun DeviceRow(
             Modifier
                 .fillMaxWidth()
                 .clickable { onToggleFavourite(!isFavourite) }
-                .padding(vertical = 8.dp),
+                .padding(vertical = Space.x8),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -237,7 +237,7 @@ private fun PageHeader(
                     modifier = Modifier.testTag("pageBackHome"),
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    Spacer(Modifier.size(4.dp))
+                    Spacer(Modifier.size(Space.x4))
                     Text("Home")
                 }
             }
@@ -300,7 +300,7 @@ private fun PageTitleMenu(
                         Text(
                             title,
                             style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = Space.x16, vertical = Space.x8),
                         )
                     }
                     entries.forEach { entry ->
@@ -368,7 +368,7 @@ private fun StatusChips(
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                Spacer(Modifier.size(8.dp))
+                Spacer(Modifier.size(Space.x8))
                 Column {
                     Text(
                         chip.title,
@@ -377,8 +377,7 @@ private fun StatusChips(
                     )
                     Text(
                         chip.displayValue(),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        style = HomePilotType.label,
                     )
                 }
             }
@@ -500,7 +499,7 @@ private fun PageSection(
     onAdd: (DashboardPageSectionUiState) -> Unit,
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.x12),
         modifier = Modifier.testTag("pageSection_${section.id}"),
     ) {
         if (page.isEditing && section.isUserSection) CustomSectionHeader(section, viewModel)
@@ -570,7 +569,7 @@ private fun WidgetMenu(
             Text(
                 "Size",
                 style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = Space.x16, vertical = 6.dp),
             )
             widget.supportedSizes.forEach { size ->
                 DropdownMenuItem(
@@ -639,7 +638,7 @@ private fun DashboardsList(
     onNew: () -> Unit,
 ) {
     val dashboards = page.navigation.filter { it.route.kind == DashboardRouteKind.Custom }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x12)) {
         SectionTitle("Dashboards")
         Column(
             Modifier
@@ -659,7 +658,7 @@ private fun DashboardsList(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(dashboardIcon(entry.icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.size(12.dp))
+                    Spacer(Modifier.size(Space.x12))
                     Text(entry.title, modifier = Modifier.weight(1f))
                     Icon(
                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -679,7 +678,7 @@ private fun DashboardsList(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(Space.x12))
                 Text("New Dashboard", color = MaterialTheme.colorScheme.primary)
             }
         }
@@ -694,7 +693,7 @@ private fun EmptyPage(
     Column(
         Modifier.fillMaxWidth().padding(vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.x8),
     ) {
         Icon(
             Icons.Default.Dashboard,
@@ -702,7 +701,7 @@ private fun EmptyPage(
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(48.dp),
         )
-        Text("Nothing here yet", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text("Nothing here yet", style = HomePilotType.title)
         Text(
             when (page.route.kind) {
                 DashboardRouteKind.Room -> "Devices you assign to this room in Home Assistant appear here."
@@ -737,7 +736,7 @@ private fun DeviceDetailSheet(
     var level by remember(card.percentage) { mutableFloatStateOf((card.percentage ?: 0).toFloat()) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            Modifier.fillMaxWidth().padding(24.dp).testTag("deviceDetail_${card.itemId}"),
+            Modifier.fillMaxWidth().padding(Space.x24).testTag("deviceDetail_${card.itemId}"),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -758,7 +757,7 @@ private fun DeviceDetailSheet(
                         modifier = Modifier.size(32.dp),
                     )
                 }
-                Spacer(Modifier.size(16.dp))
+                Spacer(Modifier.size(Space.x16))
                 Column {
                     Text(
                         card.semanticTitle,
@@ -867,7 +866,7 @@ private fun DeviceDetailSheet(
                 }
             }
             if (card.kind == DashboardCardKind.Cover) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
                     if (card.entityCard?.canOpen ==
                         true
                     ) {
@@ -910,7 +909,7 @@ private fun DeviceDetailSheet(
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Home, contentDescription = null)
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(Space.x12))
                 Text("Show on Home", modifier = Modifier.weight(1f))
                 Switch(
                     checked = widget.isOnHome,

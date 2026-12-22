@@ -145,7 +145,7 @@ internal fun RoomCards(
     val page by viewModel.pageState.collectAsState()
     var customising by remember { mutableStateOf<String?>(null) }
     val sizes = rooms.map { shownWidgetSize(it.size) }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x12)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionTitle("Rooms")
             Spacer(Modifier.weight(1f))
@@ -215,7 +215,7 @@ private fun RoomMenu(
         Text(
             "Size",
             style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = Space.x16, vertical = 6.dp),
         )
         roomCardSizes.forEach { size ->
             DropdownMenuItem(
@@ -293,7 +293,7 @@ internal fun RoomCard(
             ).semantics {
                 contentDescription = room.title
                 stateDescription = summary
-            }.padding(if (size == WidgetSize.Small) 12.dp else 14.dp)
+            }.padding(if (size == WidgetSize.Small) Space.x12 else 14.dp)
             .testTag("roomCard_${room.areaId}"),
     ) {
         when (size) {
@@ -335,14 +335,13 @@ internal fun RoomCard(
                 Row(
                     Modifier.fillMaxSize(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.x12),
                 ) {
                     RoomIconDisc(room, accent, lightsOn, 40)
                     Column(Modifier.weight(1f)) {
                         Text(
                             room.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = HomePilotType.headline,
                             color = primary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -360,7 +359,7 @@ internal fun RoomCard(
             }
 
             else -> {
-                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.x4)) {
                     Row(verticalAlignment = Alignment.Top) {
                         RoomIconDisc(room, accent, lightsOn, 44)
                         Spacer(Modifier.weight(1f))
@@ -393,8 +392,7 @@ internal fun RoomCard(
                     Spacer(Modifier.weight(1f))
                     Text(
                         room.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = HomePilotType.headline,
                         color = primary,
                         maxLines = if (room.buttons.isEmpty()) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
@@ -465,7 +463,7 @@ private fun RoomButtons(
     onFilled: Boolean,
     limit: Int,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.x4)) {
         room.buttons.take(limit).forEach { RoomQuickButton(it, room, viewModel, interactive, onFilled) }
     }
 }
@@ -710,7 +708,7 @@ private fun RoomCustomiseSheet(
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 32.dp)
                 .testTag("roomCustomiseSheet"),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.x16),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -737,7 +735,10 @@ private fun RoomCustomiseSheet(
             }
 
             SheetLabel("Colour")
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Space.x8),
+            ) {
                 (listOf<RoomAccent?>(null) + RoomAccent.entries).forEach { option ->
                     val selected = accent == option
                     Box(
@@ -759,7 +760,7 @@ private fun RoomCustomiseSheet(
                                                 2.5.dp,
                                                 MaterialTheme.colorScheme.onSurface,
                                                 CircleShape,
-                                            ).padding(4.dp)
+                                            ).padding(Space.x4)
                                     } else {
                                         Modifier
                                     },
@@ -784,8 +785,8 @@ private fun RoomCustomiseSheet(
 
             SheetLabel("Icon")
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.x8),
+                verticalArrangement = Arrangement.spacedBy(Space.x8),
             ) {
                 (listOf<String?>(null) + roomIconChoices).forEach { choice ->
                     val selected = icon == choice

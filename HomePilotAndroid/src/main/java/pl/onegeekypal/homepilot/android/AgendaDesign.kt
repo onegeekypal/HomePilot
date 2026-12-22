@@ -22,7 +22,7 @@ import java.util.Locale
 /** Agenda look, matching the iOS redesign in Material terms. */
 internal object AgendaUi {
     val cardRadius = 20.dp
-    val eventRadius = 8.dp
+    val eventRadius = Radius.sm
     val timeColumnWidth = 52.dp
     val hourHeight = 56.dp
 

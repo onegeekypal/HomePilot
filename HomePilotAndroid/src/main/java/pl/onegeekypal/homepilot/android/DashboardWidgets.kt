@@ -263,7 +263,7 @@ internal fun DashboardWidget(
                 ).semantics(mergeDescendants = false) {
                     contentDescription = card.semanticTitle
                     stateDescription = state
-                }.padding(if (size == WidgetSize.Mini) 10.dp else 12.dp),
+                }.padding(if (size == WidgetSize.Mini) 10.dp else Space.x12),
     ) {
         val icon: @Composable (Int) -> Unit = { diameter ->
             WidgetIconDisc(card, palette, diameter, spec.quickAction, canCommand) { perform(it) }

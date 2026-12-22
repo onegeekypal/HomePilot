@@ -82,7 +82,7 @@ internal fun AgendaDateButton(
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
-        Box(Modifier.padding(start = 4.dp).size(20.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.padding(start = Space.x4).size(20.dp), contentAlignment = Alignment.Center) {
             if (isSyncing) {
                 CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
             } else {

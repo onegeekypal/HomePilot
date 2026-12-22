@@ -45,7 +45,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import pl.onegeekypal.homepilot.licences.ThirdPartyNotice
@@ -138,7 +137,7 @@ private fun LicenceList(
     onSelect: (ThirdPartyNotice) -> Unit,
 ) {
     val shown = remember(notices, query) { notices.filter { it.matches(query) } }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = Space.x16)) {
         Text(
             "Open source licences",
             style = MaterialTheme.typography.titleLarge,
@@ -149,7 +148,7 @@ private fun LicenceList(
             onValueChange = onQueryChange,
             label = { Text("Search by name or licence") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("licenceSearch"),
+            modifier = Modifier.fillMaxWidth().padding(vertical = Space.x8).testTag("licenceSearch"),
         )
         LazyColumn(state = listState, modifier = Modifier.testTag("licenceList")) {
             items(shown, key = { it.id }) { notice ->
@@ -157,7 +156,7 @@ private fun LicenceList(
                     Modifier
                         .fillMaxWidth()
                         .clickable(role = Role.Button) { onSelect(notice) }
-                        .padding(vertical = 12.dp),
+                        .padding(vertical = Space.x12),
                 ) {
                     Text(notice.name, style = MaterialTheme.typography.bodyLarge)
                     Text(
@@ -174,7 +173,7 @@ private fun LicenceList(
                         "No matches",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = 16.dp),
+                        modifier = Modifier.padding(vertical = Space.x16),
                     )
                 }
             }
@@ -191,7 +190,7 @@ private fun LicenceDetail(
     val texts by produceState(emptyList<String>(), notice) {
         value = withContext(Dispatchers.IO) { notice.texts.map { context.readNoticeAsset("texts/$it") } }
     }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = Space.x16)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -204,11 +203,11 @@ private fun LicenceDetail(
         }
         SelectionContainer {
             LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.x12),
                 modifier = Modifier.testTag("licenceDetail"),
             ) {
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Space.x4)) {
                         val small = MaterialTheme.typography.bodySmall
                         Text("${notice.version} · ${notice.licence}", style = small)
                         notice.partOf?.let { Text("Part of $it", style = small) }
@@ -222,7 +221,7 @@ private fun LicenceDetail(
                     }
                 }
                 items(texts) { text ->
-                    HorizontalDivider(Modifier.padding(bottom = 12.dp))
+                    HorizontalDivider(Modifier.padding(bottom = Space.x12))
                     Text(text, style = MaterialTheme.typography.bodySmall)
                 }
             }
