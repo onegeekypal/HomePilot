@@ -15,15 +15,13 @@
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>0.1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>HomePilotOAuthClientID</key>
 	<string>$(HOMEPILOT_OAUTH_CLIENT_ID)</string>
 	<key>HomePilotOAuthCallbackBase</key>
 	<string>$(HOMEPILOT_OAUTH_CALLBACK_BASE)</string>
-	<key>HomePilotPersonalTeam</key>
-	<string>$(HOMEPILOT_PERSONAL_TEAM)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
@@ -75,7 +73,7 @@
 			<key>UTTypeDescription</key>
 			<string>HomePilot dashboard card drag</string>
 			<key>UTTypeIdentifier</key>
-			<string>pl.onegeekypal.homepilot.dashboard-studio-card</string>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).dashboard-studio-card</string>
 		</dict>
 	</array>
 </dict>

@@ -229,6 +229,10 @@ struct UserProfileSheet: View {
         profileViewModel.personState?.presenceState == "home" ? .hpText : .hpTextSecondary
     }
 
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    }
+
     // ── Body ──────────────────────────────────────────────────────────────────
 
     var body: some View {
@@ -395,6 +399,13 @@ struct UserProfileSheet: View {
                             requestConnectionChange(.reconfigure)
                         }
                     }
+                }
+
+                // ── About section ─────────────────────────────────────────
+                Section("About") {
+                    LabeledContent("Version", value: appVersion)
+                    NavigationLink("Open source licences") { OpenSourceLicencesScreen() }
+                        .accessibilityIdentifier("openSourceLicencesButton")
                 }
             }
             .navigationTitle("Profile")

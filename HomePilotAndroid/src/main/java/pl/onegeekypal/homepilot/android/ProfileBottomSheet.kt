@@ -188,6 +188,7 @@ fun ProfileBottomSheet(
 
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showDiscovery by remember { mutableStateOf(false) }
+    var showLicences by remember { mutableStateOf(false) }
     val agendaSettingsViewModel = remember { AgendaSettingsViewModel() }
     val agendaPrefs by agendaSettingsViewModel.preferences.collectAsState()
     val backgroundState by backgroundViewModel.state.collectAsState()
@@ -248,6 +249,11 @@ fun ProfileBottomSheet(
             appViewModel = appViewModel,
             onDismiss = { showDiscovery = false },
         )
+    }
+
+    // ── Open source licences ───────────────────────────────────────────────
+    if (showLicences) {
+        OpenSourceLicencesSheet(onDismiss = { showLicences = false })
     }
 
     // ── Main sheet ─────────────────────────────────────────────────────────
@@ -489,6 +495,10 @@ fun ProfileBottomSheet(
                 }
             }
 
+            item { HorizontalDivider() }
+
+            aboutItems(onOpenLicences = { showLicences = true })
+
             item { Spacer(Modifier.height(8.dp)) }
         }
     }
@@ -650,7 +660,7 @@ private fun SmallBadge(
  * the theme here: Appearance can change while this sheet is showing.
  */
 @Composable
-private fun SheetSystemBarIcons() {
+internal fun SheetSystemBarIcons() {
     val view = LocalView.current
     val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     SideEffect {

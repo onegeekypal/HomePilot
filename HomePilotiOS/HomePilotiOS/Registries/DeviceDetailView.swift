@@ -3,7 +3,6 @@
 //  Home Pilot
 //
 //  Created by GitHub Copilot on 12/01/2026.
-//  Copyright © 2026 orgName. All rights reserved.
 //
 
 import KMPObservableViewModelSwiftUI

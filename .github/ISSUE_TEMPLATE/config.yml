@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/onegeekypal/HomePilot/security/advisories/new
+    about: Report it privately here, not in a public issue.
+  - name: Help with Home Assistant itself
+    url: https://www.home-assistant.io/help/
+    about: HomePilot is an unofficial client. Questions about the server, integrations or devices belong there.

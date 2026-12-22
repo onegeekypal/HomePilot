@@ -4,6 +4,17 @@ HomePilot is a Home Assistant client. Business logic, networking, persistence an
 
 Architecture, data flow and feature ownership: @docs/PROJECT_KNOWLEDGE.md
 
+## Public repository
+
+This repository is public (or about to be). Everything committed, pushed, or written in a PR, issue, review or commit message can be read by anyone and stays in history. Before you write any of it:
+
+- **No secrets or service config:** API keys, tokens, passwords, `.env` files, `google-services.json`, `GoogleService-Info.plist` or other service configs, signing keys, keystores (`.jks`, `.keystore`, `.p12`), provisioning profiles, `local.properties`, personal `.xcconfig` files.
+- **No personal data:** real names, personal email addresses, home or street addresses, local absolute paths (`/Users/…`, `C:\…`), device or computer names, the owner's Home Assistant URLs, IPs, hostnames or tokens.
+- **Commit identity:** commit as `onegeekypal <15200017+onegeekypal@users.noreply.github.com>`, never a personal mailbox. Check `git config user.email` before committing.
+- **Check before committing:** read `git diff --staged` for anything above. If a secret was ever committed, stop and tell the user; deleting it in a later commit does not remove it from history.
+- **Fixtures, screenshots and logs:** use made-up entities, names and hosts (`homeassistant.local`, `example.com`, RFC 5737 IPs). No real home data, entity IDs, calendars, locations or network details.
+- **Issues and PRs:** no private business, customer or personal details.
+
 ## Where code goes
 
 - `shared/src/commonMain/` — default home for anything both platforms need: HA REST/WebSocket (`homeassistant/`), OAuth (`auth/`), connections and secrets (`connection/`, `store/`), dashboards (`dashboard/`), agenda (`mainTabs/agenda/`), profile, discovery. Rules for shared code are in `shared/CLAUDE.md`.
@@ -21,6 +32,7 @@ A feature normally touches all three: shared state/logic first, then the Compose
 - Persistence is current-format only. No migrations or legacy imports (`docs/CURRENT_FORMAT_POLICY.md`).
 - Colour, type, radii and spacing come from each platform's theme tokens, defined in `DESIGN.md` (design system). No raw colours or ad hoc sizes in screens. Android: `MyApplicationTheme.kt`, `ThemeColors.kt` (`HomePilotTheme.colors`) and `ThemeMetrics.kt` (`HomePilotType`, `Radius`, `Space`); iOS: `HomePilotiOS/HomePilotiOS/Theme/` and `Colors.xcassets`. Calendar colours from Home Assistant or Apple calendars are the one exception.
 - Keep changes focused. No new dependencies or cross-module refactors unless the task needs them.
+- After adding, removing or upgrading a dependency (Gradle or Swift package), run `./scripts/check-licences.sh` and fix what it reports (`docs/THIRD_PARTY_LICENSES.md`). It does not build the apps, so it needs no separate request.
 - Conventional commits, scoped by module: `feat(shared): …`, `fix(ios): …`, `refactor(android): …`.
 
 ## Builds, tests and lint
@@ -40,7 +52,7 @@ Reference commands, for when the user asks:
 
 - Gradle uses the normal `~/.gradle` cache and daemon. The daemon JVM (JDK 25) is provisioned by Gradle from `gradle/gradle-daemon-jvm.properties`; any JDK 17+ can launch the wrapper.
 - Android bytecode targets JVM 23. Don't change `sourceCompatibility`, `targetCompatibility` or `JvmTarget`.
-- CI (`.github/workflows/lint.yml`, `test.yml`) is the source of truth for which checks gate a PR.
+- CI (`.github/workflows/pull-request.yml`) is the source of truth for which checks gate a PR.
 
 ## Automatic hooks
 
@@ -108,9 +120,11 @@ The hierarchy is **Linear project -> stories**, with **one PR per story**. Prefe
 
 Linear's GitHub integration links PRs to issues by itself. Give it the key and **don't attach PR links by hand**:
 
-- **Branches:** before creating a work branch, resolve its story, confirm the `story` label and its project. Name it `<type>/<STORY-KEY>-<short-description>`, for example `fix/HP-30-calendar-reconnect`. Don't rename a shared branch or rewrite published history just to apply this.
-- **Commits:** put the story key in every authored commit subject, keeping Conventional Commits and the code scope, for example `fix(android): HP-30 prevent duplicate calendar events`.
-- **PR titles:** include the story key and a clear outcome, for example `fix(android): HP-30 fix calendar reconnect`.
+- **One title format:** PR titles and commit subjects are `<type>(<scope>): HP-NN <outcome>`, for example `fix(android): HP-30 prevent duplicate calendar events`. The key comes right after the colon, upper case, with no brackets or trailing colon (not `HP-30: …` or `… (HP-30)`). Leave out the scope when the change spans modules or isn't code: `feat: HP-40 redesign background system on both platforms`, `docs: HP-52 add public repository rules for agents`.
+- **No exemptions:** docs, `CLAUDE.md`, skills, CI, dependency bumps and other housekeeping follow the same format. Use the open story the work belongs to (for example HP-52 for public-repo docs and agent rules, HP-50 for secrets and history cleanup, HP-51 for CI and GitHub settings). If none fits, ask onegeekypal which story to use before committing; never commit without a key.
+- **Branches:** before creating a work branch, resolve its story, confirm the `story` label and its project. Name it `<type>/<STORY-KEY>-<short-description>`, for example `fix/HP-30-calendar-reconnect`. Linear's generated `onegeekypal/hp-NN-…` names are fine too. When the environment dictates the branch name (for example `claude/…` in cloud sessions), keep it and make sure the key is in the PR title and every commit subject. Don't rename a shared branch or rewrite published history just to apply this.
+- **Commits:** put the story key in every authored commit subject, in the format above.
+- **Merging:** squash merge, keeping the PR title as the commit subject (GitHub appends ` (#n)`). Don't use "Create a merge commit": its `Merge pull request #n from …` subject carries no story key.
 - **PR descriptions:** include the problem and resulting behavior, scope, verification performed and not performed, and remaining work, plus one line the integration reads: `Fixes HP-30` when merging completes the story, or `Part of HP-30` when it doesn't. Several stories go in one list (`Fixes HP-30, HP-31`). Write other issues as `Related to HP-n`, so merging doesn't close them. Extend an existing PR template rather than replacing it.
 - **Check the link:** after opening or picking up a PR, confirm with `get_issue` that it appears on the story. If it doesn't, fix the title or description and tell the user; add it with `save_issue` `links` only if that fails.
 - **Small edits:** trivial edits within an existing PR use its story key. A standalone branch or PR needs a small `story`; no issue is needed only when no branch, commit or PR is produced.
