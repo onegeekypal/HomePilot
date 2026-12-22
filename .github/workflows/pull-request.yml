@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   linux_lint:
-    name: Linux lint and policy checks
+    name: "Lint & policy"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -65,7 +65,7 @@ jobs:
           if-no-files-found: warn
 
   linux_tests:
-    name: Android build and JVM tests
+    name: "Android build & tests"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -107,7 +107,7 @@ jobs:
           if-no-files-found: warn
 
   ios:
-    name: iOS Debug build and shared simulator tests
+    name: "iOS build & tests"
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -162,6 +162,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+  # Keep both required check names until the main ruleset requires the three jobs above.
   lint:
     name: Lint (ktlint + Android + Xcode)
     if: always()

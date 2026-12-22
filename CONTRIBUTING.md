@@ -112,11 +112,15 @@ Contributions are accepted under the [Apache License 2.0](LICENSE), the same lic
 
 ## Continuous integration
 
-Every pull request into `main` runs Linux lint, policy checks, Android Debug
-build and JVM tests, and one Xcode 27 job for the unsigned iOS Debug build
-and shared Kotlin simulator tests. The required checks are
-`Lint (ktlint + Android + Xcode)` and `validate-and-test`. Each requires
-successful results from its Linux job and the combined iOS job.
+Every pull request into `main` starts three jobs in parallel.
+
+- **Lint & policy** runs Kotlin style, Android Lint, licence and colour checks on Ubuntu.
+- **Android build & tests** runs the Android Debug build, shared metadata compilation, Android unit tests and shared Android-host tests on Ubuntu.
+- **iOS build & tests** runs the unsigned iOS Debug build and shared Kotlin simulator tests on one Xcode 27 runner.
+
+During the ruleset transition, GitHub requires `Lint (ktlint + Android + Xcode)`
+and `validate-and-test`. Each requires success from its Ubuntu job and
+the iOS job. Open the corresponding build, test or lint job for logs and reports.
 
 Relevant pushes to `main` run Android and unsigned iOS Debug smoke builds.
 To run Android instrumented or native iOS UI tests, open **Actions → CI -
