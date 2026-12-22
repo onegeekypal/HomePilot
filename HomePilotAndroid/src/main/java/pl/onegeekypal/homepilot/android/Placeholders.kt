@@ -54,15 +54,15 @@ fun NotConfiguredContent() {
             imageVector = Icons.Default.HideSource,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 16.dp),
+            modifier = Modifier.padding(bottom = Space.x16),
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.x8))
         Text(
             text = "Home Assistant not configured",
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.x8))
         Text(
             text = "Set up the integration from the Profile tab to get started.",
             style = MaterialTheme.typography.bodyMedium,

@@ -13,7 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -76,7 +74,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -129,17 +126,13 @@ internal val roomIconChoices =
         "mdi:home",
     )
 
+/** A room's colours: the user's choice, or the lights amber when automatic. */
 @Composable
-internal fun RoomAccent?.color(onLightFill: Boolean = false): Color =
-    when (this) {
-        null, RoomAccent.Amber -> WidgetColors.pick(WidgetColors.amber, onLightFill)
-        RoomAccent.Sage -> WidgetColors.pick(WidgetColors.sage, onLightFill)
-        RoomAccent.Blue -> WidgetColors.pick(WidgetColors.blue, onLightFill)
-        RoomAccent.Terracotta -> WidgetColors.pick(WidgetColors.terracotta, onLightFill)
-        RoomAccent.Teal -> WidgetColors.pick(WidgetColors.teal, onLightFill)
-        RoomAccent.Plum -> WidgetColors.pick(Color(0xFF8C6190) to Color(0xFFD9B3DC), onLightFill)
-        RoomAccent.Graphite -> WidgetColors.pick(Color(0xFF6B6B6B) to Color(0xFFBDBDBD), onLightFill)
-    }
+internal fun RoomAccent?.colors(): RoleColors = HomePilotTheme.colors.room(this)
+
+/** A room colour's glyph, for swatches and quiet icons. */
+@Composable
+internal fun RoomAccent?.color(): Color = colors().glyph
 
 /**
  * Home's rooms on the widget grid. A card opens its room; its buttons act without leaving Home.
@@ -156,7 +149,7 @@ internal fun RoomCards(
     val page by viewModel.pageState.collectAsState()
     var customising by remember { mutableStateOf<String?>(null) }
     val sizes = rooms.map { shownWidgetSize(it.size) }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x12)) {
         SectionHeader("Rooms") {
             if (page.isEditing && hiddenRooms.isNotEmpty()) {
                 var menu by remember { mutableStateOf(false) }
@@ -228,7 +221,7 @@ private fun RoomMenu(
         Text(
             "Size",
             style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = Space.x16, vertical = 6.dp),
         )
         roomCardSizes.forEach { size ->
             DropdownMenuItem(
@@ -267,22 +260,24 @@ internal fun RoomCard(
     interactive: Boolean = true,
 ) {
     val lightsOn = room.activeLightCount > 0
-    val accent = room.accent.color(onLightFill = lightsOn)
-    val dark = isSystemInDarkTheme()
-    val shape = RoundedCornerShape(22.dp)
+    val roomColors = room.accent.colors()
+    val accent = roomColors.glyph
+    val shape = Radius.lgShape
     val background by animateColorAsState(
-        if (lightsOn) lerp(accent, Color.White, if (dark) 0.6f else 0.82f) else MaterialTheme.colorScheme.surface,
+        if (lightsOn) roomColors.fill else HomePilotTheme.colors.card,
         label = "roomFill",
     )
-    val primary = if (lightsOn) Color.Black.copy(alpha = 0.86f) else MaterialTheme.colorScheme.onSurface
-    val secondary = if (lightsOn) Color.Black.copy(alpha = 0.58f) else MaterialTheme.colorScheme.onSurfaceVariant
+    // On a fill all text uses the room's ink.
+    val primary = if (lightsOn) roomColors.ink else HomePilotTheme.colors.text
+    val secondary = if (lightsOn) roomColors.ink else HomePilotTheme.colors.textSecondary
     val summary = roomSummary(room)
     val readings =
         listOfNotNull(
             room.temperature?.let { "${formatNumber(it)}°" },
             room.humidity?.let { "${it.toInt()}%" },
         ).joinToString(" · ").ifEmpty { null }
-    val summaryColor = if (room.alert != null) MaterialTheme.colorScheme.error else secondary
+    // Red text only on a quiet card; on a fill all text uses the room's ink.
+    val summaryColor = if (room.alert != null && !lightsOn) HomePilotTheme.colors.attentionText else secondary
 
     Box(
         Modifier
@@ -304,7 +299,7 @@ internal fun RoomCard(
             ).semantics {
                 contentDescription = room.title
                 stateDescription = summary
-            }.padding(if (size == WidgetSize.Small) 12.dp else 14.dp)
+            }.padding(if (size == WidgetSize.Small) Space.x12 else 14.dp)
             .testTag("roomCard_${room.areaId}"),
     ) {
         when (size) {
@@ -346,14 +341,13 @@ internal fun RoomCard(
                 Row(
                     Modifier.fillMaxSize(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.x12),
                 ) {
                     RoomIconDisc(room, accent, lightsOn, 40)
                     Column(Modifier.weight(1f)) {
                         Text(
                             room.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = HomePilotType.headline,
                             color = primary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -371,7 +365,7 @@ internal fun RoomCard(
             }
 
             else -> {
-                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.x4)) {
                     Row(verticalAlignment = Alignment.Top) {
                         RoomIconDisc(room, accent, lightsOn, 44)
                         Spacer(Modifier.weight(1f))
@@ -404,8 +398,7 @@ internal fun RoomCard(
                     Spacer(Modifier.weight(1f))
                     Text(
                         room.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = HomePilotType.headline,
                         color = primary,
                         maxLines = if (room.buttons.isEmpty()) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
@@ -456,7 +449,7 @@ private fun RoomIconDisc(
         Icon(
             roomIcon(room.icon),
             contentDescription = null,
-            tint = if (lightsOn) Color.White else accent,
+            tint = if (lightsOn) HomePilotTheme.colors.onGlyph else accent,
             modifier =
                 Modifier.size(
                     (
@@ -476,7 +469,7 @@ private fun RoomButtons(
     onFilled: Boolean,
     limit: Int,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.x4)) {
         room.buttons.take(limit).forEach { RoomQuickButton(it, room, viewModel, interactive, onFilled) }
     }
 }
@@ -494,12 +487,12 @@ private fun RoomQuickButton(
     val card = button.widget?.card
     val action = card?.let { WidgetSpecs.spec(it).quickAction }
     val active = if (button.isRoomLights) room.activeLightCount > 0 else card?.widgetIsActive == true
+    val tokens = HomePilotTheme.colors
     val tint =
         if (button.isRoomLights) {
-            WidgetColors.pick(WidgetColors.amber, onFilled)
+            tokens.lights.glyph
         } else {
-            card?.widgetTint(onFilled)
-                ?: MaterialTheme.colorScheme.onSurfaceVariant
+            card?.widgetTint() ?: tokens.textSecondary
         }
     val enabled =
         interactive &&
@@ -537,8 +530,12 @@ private fun RoomQuickButton(
                 .background(
                     when {
                         active -> tint
-                        onFilled -> Color.Black.copy(alpha = 0.08f)
-                        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)
+                        onFilled ->
+                            room.accent
+                                .colors()
+                                .ink
+                                .copy(alpha = 0.08f)
+                        else -> tokens.text.copy(alpha = 0.07f)
                     },
                 ),
             contentAlignment = Alignment.Center,
@@ -553,7 +550,7 @@ private fun RoomQuickButton(
                         card?.widgetIcon() ?: Icons.Outlined.Lightbulb
                     },
                     contentDescription = null,
-                    tint = if (active) Color.White else tint,
+                    tint = if (active) tokens.onGlyph else tint,
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -717,7 +714,7 @@ private fun RoomCustomiseSheet(
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 32.dp)
                 .testTag("roomCustomiseSheet"),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.x16),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -744,7 +741,10 @@ private fun RoomCustomiseSheet(
             }
 
             SheetLabel("Colour")
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Space.x8),
+            ) {
                 (listOf<RoomAccent?>(null) + RoomAccent.entries).forEach { option ->
                     val selected = accent == option
                     Box(
@@ -766,7 +766,7 @@ private fun RoomCustomiseSheet(
                                                 2.5.dp,
                                                 MaterialTheme.colorScheme.onSurface,
                                                 CircleShape,
-                                            ).padding(4.dp)
+                                            ).padding(Space.x4)
                                     } else {
                                         Modifier
                                     },
@@ -780,7 +780,7 @@ private fun RoomCustomiseSheet(
                                 Icon(
                                     Icons.Default.AutoAwesome,
                                     contentDescription = null,
-                                    tint = Color.White,
+                                    tint = HomePilotTheme.colors.onGlyph,
                                     modifier = Modifier.size(14.dp),
                                 )
                             }
@@ -791,8 +791,8 @@ private fun RoomCustomiseSheet(
 
             SheetLabel("Icon")
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.x8),
+                verticalArrangement = Arrangement.spacedBy(Space.x8),
             ) {
                 (listOf<String?>(null) + roomIconChoices).forEach { choice ->
                     val selected = icon == choice
@@ -800,8 +800,8 @@ private fun RoomCustomiseSheet(
                     Box(
                         Modifier
                             .size(48.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (selected) tint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+                            .clip(Radius.mdShape)
+                            .background(if (selected) tint else HomePilotTheme.colors.text.copy(alpha = 0.06f))
                             .clickable(onClickLabel = choice?.removePrefix("mdi:") ?: "Automatic") {
                                 icon = choice
                                 viewModel.setRoomCardIcon(areaId, choice)
@@ -811,7 +811,7 @@ private fun RoomCustomiseSheet(
                         Icon(
                             if (choice == null) Icons.Default.AutoAwesome else roomIcon(choice),
                             contentDescription = null,
-                            tint = if (selected) Color.White else tint,
+                            tint = if (selected) HomePilotTheme.colors.onGlyph else tint,
                         )
                     }
                 }

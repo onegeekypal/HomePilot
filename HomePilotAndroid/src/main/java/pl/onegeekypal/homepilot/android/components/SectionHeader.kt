@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import pl.onegeekypal.homepilot.android.HomePilotType
 
 /** The title over a group of widgets, room cards or rows, with an optional trailing action. */
 @Composable
@@ -24,8 +24,7 @@ fun SectionHeader(
         if (title.isNotEmpty()) {
             Text(
                 title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                style = HomePilotType.title,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() },
             )

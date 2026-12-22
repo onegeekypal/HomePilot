@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import pl.onegeekypal.homepilot.android.HomePilotType
+import pl.onegeekypal.homepilot.android.Space
 
 /**
  * A settings or registry row: optional glyph, title, optional subtitle and a trailing slot
@@ -32,24 +34,24 @@ fun ListRow(
     trailing: @Composable () -> Unit = {},
 ) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = ComponentSpace.minTarget),
+        modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.size(ComponentSpace.x12))
+            Spacer(Modifier.size(Space.x12))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, style = HomePilotType.body, color = MaterialTheme.colorScheme.onSurface)
             if (subtitle != null) {
                 Text(
                     subtitle,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = HomePilotType.footnote,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-        Spacer(Modifier.size(ComponentSpace.x8))
+        Spacer(Modifier.size(Space.x8))
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
             trailing()
         }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,8 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import pl.onegeekypal.homepilot.android.HomePilotTheme
+import pl.onegeekypal.homepilot.android.HomePilotType
+import pl.onegeekypal.homepilot.android.Radius
+import pl.onegeekypal.homepilot.android.Space
 
 /** How serious an [AttentionItem] is. Same names on iOS. */
 enum class AttentionSeverity {
@@ -50,55 +52,57 @@ fun AttentionBanner(
     items: List<AttentionItem>,
     modifier: Modifier = Modifier,
 ) {
+    if (items.isEmpty()) return
+
+    val discSize = 32.dp
     val hasSafety = items.any { it.severity == AttentionSeverity.Safety }
-    val colors = MaterialTheme.colorScheme
-    val text = if (hasSafety) colors.onErrorContainer else colors.onSurface
+    val colors = HomePilotTheme.colors
+    val text = if (hasSafety) colors.attention.ink else colors.text
     Column(
         modifier
             .fillMaxWidth()
-            .clip(ComponentShapes.lg)
-            .background(if (hasSafety) colors.errorContainer else colors.surface)
+            .clip(Radius.lgShape)
+            .background(if (hasSafety) colors.attention.fill else colors.card)
             .border(
                 1.dp,
-                if (hasSafety) colors.error.copy(alpha = 0.35f) else colors.outlineVariant,
-                ComponentShapes.lg,
+                if (hasSafety) colors.attention.glyph.copy(alpha = 0.35f) else colors.outline,
+                Radius.lgShape,
             ),
     ) {
         items.forEachIndexed { index, item ->
-            if (index > 0) HorizontalDivider(Modifier.padding(start = 56.dp))
+            if (index > 0) HorizontalDivider(Modifier.padding(start = discSize + Space.x24))
             val isSafety = item.severity == AttentionSeverity.Safety
             Row(
                 Modifier
-                    .padding(horizontal = ComponentSpace.x12, vertical = 10.dp)
+                    .padding(horizontal = Space.x12, vertical = Space.x12)
                     .semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     Modifier
-                        .size(32.dp)
+                        .size(discSize)
                         .clip(CircleShape)
-                        .background(if (isSafety) colors.error else text.copy(alpha = 0.08f)),
+                        .background(if (isSafety) colors.attention.glyph else text.copy(alpha = 0.08f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         item.icon,
                         contentDescription = null,
-                        tint = if (isSafety) colors.onError else text,
+                        tint = if (isSafety) colors.onGlyph else text,
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                Spacer(Modifier.size(ComponentSpace.x12))
+                Spacer(Modifier.size(Space.x12))
                 Column {
                     Text(
                         item.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
+                        style = HomePilotType.label,
                         color = text,
                     )
                     Text(
                         item.message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (hasSafety) text else colors.onSurfaceVariant,
+                        style = HomePilotType.footnote,
+                        color = if (hasSafety) text else colors.textSecondary,
                     )
                 }
             }

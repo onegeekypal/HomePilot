@@ -118,8 +118,8 @@ internal fun AgendaListView(
             }
             item(key = "c-${section.day.key}") {
                 Column(
-                    Modifier.padding(horizontal = DashboardDesign.spaceM).padding(top = 8.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    Modifier.padding(horizontal = DashboardDesign.spaceM).padding(top = Space.x8, bottom = Space.x24),
+                    verticalArrangement = Arrangement.spacedBy(Space.x8),
                 ) {
                     if (section.day == today && overdue.isNotEmpty()) {
                         OverdueCard(overdue, onSelectItem, onCompleteTodo)

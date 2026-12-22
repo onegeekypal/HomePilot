@@ -13,9 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import pl.onegeekypal.homepilot.android.HomePilotType
+import pl.onegeekypal.homepilot.android.Space
 
 /** Where an [EmptyStateView] sits. Same names on iOS (`EmptyStateView.Size`). */
 enum class EmptyStateSize {
@@ -45,9 +46,9 @@ fun EmptyStateView(
     Column(
         modifier
             .then(if (screen) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
-            .padding(vertical = if (screen) 48.dp else ComponentSpace.x24, horizontal = ComponentSpace.x24),
+            .padding(vertical = if (screen) Space.x24 + Space.x24 else Space.x24, horizontal = Space.x24),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(ComponentSpace.x8, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(Space.x8, Alignment.CenterVertically),
     ) {
         Icon(
             icon,
@@ -58,8 +59,7 @@ fun EmptyStateView(
         if (title != null) {
             Text(
                 title,
-                style = if (screen) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = HomePilotType.title,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
@@ -67,7 +67,7 @@ fun EmptyStateView(
         if (message != null) {
             Text(
                 message,
-                style = if (screen) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+                style = if (screen) HomePilotType.callout else HomePilotType.footnote,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
@@ -75,7 +75,7 @@ fun EmptyStateView(
         if (errorText != null) {
             Text(
                 errorText,
-                style = MaterialTheme.typography.bodySmall,
+                style = HomePilotType.footnote,
                 color = MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.Center,
             )

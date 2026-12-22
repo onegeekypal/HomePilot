@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -87,7 +86,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -97,6 +95,7 @@ import pl.onegeekypal.homepilot.android.components.AttentionSeverity
 import pl.onegeekypal.homepilot.android.components.EmptyStateView
 import pl.onegeekypal.homepilot.android.components.HPButton
 import pl.onegeekypal.homepilot.android.components.HPButtonVariant
+import pl.onegeekypal.homepilot.android.components.ListRow
 import pl.onegeekypal.homepilot.android.components.ScenePill
 import pl.onegeekypal.homepilot.android.components.SectionHeader
 import pl.onegeekypal.homepilot.android.components.StatusChip
@@ -116,6 +115,7 @@ import pl.onegeekypal.homepilot.dashboard.DashboardStatusChipUiState
 import pl.onegeekypal.homepilot.dashboard.DashboardViewModel
 import pl.onegeekypal.homepilot.dashboard.DashboardWidgetUiState
 import pl.onegeekypal.homepilot.dashboard.WidgetSize
+import pl.onegeekypal.homepilot.dashboard.tone
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 import kotlin.math.roundToInt
 
@@ -245,7 +245,7 @@ private fun PageHeader(
                     modifier = Modifier.testTag("pageBackHome"),
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    Spacer(Modifier.size(4.dp))
+                    Spacer(Modifier.size(Space.x4))
                     Text("Home")
                 }
             }
@@ -275,7 +275,7 @@ private fun PageTitleMenu(
     Box {
         Row(
             Modifier
-                .clip(RoundedCornerShape(12.dp))
+                .clip(Radius.mdShape)
                 .clickable(enabled = enabled, onClickLabel = "Choose page") { expanded = true }
                 .heightIn(min = 48.dp)
                 .testTag("pageTitleMenu"),
@@ -308,7 +308,7 @@ private fun PageTitleMenu(
                         Text(
                             title,
                             style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = Space.x16, vertical = Space.x8),
                         )
                     }
                     entries.forEach { entry ->
@@ -349,8 +349,8 @@ private fun StatusChips(
                 icon = chip.category.icon(),
                 title = chip.title,
                 value = chip.displayValue(),
-                tint = chip.category.tint(),
-                filled = chip.isActive,
+                tint = HomePilotTheme.colors.role(chip.tone.role).glyph,
+                filled = chip.tone.filled,
                 onClick = { onSelect(chip.category) },
                 modifier = Modifier.testTag("statusChip_${chip.category.name}"),
             )
@@ -360,7 +360,10 @@ private fun StatusChips(
 
 private fun DashboardStatusChipUiState.displayValue(): String = temperature?.let { "${formatNumber(it)}°" } ?: value
 
-/** Only shown while something needs action: a leak, smoke, a low battery. */
+/**
+ * Only shown while something needs action: a leak, smoke, a low battery. A low battery is a
+ * quiet card with icon and text; a safety alert turns the banner red.
+ */
 @Composable
 private fun DashboardAttentionBanner(issues: List<DashboardOverviewIssue>) {
     AttentionBanner(
@@ -425,7 +428,7 @@ private fun PageSection(
     onAdd: (DashboardPageSectionUiState) -> Unit,
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.x12),
         modifier = Modifier.testTag("pageSection_${section.id}"),
     ) {
         if (page.isEditing && section.isUserSection) CustomSectionHeader(section, viewModel)
@@ -496,7 +499,7 @@ private fun WidgetMenu(
             Text(
                 "Size",
                 style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = Space.x16, vertical = 6.dp),
             )
             widget.supportedSizes.forEach { size ->
                 DropdownMenuItem(
@@ -565,28 +568,27 @@ private fun DashboardsList(
     onNew: () -> Unit,
 ) {
     val dashboards = page.navigation.filter { it.route.kind == DashboardRouteKind.Custom }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x12)) {
         SectionTitle("Dashboards")
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(Radius.lgShape)
                 .background(MaterialTheme.colorScheme.surface)
-                .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp)),
+                .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, Radius.lgShape),
         ) {
             dashboards.forEach { entry ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.navigate(entry.route) }
-                        .heightIn(min = 52.dp)
-                        .padding(horizontal = 14.dp)
-                        .testTag("dashboardLink_${entry.route.id}"),
-                    verticalAlignment = Alignment.CenterVertically,
+                ListRow(
+                    title = entry.title,
+                    icon = dashboardIcon(entry.icon),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.navigate(entry.route) }
+                            .heightIn(min = 52.dp)
+                            .padding(horizontal = 14.dp)
+                            .testTag("dashboardLink_${entry.route.id}"),
                 ) {
-                    Icon(dashboardIcon(entry.icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.size(12.dp))
-                    Text(entry.title, modifier = Modifier.weight(1f))
                     Icon(
                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
@@ -605,7 +607,7 @@ private fun DashboardsList(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(Space.x12))
                 Text("New Dashboard", color = MaterialTheme.colorScheme.primary)
             }
         }
@@ -659,11 +661,12 @@ private fun DeviceDetailSheet(
     var level by remember(card.percentage) { mutableFloatStateOf((card.percentage ?: 0).toFloat()) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            Modifier.fillMaxWidth().padding(24.dp).testTag("deviceDetail_${card.itemId}"),
+            Modifier.fillMaxWidth().padding(Space.x24).testTag("deviceDetail_${card.itemId}"),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val tint = card.widgetTint()
+                val onTint = HomePilotTheme.colors.onGlyph
                 Box(
                     Modifier
                         .size(
@@ -675,11 +678,11 @@ private fun DeviceDetailSheet(
                     Icon(
                         card.widgetIcon(),
                         contentDescription = null,
-                        tint = if (card.widgetIsActive) Color.White else tint,
+                        tint = if (card.widgetIsActive) onTint else tint,
                         modifier = Modifier.size(32.dp),
                     )
                 }
-                Spacer(Modifier.size(16.dp))
+                Spacer(Modifier.size(Space.x16))
                 Column {
                     Text(
                         card.semanticTitle,
@@ -788,7 +791,7 @@ private fun DeviceDetailSheet(
                 }
             }
             if (card.kind == DashboardCardKind.Cover) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
                     if (card.entityCard?.canOpen ==
                         true
                     ) {
@@ -832,7 +835,7 @@ private fun DeviceDetailSheet(
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Home, contentDescription = null)
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(Space.x12))
                 Text("Show on Home", modifier = Modifier.weight(1f))
                 Switch(
                     checked = widget.isOnHome,
@@ -853,16 +856,7 @@ private fun DeviceDetailSheet(
 // MARK: - Icons
 
 @Composable
-internal fun DashboardCategory.tint(): Color =
-    WidgetColors.pick(
-        when (this) {
-            DashboardCategory.Lights -> WidgetColors.amber
-            DashboardCategory.Climate -> WidgetColors.terracotta
-            DashboardCategory.Blinds -> WidgetColors.blue
-            DashboardCategory.Security -> WidgetColors.sage
-            DashboardCategory.Switches -> WidgetColors.teal
-        },
-    )
+internal fun DashboardCategory.tint(): Color = HomePilotTheme.colors.role(tone(isActive = false).role).glyph
 
 internal fun DashboardCategory.icon(): ImageVector =
     when (this) {

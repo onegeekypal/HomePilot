@@ -20,11 +20,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import pl.onegeekypal.homepilot.android.theme.ComponentColors
+import pl.onegeekypal.homepilot.android.HomePilotTheme
+import pl.onegeekypal.homepilot.android.HomePilotType
+import pl.onegeekypal.homepilot.android.Radius
+import pl.onegeekypal.homepilot.android.Space
 
 /**
  * A capsule with a glyph disc, a caption and a value: "Lights · 2 on". Tapping it opens what it
@@ -42,12 +46,12 @@ fun StatusChip(
 ) {
     Row(
         modifier
-            .clip(ComponentShapes.pill)
+            .clip(Radius.pill)
             .background(MaterialTheme.colorScheme.surface)
-            .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, ComponentShapes.pill)
-            .clickable(onClickLabel = "Open $title", onClick = onClick)
-            .heightIn(min = ComponentSpace.minTarget)
-            .padding(start = ComponentSpace.x8, end = ComponentSpace.x16)
+            .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, Radius.pill)
+            .clickable(onClickLabel = "Open $title", role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(start = Space.x8, end = Space.x16, top = Space.x4, bottom = Space.x4)
             .semantics(mergeDescendants = true) { contentDescription = "$title, $value" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -61,24 +65,21 @@ fun StatusChip(
             Icon(
                 icon,
                 contentDescription = null,
-                tint = if (filled) ComponentColors.onGlyph else tint,
+                tint = if (filled) HomePilotTheme.colors.onGlyph else tint,
                 modifier = Modifier.size(18.dp),
             )
         }
-        Spacer(Modifier.size(ComponentSpace.x8))
-        Column {
+        Spacer(Modifier.size(Space.x8))
+        Column(Modifier.clearAndSetSemantics {}) {
             Text(
                 title,
-                style = MaterialTheme.typography.labelSmall,
+                style = HomePilotType.caption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
             )
             Text(
                 value,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
+                style = HomePilotType.label.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
             )
         }
     }

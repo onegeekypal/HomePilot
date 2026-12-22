@@ -265,7 +265,7 @@ fun AgendaScreen(
                                         daysWithItems = windowItems.mapTo(HashSet()) { it.agendaDay },
                                         bandDays = visibleDays,
                                         onSelect = { viewModel.selectDate(it.year, it.month, it.day) },
-                                        modifier = Modifier.padding(horizontal = 8.dp),
+                                        modifier = Modifier.padding(horizontal = Space.x8),
                                     )
                                     HorizontalDivider(thickness = 0.5.dp)
                                 }
@@ -457,9 +457,9 @@ private fun SyncFailed(
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = DashboardDesign.spaceM, vertical = 4.dp)
-            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = DashboardDesign.spaceM, vertical = Space.x4)
+            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f), Radius.mdShape)
+            .padding(horizontal = Space.x12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

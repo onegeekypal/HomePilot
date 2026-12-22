@@ -1,21 +1,27 @@
 package pl.onegeekypal.homepilot.android.components
 
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import pl.onegeekypal.homepilot.android.HomePilotTheme
+import pl.onegeekypal.homepilot.android.HomePilotType
+import pl.onegeekypal.homepilot.android.Radius
+import pl.onegeekypal.homepilot.android.Space
 
 /**
  * A one-tap capsule action, used for scenes. It shows progress while pending and an attention
@@ -31,31 +37,38 @@ fun ScenePill(
     errorText: String? = null,
     enabled: Boolean = true,
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = HomePilotTheme.colors
     AssistChip(
         onClick = onClick,
         enabled = enabled,
-        shape = ComponentShapes.pill,
-        label = { Text(title, maxLines = 1) },
+        shape = Radius.pill,
+        colors =
+            AssistChipDefaults.assistChipColors(
+                containerColor = colors.card,
+                labelColor = colors.text,
+                leadingIconContentColor = if (errorText == null) colors.accent else colors.attentionText,
+            ),
+        label = { Text(title, style = HomePilotType.label, modifier = Modifier.padding(vertical = Space.x4)) },
         leadingIcon = {
             if (isPending) {
-                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                CircularProgressIndicator(
+                    Modifier.size(16.dp).clearAndSetSemantics {},
+                    color = colors.accent,
+                    strokeWidth = 2.dp,
+                )
             } else {
                 Icon(
                     if (errorText == null) icon else Icons.Default.ErrorOutline,
                     contentDescription = null,
-                    tint = if (errorText == null) colors.primary else colors.error,
                 )
             }
         },
         modifier =
-            modifier.heightIn(min = ComponentSpace.minTarget).semantics {
-                stateDescription =
-                    when {
-                        isPending -> "Starting"
-                        errorText != null -> "Failed: $errorText"
-                        else -> ""
-                    }
+            modifier.heightIn(min = 48.dp).semantics {
+                when {
+                    isPending -> stateDescription = "Starting"
+                    errorText != null -> stateDescription = "Failed: $errorText"
+                }
             },
     )
 }

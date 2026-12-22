@@ -3,20 +3,24 @@ package pl.onegeekypal.homepilot.android.components
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import pl.onegeekypal.homepilot.android.HomePilotTheme
+import pl.onegeekypal.homepilot.android.HomePilotType
+import pl.onegeekypal.homepilot.android.Radius
+import pl.onegeekypal.homepilot.android.Space
 
 /** DESIGN.md button variants. Same names on iOS (`HPButtonVariant`). */
 enum class HPButtonVariant {
@@ -46,34 +50,34 @@ fun HPButton(
 ) {
     val sized =
         modifier
-            .heightIn(min = ComponentSpace.minTarget)
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
             .then(if (expands) Modifier.fillMaxWidth() else Modifier)
     val content: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(ComponentSpace.x8))
+                Spacer(Modifier.size(Space.x8))
             }
-            Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 2)
+            Text(text, style = HomePilotType.label, textAlign = TextAlign.Center)
         }
     }
     when (variant) {
         HPButtonVariant.Primary ->
-            Button(onClick, sized, enabled, shape = ComponentShapes.pill) { content() }
+            Button(onClick, sized, enabled, shape = Radius.pill) { content() }
         HPButtonVariant.Secondary ->
-            OutlinedButton(onClick, sized, enabled, shape = ComponentShapes.pill) { content() }
+            OutlinedButton(onClick, sized, enabled, shape = Radius.pill) { content() }
         HPButtonVariant.Tonal ->
-            FilledTonalButton(onClick, sized, enabled, shape = ComponentShapes.pill) { content() }
+            FilledTonalButton(onClick, sized, enabled, shape = Radius.pill) { content() }
         HPButtonVariant.Destructive ->
             Button(
                 onClick,
                 sized,
                 enabled,
-                shape = ComponentShapes.pill,
+                shape = Radius.pill,
                 colors =
                     ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
+                        containerColor = HomePilotTheme.colors.attention.fill,
+                        contentColor = HomePilotTheme.colors.attention.ink,
                     ),
             ) { content() }
     }

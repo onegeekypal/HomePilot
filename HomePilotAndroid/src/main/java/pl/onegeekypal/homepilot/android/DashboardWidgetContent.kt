@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -307,6 +306,7 @@ private val DashboardCard.lightColor: Color?
         if (light.colorMode in setOf("hs", "xy", "rgb") && hue != null && saturation != null) {
             return Color.hsv(hue.toFloat().coerceIn(0f, 360f), (saturation / 100).toFloat().coerceIn(0f, 1f), 1f)
         }
+        // Device data, shown as reported (DESIGN.md): the light's own colour, never a token.
         val kelvin = light.kelvin ?: return null
         val warmth = ((6500 - kelvin) / 4500).toFloat().coerceIn(0f, 1f)
         return Color(1f, 1f - 0.25f * warmth, 1f - 0.55f * warmth)
@@ -322,7 +322,7 @@ private fun Swatch(
             .size(diameter.dp)
             .clip(CircleShape)
             .background(color)
-            .border(1.dp, Color.Black.copy(alpha = 0.15f), CircleShape),
+            .border(1.dp, HomePilotTheme.colors.text.copy(alpha = 0.15f), CircleShape),
     )
 }
 
@@ -385,7 +385,7 @@ private fun Reading(scope: WidgetScope) {
                     color = scope.palette.secondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(bottom = 4.dp),
+                    modifier = Modifier.padding(bottom = Space.x4),
                 )
             }
         }
@@ -404,7 +404,7 @@ private fun WideRow(
     Row(
         Modifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.x12),
     ) {
         scope.icon(40)
         Box(Modifier.weight(1f)) { Identity(scope, nameLines = 1) }
@@ -415,7 +415,7 @@ private fun WideRow(
 @Composable
 private fun LevelBarRow(scope: WidgetScope) {
     WideRow(scope, 140, 190) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
             scope.card.lightColor?.let { Swatch(it, 22) }
             WidgetLevelBar(scope.levelLabel, scope.levelValue, scope.palette, scope.canCommand) { scope.setLevel(it) }
         }
@@ -425,7 +425,7 @@ private fun LevelBarRow(scope: WidgetScope) {
 @Composable
 private fun CoverButtons(scope: WidgetScope) {
     val entity = scope.card.entityCard
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
         if (entity?.canOpen == true) {
             WidgetRoundButton(Icons.Default.ArrowUpward, "Open", scope.palette, scope.canCommand, Modifier.weight(1f)) {
                 scope.viewModel.openCover(scope.card.itemId)
@@ -455,7 +455,7 @@ private fun CoverBarRow(scope: WidgetScope) {
     Row(
         Modifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.x12),
     ) {
         scope.icon(40)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -465,7 +465,7 @@ private fun CoverBarRow(scope: WidgetScope) {
                     Modifier
                         .fillMaxWidth()
                         .height(4.dp)
-                        .clip(RoundedCornerShape(50))
+                        .clip(Radius.pill)
                         .background(scope.palette.track),
                 ) {
                     Box(
@@ -515,7 +515,7 @@ private fun StepperRow(scope: WidgetScope) {
     Row(
         Modifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.x12),
     ) {
         scope.icon(40)
         Box(Modifier.weight(1f)) { Identity(scope, nameLines = 1) }
@@ -565,7 +565,7 @@ private fun SparklineRow(scope: WidgetScope) {
     Row(
         Modifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.x12),
     ) {
         Column(Modifier.weight(1f)) {
             Caption(scope, scope.roomName?.let { "$it · ${scope.title}" } ?: scope.title)
@@ -665,11 +665,10 @@ private fun DialContent(scope: WidgetScope) {
 @Composable
 private fun LockPad(scope: WidgetScope) {
     val action = scope.quickAction
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.x4)) {
         Text(
             scope.title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = HomePilotType.headline,
             color = scope.palette.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -694,7 +693,7 @@ private fun LockPad(scope: WidgetScope) {
                     Icon(
                         scope.card.widgetIcon(),
                         contentDescription = null,
-                        tint = if (scope.palette.filled) Color.White else scope.palette.tint,
+                        tint = if (scope.palette.filled) scope.palette.onTint else scope.palette.tint,
                         modifier = Modifier.size(36.dp),
                     )
                 }
@@ -731,7 +730,7 @@ private fun LowHigh(scope: WidgetScope) {
 
 @Composable
 private fun ValueGraph(scope: WidgetScope) {
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.x4)) {
         Caption(scope, scope.roomName?.let { "$it · ${scope.title}" } ?: scope.title)
         ReadingText(scope, 32)
         WidgetSparkline(scope.history, scope.palette, Modifier.weight(1f).fillMaxWidth())
@@ -767,8 +766,8 @@ private fun ModeButtons(scope: WidgetScope) {
                 Modifier
                     .weight(1f)
                     .height(36.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(if (selected) scope.palette.tint else scope.palette.control)
+                    .clip(Radius.pill)
+                    .background(if (selected) scope.palette.primary else scope.palette.control)
                     .clickable(enabled = scope.canCommand) { scope.viewModel.setHvacMode(scope.card.itemId, mode) }
                     .semantics { stateDescription = if (selected) "Selected" else "" },
                 contentAlignment = Alignment.Center,
@@ -776,7 +775,7 @@ private fun ModeButtons(scope: WidgetScope) {
                 Text(
                     mode.replace('_', ' ').replaceFirstChar(Char::uppercase),
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (selected) Color.White else scope.palette.primary,
+                    color = if (selected) scope.palette.surface else scope.palette.primary,
                     maxLines = 1,
                 )
             }
@@ -789,13 +788,12 @@ private fun ChartContent(scope: WidgetScope) {
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         // The reading column widens with the text, so "Low" and "High" stay on one line.
         val columnWidth = 130.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
-        Column(Modifier.width(columnWidth).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.width(columnWidth).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Space.x4)) {
             scope.icon(36)
             Spacer(Modifier.weight(1f))
             Text(
                 scope.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = HomePilotType.headline,
                 color = scope.palette.primary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -852,7 +850,7 @@ internal fun WidgetLevelSlab(
     var dragValue by remember { mutableStateOf<Float?>(null) }
     var height by remember { mutableFloatStateOf(1f) }
     val shown = dragValue ?: value ?: 0f
-    val shape = RoundedCornerShape(16.dp)
+    val shape = Radius.mdShape
     BoxWithConstraints(
         modifier =
             modifier
@@ -907,7 +905,7 @@ internal fun WidgetLevelSlab(
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = palette.primary.copy(alpha = if (enabled) 1f else 0.55f),
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = Space.x8),
         )
     }
 }
@@ -933,7 +931,7 @@ internal fun WidgetDial(
             Modifier
                 .fillMaxHeight()
                 .aspectRatio(1f)
-                .padding(4.dp)
+                .padding(Space.x4)
                 .semantics {
                     contentDescription = "Target temperature"
                     stateDescription = target?.let { "${formatNumber(it)}°" } ?: "Unavailable"
@@ -1043,7 +1041,7 @@ internal fun WidgetBlindVisual(
 ) {
     val slat = palette.primary.copy(alpha = 0.35f)
     val frame = palette.primary.copy(alpha = 0.35f)
-    val pane = Color.White.copy(alpha = if (isOpen) 0.55f else 0.25f)
+    val pane = palette.onTint.copy(alpha = if (isOpen) 0.55f else 0.25f)
     Canvas(modifier) {
         val corner =
             androidx.compose.ui.geometry
@@ -1144,7 +1142,7 @@ internal fun WidgetTimeline(
     ) {
         val tint = palette.tint
         val track = palette.track
-        Canvas(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(50))) {
+        Canvas(Modifier.fillMaxWidth().height(12.dp).clip(Radius.pill)) {
             drawRect(track)
             spans.forEach { span ->
                 drawRect(

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.CalendarViewDay
@@ -270,13 +269,13 @@ fun ProfileBottomSheet(
                     .padding(horizontal = 20.dp)
                     .padding(bottom = 32.dp)
                     .testTag("profileSheetList"),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.x16),
         ) {
             item {
                 // ── User identity ────────────────────────────────────────
                 if (isLoading && currentUser == null) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.x12),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(44.dp))
@@ -289,12 +288,12 @@ fun ProfileBottomSheet(
                 } else if (currentUser != null) {
                     val user = currentUser!!
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.x16),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         UserAvatarView(name = user.name, imageUrl = profileViewModel.avatarUrl, size = 64.dp)
 
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(Space.x4)) {
                             Text(
                                 text = user.name,
                                 style = MaterialTheme.typography.titleMedium,
@@ -309,7 +308,7 @@ fun ProfileBottomSheet(
                                     SmallBadge("Admin", MaterialTheme.colorScheme.primary)
                                 }
                                 if (user.mfaModules.any { it.enabled }) {
-                                    SmallBadge("2FA", Color(0xFF34A853))
+                                    SmallBadge("2FA", HomePilotTheme.colors.secure.glyph)
                                 }
                             }
 
@@ -322,10 +321,11 @@ fun ProfileBottomSheet(
                                         else -> "○ ${ps.presenceState.replace('_', ' ')}"
                                     }
                                 val color =
+                                    // Presence has no colour of its own (DESIGN.md): text, quieter when away.
                                     if (ps.presenceState == "home") {
-                                        Color(0xFF34A853)
+                                        HomePilotTheme.colors.text
                                     } else {
-                                        MaterialTheme.colorScheme.outline
+                                        HomePilotTheme.colors.textSecondary
                                     }
                                 Text(
                                     text = label,
@@ -349,7 +349,7 @@ fun ProfileBottomSheet(
                     }
                 } else {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.x12),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         UserAvatarView(name = null, size = 44.dp)
@@ -410,7 +410,7 @@ fun ProfileBottomSheet(
                 item {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.x8),
                     ) {
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
@@ -472,7 +472,7 @@ fun ProfileBottomSheet(
                 item {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.x8),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Warning,
@@ -499,7 +499,7 @@ fun ProfileBottomSheet(
 
             aboutItems(onOpenLicences = { showLicences = true })
 
-            item { Spacer(Modifier.height(8.dp)) }
+            item { Spacer(Modifier.height(Space.x8)) }
         }
     }
 }
@@ -643,9 +643,9 @@ private fun SmallBadge(
     Box(
         modifier =
             Modifier
-                .clip(RoundedCornerShape(50))
+                .clip(Radius.pill)
                 .background(color.copy(alpha = 0.12f))
-                .padding(horizontal = 8.dp, vertical = 3.dp),
+                .padding(horizontal = Space.x8, vertical = 3.dp),
     ) {
         Text(
             text = label,
