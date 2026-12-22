@@ -91,12 +91,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import pl.onegeekypal.homepilot.android.components.HPButtonVariant
 import pl.onegeekypal.homepilot.android.components.AttentionBanner
 import pl.onegeekypal.homepilot.android.components.AttentionItem
 import pl.onegeekypal.homepilot.android.components.AttentionSeverity
 import pl.onegeekypal.homepilot.android.components.EmptyStateView
 import pl.onegeekypal.homepilot.android.components.HPButton
+import pl.onegeekypal.homepilot.android.components.HPButtonVariant
 import pl.onegeekypal.homepilot.android.components.ScenePill
 import pl.onegeekypal.homepilot.android.components.SectionHeader
 import pl.onegeekypal.homepilot.android.components.StatusChip

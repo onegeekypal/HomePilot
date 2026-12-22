@@ -24,10 +24,10 @@ struct StatusChip: View {
                     Text(title).font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
                     Text(value).font(.hpLabel).monospacedDigit().foregroundStyle(Color.hpText)
                 }
-                .lineLimit(1)
             }
             .padding(.leading, Theme.Space.x8)
             .padding(.trailing, Theme.Space.x16)
+            .padding(.vertical, Theme.Space.x4)
             .frame(minHeight: 44)
             .background(Color.hpCard, in: Capsule())
             .overlay { Capsule().strokeBorder(Color.hpOutline, lineWidth: 0.5) }

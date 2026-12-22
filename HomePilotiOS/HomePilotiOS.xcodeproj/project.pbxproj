@@ -53,6 +53,7 @@
 		AA0002 /* DiscoveryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0005 /* DiscoveryScreen.swift */; };
 		AA0009 /* NativeAuthorizationSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0008 /* NativeAuthorizationSession.swift */; };
 		AA0010 /* NotConfiguredView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0011 /* NotConfiguredView.swift */; };
+		39A900000000000000000001 /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39A900000000000000000002 /* EmptyStateView.swift */; };
 		AA0012 /* UserProfileSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0013 /* UserProfileSheet.swift */; };
 		AA0018 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = AA0016 /* Nuke */; };
 		AA0019 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = AA0017 /* NukeUI */; };
@@ -197,6 +198,7 @@
 		AA0005 /* DiscoveryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryScreen.swift; sourceTree = "<group>"; };
 		AA0008 /* NativeAuthorizationSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAuthorizationSession.swift; sourceTree = "<group>"; };
 		AA0011 /* NotConfiguredView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotConfiguredView.swift; sourceTree = "<group>"; };
+		39A900000000000000000002 /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
 		AA0013 /* UserProfileSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileSheet.swift; sourceTree = "<group>"; };
 		AA001B /* ImagePipelineConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePipelineConfig.swift; sourceTree = "<group>"; };
 		AA001D /* AgendaScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaScreen.swift; sourceTree = "<group>"; };
@@ -424,9 +426,18 @@
 				95E88B922D95D9D000B52F79 /* FormComponents */,
 				959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */,
 				AA0011 /* NotConfiguredView.swift */,
+				39A900000000000000000003 /* States */,
 				ACG107000000000000000000 /* Identity */,
 			);
 			path = Shared;
+			sourceTree = "<group>";
+		};
+		39A900000000000000000003 /* States */ = {
+			isa = PBXGroup;
+			children = (
+				39A900000000000000000002 /* EmptyStateView.swift */,
+			);
+			path = States;
 			sourceTree = "<group>";
 		};
 		AE3500000000000000000000 /* Components */ = {
@@ -756,6 +767,7 @@
 				2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */,
 				959EF0E12D9AA98000DA089B /* AnimatedTitleView.swift in Sources */,
 				AA0010 /* NotConfiguredView.swift in Sources */,
+				39A900000000000000000001 /* EmptyStateView.swift in Sources */,
 				95E88B942D95D9E300B52F79 /* FormTextField.swift in Sources */,
 				AE3500000000000000000101 /* HPButton.swift in Sources */,
 				AE3500000000000000000201 /* StatusChip.swift in Sources */,

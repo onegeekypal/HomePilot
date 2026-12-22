@@ -22,7 +22,11 @@ struct AttentionBanner: View {
     let items: [AttentionItem]
     @ScaledMetric(relativeTo: .body) private var disc: CGFloat = 32
 
-    var body: some View {
+    @ViewBuilder var body: some View {
+        if !items.isEmpty { banner }
+    }
+
+    private var banner: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                 if index > 0 { Divider().padding(.leading, disc + Theme.Space.x24) }
@@ -34,14 +38,14 @@ struct AttentionBanner: View {
                         .frame(width: disc, height: disc)
                         .background(isSafety ? Color.hpAttentionGlyph : text.opacity(0.08), in: Circle())
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.title).font(.hpLabel).lineLimit(2)
+                    VStack(alignment: .leading, spacing: Theme.Space.x4) {
+                        Text(item.title).font(.hpLabel)
                         Text(item.message).font(.hpFootnote).foregroundStyle(hasSafety ? text : Color.hpTextSecondary)
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, Theme.Space.x12)
-                .padding(.vertical, 10)
+                .padding(.vertical, Theme.Space.x12)
                 .accessibilityElement(children: .combine)
             }
         }

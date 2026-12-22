@@ -31,6 +31,7 @@ fun ScenePill(
     errorText: String? = null,
     enabled: Boolean = true,
 ) {
+    val colors = MaterialTheme.colorScheme
     AssistChip(
         onClick = onClick,
         enabled = enabled,
@@ -43,7 +44,7 @@ fun ScenePill(
                 Icon(
                     if (errorText == null) icon else Icons.Default.ErrorOutline,
                     contentDescription = null,
-                    tint = if (errorText == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    tint = if (errorText == null) colors.primary else colors.error,
                 )
             }
         },

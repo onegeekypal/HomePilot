@@ -21,11 +21,11 @@ struct HPButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.hpLabel)
-            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.center)
             .padding(.horizontal, Theme.Space.x16)
             .padding(.vertical, Theme.Space.x8)
-            .frame(maxWidth: expands ? .infinity : nil, minHeight: 44)
+            .frame(minWidth: 44, maxWidth: expands ? .infinity : nil, minHeight: 44)
             .foregroundStyle(foreground)
             .background { background }
             .overlay {
@@ -40,7 +40,7 @@ struct HPButtonStyle: ButtonStyle {
         case .primary: .hpOnAccent
         case .secondary: .accentColor
         case .tonal: .hpText
-        case .destructive: .hpOnGlyph
+        case .destructive: .hpAttentionInk
         }
     }
 
@@ -49,7 +49,7 @@ struct HPButtonStyle: ButtonStyle {
         case .primary: Capsule().fill(Color.accentColor)
         case .secondary: Capsule().fill(Color.hpCard)
         case .tonal: Color.clear.glassEffect(.regular.interactive(), in: .capsule)
-        case .destructive: Capsule().fill(Color.hpAttentionGlyph)
+        case .destructive: Capsule().fill(Color.hpAttentionFill)
         }
     }
 }

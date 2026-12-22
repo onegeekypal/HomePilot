@@ -149,7 +149,7 @@ Spacing keeps the dashboard grid (about 84 pt units, 10 pt gaps) and adds a 4-ba
 ### Components
 
 One implementation per platform, with the same name and variants (HP-35). Generic building
-blocks live in `HomePilotiOS/HomePilotiOS/Shared/Components/` (iOS) and the
+blocks live in `HomePilotiOS/HomePilotiOS/Shared/Components/` and `Shared/States/` (iOS) and the
 `pl.onegeekypal.homepilot.android.components` package (Android); screens use them instead
 of styling their own. On Android they read colour and type from `MaterialTheme`, so they
 follow the theme tokens; the one colour with no Material role, the glyph-disc icon, is
@@ -160,11 +160,11 @@ grows with the text size.
 | --- | --- | --- | --- | --- |
 | Button | `HPButton`, `.buttonStyle(.hp(_:))` | `HPButton` | primary (accent fill), secondary (card + outline, accent text), tonal (glass on iOS, tonal fill on Android), destructive (attention red); optional icon; `expands` for full width | enabled, pressed, disabled (45% on iOS, Material disabled on Android) |
 | Status chip | `StatusChip` | `StatusChip` | — | quiet (tinted disc), filled (solid disc: the category is active) |
-| Scenes pill | `ScenePill` | `ScenePill` | — | idle, pending (spinner, "Starting"), failed (attention icon, reason as hint), disabled |
+| Scene pill | `ScenePill` | `ScenePill` | — | idle, pending (spinner, "Starting"), failed (attention icon and accessible reason), disabled |
 | Attention banner | `AttentionBanner` + `AttentionItem` | `AttentionBanner` + `AttentionItem` | item severity: safety (red disc, banner turns attention fill), notice (quiet card, no colour) | shown only while it has items |
 | Section header | `SectionHeader` | `SectionHeader` | optional trailing action (usually a secondary `HPButton` or a menu) | — |
-| List row | `ListRow` | `ListRow` | optional icon, subtitle and trailing (value, toggle, chevron) | — |
-| Empty and error state | `EmptyStateView` (HP-39) | `EmptyStateView` | size: screen, section; optional action (an `HPButton`) | empty; error (`errorText` in attention text) |
+| List row | `ListRow` | `ListRow` | optional icon, subtitle and trailing content (value, toggle, chevron) | static, navigable when hosted in a button or clickable row |
+| Empty and error state | `EmptyStateView` | `EmptyStateView` | screen or section; optional action (an `HPButton`) | empty; error (`errorText` in attention text) |
 | Widget tile | `WidgetView` | `DashboardWidget` | Mini, Small, Wide, Large, Hero | active, off, pending, failed, unavailable ([Widgets](#widgets)) |
 | Room card | `RoomCard` | `RoomCard` | Small, Wide, Large | lit (room colour wash), safety alert, editing ([Room cards](#room-cards)) |
 | Detail sheet | `DeviceDetailSheet` | `DeviceDetailSheet` | — | live device state, command error with Retry |
