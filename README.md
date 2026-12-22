@@ -1,12 +1,12 @@
-# HomePilot
+# Unofficial Home Assistant Client
 
 **Early work in progress.**
 
-HomePilot is a native Android and iOS app for controlling a [Home Assistant](https://www.home-assistant.io/) home. It builds a dashboard from the areas and devices you already have, and puts your calendars and to-do lists next to it.
+Unofficial Home Assistant Client is a native Android and iOS app for controlling a [Home Assistant](https://www.home-assistant.io/) home. It builds a dashboard from the areas and devices you already have, and puts your calendars and to-do lists next to it.
 
 It is for people who run Home Assistant and want a phone and tablet app that works well before they customise anything.
 
-> **HomePilot is an unofficial client.** It is an independent project, not affiliated with or endorsed by the Home Assistant project.
+> **This is an unofficial client.** It is an independent project, not affiliated with or endorsed by the Home Assistant project.
 
 **This is a personal project.** [onegeekypal](https://github.com/onegeekypal) builds it in their spare time, first of all for their own use. You are welcome to use it, fork it and suggest changes, but there is no promise of support, replies or merged contributions. See [Contributing](CONTRIBUTING.md#what-to-expect).
 
@@ -42,7 +42,7 @@ You need a running Home Assistant server that your device can reach, and a build
 
 Sign-in is **disabled in a default build**. Home Assistant sends the login result back to a web address that belongs to the app, and this repository does not supply one. To sign in to a real server, follow [Configure sign-in](#configure-sign-in) first.
 
-Then open the app, pick your server from the discovered list or enter its address, and log in on the Home Assistant page that opens. HomePilot keeps the session in the platform's secure storage and never sees your password.
+Then open the app, pick your server from the discovered list or enter its address, and log in on the Home Assistant page that opens. The app keeps the session in the platform's secure storage and never sees your password.
 
 ## Build from source
 
@@ -59,8 +59,8 @@ No Home Assistant token, API key or Firebase file is needed to build.
 ### Get the code
 
 ```bash
-git clone https://github.com/onegeekypal/HomePilot.git
-cd HomePilot
+git clone https://github.com/onegeekypal/unofficial-ha-client.git
+cd unofficial-ha-client
 ```
 
 Tell Gradle where the Android SDK is. Android Studio does this when you open the project. Without it, set `ANDROID_HOME`, or create `local.properties` in the repository root with one line:
@@ -160,7 +160,7 @@ Where to read more:
 ## Contributing and support
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): what to expect, and how to propose a change
-- [Issues](https://github.com/onegeekypal/HomePilot/issues): bugs and ideas, with no guaranteed reply
+- [Issues](https://github.com/onegeekypal/unofficial-ha-client/issues): bugs and ideas, with no guaranteed reply
 - [SECURITY.md](SECURITY.md): report a vulnerability privately, not in an issue
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
