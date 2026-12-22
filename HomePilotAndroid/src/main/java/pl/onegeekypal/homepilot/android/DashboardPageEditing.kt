@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
@@ -69,7 +68,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -79,7 +77,6 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import pl.onegeekypal.homepilot.dashboard.DashboardPageSectionUiState
@@ -107,7 +104,7 @@ internal fun EditingBar(
             modifier = Modifier.testTag("pageEditUndo"),
         ) {
             Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = null)
-            Spacer(Modifier.size(4.dp))
+            Spacer(Modifier.size(Space.x4))
             Text("Undo")
         }
         Spacer(Modifier.weight(1f))
@@ -362,8 +359,8 @@ internal fun EditableSectionGrid(
         Box(
             Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(22.dp))
-                .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+                .clip(Radius.lgShape)
+                .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), Radius.lgShape)
                 .clickable(onClickLabel = "Add devices", onClick = onAdd)
                 .testTag("editAdd_${section.id}"),
             contentAlignment = Alignment.Center,
@@ -391,8 +388,11 @@ internal fun EditBadge(
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFF595959)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+        Box(
+            Modifier.size(28.dp).clip(CircleShape).background(HomePilotTheme.colors.text),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = HomePilotTheme.colors.card, modifier = Modifier.size(16.dp))
         }
     }
 }
@@ -427,12 +427,11 @@ internal fun AddWidgetSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("addWidgetSheet")) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Space.x16).testTag("addWidgetSheet")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "Add Devices",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = HomePilotType.title,
                     modifier = Modifier.weight(1f),
                 )
                 Button(
@@ -449,13 +448,13 @@ internal fun AddWidgetSheet(
                 onValueChange = { query = it },
                 placeholder = { Text("Devices and rooms") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = Space.x8),
             )
             if (groups.isEmpty()) {
                 Text(
                     if (query.isBlank()) "All matching devices are already on this page." else "No matching devices.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 24.dp),
+                    modifier = Modifier.padding(vertical = Space.x24),
                 )
             }
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
@@ -465,7 +464,7 @@ internal fun AddWidgetSheet(
                             room,
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                            modifier = Modifier.padding(top = Space.x12, bottom = Space.x4),
                         )
                     }
                     items(items.sortedBy { it.title }, key = { it.entityId }) { candidate ->
@@ -542,10 +541,10 @@ internal fun NewDashboardSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(16.dp).testTag("newDashboardSheet"),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.fillMaxWidth().padding(Space.x16).testTag("newDashboardSheet"),
+            verticalArrangement = Arrangement.spacedBy(Space.x16),
         ) {
-            Text("New Dashboard", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("New Dashboard", style = HomePilotType.title)
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(50) },
@@ -558,8 +557,8 @@ internal fun NewDashboardSheet(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(6),
                 modifier = Modifier.heightIn(max = 140.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.x8),
+                horizontalArrangement = Arrangement.spacedBy(Space.x8),
             ) {
                 items(dashboardIconKeys) { key ->
                     val chosen = key == icon
@@ -582,7 +581,12 @@ internal fun NewDashboardSheet(
                         Icon(
                             dashboardIcon(key),
                             contentDescription = key,
-                            tint = if (chosen) Color.White else MaterialTheme.colorScheme.primary,
+                            tint =
+                                if (chosen) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
                         )
                     }
                 }
@@ -625,7 +629,7 @@ internal fun NewDashboardSheet(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onDismiss) { Text("Cancel") }
                 Button(
@@ -671,11 +675,11 @@ internal fun LayoutErrorBanner(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(Radius.lgShape)
             .background(MaterialTheme.colorScheme.errorContainer)
-            .padding(16.dp)
+            .padding(Space.x16)
             .testTag("layoutErrorBanner"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.x8),
     ) {
         Text(message, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
         if (isUnsupportedFile) {

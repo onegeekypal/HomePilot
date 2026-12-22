@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -110,6 +109,7 @@ import pl.onegeekypal.homepilot.dashboard.DashboardStatusChipUiState
 import pl.onegeekypal.homepilot.dashboard.DashboardViewModel
 import pl.onegeekypal.homepilot.dashboard.DashboardWidgetUiState
 import pl.onegeekypal.homepilot.dashboard.WidgetSize
+import pl.onegeekypal.homepilot.dashboard.tone
 import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
 import kotlin.math.roundToInt
 
@@ -237,7 +237,7 @@ private fun PageHeader(
                     modifier = Modifier.testTag("pageBackHome"),
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    Spacer(Modifier.size(4.dp))
+                    Spacer(Modifier.size(Space.x4))
                     Text("Home")
                 }
             }
@@ -267,7 +267,7 @@ private fun PageTitleMenu(
     Box {
         Row(
             Modifier
-                .clip(RoundedCornerShape(12.dp))
+                .clip(Radius.mdShape)
                 .clickable(enabled = enabled, onClickLabel = "Choose page") { expanded = true }
                 .heightIn(min = 48.dp)
                 .testTag("pageTitleMenu"),
@@ -300,7 +300,7 @@ private fun PageTitleMenu(
                         Text(
                             title,
                             style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = Space.x16, vertical = Space.x8),
                         )
                     }
                     entries.forEach { entry ->
@@ -337,12 +337,13 @@ private fun StatusChips(
 ) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(DashboardDesign.spaceS)) {
         items(chips, key = { it.category.name }) { chip ->
-            val tint = chip.category.tint()
+            val tint = HomePilotTheme.colors.role(chip.tone.role).glyph
+            val chipFilled = chip.tone.filled
             Row(
                 Modifier
-                    .clip(RoundedCornerShape(50))
+                    .clip(Radius.pill)
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(50))
+                    .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, Radius.pill)
                     .clickable(onClickLabel = "Open ${chip.title}") { onSelect(chip.category) }
                     .heightIn(min = 48.dp)
                     .padding(start = 6.dp, end = 14.dp)
@@ -357,17 +358,17 @@ private fun StatusChips(
                         .size(
                             30.dp,
                         ).clip(CircleShape)
-                        .background(if (chip.isActive) tint else tint.copy(alpha = 0.14f)),
+                        .background(if (chipFilled) tint else tint.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         chip.category.icon(),
                         contentDescription = null,
-                        tint = if (chip.isActive) Color.White else tint,
+                        tint = if (chipFilled) HomePilotTheme.colors.onGlyph else tint,
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                Spacer(Modifier.size(8.dp))
+                Spacer(Modifier.size(Space.x8))
                 Column {
                     Text(
                         chip.title,
@@ -376,8 +377,7 @@ private fun StatusChips(
                     )
                     Text(
                         chip.displayValue(),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        style = HomePilotType.label,
                     )
                 }
             }
@@ -387,54 +387,54 @@ private fun StatusChips(
 
 private fun DashboardStatusChipUiState.displayValue(): String = temperature?.let { "${formatNumber(it)}°" } ?: value
 
-/** Only shown while something needs action: a leak, smoke, a low battery. */
+/**
+ * Only shown while something needs action: a leak, smoke, a low battery. A low battery is a
+ * quiet card with icon and text; a safety alert turns the banner red.
+ */
 @Composable
 private fun AttentionBanner(issues: List<DashboardOverviewIssue>) {
-    val tint =
-        if (issues.firstOrNull()?.category ==
-            DashboardAttentionCategory.LowBattery
-        ) {
-            WidgetColors.orange.first
-        } else {
-            MaterialTheme.colorScheme.error
-        }
+    val tokens = HomePilotTheme.colors
+
+    fun isSafety(issue: DashboardOverviewIssue) = issue.category != DashboardAttentionCategory.LowBattery
+    val hasSafetyIssue = issues.any(::isSafety)
+    val text = if (hasSafetyIssue) tokens.attention.ink else tokens.text
+    val shape = Radius.lgShape
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(tint.copy(alpha = 0.10f))
-            .border(1.dp, tint.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+            .clip(shape)
+            .background(if (hasSafetyIssue) tokens.attention.fill else tokens.card)
+            .border(1.dp, if (hasSafetyIssue) tokens.attention.glyph.copy(alpha = 0.35f) else tokens.outline, shape)
             .testTag("attentionBanner"),
     ) {
         issues.forEachIndexed { index, issue ->
             if (index > 0) HorizontalDivider(Modifier.padding(start = 56.dp))
             Row(
-                Modifier.padding(horizontal = 12.dp, vertical = 10.dp).semantics(mergeDescendants = true) {},
+                Modifier.padding(horizontal = Space.x12, vertical = 10.dp).semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val itemTint =
-                    if (issue.category ==
-                        DashboardAttentionCategory.LowBattery
-                    ) {
-                        WidgetColors.orange.first
-                    } else {
-                        MaterialTheme.colorScheme.error
-                    }
-                Box(Modifier.size(32.dp).clip(CircleShape).background(itemTint), contentAlignment = Alignment.Center) {
+                val safety = isSafety(issue)
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(if (safety) tokens.attention.glyph else text.copy(alpha = 0.08f)),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Icon(
                         issue.category.icon(),
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = if (safety) tokens.onGlyph else text,
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(Space.x12))
                 Column {
-                    Text(issue.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(issue.title, style = HomePilotType.label, color = text)
                     Text(
                         issue.category.label(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = HomePilotType.footnote,
+                        color = if (hasSafetyIssue) text else tokens.textSecondary,
                     )
                 }
             }
@@ -499,7 +499,7 @@ private fun PageSection(
     onAdd: (DashboardPageSectionUiState) -> Unit,
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.x12),
         modifier = Modifier.testTag("pageSection_${section.id}"),
     ) {
         if (page.isEditing && section.isUserSection) CustomSectionHeader(section, viewModel)
@@ -569,7 +569,7 @@ private fun WidgetMenu(
             Text(
                 "Size",
                 style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = Space.x16, vertical = 6.dp),
             )
             widget.supportedSizes.forEach { size ->
                 DropdownMenuItem(
@@ -638,14 +638,14 @@ private fun DashboardsList(
     onNew: () -> Unit,
 ) {
     val dashboards = page.navigation.filter { it.route.kind == DashboardRouteKind.Custom }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x12)) {
         SectionTitle("Dashboards")
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(Radius.lgShape)
                 .background(MaterialTheme.colorScheme.surface)
-                .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp)),
+                .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, Radius.lgShape),
         ) {
             dashboards.forEach { entry ->
                 Row(
@@ -658,7 +658,7 @@ private fun DashboardsList(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(dashboardIcon(entry.icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.size(12.dp))
+                    Spacer(Modifier.size(Space.x12))
                     Text(entry.title, modifier = Modifier.weight(1f))
                     Icon(
                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -678,7 +678,7 @@ private fun DashboardsList(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(Space.x12))
                 Text("New Dashboard", color = MaterialTheme.colorScheme.primary)
             }
         }
@@ -693,7 +693,7 @@ private fun EmptyPage(
     Column(
         Modifier.fillMaxWidth().padding(vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.x8),
     ) {
         Icon(
             Icons.Default.Dashboard,
@@ -701,7 +701,7 @@ private fun EmptyPage(
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(48.dp),
         )
-        Text("Nothing here yet", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text("Nothing here yet", style = HomePilotType.title)
         Text(
             when (page.route.kind) {
                 DashboardRouteKind.Room -> "Devices you assign to this room in Home Assistant appear here."
@@ -736,11 +736,12 @@ private fun DeviceDetailSheet(
     var level by remember(card.percentage) { mutableFloatStateOf((card.percentage ?: 0).toFloat()) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            Modifier.fillMaxWidth().padding(24.dp).testTag("deviceDetail_${card.itemId}"),
+            Modifier.fillMaxWidth().padding(Space.x24).testTag("deviceDetail_${card.itemId}"),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val tint = card.widgetTint()
+                val onTint = HomePilotTheme.colors.onGlyph
                 Box(
                     Modifier
                         .size(
@@ -752,11 +753,11 @@ private fun DeviceDetailSheet(
                     Icon(
                         card.widgetIcon(),
                         contentDescription = null,
-                        tint = if (card.widgetIsActive) Color.White else tint,
+                        tint = if (card.widgetIsActive) onTint else tint,
                         modifier = Modifier.size(32.dp),
                     )
                 }
-                Spacer(Modifier.size(16.dp))
+                Spacer(Modifier.size(Space.x16))
                 Column {
                     Text(
                         card.semanticTitle,
@@ -865,7 +866,7 @@ private fun DeviceDetailSheet(
                 }
             }
             if (card.kind == DashboardCardKind.Cover) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
                     if (card.entityCard?.canOpen ==
                         true
                     ) {
@@ -908,7 +909,7 @@ private fun DeviceDetailSheet(
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Home, contentDescription = null)
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(Space.x12))
                 Text("Show on Home", modifier = Modifier.weight(1f))
                 Switch(
                     checked = widget.isOnHome,
@@ -929,16 +930,7 @@ private fun DeviceDetailSheet(
 // MARK: - Icons
 
 @Composable
-internal fun DashboardCategory.tint(): Color =
-    WidgetColors.pick(
-        when (this) {
-            DashboardCategory.Lights -> WidgetColors.amber
-            DashboardCategory.Climate -> WidgetColors.terracotta
-            DashboardCategory.Blinds -> WidgetColors.blue
-            DashboardCategory.Security -> WidgetColors.sage
-            DashboardCategory.Switches -> WidgetColors.teal
-        },
-    )
+internal fun DashboardCategory.tint(): Color = HomePilotTheme.colors.role(tone(isActive = false).role).glyph
 
 internal fun DashboardCategory.icon(): ImageVector =
     when (this) {

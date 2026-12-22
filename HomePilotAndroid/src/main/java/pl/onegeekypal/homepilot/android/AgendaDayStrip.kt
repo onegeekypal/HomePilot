@@ -153,7 +153,7 @@ private fun DayChip(
     Column(
         modifier =
             modifier
-                .padding(vertical = 4.dp)
+                .padding(vertical = Space.x4)
                 .then(
                     if (inBand) {
                         Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), band)

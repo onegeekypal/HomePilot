@@ -16,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.connection.ConnectionRecord
 
@@ -40,7 +39,7 @@ fun ConnectionsPanel(
     var local by remember { mutableStateOf(true) }
     var approved by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { viewModel.refreshConnections() }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x8)) {
         Text("Connections")
         if (cacheCleanupPending) {
             Text("Cached data cleanup pending. Profile or agenda data may remain on this device. Unlock it and retry.")

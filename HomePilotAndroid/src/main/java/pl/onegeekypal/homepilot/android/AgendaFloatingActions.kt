@@ -91,8 +91,7 @@ internal fun AgendaTodayButton(
             )
             Text(
                 "${date.dayOfMonth}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = HomePilotType.headline,
             )
         }
     }
