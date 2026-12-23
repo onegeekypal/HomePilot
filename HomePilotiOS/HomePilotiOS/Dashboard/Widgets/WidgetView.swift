@@ -70,7 +70,7 @@ struct WidgetView: View {
         }
     }
 
-    /// "Kitchen · On · 2 h": room (off its room page), state, and for switches and contacts how long.
+    /// "On · 2 h · Kitchen": state first so it survives truncation, then duration and room.
     var stateLine: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             Text(stateLineText(at: context.date))
@@ -82,12 +82,11 @@ struct WidgetView: View {
     }
 
     func stateLineText(at date: Date) -> String {
-        var parts: [String] = []
-        if let roomName, !roomName.isEmpty { parts.append(roomName) }
-        parts.append(stateText)
+        var parts = [stateText]
         if card.actionStatus == .idle, showsDuration, let since = card.widgetChangedAt {
             parts.append(Self.duration(from: since, to: date))
         }
+        if let roomName, !roomName.isEmpty { parts.append(roomName) }
         return parts.joined(separator: " · ")
     }
 

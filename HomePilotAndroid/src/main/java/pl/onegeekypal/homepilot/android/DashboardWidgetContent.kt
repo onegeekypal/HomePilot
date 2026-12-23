@@ -155,7 +155,7 @@ internal fun durationText(seconds: Long): String {
     }
 }
 
-/** "Kitchen · On · 2 h": room (off its room page), state, and for switches and contacts how long. */
+/** "On · 2 h · Kitchen": state first so it survives truncation, then duration and room. */
 @Composable
 private fun StateLine(scope: WidgetScope) {
     val now = rememberNowSeconds()
@@ -165,13 +165,12 @@ private fun StateLine(scope: WidgetScope) {
             DashboardCardKind.Light -> scope.content == WidgetContent.Switch || scope.content == WidgetContent.Label
             else -> false
         }
-    val parts = mutableListOf<String>()
-    scope.roomName?.takeIf { it.isNotBlank() }?.let(parts::add)
-    parts += scope.state
+    val parts = mutableListOf(scope.state)
     val since = scope.card.entityCard?.changedAtEpochSeconds
     if (showsDuration && since != null && scope.card.actionStatus == CardActionStatus.Idle) {
         parts += durationText(now - since)
     }
+    scope.roomName?.takeIf { it.isNotBlank() }?.let(parts::add)
     Text(
         parts.joinToString(" · "),
         style = HomePilotType.footnote,
@@ -339,7 +338,7 @@ private fun Badge(scope: WidgetScope) {
                 CardActionStatus.Pending -> "…"
                 CardActionStatus.Idle -> scope.card.widgetShortStateText()
             },
-            style = HomePilotType.label,
+            style = if (scope.card.kind == DashboardCardKind.Unavailable) HomePilotType.caption else HomePilotType.label,
             color = scope.palette.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
