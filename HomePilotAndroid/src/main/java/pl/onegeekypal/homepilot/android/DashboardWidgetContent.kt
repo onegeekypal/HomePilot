@@ -329,7 +329,8 @@ private fun Swatch(
 
 @Composable
 private fun Badge(scope: WidgetScope) {
-    val stateStyle = if (scope.card.kind == DashboardCardKind.Unavailable) HomePilotType.caption else HomePilotType.label
+    val stateStyle =
+        if (scope.card.kind == DashboardCardKind.Unavailable) HomePilotType.caption else HomePilotType.label
     Column(Modifier.fillMaxSize()) {
         scope.icon(30)
         Spacer(Modifier.weight(1f))

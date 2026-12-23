@@ -28,6 +28,7 @@ import pl.onegeekypal.homepilot.homeassistant.dataModels.ConnectionState
  * Debug-only: the dashboard pages on the shared sample home, for previews and screenshots.
  * `adb shell am start -n com.example.homepilot.debug/pl.onegeekypal.homepilot.android.DashboardPagesPreviewActivity`
  * Add `--ez gallery true` for every widget kind at every size it supports.
+ * Add `--es phase sending` or `--es phase failed` to preview command feedback in the gallery.
  * Sample data only; no Home Assistant connection and no device commands.
  */
 class DashboardPagesPreviewActivity : ComponentActivity() {
@@ -38,11 +39,17 @@ class DashboardPagesPreviewActivity : ComponentActivity() {
         enableEdgeToEdge()
         val offline = intent.getBooleanExtra("offline", false)
         val gallery = intent.getBooleanExtra("gallery", false)
+        val phase =
+            when (intent.getStringExtra("phase")) {
+                "sending" -> DashboardCommandPhase.Sending
+                "failed" -> DashboardCommandPhase.Failed
+                else -> DashboardCommandPhase.Idle
+            }
         setContent {
             MyApplicationTheme {
                 Surface(Modifier.fillMaxSize().safeDrawingPadding(), color = MaterialTheme.colorScheme.background) {
                     if (gallery) {
-                        WidgetGallery(viewModel)
+                        WidgetGallery(viewModel, phase)
                     } else {
                         DashboardPagesScreen(
                             viewModel = viewModel,
@@ -58,8 +65,11 @@ class DashboardPagesPreviewActivity : ComponentActivity() {
 
 /** Every device kind at every size it supports, on preview fixtures. Widgets here never send commands. */
 @Composable
-private fun WidgetGallery(viewModel: MockDashboardViewModel) {
-    val cards = DashboardDevicePreviewFixtures.cards(DashboardCommandPhase.Idle)
+private fun WidgetGallery(
+    viewModel: MockDashboardViewModel,
+    phase: DashboardCommandPhase,
+) {
+    val cards = DashboardDevicePreviewFixtures.cards(phase)
     Column(
         Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
