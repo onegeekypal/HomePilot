@@ -33,7 +33,6 @@ struct WidgetView: View {
             .background(palette.surface)
             .clipShape(shape)
             .overlay { if !isFilled { shape.strokeBorder(Color.hpOutline, lineWidth: 0.5) } }
-            .opacity(card.kind == .unavailable ? 0.6 : 1)
             .contentShape(shape)
             .onTapGesture { if isInteractive { showDetails = true } }
             .animation(.easeOut(duration: 0.2), value: isFilled)
@@ -198,6 +197,7 @@ struct WidgetView: View {
     }
 
     var shortStateText: String {
+        if card.actionStatus == .failed { return "Failed" }
         if card.actionStatus == .pending { return "…" }
         return card.widgetShortStateText
     }

@@ -35,7 +35,7 @@ extension WidgetView {
             icon(diameter: 30)
             Spacer(minLength: 2)
             Text(shortStateText)
-                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .font(.hpLabel.monospacedDigit())
                 .foregroundStyle(palette.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -58,7 +58,7 @@ extension WidgetView {
                     identity(nameFont: .hpHeadline, nameLines: 3)
                 }
             } else {
-                HStack(alignment: .center, spacing: 10) {
+                HStack(alignment: .center, spacing: Theme.Space.x12) {
                     icon(diameter: 40)
                     identity(nameLines: roomName == nil ? 2 : 1)
                     Spacer(minLength: 0)
@@ -147,7 +147,7 @@ extension WidgetView {
     private var coverBar: some View {
         HStack(alignment: .center, spacing: Theme.Space.x12) {
             icon(diameter: 40)
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: Theme.Space.x4) {
                 identity(nameLines: 1)
                 if let position = card.percentage?.doubleValue {
                     GeometryReader { geometry in
@@ -294,7 +294,7 @@ extension WidgetView {
 
     /// Identity on the left; a tall brightness or speed slab on the right.
     private var slab: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: Theme.Space.x12) {
             VStack(alignment: .leading, spacing: Theme.Space.x8) {
                 icon(diameter: 44)
                 Spacer(minLength: 0)

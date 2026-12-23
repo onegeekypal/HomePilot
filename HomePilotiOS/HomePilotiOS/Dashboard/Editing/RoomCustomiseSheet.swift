@@ -117,7 +117,7 @@ struct RoomCustomiseSheet: View {
 
     private var colours: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
+            HStack(spacing: Theme.Space.x12) {
                 swatch(nil, color: RoomAccent.colors(for: nil).glyph, name: "Automatic")
                 ForEach(RoomAccent.all, id: \.self) { option in
                     swatch(option, color: option.colors.glyph, name: option.displayName)

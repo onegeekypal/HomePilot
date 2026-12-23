@@ -168,20 +168,17 @@ Android. Labels can grow with the text size.
 | Section header | `SectionHeader` | `SectionHeader` | optional trailing action (usually a secondary `HPButton` or a menu) | — |
 | List row | `ListRow` | `ListRow` | optional icon, subtitle and trailing content (value, toggle, chevron) | static, navigable when hosted in a button or clickable row |
 | Empty and error state | `EmptyStateView` | `EmptyStateView` | screen or section; optional action (an `HPButton`) | empty; error (`errorText` in attention text) |
-| Widget tile | `WidgetView` | `DashboardWidget` | Mini, Small, Wide, Large, Hero | active, off, pending, failed, unavailable ([Widgets](#widgets)) |
+| Widget tile | `WidgetView` | `WidgetView` | Mini, Small, Wide, Large, Hero | active, off, pending, failed, unavailable ([Widgets](#widgets)) |
 | Room card | `RoomCard` | `RoomCard` | Small, Wide, Large | lit (room colour wash), safety alert, editing ([Room cards](#room-cards)) |
 | Detail sheet | `DeviceDetailSheet` | `DeviceDetailSheet` | — | live device state, command error with Retry |
-| Toggle and slider | `WidgetSwitch`, `WidgetLevelBar`, `WidgetLevelSlab`; system `Toggle`, `Slider` elsewhere | `PowerSwitch`, `WidgetLevelBar`, `WidgetLevelSlab`; Material `Switch`, `Slider` elsewhere | — | enabled, disabled when offline |
+| Toggle and slider | `WidgetSwitch`, `WidgetLevelBar`, `WidgetLevelSlab`; system `Toggle`, `Slider` elsewhere | `WidgetSwitch`, `WidgetLevelBar`, `WidgetLevelSlab`; Material `Switch`, `Slider` elsewhere | — | enabled, disabled when offline |
 | Avatar | `UserAvatarView` | `UserAvatarView` | picture, initials, icon | — |
 | Form field | `FormTextField` | Material `OutlinedTextField` | — | — |
 
 Sheets and menus stay native (`.sheet` and `Menu` on iOS, `ModalBottomSheet` and
 `DropdownMenu` on Android), on the xl radius. Confirmation dialogs keep their system buttons.
 
-Not unified yet: the widget tile and its switch have different names per platform
-(`WidgetView`/`DashboardWidget`, `WidgetSwitch`/`PowerSwitch`), and Android has no shared
-form field. Renaming the tile touches every widget file, so it waits for the Dashboard
-restyle (HP-37); the form field joins the Profile restyle (HP-39).
+Android’s shared form field is planned for the Profile restyle (HP-39).
 
 ### Backgrounds
 
@@ -337,13 +334,44 @@ settings.
 - **State is shown by fill:** an active device is a filled tile, blue unless it is a light
   (amber), heating (orange) or a lock needing attention (red); an inactive one is a quiet
   surface. Each state label appears once; a visible level control carries the percentage,
-  so the state line drops it. *(Android still uses eight kind colours.)*
+  so the state line drops it.
 - **Graphs** are quiet and axis-free except at Hero. While history loads, or when there is
   nothing to draw, they show a plain baseline, never invented data.
 - **Colour is for state and interaction:** the palette is not decoration. Light mode
   mixes fills toward white, dark mode keeps them deeper, and text keeps its contrast.
 - **Depth lives in the detail sheet:** large controls, light colour, Show on Home, and
   command errors with Retry. Widgets stay glanceable.
+
+## Dashboard styling
+
+How the Dashboard applies the [design system](#design-system) (HP-37). Behaviour, sizes and
+saved layouts are unchanged by it.
+
+| Element | Surface and radius | Type roles |
+| --- | --- | --- |
+| Page title | Canvas, title menu chevron in secondary text | largeTitle |
+| Status chip | Card, pill, hairline outline; active chips use the role fill | label (value), caption (name) |
+| Attention banner | Card, lg; a safety alert uses the attention fill and ink | label (title), footnote (kind) |
+| Scenes pill | Card, pill | label |
+| Section header | Canvas | title |
+| Widget tile | Role fill when active, card when not; lg | headline or label (name), footnote (state), numeric (readings) |
+| Room card | Room colour fill when lit, card when not; lg | headline or label (name), footnote (readings, summary) |
+| Detail sheet | System sheet; controls on md and lg | title (name), numeric (target), callout (errors) |
+| Connection banner | Glass, pill | label |
+
+- **Widget states:** active is the role fill with a solid glyph disc and role ink; inactive
+  is the card with the role glyph; unavailable is the card with secondary text and no
+  quick action; pending and failed keep their tile and show the state text from the
+  [interaction contract](#interaction-contract) in secondary or attention text. The same
+  rules hold in light, dark and increased contrast.
+- **Level bars** on a filled tile use the level fill token; on a card they use the role glyph
+  over a faint track.
+- **Spacing:** the grid keeps its 84 pt units and 10 pt gaps; inside tiles, cards and sheets
+  spacing comes from the 4-based scale.
+- **Platforms:** iOS uses the `Theme/` type roles, `Theme.Space` and `Colors.xcassets`;
+  Android uses `HomePilotType`, `Space`, `Radius` and `HomePilotTheme.colors`. A few
+  tight offsets inside widget tiles (2 to 6 pt) and the large reading sizes stay fixed so
+  every size keeps its footprint.
 
 ## Room cards
 

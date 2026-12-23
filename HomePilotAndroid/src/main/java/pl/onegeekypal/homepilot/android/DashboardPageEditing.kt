@@ -135,7 +135,7 @@ internal fun EditingBar(
         } else {
             Text(
                 "Hold and drag to arrange",
-                style = MaterialTheme.typography.bodySmall,
+                style = HomePilotType.footnote,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -316,7 +316,7 @@ internal fun EditableSectionGrid(
                                 )
                         },
                 ) {
-                    DashboardWidget(
+                    WidgetView(
                         card = widget.card,
                         size = sizes[index],
                         viewModel = viewModel,
@@ -371,7 +371,7 @@ internal fun EditableSectionGrid(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.size(6.dp))
-                Text("Add", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+                Text("Add", color = MaterialTheme.colorScheme.primary, style = HomePilotType.headline)
             }
         }
     }
@@ -466,7 +466,7 @@ internal fun AddWidgetSheet(
                     item(key = "room:$room") {
                         Text(
                             room,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = HomePilotType.label,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = Space.x12, bottom = Space.x4),
                         )
@@ -487,7 +487,7 @@ internal fun AddWidgetSheet(
                                 Text(candidate.title)
                                 Text(
                                     candidate.deviceType,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = HomePilotType.footnote,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
@@ -557,7 +557,7 @@ internal fun NewDashboardSheet(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("newDashboardName"),
             )
-            Text("Icon", style = MaterialTheme.typography.labelLarge)
+            Text("Icon", style = HomePilotType.label)
             LazyVerticalGrid(
                 columns = GridCells.Fixed(6),
                 modifier = Modifier.heightIn(max = 140.dp),
@@ -630,7 +630,7 @@ internal fun NewDashboardSheet(
                 } else {
                     "Its devices are copied in; you can rearrange or remove them afterwards."
                 },
-                style = MaterialTheme.typography.bodySmall,
+                style = HomePilotType.footnote,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
@@ -685,7 +685,7 @@ internal fun LayoutErrorBanner(
             .testTag("layoutErrorBanner"),
         verticalArrangement = Arrangement.spacedBy(Space.x8),
     ) {
-        Text(message, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
+        Text(message, color = MaterialTheme.colorScheme.onErrorContainer, style = HomePilotType.callout)
         if (isUnsupportedFile) {
             HPButton(
                 text = "Reset Page Layouts",

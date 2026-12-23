@@ -25,7 +25,7 @@ struct DashboardConnectionBanner: View {
             .accessibilityHidden(true)
 
             Text(title)
-                .font(.subheadline.bold())
+                .font(.hpLabel)
                 .contentTransition(.opacity)
                 .accessibilityLabel(accessibilityTitle)
                 .accessibilityIdentifier("dashboardConnectionBanner")

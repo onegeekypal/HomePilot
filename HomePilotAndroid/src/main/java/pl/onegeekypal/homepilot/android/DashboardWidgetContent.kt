@@ -174,7 +174,7 @@ private fun StateLine(scope: WidgetScope) {
     }
     Text(
         parts.joinToString(" · "),
-        style = MaterialTheme.typography.bodySmall,
+        style = HomePilotType.footnote,
         color =
             if (scope.card.actionStatus ==
                 CardActionStatus.Failed
@@ -197,7 +197,7 @@ private fun Identity(
     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
         Text(
             scope.title,
-            style = if (large) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+            style = if (large) HomePilotType.headline else HomePilotType.label,
             fontWeight = FontWeight.SemiBold,
             color = scope.palette.primary,
             maxLines = nameLines,
@@ -223,14 +223,14 @@ private fun Caption(
         )
         Text(
             text,
-            style = MaterialTheme.typography.labelLarge,
+            style = HomePilotType.label,
             color = scope.palette.secondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         if (trailing != null) {
-            Text(trailing, style = MaterialTheme.typography.labelMedium, color = scope.palette.secondary, maxLines = 1)
+            Text(trailing, style = HomePilotType.caption, color = scope.palette.secondary, maxLines = 1)
         }
     }
 }
@@ -334,15 +334,19 @@ private fun Badge(scope: WidgetScope) {
         scope.icon(30)
         Spacer(Modifier.weight(1f))
         Text(
-            if (scope.card.actionStatus == CardActionStatus.Pending) "…" else scope.card.widgetShortStateText(),
-            style = MaterialTheme.typography.labelLarge,
+            when (scope.card.actionStatus) {
+                CardActionStatus.Failed -> "Failed"
+                CardActionStatus.Pending -> "…"
+                CardActionStatus.Idle -> scope.card.widgetShortStateText()
+            },
+            style = HomePilotType.label,
             color = scope.palette.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
             scope.title,
-            style = MaterialTheme.typography.labelSmall,
+            style = HomePilotType.caption2,
             color = scope.palette.secondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -381,7 +385,7 @@ private fun Reading(scope: WidgetScope) {
             if (trailing != null) {
                 Text(
                     trailing,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = HomePilotType.caption,
                     color = scope.palette.secondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -482,7 +486,7 @@ private fun CoverBarRow(scope: WidgetScope) {
 }
 
 @Composable
-private fun PowerSwitch(scope: WidgetScope) {
+private fun WidgetSwitch(scope: WidgetScope) {
     Switch(
         checked = scope.card.isOn == true,
         onCheckedChange = { on -> if (scope.canCommand) scope.viewModel.setPower(scope.card.itemId, on) },
@@ -499,13 +503,13 @@ private fun SwitchContent(scope: WidgetScope) {
             Row(verticalAlignment = Alignment.Top) {
                 scope.icon(44)
                 Spacer(Modifier.weight(1f))
-                PowerSwitch(scope)
+                WidgetSwitch(scope)
             }
             Spacer(Modifier.weight(1f))
             Identity(scope, large = true)
         }
     } else {
-        WideRow(scope, 52, 60) { PowerSwitch(scope) }
+        WideRow(scope, 52, 60) { WidgetSwitch(scope) }
     }
 }
 
@@ -710,20 +714,20 @@ private fun LowHigh(scope: WidgetScope) {
         if (low != null && high != null) {
             Text(
                 "Low ${formatNumber(low)}",
-                style = MaterialTheme.typography.labelSmall,
+                style = HomePilotType.caption2,
                 color = scope.palette.secondary,
                 maxLines = 1,
             )
             Spacer(Modifier.weight(1f))
             Text(
                 "High ${formatNumber(high)}",
-                style = MaterialTheme.typography.labelSmall,
+                style = HomePilotType.caption2,
                 color = scope.palette.secondary,
                 maxLines = 1,
                 modifier = Modifier.padding(start = 6.dp),
             )
         } else {
-            Text("Last 24 hours", style = MaterialTheme.typography.labelSmall, color = scope.palette.secondary)
+            Text("Last 24 hours", style = HomePilotType.caption2, color = scope.palette.secondary)
         }
     }
 }
@@ -748,7 +752,7 @@ private fun DialGraph(scope: WidgetScope) {
             Dial(scope, compact = false, modifier = Modifier.weight(1f).fillMaxWidth())
         }
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Last 24 hours", style = MaterialTheme.typography.labelMedium, color = scope.palette.secondary)
+            Text("Last 24 hours", style = HomePilotType.caption, color = scope.palette.secondary)
             WidgetSparkline(scope.history, scope.palette, Modifier.weight(1f).fillMaxWidth())
             ModeButtons(scope)
         }
@@ -774,7 +778,7 @@ private fun ModeButtons(scope: WidgetScope) {
             ) {
                 Text(
                     mode.replace('_', ' ').replaceFirstChar(Char::uppercase),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = HomePilotType.caption,
                     color = if (selected) scope.palette.surface else scope.palette.primary,
                     maxLines = 1,
                 )
@@ -808,7 +812,7 @@ private fun ChartContent(scope: WidgetScope) {
                     scope.history?.max?.let {
                         Text(
                             "${formatNumber(it)}${scope.graphUnit}",
-                            style = MaterialTheme.typography.labelSmall,
+                            style = HomePilotType.caption2,
                             color = scope.palette.secondary,
                         )
                     }
@@ -816,18 +820,18 @@ private fun ChartContent(scope: WidgetScope) {
                     scope.history?.min?.let {
                         Text(
                             "${formatNumber(it)}${scope.graphUnit}",
-                            style = MaterialTheme.typography.labelSmall,
+                            style = HomePilotType.caption2,
                             color = scope.palette.secondary,
                         )
                     }
                 }
             }
             Row(Modifier.fillMaxWidth()) {
-                Text("24 h", style = MaterialTheme.typography.labelSmall, color = scope.palette.secondary)
+                Text("24 h", style = HomePilotType.caption2, color = scope.palette.secondary)
                 Spacer(Modifier.weight(1f))
-                Text("12 h", style = MaterialTheme.typography.labelSmall, color = scope.palette.secondary)
+                Text("12 h", style = HomePilotType.caption2, color = scope.palette.secondary)
                 Spacer(Modifier.weight(1f))
-                Text("Now", style = MaterialTheme.typography.labelSmall, color = scope.palette.secondary)
+                Text("Now", style = HomePilotType.caption2, color = scope.palette.secondary)
             }
         }
     }
@@ -902,7 +906,7 @@ internal fun WidgetLevelSlab(
         }
         Text(
             if (value == null) "—" else "${shown.roundToInt()}%",
-            style = MaterialTheme.typography.labelMedium,
+            style = HomePilotType.caption,
             fontWeight = FontWeight.SemiBold,
             color = palette.primary.copy(alpha = if (enabled) 1f else 0.55f),
             modifier = Modifier.align(Alignment.TopCenter).padding(top = Space.x8),
@@ -986,7 +990,7 @@ internal fun WidgetDial(
                 if (target != null && current != null) {
                     Text(
                         "Now ${formatNumber(current)}°",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = HomePilotType.caption2,
                         color = palette.secondary,
                     )
                 }
@@ -1153,9 +1157,9 @@ internal fun WidgetTimeline(
             }
         }
         Row(Modifier.fillMaxWidth()) {
-            Text("24 h", style = MaterialTheme.typography.labelSmall, color = palette.secondary)
+            Text("24 h", style = HomePilotType.caption2, color = palette.secondary)
             Spacer(Modifier.weight(1f))
-            Text("Now", style = MaterialTheme.typography.labelSmall, color = palette.secondary)
+            Text("Now", style = HomePilotType.caption2, color = palette.secondary)
         }
     }
 }

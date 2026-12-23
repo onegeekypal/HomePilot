@@ -72,7 +72,7 @@ private fun WidgetGallery(viewModel: MockDashboardViewModel) {
             val drawn = shownWidgetSize(size)
             WidgetGrid(shown.map { drawn }) {
                 shown.forEach { card ->
-                    DashboardWidget(
+                    WidgetView(
                         card = card,
                         size = drawn,
                         viewModel = viewModel,
