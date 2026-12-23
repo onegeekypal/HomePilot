@@ -82,7 +82,7 @@ struct WidgetView: View {
     }
 
     func stateLineText(at date: Date) -> String {
-        var parts = [stateText]
+        var parts = [visibleStateText]
         if card.actionStatus == .idle, showsDuration, let since = card.widgetChangedAt {
             parts.append(Self.duration(from: since, to: date))
         }
@@ -194,6 +194,8 @@ struct WidgetView: View {
         if !viewModel.pageState.isConnected && isInteractive { return "Offline" }
         return [.levelbar, .slab].contains(content) ? card.widgetStateTextWithoutLevel : card.widgetStateText
     }
+
+    var visibleStateText: String { card.actionStatus == .failed ? "Failed" : stateText }
 
     var shortStateText: String {
         if card.actionStatus == .failed { return "Failed" }

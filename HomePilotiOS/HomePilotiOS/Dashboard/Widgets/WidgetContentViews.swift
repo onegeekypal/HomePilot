@@ -344,7 +344,7 @@ extension WidgetView {
 
     /// "Heating", "Idle", "Off": what the thermostat is doing, short enough for any size.
     private var climateActivity: String {
-        if card.actionStatus != .idle { return stateText }
+        if card.actionStatus != .idle { return visibleStateText }
         return card.entityCard?.climate?.activity.map { $0.replacingOccurrences(of: "_", with: " ").capitalized }
             ?? card.dashboardStateLabel
     }

@@ -165,7 +165,7 @@ private fun StateLine(scope: WidgetScope) {
             DashboardCardKind.Light -> scope.content == WidgetContent.Switch || scope.content == WidgetContent.Label
             else -> false
         }
-    val parts = mutableListOf(scope.state)
+    val parts = mutableListOf(if (scope.card.actionStatus == CardActionStatus.Failed) "Failed" else scope.state)
     val since = scope.card.entityCard?.changedAtEpochSeconds
     if (showsDuration && since != null && scope.card.actionStatus == CardActionStatus.Idle) {
         parts += durationText(now - since)
@@ -329,6 +329,7 @@ private fun Swatch(
 
 @Composable
 private fun Badge(scope: WidgetScope) {
+    val stateStyle = if (scope.card.kind == DashboardCardKind.Unavailable) HomePilotType.caption else HomePilotType.label
     Column(Modifier.fillMaxSize()) {
         scope.icon(30)
         Spacer(Modifier.weight(1f))
@@ -338,7 +339,7 @@ private fun Badge(scope: WidgetScope) {
                 CardActionStatus.Pending -> "…"
                 CardActionStatus.Idle -> scope.card.widgetShortStateText()
             },
-            style = if (scope.card.kind == DashboardCardKind.Unavailable) HomePilotType.caption else HomePilotType.label,
+            style = stateStyle,
             color = scope.palette.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
