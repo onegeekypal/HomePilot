@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Battery2Bar
 import androidx.compose.material.icons.filled.Bed
 import androidx.compose.material.icons.filled.Bedtime
@@ -46,6 +45,8 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.LocalLaundryService
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Park
+import androidx.compose.material.icons.filled.PowerOff
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Shower
@@ -57,13 +58,10 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Wc
 import androidx.compose.material.icons.filled.Weekend
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -88,11 +86,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import pl.onegeekypal.homepilot.android.components.AttentionBanner
+import pl.onegeekypal.homepilot.android.components.AttentionItem
+import pl.onegeekypal.homepilot.android.components.AttentionSeverity
+import pl.onegeekypal.homepilot.android.components.EmptyStateView
+import pl.onegeekypal.homepilot.android.components.HPButton
+import pl.onegeekypal.homepilot.android.components.HPButtonVariant
+import pl.onegeekypal.homepilot.android.components.ListRow
+import pl.onegeekypal.homepilot.android.components.ScenePill
+import pl.onegeekypal.homepilot.android.components.SectionHeader
+import pl.onegeekypal.homepilot.android.components.StatusChip
 import pl.onegeekypal.homepilot.dashboard.CardActionStatus
 import pl.onegeekypal.homepilot.dashboard.DashboardAttentionCategory
 import pl.onegeekypal.homepilot.dashboard.DashboardCard
@@ -186,11 +192,13 @@ fun DashboardPagesScreen(
                     )
                 }
                 if (page.isEditing && page.route.kind == DashboardRouteKind.Custom) {
-                    OutlinedButton(onClick = { viewModel.addCustomSection("New section") }) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Spacer(Modifier.size(6.dp))
-                        Text("Add Section")
-                    }
+                    HPButton(
+                        text = "Add Section",
+                        onClick = { viewModel.addCustomSection("New section") },
+                        variant = HPButtonVariant.Secondary,
+                        icon = Icons.Default.Add,
+                        modifier = Modifier.testTag("addCustomSection"),
+                    )
                 }
             }
         }
@@ -251,7 +259,7 @@ private fun PageHeader(
         if (page.chips.isNotEmpty() && !page.isEditing) {
             StatusChips(page.chips) { viewModel.navigate(DashboardRoute.category(it)) }
         }
-        if (page.attention.isNotEmpty() && !page.isEditing) AttentionBanner(page.attention)
+        if (page.attention.isNotEmpty() && !page.isEditing) DashboardAttentionBanner(page.attention)
     }
 }
 
@@ -337,50 +345,15 @@ private fun StatusChips(
 ) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(DashboardDesign.spaceS)) {
         items(chips, key = { it.category.name }) { chip ->
-            val tint = HomePilotTheme.colors.role(chip.tone.role).glyph
-            val chipFilled = chip.tone.filled
-            Row(
-                Modifier
-                    .clip(Radius.pill)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, Radius.pill)
-                    .clickable(onClickLabel = "Open ${chip.title}") { onSelect(chip.category) }
-                    .heightIn(min = 48.dp)
-                    .padding(start = 6.dp, end = 14.dp)
-                    .testTag("statusChip_${chip.category.name}")
-                    .semantics(
-                        mergeDescendants = true,
-                    ) { contentDescription = "${chip.title}, ${chip.displayValue()}" },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier
-                        .size(
-                            30.dp,
-                        ).clip(CircleShape)
-                        .background(if (chipFilled) tint else tint.copy(alpha = 0.14f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        chip.category.icon(),
-                        contentDescription = null,
-                        tint = if (chipFilled) HomePilotTheme.colors.onGlyph else tint,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-                Spacer(Modifier.size(Space.x8))
-                Column {
-                    Text(
-                        chip.title,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        chip.displayValue(),
-                        style = HomePilotType.label,
-                    )
-                }
-            }
+            StatusChip(
+                icon = chip.category.icon(),
+                title = chip.title,
+                value = chip.displayValue(),
+                tint = HomePilotTheme.colors.role(chip.tone.role).glyph,
+                filled = chip.tone.filled,
+                onClick = { onSelect(chip.category) },
+                modifier = Modifier.testTag("statusChip_${chip.category.name}"),
+            )
         }
     }
 }
@@ -392,54 +365,26 @@ private fun DashboardStatusChipUiState.displayValue(): String = temperature?.let
  * quiet card with icon and text; a safety alert turns the banner red.
  */
 @Composable
-private fun AttentionBanner(issues: List<DashboardOverviewIssue>) {
-    val tokens = HomePilotTheme.colors
-
-    fun isSafety(issue: DashboardOverviewIssue) = issue.category != DashboardAttentionCategory.LowBattery
-    val hasSafetyIssue = issues.any(::isSafety)
-    val text = if (hasSafetyIssue) tokens.attention.ink else tokens.text
-    val shape = Radius.lgShape
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(if (hasSafetyIssue) tokens.attention.fill else tokens.card)
-            .border(1.dp, if (hasSafetyIssue) tokens.attention.glyph.copy(alpha = 0.35f) else tokens.outline, shape)
-            .testTag("attentionBanner"),
-    ) {
-        issues.forEachIndexed { index, issue ->
-            if (index > 0) HorizontalDivider(Modifier.padding(start = 56.dp))
-            Row(
-                Modifier.padding(horizontal = Space.x12, vertical = 10.dp).semantics(mergeDescendants = true) {},
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val safety = isSafety(issue)
-                Box(
-                    Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(if (safety) tokens.attention.glyph else text.copy(alpha = 0.08f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        issue.category.icon(),
-                        contentDescription = null,
-                        tint = if (safety) tokens.onGlyph else text,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-                Spacer(Modifier.size(Space.x12))
-                Column {
-                    Text(issue.title, style = HomePilotType.label, color = text)
-                    Text(
-                        issue.category.label(),
-                        style = HomePilotType.footnote,
-                        color = if (hasSafetyIssue) text else tokens.textSecondary,
-                    )
-                }
-            }
-        }
-    }
+private fun DashboardAttentionBanner(issues: List<DashboardOverviewIssue>) {
+    AttentionBanner(
+        items =
+            issues.map { issue ->
+                AttentionItem(
+                    id = issue.entityId,
+                    icon = issue.category.icon(),
+                    title = issue.title,
+                    message = issue.category.label(),
+                    // A low battery is a quiet warning; everything else here is a safety alert.
+                    severity =
+                        if (issue.category == DashboardAttentionCategory.LowBattery) {
+                            AttentionSeverity.Notice
+                        } else {
+                            AttentionSeverity.Safety
+                        },
+                )
+            },
+        modifier = Modifier.testTag("attentionBanner"),
+    )
 }
 
 @Composable
@@ -450,29 +395,13 @@ private fun ScenesRow(
 ) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(DashboardDesign.spaceS)) {
         items(scenes, key = { it.identity }) { scene ->
-            AssistChip(
+            ScenePill(
+                title = scene.title,
                 onClick = { onActivate(scene) },
+                isPending = scene.isPending,
+                errorText = scene.error,
                 enabled = connected && scene.isAvailable && !scene.isPending && !scene.isScript,
-                label = { Text(scene.title) },
-                leadingIcon = {
-                    if (scene.isPending) {
-                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                    } else {
-                        Icon(
-                            if (scene.error == null) Icons.Default.AutoAwesome else Icons.Default.Warning,
-                            contentDescription = null,
-                            tint =
-                                if (scene.error ==
-                                    null
-                                ) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.error
-                                },
-                        )
-                    }
-                },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("scene_${scene.entityId}"),
+                modifier = Modifier.testTag("scene_${scene.entityId}"),
             )
         }
     }
@@ -480,7 +409,7 @@ private fun ScenesRow(
 
 @Composable
 internal fun SectionTitle(title: String) {
-    Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+    SectionHeader(title)
 }
 
 // MARK: - Sections
@@ -504,16 +433,17 @@ private fun PageSection(
     ) {
         if (page.isEditing && section.isUserSection) CustomSectionHeader(section, viewModel)
         if (section.title != null || (section.bulkAction != null && !page.isEditing)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                section.title?.let { SectionTitle(it) }
-                Spacer(Modifier.weight(1f))
+            SectionHeader(section.title.orEmpty()) {
                 val action = section.bulkAction
                 if (action != null && !page.isEditing) {
-                    FilledTonalButton(
+                    HPButton(
+                        text = action.label,
                         onClick = { viewModel.runBulkAction(section.id) },
+                        variant = HPButtonVariant.Secondary,
+                        icon = if (action.turnOn) Icons.Default.PowerSettingsNew else Icons.Default.PowerOff,
                         enabled = page.isConnected,
                         modifier = Modifier.testTag("bulkAction_${section.id}"),
-                    ) { Text(action.label) }
+                    )
                 }
             }
         }
@@ -648,18 +578,17 @@ private fun DashboardsList(
                 .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, Radius.lgShape),
         ) {
             dashboards.forEach { entry ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.navigate(entry.route) }
-                        .heightIn(min = 52.dp)
-                        .padding(horizontal = 14.dp)
-                        .testTag("dashboardLink_${entry.route.id}"),
-                    verticalAlignment = Alignment.CenterVertically,
+                ListRow(
+                    title = entry.title,
+                    icon = dashboardIcon(entry.icon),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.navigate(entry.route) }
+                            .heightIn(min = 52.dp)
+                            .padding(horizontal = 14.dp)
+                            .testTag("dashboardLink_${entry.route.id}"),
                 ) {
-                    Icon(dashboardIcon(entry.icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.size(Space.x12))
-                    Text(entry.title, modifier = Modifier.weight(1f))
                     Icon(
                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
@@ -690,32 +619,28 @@ private fun EmptyPage(
     page: DashboardPageUiState,
     viewModel: DashboardViewModel,
 ) {
-    Column(
-        Modifier.fillMaxWidth().padding(vertical = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Space.x8),
-    ) {
-        Icon(
-            Icons.Default.Dashboard,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.size(48.dp),
-        )
-        Text("Nothing here yet", style = HomePilotType.title)
-        Text(
+    EmptyStateView(
+        icon = Icons.Default.Dashboard,
+        title = "Nothing here yet",
+        message =
             when (page.route.kind) {
                 DashboardRouteKind.Room -> "Devices you assign to this room in Home Assistant appear here."
                 DashboardRouteKind.Category -> "Matching devices appear here when Home Assistant reports them."
                 else -> "Add devices to this dashboard to see them here."
             },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (page.route.kind == DashboardRouteKind.Custom) {
-            Button(onClick = {
-                viewModel.beginPageEditing()
-            }, modifier = Modifier.testTag("customDashboardAddDevices")) { Text("Add Devices") }
-        }
-    }
+        action =
+            if (page.route.kind == DashboardRouteKind.Custom) {
+                {
+                    HPButton(
+                        text = "Add Devices",
+                        onClick = { viewModel.beginPageEditing() },
+                        modifier = Modifier.testTag("customDashboardAddDevices"),
+                    )
+                }
+            } else {
+                null
+            },
+    )
 }
 
 // MARK: - Detail sheet
@@ -892,7 +817,8 @@ private fun DeviceDetailSheet(
             }
             pl.onegeekypal.homepilot.dashboard.WidgetSpecs.spec(card).quickAction?.let { action ->
                 if (card.kind != DashboardCardKind.Cover) {
-                    Button(
+                    HPButton(
+                        text = action.label,
                         onClick = {
                             if (action.requiresConfirmation) {
                                 confirmUnlock = true
@@ -903,8 +829,8 @@ private fun DeviceDetailSheet(
                             }
                         },
                         enabled = enabled,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    ) { Text(action.label) }
+                        expands = true,
+                    )
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {

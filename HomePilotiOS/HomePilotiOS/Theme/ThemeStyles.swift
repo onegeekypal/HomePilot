@@ -18,8 +18,8 @@ extension View {
         modifier(CardSurfaceModifier(radius: radius))
     }
 
-    /// A filled accent button. The system draws its label white, which fails on the dark accent.
+    /// The primary button style. Kept for existing call sites; new code uses `.buttonStyle(.hp(.primary))`.
     func prominentAccentButton() -> some View {
-        buttonStyle(.borderedProminent).foregroundStyle(Color.hpOnAccent)
+        buttonStyle(.hp(.primary))
     }
 }

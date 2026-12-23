@@ -79,6 +79,8 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import pl.onegeekypal.homepilot.android.components.HPButton
+import pl.onegeekypal.homepilot.android.components.HPButtonVariant
 import pl.onegeekypal.homepilot.dashboard.DashboardPageSectionUiState
 import pl.onegeekypal.homepilot.dashboard.DashboardPageUiState
 import pl.onegeekypal.homepilot.dashboard.DashboardRoute
@@ -138,7 +140,8 @@ internal fun EditingBar(
             )
         }
         Spacer(Modifier.weight(1f))
-        Button(
+        HPButton(
+            text = "Done",
             onClick = {
                 saving = true
                 scope.launch {
@@ -148,7 +151,7 @@ internal fun EditingBar(
             },
             enabled = !saving,
             modifier = Modifier.testTag("pageEditDone"),
-        ) { Text("Done") }
+        )
     }
     rename?.let { current ->
         RenameDialog("Rename Dashboard", current, onDismiss = { rename = null }) { name ->
@@ -434,14 +437,15 @@ internal fun AddWidgetSheet(
                     style = HomePilotType.title,
                     modifier = Modifier.weight(1f),
                 )
-                Button(
+                HPButton(
+                    text = if (selected.isEmpty()) "Add" else "Add ${selected.size}",
                     onClick = {
                         viewModel.addWidgets(section.id, selected.toList())
                         onDismiss()
                     },
                     enabled = selected.isNotEmpty(),
                     modifier = Modifier.testTag("addWidgetsConfirm"),
-                ) { Text(if (selected.isEmpty()) "Add" else "Add ${selected.size}") }
+                )
             }
             OutlinedTextField(
                 value = query,
@@ -683,13 +687,19 @@ internal fun LayoutErrorBanner(
     ) {
         Text(message, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
         if (isUnsupportedFile) {
-            Button(onClick = { confirmReset = true }, modifier = Modifier.testTag("layoutErrorReset")) {
-                Text("Reset Page Layouts")
-            }
+            HPButton(
+                text = "Reset Page Layouts",
+                onClick = { confirmReset = true },
+                variant = HPButtonVariant.Destructive,
+                modifier = Modifier.testTag("layoutErrorReset"),
+            )
         } else {
-            TextButton(onClick = { viewModel.dismissError() }, modifier = Modifier.testTag("layoutErrorDismiss")) {
-                Text("Dismiss")
-            }
+            HPButton(
+                text = "Dismiss",
+                onClick = { viewModel.dismissError() },
+                variant = HPButtonVariant.Secondary,
+                modifier = Modifier.testTag("layoutErrorDismiss"),
+            )
         }
     }
     if (confirmReset) {

@@ -152,11 +152,36 @@ Spacing keeps the dashboard grid (about 84 pt units, 10 pt gaps) and adds a 4-ba
 
 ### Components
 
-The inventory the component story (HP-35) unifies, with the same names and variants on
-both platforms: widget tile (Mini to Hero), room card (Small, Wide, Large), status chip,
-attention banner, scenes pill, section header, sheet and detail sheet, list row, form
-field and button (primary, secondary, glass/tonal, destructive), toggle and slider, empty
-and error state, avatar. Variants and states are documented here as each is unified.
+The Dashboard uses the same component names and variants on both platforms (HP-35).
+SwiftUI components live in `Shared/Components/` and `Shared/States/` and use the iOS
+theme. Compose components live in the `android.components` package and use
+`HomePilotTheme.colors`, `HomePilotType`, `Radius`, `Space` and Material theme roles.
+Buttons, chips and scene pills have a minimum touch target of 44 pt on iOS or 48 dp on
+Android. Labels can grow with the text size.
+
+| Component | iOS | Android | Variants | States |
+| --- | --- | --- | --- | --- |
+| Button | `HPButton`, `.buttonStyle(.hp(_:))` | `HPButton` | primary (accent fill), secondary (outline, accent text), tonal (glass on iOS, tonal fill on Android), destructive (attention fill and ink); optional icon and full width | enabled, pressed, disabled (45% on iOS, Material disabled on Android) |
+| Status chip | `StatusChip` | `StatusChip` | — | quiet (tinted disc), filled (solid disc: the category is active) |
+| Scene pill | `ScenePill` | `ScenePill` | — | idle, pending (spinner, "Starting"), failed (attention icon and accessible reason), disabled |
+| Attention banner | `AttentionBanner` + `AttentionItem` | `AttentionBanner` + `AttentionItem` | item severity: safety (red disc, banner turns attention fill), notice (quiet card, no colour) | shown only while it has items |
+| Section header | `SectionHeader` | `SectionHeader` | optional trailing action (usually a secondary `HPButton` or a menu) | — |
+| List row | `ListRow` | `ListRow` | optional icon, subtitle and trailing content (value, toggle, chevron) | static, navigable when hosted in a button or clickable row |
+| Empty and error state | `EmptyStateView` | `EmptyStateView` | screen or section; optional action (an `HPButton`) | empty; error (`errorText` in attention text) |
+| Widget tile | `WidgetView` | `DashboardWidget` | Mini, Small, Wide, Large, Hero | active, off, pending, failed, unavailable ([Widgets](#widgets)) |
+| Room card | `RoomCard` | `RoomCard` | Small, Wide, Large | lit (room colour wash), safety alert, editing ([Room cards](#room-cards)) |
+| Detail sheet | `DeviceDetailSheet` | `DeviceDetailSheet` | — | live device state, command error with Retry |
+| Toggle and slider | `WidgetSwitch`, `WidgetLevelBar`, `WidgetLevelSlab`; system `Toggle`, `Slider` elsewhere | `PowerSwitch`, `WidgetLevelBar`, `WidgetLevelSlab`; Material `Switch`, `Slider` elsewhere | — | enabled, disabled when offline |
+| Avatar | `UserAvatarView` | `UserAvatarView` | picture, initials, icon | — |
+| Form field | `FormTextField` | Material `OutlinedTextField` | — | — |
+
+Sheets and menus stay native (`.sheet` and `Menu` on iOS, `ModalBottomSheet` and
+`DropdownMenu` on Android), on the xl radius. Confirmation dialogs keep their system buttons.
+
+Not unified yet: the widget tile and its switch have different names per platform
+(`WidgetView`/`DashboardWidget`, `WidgetSwitch`/`PowerSwitch`), and Android has no shared
+form field. Renaming the tile touches every widget file, so it waits for the Dashboard
+restyle (HP-37); the form field joins the Profile restyle (HP-39).
 
 ### Backgrounds
 
