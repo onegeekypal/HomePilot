@@ -11,7 +11,7 @@ struct DashboardRockerControl: View {
     var body: some View {
         Button(action: action) {
             HStack {
-                if showsState { Text(isOn ? "On" : "Off").font(.title2.bold()) }
+                if showsState { Text(isOn ? "On" : "Off").font(.hpTitle) }
                 Spacer()
                 Capsule().fill(tint.opacity(isOn ? 0.85 : 0.15))
                     .frame(width: 78, height: 44)

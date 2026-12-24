@@ -20,10 +20,10 @@ struct DashboardLevelControl: View {
                     .frame(width: geometry.size.width * (displayed ?? 0) / 100)
                 HStack {
                     Text(title)
-                    Spacer(minLength: 4)
+                    Spacer(minLength: Theme.Space.x4)
                     Text(displayed.map { "\(Int($0.rounded()))%" } ?? "—").monospacedDigit()
                 }
-                .font(.subheadline.bold())
+                .font(.hpLabel)
                 .foregroundStyle(Color.hpText)
                 .padding(.horizontal, Theme.Space.x12)
                 .accessibilityHidden(true)

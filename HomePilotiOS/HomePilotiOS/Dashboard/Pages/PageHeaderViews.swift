@@ -182,7 +182,7 @@ struct LayoutErrorBanner: View {
             } icon: {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.hpAttentionText)
             }
-            .font(.subheadline)
+            .font(.hpCallout)
             if isUnsupportedFile {
                 HPButton("Reset Page Layouts", variant: .destructive) { confirmReset = true }
                     .accessibilityIdentifier("layoutErrorReset")

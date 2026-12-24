@@ -22,7 +22,7 @@ struct PageSectionView: View {
             if section.widgets.isEmpty && !isEditing {
                 if let emptyMessage {
                     Text(emptyMessage)
-                        .font(.subheadline)
+                        .font(.hpCallout)
                         .foregroundStyle(Color.hpTextSecondary)
                         .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
                 }

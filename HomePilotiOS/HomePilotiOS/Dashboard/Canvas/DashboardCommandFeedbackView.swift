@@ -27,7 +27,7 @@ struct DashboardCommandFeedbackView: View {
                     .font(.hpCaption).accessibilityLabel(message)
             }
             if detailed, let error = card.actionError {
-                Text(error).font(.subheadline)
+                Text(error).font(.hpCallout)
                 HStack {
                     if card.entityCard?.canRetry == true {
                         Button("Retry") { viewModel.retryAction(itemId: card.itemId) }

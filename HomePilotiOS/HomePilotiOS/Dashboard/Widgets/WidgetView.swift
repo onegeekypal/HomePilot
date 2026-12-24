@@ -33,7 +33,6 @@ struct WidgetView: View {
             .background(palette.surface)
             .clipShape(shape)
             .overlay { if !isFilled { shape.strokeBorder(Color.hpOutline, lineWidth: 0.5) } }
-            .opacity(card.kind == .unavailable ? 0.6 : 1)
             .contentShape(shape)
             .onTapGesture { if isInteractive { showDetails = true } }
             .animation(.easeOut(duration: 0.2), value: isFilled)
@@ -71,7 +70,7 @@ struct WidgetView: View {
         }
     }
 
-    /// "Kitchen · On · 2 h": room (off its room page), state, and for switches and contacts how long.
+    /// "On · 2 h · Kitchen": state first so it survives truncation, then duration and room.
     var stateLine: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             Text(stateLineText(at: context.date))
@@ -83,12 +82,11 @@ struct WidgetView: View {
     }
 
     func stateLineText(at date: Date) -> String {
-        var parts: [String] = []
-        if let roomName, !roomName.isEmpty { parts.append(roomName) }
-        parts.append(stateText)
+        var parts = [visibleStateText]
         if card.actionStatus == .idle, showsDuration, let since = card.widgetChangedAt {
             parts.append(Self.duration(from: since, to: date))
         }
+        if let roomName, !roomName.isEmpty { parts.append(roomName) }
         return parts.joined(separator: " · ")
     }
 
@@ -197,7 +195,10 @@ struct WidgetView: View {
         return [.levelbar, .slab].contains(content) ? card.widgetStateTextWithoutLevel : card.widgetStateText
     }
 
+    var visibleStateText: String { card.actionStatus == .failed ? "Failed" : stateText }
+
     var shortStateText: String {
+        if card.actionStatus == .failed { return "Failed" }
         if card.actionStatus == .pending { return "…" }
         return card.widgetShortStateText
     }

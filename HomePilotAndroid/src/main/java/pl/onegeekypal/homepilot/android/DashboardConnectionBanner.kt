@@ -59,12 +59,12 @@ internal fun DashboardConnectionBanner(
                         is ConnectionState.DataLoading -> "Connected — syncing data…"
                         else -> "Offline"
                     },
-                    style = MaterialTheme.typography.titleSmall,
+                    style = HomePilotType.label,
                 )
                 if (offline) {
                     Text(
                         "Showing saved dashboard. Controls unavailable.",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = HomePilotType.footnote,
                         color = MaterialTheme.colorScheme.secondary,
                     )
                 }

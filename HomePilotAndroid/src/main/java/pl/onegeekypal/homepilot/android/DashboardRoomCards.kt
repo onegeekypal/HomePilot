@@ -220,7 +220,7 @@ private fun RoomMenu(
         HorizontalDivider()
         Text(
             "Size",
-            style = MaterialTheme.typography.labelMedium,
+            style = HomePilotType.caption,
             modifier = Modifier.padding(horizontal = Space.x16, vertical = 6.dp),
         )
         roomCardSizes.forEach { size ->
@@ -313,7 +313,7 @@ internal fun RoomCard(
                     Column(Modifier.weight(1f)) {
                         Text(
                             room.title,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = HomePilotType.label,
                             fontWeight = FontWeight.SemiBold,
                             color = primary,
                             maxLines = 1,
@@ -321,7 +321,7 @@ internal fun RoomCard(
                         )
                         Text(
                             readings ?: summary,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = HomePilotType.footnote,
                             color =
                                 if (readings ==
                                     null
@@ -354,7 +354,7 @@ internal fun RoomCard(
                         )
                         Text(
                             listOfNotNull(readings, summary).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = HomePilotType.footnote,
                             color = summaryColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -373,8 +373,7 @@ internal fun RoomCard(
                             room.temperature?.let {
                                 Text(
                                     "${formatNumber(it)}°",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = HomePilotType.numeric,
                                     color = primary,
                                 )
                             }
@@ -388,7 +387,7 @@ internal fun RoomCard(
                                     )
                                     Text(
                                         " ${it.toInt()}%",
-                                        style = MaterialTheme.typography.labelMedium,
+                                        style = HomePilotType.caption,
                                         color = secondary,
                                     )
                                 }
@@ -405,7 +404,7 @@ internal fun RoomCard(
                     )
                     Text(
                         summary,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = HomePilotType.footnote,
                         color = summaryColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -719,7 +718,7 @@ private fun RoomCustomiseSheet(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     loaded.title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = HomePilotType.title,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
@@ -828,7 +827,7 @@ private fun RoomCustomiseSheet(
             }
             Text(
                 "Automatic uses the room's first sensor, then its thermostat.",
-                style = MaterialTheme.typography.bodySmall,
+                style = HomePilotType.footnote,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
@@ -893,7 +892,7 @@ private fun RoomCustomiseSheet(
             }
             Text(
                 "Up to four one-tap buttons. Large cards show three, Wide cards four, Small cards none.",
-                style = MaterialTheme.typography.bodySmall,
+                style = HomePilotType.footnote,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
@@ -921,7 +920,7 @@ private fun RoomCustomiseSheet(
 
 @Composable
 private fun SheetLabel(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text, style = HomePilotType.label, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

@@ -86,7 +86,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import pl.onegeekypal.homepilot.android.components.AttentionBanner
@@ -283,8 +282,7 @@ private fun PageTitleMenu(
         ) {
             Text(
                 page.title,
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold,
+                style = HomePilotType.largeTitle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -307,7 +305,7 @@ private fun PageTitleMenu(
                         HorizontalDivider()
                         Text(
                             title,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = HomePilotType.caption,
                             modifier = Modifier.padding(horizontal = Space.x16, vertical = Space.x8),
                         )
                     }
@@ -451,7 +449,7 @@ private fun PageSection(
             emptyMessage?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = HomePilotType.callout,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -465,7 +463,7 @@ private fun PageSection(
                     key(widget.id) {
                         var menu by remember(widget.id) { mutableStateOf(false) }
                         Box {
-                            DashboardWidget(
+                            WidgetView(
                                 card = widget.card,
                                 size = sizes[index],
                                 viewModel = viewModel,
@@ -498,7 +496,7 @@ private fun WidgetMenu(
         if (widget.supportedSizes.size > 1) {
             Text(
                 "Size",
-                style = MaterialTheme.typography.labelMedium,
+                style = HomePilotType.caption,
                 modifier = Modifier.padding(horizontal = Space.x16, vertical = 6.dp),
             )
             widget.supportedSizes.forEach { size ->
@@ -686,8 +684,7 @@ private fun DeviceDetailSheet(
                 Column {
                     Text(
                         card.semanticTitle,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = HomePilotType.title,
                     )
                     Text(card.widgetStateText(), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -730,7 +727,7 @@ private fun DeviceDetailSheet(
                     } else {
                         "Position"
                     }} · ${level.roundToInt()}%",
-                    style = MaterialTheme.typography.labelLarge,
+                    style = HomePilotType.label,
                 )
                 Slider(
                     value = level,
@@ -753,7 +750,7 @@ private fun DeviceDetailSheet(
                     }, enabled = enabled) { Text("−") }
                     Text(
                         climate.target?.let { "${formatNumber(it)}°" } ?: "—",
-                        style = MaterialTheme.typography.displaySmall,
+                        style = HomePilotType.numeric,
                         modifier = Modifier.weight(1f),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     )
