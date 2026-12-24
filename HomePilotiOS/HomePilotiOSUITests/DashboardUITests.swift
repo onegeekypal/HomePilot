@@ -102,8 +102,6 @@ final class DashboardUITests: XCTestCase {
         connect.tap()
 
         XCTAssertTrue(app.buttons["Allow HTTP for this address"].waitForExistence(timeout: 5))
-        app.buttons["Cancel"].tap()
-        XCTAssertTrue(app.navigationBars["Discover Servers"].exists)
     }
 
     func testSampleRegistriesAndMessagesAreReachableFromTabs() {

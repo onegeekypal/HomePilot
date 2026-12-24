@@ -1,6 +1,5 @@
 package pl.onegeekypal.homepilot.android
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -32,7 +31,7 @@ class MainPageConnectionsTest {
     fun connectionsAreReachedOnlyFromTheProfile() {
         // MainActivity does this before its content; the shared stores need the paths.
         setCacheAndFiles(InstrumentationRegistry.getInstrumentation().targetContext)
-        compose.setContent { MaterialTheme { MainPageView() } }
+        compose.setContent { MyApplicationTheme { MainPageView() } }
 
         // Servers is left out: its content lists servers, not the top bar.
         for (tab in listOf("Dashboard", "Agenda", "Registries", "Messages")) {
@@ -50,7 +49,7 @@ class MainPageConnectionsTest {
     @Test
     fun profileSetupKeepsManualHttpConsent() {
         setCacheAndFiles(InstrumentationRegistry.getInstrumentation().targetContext)
-        compose.setContent { MaterialTheme { MainPageView() } }
+        compose.setContent { MyApplicationTheme { MainPageView() } }
 
         compose.onNodeWithText("Home Assistant not configured").assertExists()
         compose.onNode(hasText("Messages") and isTab).performClick()
