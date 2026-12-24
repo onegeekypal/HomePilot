@@ -20,11 +20,18 @@ struct DiscoveryScreen: View {
         NavigationStack {
             Group {
                 if bonjourBrowser.servers.isEmpty && !bonjourBrowser.isScanning {
-                    EmptyStateView(
-                        systemImage: "network",
-                        title: "No servers found",
-                        message: "Try again, or enter your Home Assistant URL below."
-                    )
+                    GeometryReader { geometry in
+                        ScrollView {
+                            EmptyStateView(
+                                systemImage: "network",
+                                title: "No servers found",
+                                message: "Try again, or enter your Home Assistant URL below."
+                            )
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(minHeight: geometry.size.height)
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
                 } else {
                     List(bonjourBrowser.servers, id: \.id) { server in
                         Button { requestAuthorization(server) } label: { DiscoveryRowView(server: server) }
@@ -34,6 +41,7 @@ struct DiscoveryScreen: View {
                 }
             }
             .navigationTitle("Discover Servers")
+            .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .automatic)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Discover") { bonjourBrowser.start() }
