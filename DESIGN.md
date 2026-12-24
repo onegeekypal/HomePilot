@@ -142,12 +142,11 @@ to-dos, and the Agenda's now line.
 System fonts with named roles, mapped to each platform's text styles so they follow Dynamic
 Type and font scale: **largeTitle, title, headline, body, callout, label, footnote, caption, caption2** and a
 **numeric** role with tabular figures for readings (thermostat, sensors). iOS keeps its
-text styles; Android defines the full Material 3 type scale (today it sets only one
-style). No custom typeface.
+text styles; Android defines the full Material 3 type scale. No custom typeface.
 
 ### Shape and spacing
 
-Shared radius scale (today's code uses 4 to 22): **sm 8, md 12, lg 18, xl 24**
+Shared radius scale: **sm 8, md 12, lg 18, xl 24**
 and **pill**. Tiles and room cards use lg; sheets use xl; chips and buttons use pill.
 iOS keeps glass materials and Android uses Material 3 containers in the fixed neutrals, both
 on these radii.
@@ -156,7 +155,7 @@ Spacing keeps the dashboard grid (about 84 pt units, 10 pt gaps) and adds a 4-ba
 
 ### Components
 
-The Dashboard uses the same component names and variants on both platforms (HP-35).
+Shared components use the same names and variants on both platforms (HP-35).
 SwiftUI components live in `Shared/Components/` and `Shared/States/` and use the iOS
 theme. Compose components live in the `android.components` package and use
 `HomePilotTheme.colors`, `HomePilotType`, `Radius`, `Space` and Material theme roles.
@@ -182,7 +181,7 @@ Android. Labels can grow with the text size.
 Sheets and menus stay native (`.sheet` and `Menu` on iOS, `ModalBottomSheet` and
 `DropdownMenu` on Android), on the xl radius. Confirmation dialogs keep their system buttons.
 
-Android’s shared form field is planned for the Profile restyle (HP-39).
+Android uses Material's `OutlinedTextField` for form fields.
 
 ### Backgrounds
 
