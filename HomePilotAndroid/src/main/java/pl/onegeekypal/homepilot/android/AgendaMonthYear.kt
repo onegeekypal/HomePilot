@@ -228,10 +228,8 @@ private fun MonthLine(
             overflow = TextOverflow.Ellipsis,
             modifier =
                 modifier
-                    .background(
-                        hue.fill.agendaColor(),
-                        RoundedCornerShape(4.dp),
-                    ).padding(horizontal = Space.x4),
+                    .background(hue.fill.agendaColor(), RoundedCornerShape(AgendaUi.chipRadius))
+                    .padding(horizontal = Space.x4),
         )
     } else {
         val time =
@@ -338,7 +336,6 @@ private fun HeatDay(
     val text =
         when {
             isToday -> MaterialTheme.colorScheme.surface
-            level == 2 -> AgendaUi.heatInk
             isPast -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             else -> MaterialTheme.colorScheme.onSurface
         }

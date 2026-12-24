@@ -99,10 +99,11 @@ private struct BusyKey: View {
         HStack(spacing: Theme.Space.x8) {
             Text("Quieter")
             ForEach(1...3, id: \.self) { level in
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                // Half the day cell's radius, as the key swatch is about half its size.
+                RoundedRectangle(cornerRadius: Theme.Radius.sm / 2, style: .continuous)
                     .fill(busyFill(level))
                     .overlay {
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        RoundedRectangle(cornerRadius: Theme.Radius.sm / 2, style: .continuous)
                             .strokeBorder(AgendaDesign.gridLine, lineWidth: 0.5)
                     }
                     .frame(width: 14, height: 14)
@@ -144,7 +145,7 @@ private struct MiniMonthView: View {
         let cells = miniCells()
         VStack(alignment: .leading, spacing: Theme.Space.x8) {
             Text(monthName)
-                .font(.system(.title3, design: .rounded).weight(.bold))
+                .font(.hpHeadline)
                 .foregroundStyle(isCurrentMonth ? Color.accentColor : Color.hpText)
 
             LazyVGrid(columns: cellColumns, spacing: 3) {

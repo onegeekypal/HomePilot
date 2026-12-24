@@ -25,7 +25,6 @@ enum AgendaDesign {
         return String(format: "#%06X", argb & 0xFFFFFF)
     }
 
-    static let title = Font.system(.title, design: .rounded).weight(.bold)
     static let hourLabel = Font.hpCaption2.monospacedDigit()
     static let weekday = Font.hpCaption2.weight(.semibold)
     static let dayNumber = Font.hpBody.weight(.semibold)
@@ -58,6 +57,9 @@ struct AgendaHue {
     func secondaryText(isPast: Bool = false) -> Color {
         Color(agendaArgb: isPast ? colors.pastSecondaryText : colors.secondaryText)
     }
+
+    /// Text on the bare card (outlined to-dos): the tinted ink, still readable on the card.
+    var surfaceText: Color { Color(agendaArgb: colors.surfaceText) }
 
     var border: Color { swatch.opacity(isDark ? 0.55 : 0.45) }
 

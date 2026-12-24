@@ -32,21 +32,24 @@ struct AgendaEventBlock: View {
         let hue = AgendaHue(hex: item.agendaColorHex, scheme: scheme)
         let shape = RoundedRectangle(cornerRadius: AgendaDesign.eventRadius, style: .continuous)
         let isTodo = item.agendaTodo != nil
+        // To-dos sit on the bare card, so their text is checked against the card, not a fill.
+        let ink = isTodo ? hue.surfaceText : hue.text(isPast: isPast)
+        let secondaryInk = isTodo ? hue.surfaceText : hue.secondaryText(isPast: isPast)
 
         VStack(alignment: .leading, spacing: 1) {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Space.x4) {
                 if let todo = item.agendaTodo {
-                    AgendaTodoCheck(todo: todo, color: hue.text(isPast: isPast), font: .hpCaption2, onComplete: onCompleteTodo)
+                    AgendaTodoCheck(todo: todo, color: ink, font: .hpCaption2, onComplete: onCompleteTodo)
                 }
                 Text(item.title)
                     .font(AgendaDesign.blockTitle)
                     .strikethrough(item.agendaIsCompleted)
-                    .foregroundStyle(hue.text(isPast: isPast))
+                    .foregroundStyle(ink)
                     .lineLimit(height >= 52 ? 2 : 1)
                 if showsInlineTime {
                     Text(startLabel)
                         .font(AgendaDesign.blockTime)
-                        .foregroundStyle(hue.secondaryText(isPast: isPast))
+                        .foregroundStyle(secondaryInk)
                         .lineLimit(1)
                         .layoutPriority(1)
                 }
@@ -54,18 +57,18 @@ struct AgendaEventBlock: View {
             if showsTimeLine {
                 Text(item.agendaTimeLabel)
                     .font(AgendaDesign.blockTime)
-                    .foregroundStyle(hue.secondaryText(isPast: isPast))
+                    .foregroundStyle(secondaryInk)
                     .lineLimit(1)
             }
             if !compact, height >= 72, !item.agendaNotes.isEmpty {
                 Text(item.agendaNotes)
                     .font(.hpCaption2)
-                    .foregroundStyle(hue.secondaryText(isPast: isPast))
+                    .foregroundStyle(secondaryInk)
                     .lineLimit(1)
             }
         }
-        .padding(.vertical, height < 30 ? 2 : 4)
-        .padding(.horizontal, compact ? 5 : 8)
+        .padding(.vertical, height < 30 ? 2 : Theme.Space.x4)
+        .padding(.horizontal, compact ? Theme.Space.x4 : Theme.Space.x8)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: height, alignment: .top)
         .background(isTodo ? Color.hpCard : hue.fill(isPast: isPast), in: shape)
@@ -108,7 +111,7 @@ struct AgendaAllDayChip: View {
         let hue = AgendaHue(hex: hueHex ?? item.agendaColorHex, scheme: scheme)
         let ink = hue.text(isPast: isPast)
         let shape = RoundedRectangle(cornerRadius: AgendaDesign.chipRadius, style: .continuous)
-        HStack(spacing: 5) {
+        HStack(spacing: Theme.Space.x4) {
             if let todo = item.agendaTodo {
                 AgendaTodoCheck(todo: todo, color: ink, font: font, onComplete: onCompleteTodo)
             }
@@ -118,7 +121,7 @@ struct AgendaAllDayChip: View {
                 .foregroundStyle(ink)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 7)
+        .padding(.horizontal, Theme.Space.x8)
         .padding(.vertical, 3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(hue.fill(isPast: isPast), in: shape)
