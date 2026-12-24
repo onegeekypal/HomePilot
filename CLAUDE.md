@@ -1,6 +1,6 @@
-# HomePilot
+# HomePurser
 
-HomePilot is a Home Assistant client. Business logic, networking, persistence and ViewModels live in Kotlin Multiplatform (`shared/`); Android UI is Jetpack Compose (`HomePilotAndroid/`) and iOS UI is SwiftUI (`HomePilotiOS/`).
+HomePurser is a Home Assistant client. Business logic, networking, persistence and ViewModels live in Kotlin Multiplatform (`shared/`); Android UI is Jetpack Compose (`HomePurserAndroid/`) and iOS UI is SwiftUI (`HomePurseriOS/`).
 
 Architecture, data flow and feature ownership: @docs/PROJECT_KNOWLEDGE.md
 
@@ -19,8 +19,8 @@ This repository is public (or about to be). Everything committed, pushed, or wri
 
 - `shared/src/commonMain/` — default home for anything both platforms need: HA REST/WebSocket (`homeassistant/`), OAuth (`auth/`), connections and secrets (`connection/`, `store/`), dashboards (`dashboard/`), agenda (`mainTabs/agenda/`), profile, discovery. Rules for shared code are in `shared/CLAUDE.md`.
 - `shared/src/androidMain/`, `shared/src/iosMain/` — `actual` implementations only (engines, Keychain/KVault, files, crypto).
-- `HomePilotAndroid/` — Compose screens. Shared ViewModels are held in `viewmodel/AndroidSharedViewModels.kt`.
-- `HomePilotiOS/` — SwiftUI and Apple-only APIs (EventKit, Bonjour, ASWebAuthenticationSession). Rules in `HomePilotiOS/CLAUDE.md`.
+- `HomePurserAndroid/` — Compose screens. Shared ViewModels are held in `viewmodel/AndroidSharedViewModels.kt`.
+- `HomePurseriOS/` — SwiftUI and Apple-only APIs (EventKit, Bonjour, ASWebAuthenticationSession). Rules in `HomePurseriOS/CLAUDE.md`.
 
 A feature normally touches all three: shared state/logic first, then the Compose and SwiftUI consumers. When a shared API changes, update both platforms in the same change.
 
@@ -30,7 +30,7 @@ A feature normally touches all three: shared state/logic first, then the Compose
 - Credentials and tokens only go through `SecretStore` (Keychain / KVault). Never put them in source, logs, `local.properties`, test fixtures or commit messages.
 - Logs go through `Logger`, which strips payloads (`DiagnosticPolicy.kt`). Don't log server content, URLs, tokens or exception text another way.
 - Persistence is current-format only. No migrations or legacy imports (`docs/CURRENT_FORMAT_POLICY.md`).
-- Colour, type, radii and spacing come from each platform's theme tokens, defined in `DESIGN.md` (design system). No raw colours or ad hoc sizes in screens. Android: `MyApplicationTheme.kt`, `ThemeColors.kt` (`HomePilotTheme.colors`) and `ThemeMetrics.kt` (`HomePilotType`, `Radius`, `Space`); iOS: `HomePilotiOS/HomePilotiOS/Theme/` and `Colors.xcassets`. Calendar colours from Home Assistant or Apple calendars are the one exception.
+- Colour, type, radii and spacing come from each platform's theme tokens, defined in `DESIGN.md` (design system). No raw colours or ad hoc sizes in screens. Android: `MyApplicationTheme.kt`, `ThemeColors.kt` (`HomePurserTheme.colors`) and `ThemeMetrics.kt` (`HomePurserType`, `Radius`, `Space`); iOS: `HomePurseriOS/HomePurseriOS/Theme/` and `Colors.xcassets`. Calendar colours from Home Assistant or Apple calendars are the one exception.
 - PR CI runs `scripts/check-ios-colors.sh` and `scripts/check-android-colors.sh` to enforce the raw-colour rule, and `scripts/check-theme-tokens.py` for contrast and iOS parity. Android unit tests check Compose parity. After editing a token in `DESIGN.md`, run `scripts/check-theme-tokens.py --write` to refresh `docs/design-tokens.json` and update both platforms.
 - Keep changes focused. No new dependencies or cross-module refactors unless the task needs them.
 - After adding, removing or upgrading a dependency (Gradle or Swift package), run `./scripts/check-licences.sh` and fix what it reports (`docs/THIRD_PARTY_LICENSES.md`). It does not build the apps, so it needs no separate request.
@@ -46,10 +46,10 @@ Reference commands, for when the user asks:
 | --- | --- |
 | Shared compile | `./gradlew :shared:compileKotlinMetadata` |
 | Shared tests (JVM + iOS sim) | `./gradlew :shared:check` |
-| One test class | `./gradlew :shared:testAndroidHostTest --tests "pl.onegeekypal.homepilot.dashboard.DashboardDomainTest"` |
-| Android build / unit tests / lint | `./gradlew :HomePilotAndroid:assembleDebug`, `:HomePilotAndroid:testDebugUnitTest`, `:HomePilotAndroid:lintDebug` |
-| Kotlin style | `./gradlew :shared:ktlintCheck :HomePilotAndroid:ktlintCheck` |
-| iOS build | see `HomePilotiOS/CLAUDE.md` |
+| One test class | `./gradlew :shared:testAndroidHostTest --tests "pl.onegeekypal.homepurser.dashboard.DashboardDomainTest"` |
+| Android build / unit tests / lint | `./gradlew :HomePurserAndroid:assembleDebug`, `:HomePurserAndroid:testDebugUnitTest`, `:HomePurserAndroid:lintDebug` |
+| Kotlin style | `./gradlew :shared:ktlintCheck :HomePurserAndroid:ktlintCheck` |
+| iOS build | see `HomePurseriOS/CLAUDE.md` |
 
 - Gradle uses the normal `~/.gradle` cache and daemon. The daemon JVM (JDK 25) is provisioned by Gradle from `gradle/gradle-daemon-jvm.properties`; any JDK 17+ can launch the wrapper.
 - Android bytecode targets JVM 23. Don't change `sourceCompatibility`, `targetCompatibility` or `JvmTarget`.
@@ -58,20 +58,20 @@ Reference commands, for when the user asks:
 ## Automatic hooks
 
 - Editing a `.kt` file runs `ktlint -F` on that file when a ktlint CLI matching the module's pinned engine is installed (shared 1.8.0, Android 1.6.0); otherwise it does nothing.
-- Creating a `.swift` file under `HomePilotiOS/` reports an error back if `project.pbxproj` doesn't reference it yet. Register it right away, as `HomePilotiOS/CLAUDE.md` explains.
+- Creating a `.swift` file under `HomePurseriOS/` reports an error back if `project.pbxproj` doesn't reference it yet. Register it right away, as `HomePurseriOS/CLAUDE.md` explains.
 
 ## Project board (Linear)
 
-All Home Pilot sub-projects share one Linear team, **Home Pilot** (key `HP`), in the workspace `onegeekypal`. Use the Linear connector's tools. Items are told apart by a sub-project label:
+Use the Linear team identified by key `HP`. Use the Linear connector's tools. Items are told apart by a sub-project label:
 
-| Folder | Sub-project label |
+| Sub-project | Label |
 | --- | --- |
-| `HomePilot` | none (platform labels only) |
-| `HomePilotATC` | `atc` |
-| `HomePilotBlackBox` | `blackbox` |
-| `HomePilotDesigner` | `designer` |
-| `HomePilotFlightPlan` | `flightplan` |
-| `HomePilotHangar` | `hangar` |
+| `HomePurser` | none (platform labels only) |
+| ATC | `atc` |
+| BlackBox | `blackbox` |
+| Designer | `designer` |
+| FlightPlan | `flightplan` |
+| Hangar | `hangar` |
 
 States are Backlog, Todo, In Progress, In Review, Done and Canceled. List them with `list_issue_statuses` instead of assuming ids. Linear has no issue types, so the kind of work is a label. Give every issue exactly one kind label: `epic` (a large initiative spanning stories), `story` (the complete outcome delivered by one PR), `task` (one unit of work) or `bug` (something broken). Add the `idea` label on top for work that is not scoped yet. App work also gets a platform label: `ios`, `android` and/or `shared`. Work in any other folder gets its sub-project label. `save_issue` with `labels` replaces the whole set; use `addLabels`/`removeLabels` for changes. A bug report should say what happened, what was expected and how to reproduce it.
 

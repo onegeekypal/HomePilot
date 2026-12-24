@@ -1,4 +1,4 @@
-# Contributing to HomePilot
+# Contributing to HomePurser
 
 Thanks for your interest. Bug reports, ideas and pull requests are welcome, but please read what to expect first. By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -6,7 +6,7 @@ Found a security problem? Don't open an issue. Follow [SECURITY.md](SECURITY.md)
 
 ## What to expect
 
-HomePilot is first and foremost a personal project. [onegeekypal](https://github.com/onegeekypal) maintains it in their spare time and decides where it goes.
+HomePurser is first and foremost a personal project. [onegeekypal](https://github.com/onegeekypal) maintains it in their spare time and decides where it goes.
 
 - There is no promise to review, answer or merge anything, and no response time.
 - An issue or pull request may be declined, closed or left unanswered, even if it is good work. It may simply not fit the project.
@@ -14,7 +14,7 @@ HomePilot is first and foremost a personal project. [onegeekypal](https://github
 
 ## Before you start
 
-- **Bugs and ideas:** search the [issues](https://github.com/onegeekypal/HomePilot/issues) first, then use a template.
+- **Bugs and ideas:** search the [issues](https://github.com/onegeekypal/unofficial-ha-client/issues) first, then use a template.
 - **Larger changes:** open an issue before writing code, so you don't spend time on something that won't be merged. This includes new features, new dependencies and changes to the architecture or design.
 - **Small fixes:** go straight to a pull request.
 
@@ -26,12 +26,12 @@ Read [Project knowledge](docs/PROJECT_KNOWLEDGE.md) before changing code. In sho
 
 - Logic, networking, storage and ViewModels go in `shared/`. The Android and iOS folders hold interface code and platform-only features.
 - When a shared API changes, update both apps in the same pull request.
-- A new Swift file must be registered in `project.pbxproj`, or it isn't compiled. See [HomePilotiOS/CLAUDE.md](HomePilotiOS/CLAUDE.md).
+- A new Swift file must be registered in `project.pbxproj`, or it isn't compiled. See [HomePurseriOS/CLAUDE.md](HomePurseriOS/CLAUDE.md).
 
 The detailed coding rules are in these files:
 
 - the [Where code goes](CLAUDE.md#where-code-goes) and [Ground rules](CLAUDE.md#ground-rules) sections of the root `CLAUDE.md`
-- [shared/CLAUDE.md](shared/CLAUDE.md) and [HomePilotiOS/CLAUDE.md](HomePilotiOS/CLAUDE.md), for the module you change
+- [shared/CLAUDE.md](shared/CLAUDE.md) and [HomePurseriOS/CLAUDE.md](HomePurseriOS/CLAUDE.md), for the module you change
 
 These files are written for the maintainer's coding agents. The rest of the root file, such as its commit identity and project board, doesn't apply to you. Neither do instructions to run builds or tests only when asked: please do run them.
 
@@ -62,14 +62,14 @@ For example, `fix(android): HP-30 prevent duplicate calendar events`.
 
 | What | Command |
 | --- | --- |
-| Android build | `./gradlew :HomePilotAndroid:assembleDebug` |
+| Android build | `./gradlew :HomePurserAndroid:assembleDebug` |
 | iOS build | the `xcodebuild` command in the [README](README.md#ios) |
 | Shared tests on the JVM (fastest) | `./gradlew :shared:testAndroidHostTest` |
 | All shared tests, with the iOS simulator (Mac only) | `./gradlew :shared:check` |
-| Android unit tests | `./gradlew :HomePilotAndroid:testDebugUnitTest` |
-| Kotlin style | `./gradlew :shared:ktlintCheck :HomePilotAndroid:ktlintCheck` |
-| Fix Kotlin style | `./gradlew :shared:ktlintFormat :HomePilotAndroid:ktlintFormat` |
-| Android Lint | `./gradlew :HomePilotAndroid:lintDebug` |
+| Android unit tests | `./gradlew :HomePurserAndroid:testDebugUnitTest` |
+| Kotlin style | `./gradlew :shared:ktlintCheck :HomePurserAndroid:ktlintCheck` |
+| Fix Kotlin style | `./gradlew :shared:ktlintFormat :HomePurserAndroid:ktlintFormat` |
+| Android Lint | `./gradlew :HomePurserAndroid:lintDebug` |
 | iOS colour tokens | `./scripts/check-ios-colors.sh` |
 | Third-party licences | `./scripts/check-licences.sh` |
 

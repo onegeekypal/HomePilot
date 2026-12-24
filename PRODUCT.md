@@ -1,4 +1,4 @@
-# HomePilot
+# HomePurser
 
 <!-- impeccable:product-schema 1 -->
 
@@ -8,7 +8,7 @@ adaptive
 
 ## Users
 
-People controlling their Home Assistant home through HomePilot. The current user
+People controlling their Home Assistant home through HomePurser. The current user
 uses phone and tablet equally. Household members also read the Agenda: several
 people in the home share the same calendars and to-do lists. Broader audience
 research is not established.
@@ -55,7 +55,7 @@ uses SwiftUI. Shared Kotlin owns Home Assistant access, state, and persistence.
 
 ## Brand Commitments
 
-The product name is HomePilot. Blue is the primary colour on both platforms. Colour is
+The product name is HomePurser. Blue is the primary colour on both platforms. Colour is
 otherwise reserved for lights, heating and security, where it carries meaning; device kind
 is told by icon and label. The look is **native-first** (each platform keeps its own system
 styles, materials and type) on one shared set of neutral surfaces, so Android does not follow

@@ -3,7 +3,7 @@
 > Research record. The dashboard it fed into is described in
 > [`DASHBOARD_ARCHITECTURE.md`](DASHBOARD_ARCHITECTURE.md) and [`../DESIGN.md`](../DESIGN.md).
 
-Research refreshed on 2026-09-15. This document records the product evidence behind HomePilot's card picker and interaction model. It is intentionally a design record, not a list of features to copy.
+Research refreshed on 2026-09-15. This document records the product evidence behind HomePurser's card picker and interaction model. It is intentionally a design record, not a list of features to copy.
 
 ## Sources and observations
 
@@ -29,7 +29,7 @@ Research refreshed on 2026-09-15. This document records the product evidence beh
 
 ## Synthesis
 
-| Finding | HomePilot decision |
+| Finding | HomePurser decision |
 | --- | --- |
 | People think in both home objects and visual outcomes. | Offer exactly two top-level routes: **Your Home** and **Card Gallery**. |
 | Rooms are the strongest browsing hierarchy. | Group entity candidates by room and keep **Unassigned** visible. |
@@ -41,11 +41,11 @@ Research refreshed on 2026-09-15. This document records the product evidence beh
 
 ## Critique and boundaries
 
-- Home Assistant's breadth is powerful but its long card catalog exposes implementation vocabulary. HomePilot groups a deliberately small recipe set under four user-facing jobs: Control, Metric, Summary, and Collection.
-- Apple Home's split tile target is clear and efficient, so HomePilot adopts it. Security-sensitive actions retain confirmation rather than becoming one-tap shortcuts.
-- Google Home's Favorites model validates a curated dashboard, but HomePilot does not add usage tracking or automatic promotion. Recommendations remain deterministic.
-- Homey's extensible widgets validate presentation-first discovery, but HomePilot does not add a plugin runtime or third-party card SDK.
-- HomePilot previews use real resolved state and the production native card renderer, but are inert so configuration cannot accidentally control the home.
+- Home Assistant's breadth is powerful but its long card catalog exposes implementation vocabulary. HomePurser groups a deliberately small recipe set under four user-facing jobs: Control, Metric, Summary, and Collection.
+- Apple Home's split tile target is clear and efficient, so HomePurser adopts it. Security-sensitive actions retain confirmation rather than becoming one-tap shortcuts.
+- Google Home's Favorites model validates a curated dashboard, but HomePurser does not add usage tracking or automatic promotion. Recommendations remain deterministic.
+- Homey's extensible widgets validate presentation-first discovery, but HomePurser does not add a plugin runtime or third-party card SDK.
+- HomePurser previews use real resolved state and the production native card renderer, but are inert so configuration cannot accidentally control the home.
 
 ## Resulting architecture
 

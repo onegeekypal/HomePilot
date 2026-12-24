@@ -1,0 +1,95 @@
+//
+//  AreaDetailView.swift
+//  HomePurser
+//
+//  Created by GitHub Copilot on 12/01/2026.
+//
+
+import KMPObservableViewModelSwiftUI
+import SwiftUI
+import shared
+
+struct AreaDetailView: View {
+    let area: AreaInfo
+    @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
+    
+    private var devicesInArea: [DeviceRegistryEntry] {
+        homeAssistantViewModel.devices.filter { device in
+            device.areaId == area.id
+        }
+    }
+    
+    var body: some View {
+        List {
+            Section("Area Information") {
+                LabeledContent("Name", value: area.name)
+                LabeledContent("ID", value: area.id)
+                
+                if let icon = area.icon {
+                    LabeledContent("Icon", value: icon)
+                }
+                
+                if !area.aliases.isEmpty {
+                    LabeledContent("Aliases") {
+                        Text(area.aliases.joined(separator: ", "))
+                            .foregroundStyle(Color.hpTextSecondary)
+                    }
+                }
+            }
+            
+            Section {
+                if devicesInArea.isEmpty {
+                    EmptyStateView(systemImage: "app.connected.to.app.below.fill", message: "No devices in this area", size: .section)
+                        .listRowBackground(Color.clear)
+                } else {
+                    ForEach(devicesInArea) { device in
+                        NavigationLink {
+                            DeviceDetailView(device: device, homeAssistantViewModel: homeAssistantViewModel)
+                        } label: {
+                            VStack(alignment: .leading, spacing: Theme.Space.x8) {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: Theme.Space.x4) {
+                                        Text(device.nameByUser ?? device.name ?? "Unknown Device")
+                                            .font(.hpHeadline)
+                                        
+                                        if let manufacturer = device.manufacturer, let model = device.model {
+                                            Text("\(manufacturer) · \(model)")
+                                                .font(.hpCallout)
+                                                .foregroundStyle(Color.hpTextSecondary)
+                                        }
+                                    }
+                                    
+                                    Spacer()
+                                    
+                                    if device.disabled {
+                                        Image(systemName: "exclamationmark.triangle")
+                                            .foregroundStyle(Color.hpTextSecondary)
+                                    }
+                                }
+                                
+                                Text(device.id)
+                                    .font(.hpCaption2)
+                                    .foregroundStyle(Color.hpTextSecondary)
+                            }
+                            .padding(.vertical, Theme.Space.x4)
+                        }
+                    }
+                }
+            } header: {
+                SectionHeader("Devices (\(devicesInArea.count))").textCase(nil)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle(area.name)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+#Preview {
+    NavigationStack {
+        AreaDetailView(
+            area: MockPreviewData.shared.sampleArea,
+            homeAssistantViewModel: MockHomeAssistantViewModel()
+        )
+    }
+}

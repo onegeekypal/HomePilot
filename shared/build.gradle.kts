@@ -13,7 +13,7 @@ kotlin {
     }
 
     android {
-        namespace = "pl.onegeekypal.homepilot"
+        namespace = "pl.onegeekypal.homepurser"
         compileSdk = 37
         // Enable Android host instrumentation tests (androidHost tests) so the
         // existing `commonTest` sources can be executed on the Android host.

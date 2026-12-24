@@ -67,7 +67,7 @@ iOS 27 also adds `dragContainer`, `dragContainerSelection`, `dragConfiguration`,
 
 Reorder modifiers are iOS 27+, iPadOS 27+, macOS 27+, watchOS 27+, and visionOS 27+. They are unavailable on tvOS. Guard adoption with `if #available(iOS 27, *)` if app supports earlier iOS versions.
 
-## HomePilot prototype
+## HomePurser prototype
 
 The iOS deployment target is now 27.0. `DashboardStudioInspectorView` uses `ForEach.reorderable()` and `List.reorderContainer(for:itemID:isEnabled:move:)` for single-card reorder. Following a reported freeze on opening the inspector, native reordering is disabled until the user taps Reorder; this is a temporary safety gate pending runtime diagnosis. A separate typed drag handle moves cards to tree blocks. The block tree also shows collapsible card children, which can be dragged between blocks. On narrow screens, an in-hierarchy drawer keeps tree targets visible. Hovering an eligible tree block reveals before-card and end drop targets. Nested block reordering retains custom drop slots. Single-card moves return an action-specific result so rejected moves can show an alert.
 

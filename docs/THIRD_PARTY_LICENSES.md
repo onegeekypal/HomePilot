@@ -1,6 +1,6 @@
 # Third-party licences
 
-Everything from other projects that ships inside the HomePilot apps, with its licence. The project's own licence is in [LICENSE](../LICENSE) and is explained in [LICENSING.md](LICENSING.md).
+Everything from other projects that ships inside the HomePurser apps, with its licence. The project's own licence is in [LICENSE](../LICENSE) and is explained in [LICENSING.md](LICENSING.md).
 
 **Result (2026-12-15): no incompatible and no unknown licence is left unresolved.** Every component is under Apache-2.0, MIT, BSD, Boost or Unicode terms, except one data file under MPL-2.0, which is compatible (see [Findings](#findings)). Nothing shipped is under the GPL, LGPL or AGPL.
 
@@ -10,7 +10,7 @@ This is an engineering review of published licence files, not legal advice.
 
 | Part of the app | Source of the inventory |
 | --- | --- |
-| Android app | Gradle `releaseRuntimeClasspath` of `:HomePilotAndroid`, direct and transitive |
+| Android app | Gradle `releaseRuntimeClasspath` of `:HomePurserAndroid`, direct and transitive |
 | Shared Kotlin framework in the iOS app | Gradle `iosArm64CompileKlibraries` of `:shared`, the same libraries that `linkReleaseFrameworkIosArm64` links, plus the Kotlin/Native runtime |
 | Swift packages in the iOS app | `Package.resolved` |
 | Code copied into those libraries | Their licence files, notices and published sources, searched for other projects' licences |
@@ -132,7 +132,7 @@ Not covered because it does not ship: test dependencies, debug-only dependencies
 
 ## Notices for the apps
 
-[`third-party/notices.json`](../third-party/notices.json) is the source of truth for the tables above and for **Profile → About → Open source licences** in both apps. Each build bundles the whole [`third-party/`](../third-party/) folder as it is, so the screen works offline and there is no second copy to update: Android adds it to the assets in `HomePilotAndroid/build.gradle.kts`, and iOS has it as a folder reference in the Xcode project. Shared `licences/ThirdPartyNotices.kt` reads the file.
+[`third-party/notices.json`](../third-party/notices.json) is the source of truth for the tables above and for **Profile → About → Open source licences** in both apps. Each build bundles the whole [`third-party/`](../third-party/) folder as it is, so the screen works offline and there is no second copy to update: Android adds it to the assets in `HomePurserAndroid/build.gradle.kts`, and iOS has it as a folder reference in the Xcode project. Shared `licences/ThirdPartyNotices.kt` reads the file.
 
 Each entry in `components`, sorted by name, has:
 

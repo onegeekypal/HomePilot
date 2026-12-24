@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Home_Pilot"
-include(":HomePilotAndroid")
+rootProject.name = "HomePurser"
+include(":HomePurserAndroid")
 include(":shared")

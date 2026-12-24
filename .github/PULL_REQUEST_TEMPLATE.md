@@ -1,5 +1,5 @@
 <!-- Title: <type>(<scope>): HP-NN <outcome>. No HP key? Leave it out; the maintainer adds it. -->
-<!-- HomePilot is a personal project: a pull request may be declined or go unanswered. For a larger change, open an issue first. -->
+<!-- HomePurser is a personal project: a pull request may be declined or go unanswered. For a larger change, open an issue first. -->
 
 ## Problem
 

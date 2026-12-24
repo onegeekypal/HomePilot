@@ -1,0 +1,19 @@
+// Copy this file to Local.xcconfig and uncomment the settings you need.
+// Local.xcconfig is ignored by Git.
+
+// Device signing (Debug or Release). The simulator needs no team.
+// DEVELOPMENT_TEAM = YOURTEAMID
+
+// Debug defaults to a bundle ID based on your team and the scheme below.
+// Override these only if needed. The scheme must match the published return URL.
+// HOMEPURSER_DEBUG_BUNDLE_ID = com.example.homepurser.dev
+// HOMEPURSER_DEBUG_URL_SCHEME = com.example.homepurser.debug
+
+// Sign-in (Debug or Release). Use the exact public URL of your OAuth client page.
+// The $() keeps // from being parsed as the start of a comment.
+// HOMEPURSER_OAUTH_CLIENT_ID = https:/$()/auth.example.com/metadata.json
+
+// Release only. See OAUTH_DEPLOYMENT.md for how to configure Associated Domains.
+// HOMEPURSER_RELEASE_BUNDLE_ID = com.example.homepurser
+// HOMEPURSER_OAUTH_DOMAIN = auth.example.com
+// HOMEPURSER_OAUTH_CALLBACK_BASE = https:/$()/auth.example.com

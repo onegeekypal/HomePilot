@@ -24,7 +24,7 @@ UI → shared ViewModel → repository → data source (REST/WebSocket/store). T
 ## Platform code
 
 - `commonMain` holds no platform UI or platform APIs. Use `expect`/`actual` in `androidMain`/`iosMain` (`nativeMain` for the Ktor Darwin engine).
-- Swift-only frameworks (EventKit, Bonjour, auth sessions) stay in `HomePilotiOS/` and talk to shared code through a ViewModel or a small interface.
+- Swift-only frameworks (EventKit, Bonjour, auth sessions) stay in `HomePurseriOS/` and talk to shared code through a ViewModel or a small interface.
 
 ## Concurrency and hot paths
 

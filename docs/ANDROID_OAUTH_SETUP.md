@@ -4,15 +4,15 @@ The repository holds placeholders only. Put your own values in the git-ignored
 `local.properties` in the repository root, or pass them as `-P` options, which win:
 
 ```properties
-homepilotApplicationId=your.unique.application.id
-homepilotOAuthCallbackHost=your-owned-domain.example
-homepilotOAuthClientId=https://your-owned-domain.example/
+homepurserApplicationId=your.unique.application.id
+homepurserOAuthCallbackHost=your-owned-domain.example
+homepurserOAuthClientId=https://your-owned-domain.example/
 ```
 
 | Build | Application ID | Callback links |
 | --- | --- | --- |
-| `debug` | `homepilotApplicationId` (default `com.example.homepilot`) plus `.debug` | Not verified by Android, so no `assetlinks.json` is needed |
-| `release` | `homepilotApplicationId` | Verified App Links, which need a domain you own |
+| `debug` | `homepurserApplicationId` (default `com.example.homepurser`) plus `.debug` | Not verified by Android, so no `assetlinks.json` is needed |
+| `release` | `homepurserApplicationId` | Verified App Links, which need a domain you own |
 
 Android 12 and later open unverified links in the browser. To complete a debug sign-in,
 set the two OAuth values and allow the app to open your host's links in its system

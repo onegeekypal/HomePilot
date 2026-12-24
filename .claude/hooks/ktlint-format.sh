@@ -18,7 +18,7 @@ case "$file" in
     bin="${KTLINT_SHARED:-ktlint}"
     flags=()
     ;;
-  "$root"/HomePilotAndroid/*)
+  "$root"/HomePurserAndroid/*)
     pin=$(sed -n 's/^ktlintAndroidEngine = "\(.*\)"/\1/p' "$versions")
     bin="${KTLINT_ANDROID:-ktlint}"
     flags=(--editorconfig="$root/.claude/hooks/android.editorconfig")

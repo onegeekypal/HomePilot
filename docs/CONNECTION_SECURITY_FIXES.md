@@ -3,7 +3,7 @@
 ## Implemented scope
 
 - iOS credentials use native Keychain operations scoped to
-  `pl.onegeekypal.homepilot.connections`, generic-password class and exact account.
+  `pl.onegeekypal.homepurser.connections`, generic-password class and exact account.
   They are non-synchronizing and `WhenUnlockedThisDeviceOnly`. Reinstall cleanup
   clears only that service; missing items are successful no-ops. Unavailable
   storage is a distinct result, never an empty credential. Initialization is lazy

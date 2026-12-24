@@ -8,8 +8,8 @@ from pathlib import Path
 import re
 import sys
 
-source_root = Path("HomePilotAndroid/src/main/java")
-app_package = source_root / "pl/onegeekypal/homepilot/android"
+source_root = Path("HomePurserAndroid/src/main/java")
+app_package = source_root / "pl/onegeekypal/homepurser/android"
 theme_files = {app_package / "ThemeColors.kt", app_package / "MyApplicationTheme.kt"}
 number = r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?[fF]?"
 named = r"White|Black|Red|Green|Blue|Gray|DarkGray|LightGray|Yellow|Cyan|Magenta"

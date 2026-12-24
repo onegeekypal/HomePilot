@@ -22,8 +22,8 @@ iOSDemoApp/iOSDemoApp.xcodeproj/*
 /.build 
 /Packages
 xcuserdata/
-HomePilotiOS/Local.xcconfig
-HomePilotiOS/PersonalTeam.local.xcconfig
+**/Local.xcconfig
+**/PersonalTeam.local.xcconfig
 DerivedData/
 .swiftpm/configuration/registries.json
 .swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata

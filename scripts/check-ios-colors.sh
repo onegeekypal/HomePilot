@@ -2,7 +2,7 @@
 # Fails when iOS screens build raw colours instead of using theme tokens (DESIGN.md).
 # Theme/ is the only place allowed to.
 set -euo pipefail
-cd "$(dirname "$0")/../HomePilotiOS/HomePilotiOS"
+cd "$(dirname "$0")/../HomePurseriOS/HomePurseriOS"
 
 hues='red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|gray'
 pattern="Color\\((red|hue|white|\"|\\.sRGB|uiColor)"

@@ -9,8 +9,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
-IOS = Path("HomePilotiOS/HomePilotiOS")
-ANDROID = Path("HomePilotAndroid/src/main/java/pl/onegeekypal/homepilot/android")
+IOS = Path("HomePurseriOS/HomePurseriOS")
+ANDROID = Path("HomePurserAndroid/src/main/java/pl/onegeekypal/homepurser/android")
 TOKENS = Path("docs/design-tokens.json")
 
 

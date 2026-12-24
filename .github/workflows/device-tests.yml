@@ -58,7 +58,7 @@ jobs:
 
       # Build outside the emulator step so compile failures don't wait for an emulator boot.
       - name: Build app and test APKs
-        run: ./gradlew :HomePilotAndroid:assembleDebug :HomePilotAndroid:assembleDebugAndroidTest --no-daemon
+        run: ./gradlew :HomePurserAndroid:assembleDebug :HomePurserAndroid:assembleDebugAndroidTest --no-daemon
 
       - name: Run connected tests on emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -69,7 +69,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: ./gradlew :HomePilotAndroid:connectedDebugAndroidTest --no-daemon
+          script: ./gradlew :HomePurserAndroid:connectedDebugAndroidTest --no-daemon
 
       - name: Upload test reports
         if: always()
@@ -77,8 +77,8 @@ jobs:
         with:
           name: android-instrumented-test-reports-attempt-${{ github.run_attempt }}
           path: |
-            HomePilotAndroid/build/reports/androidTests/connected/debug/**
-            HomePilotAndroid/build/outputs/androidTest-results/connected/debug/**/*.xml
+            HomePurserAndroid/build/reports/androidTests/connected/debug/**
+            HomePurserAndroid/build/outputs/androidTest-results/connected/debug/**/*.xml
           retention-days: 7
           if-no-files-found: warn
 
@@ -96,7 +96,7 @@ jobs:
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
-      # The HomePilot Tests scheme builds the shared framework through Gradle first.
+      # The HomePurser Tests scheme builds the shared framework through Gradle first.
       - name: Set up JDK 27
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -138,11 +138,11 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project HomePilotiOS/HomePilotiOS.xcodeproj \
-            -scheme "HomePilot Tests" \
+            -project HomePurseriOS/HomePurseriOS.xcodeproj \
+            -scheme "HomePurser Tests" \
             -configuration Debug \
             -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }},arch=arm64" \
-            -only-testing:HomePilotiOSUITests \
+            -only-testing:HomePurseriOSUITests \
             -derivedDataPath build/ios-derived \
             -resultBundlePath build/ios-ui-tests.xcresult \
             ARCHS=arm64 \
