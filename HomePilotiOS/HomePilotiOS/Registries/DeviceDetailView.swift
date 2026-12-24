@@ -10,7 +10,6 @@ import SwiftUI
 import shared
 
 struct DeviceDetailView: View {
-    @ScaledMetric(relativeTo: .largeTitle) private var placeholderIconSize: CGFloat = 48
     let device: DeviceRegistryEntry
     @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     
@@ -73,20 +72,8 @@ struct DeviceDetailView: View {
             
             Section {
                 if entitiesForDevice.isEmpty {
-                    HStack {
-                        Spacer()
-                        VStack(spacing: Theme.Space.x12) {
-                            Image(systemName: "list.bullet.rectangle")
-                                .font(.system(size: placeholderIconSize))
-                                .foregroundStyle(Color.hpTextSecondary)
-                            Text("No entities for this device")
-                                .font(.subheadline)
-                                .foregroundStyle(Color.hpTextSecondary)
-                        }
-                        .padding(.vertical, 32)
-                        Spacer()
-                    }
-                    .listRowBackground(Color.clear)
+                    EmptyStateView(systemImage: "list.bullet.rectangle", message: "No entities for this device", size: .section)
+                        .listRowBackground(Color.clear)
                 } else {
                     ForEach(entitiesForDevice) { entity in
                         NavigationLink {
@@ -99,7 +86,7 @@ struct DeviceDetailView: View {
                                             .font(.hpHeadline)
                                         
                                         Text(entity.platform.capitalized)
-                                            .font(.subheadline)
+                                            .font(.hpCallout)
                                             .foregroundStyle(Color.hpTextSecondary)
                                     }
                                     
@@ -113,14 +100,14 @@ struct DeviceDetailView: View {
                                 
                                 Text(entity.entityId)
                                     .font(.hpCaption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(Color.hpTextSecondary)
                             }
                             .padding(.vertical, Theme.Space.x4)
                         }
                     }
                 }
             } header: {
-                Text("Entities (\(entitiesForDevice.count))")
+                SectionHeader("Entities (\(entitiesForDevice.count))").textCase(nil)
             }
         }
         .scrollContentBackground(.hidden)

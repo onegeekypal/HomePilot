@@ -24,6 +24,7 @@ fun DiscoveryBottomSheet(
                 onDismiss()
             }
         },
+        shape = Radius.xlShape,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         DiscoverySheetContent(discoveryViewModel, appViewModel, onAuthenticated = onDismiss)

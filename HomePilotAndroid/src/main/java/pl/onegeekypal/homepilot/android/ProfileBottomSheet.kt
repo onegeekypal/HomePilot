@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -63,6 +62,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import coil.compose.SubcomposeAsyncImage
+import pl.onegeekypal.homepilot.android.components.HPButton
+import pl.onegeekypal.homepilot.android.components.HPButtonVariant
+import pl.onegeekypal.homepilot.android.components.ListRow
+import pl.onegeekypal.homepilot.android.components.SectionHeader
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.background.BackgroundViewModel
 import pl.onegeekypal.homepilot.dashboard.DashboardViewModel
@@ -266,8 +269,8 @@ fun ProfileBottomSheet(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 32.dp)
+                    .padding(horizontal = Space.x16)
+                    .padding(bottom = Space.x24)
                     .testTag("profileSheetList"),
             verticalArrangement = Arrangement.spacedBy(Space.x16),
         ) {
@@ -281,7 +284,7 @@ fun ProfileBottomSheet(
                         CircularProgressIndicator(modifier = Modifier.size(44.dp))
                         Text(
                             "Loading profile…",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = HomePilotType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -296,11 +299,11 @@ fun ProfileBottomSheet(
                         Column(verticalArrangement = Arrangement.spacedBy(Space.x4)) {
                             Text(
                                 text = user.name,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = HomePilotType.title,
                             )
 
                             // Role / MFA badges
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
                                 if (user.isOwner) {
                                     SmallBadge("Owner", MaterialTheme.colorScheme.tertiary)
                                 }
@@ -329,7 +332,7 @@ fun ProfileBottomSheet(
                                     }
                                 Text(
                                     text = label,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = HomePilotType.footnote,
                                     color = color,
                                 )
                             }
@@ -341,7 +344,7 @@ fun ProfileBottomSheet(
                                         cred.authProviderType
                                             .replace('_', ' ')
                                             .replaceFirstChar { it.uppercaseChar() },
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = HomePilotType.footnote,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
@@ -355,7 +358,7 @@ fun ProfileBottomSheet(
                         UserAvatarView(name = null, size = 44.dp)
                         Text(
                             "Not signed in",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = HomePilotType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -374,7 +377,7 @@ fun ProfileBottomSheet(
             item {
                 Text(
                     text = "AGENDA",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HomePilotType.caption,
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
@@ -397,28 +400,11 @@ fun ProfileBottomSheet(
 
             item { HorizontalDivider() }
 
-            item {
-                // ── Home Assistant connection ────────────────────────────
-                Text(
-                    text = "HOME ASSISTANT",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-            }
+            item { SectionHeader("Home Assistant") }
 
             if (isConfigured) {
                 item {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Space.x8),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                        Text("Integration connected", style = MaterialTheme.typography.bodyLarge)
-                    }
+                    ListRow("Integration connected", icon = Icons.Default.CheckCircle)
                 }
 
                 item {
@@ -430,68 +416,46 @@ fun ProfileBottomSheet(
                             is ConnectionState.Error -> "Connection error"
                             else -> "Disconnected"
                         }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            "Status",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(statusText, style = MaterialTheme.typography.bodyMedium)
-                    }
+                    ListRow("Status", subtitle = statusText)
                 }
 
                 item {
-                    OutlinedButton(
+                    HPButton(
+                        text = "Reconnect",
+                        variant = HPButtonVariant.Secondary,
+                        expands = true,
                         onClick = { homeAssistantViewModel.restartSession() },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Reconnect") }
+                    )
                 }
 
                 item {
-                    OutlinedButton(
+                    HPButton(
+                        text = "Reconfigure",
+                        variant = HPButtonVariant.Secondary,
+                        expands = true,
                         onClick = { requestConnectionChange { showDiscovery = true } },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Reconfigure") }
+                    )
                 }
 
                 item {
-                    Button(
+                    HPButton(
+                        text = "Sign out",
+                        variant = HPButtonVariant.Destructive,
+                        expands = true,
                         onClick = { requestConnectionChange { showLogoutDialog = true } },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors =
-                            ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                            ),
-                    ) { Text("Sign out") }
+                    )
                 }
             } else {
                 item {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Space.x8),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Warning,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            "Not configured",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    ListRow("Not configured", icon = Icons.Default.Warning, tint = HomePilotTheme.colors.textSecondary)
                 }
 
                 item {
-                    Button(
+                    HPButton(
+                        text = "Set Up Home Assistant",
+                        expands = true,
                         onClick = { showDiscovery = true },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Set Up Home Assistant") }
+                    )
                 }
             }
 
@@ -536,13 +500,13 @@ private fun AgendaViewModePreferenceRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text("Default view", style = MaterialTheme.typography.bodyMedium)
+        Text("Default view", style = HomePilotType.body)
         ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
             OutlinedButton(
                 onClick = {},
                 modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
             ) {
-                Text(selectedLabel, style = MaterialTheme.typography.bodySmall)
+                Text(selectedLabel, style = HomePilotType.footnote)
                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
             }
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -595,13 +559,13 @@ private fun AgendaShowTodosPreferenceRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text("Show To-Dos", style = MaterialTheme.typography.bodyMedium)
+        Text("Show To-Dos", style = HomePilotType.body)
         ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
             OutlinedButton(
                 onClick = {},
                 modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
             ) {
-                Text(selectedLabel, style = MaterialTheme.typography.bodySmall)
+                Text(selectedLabel, style = HomePilotType.footnote)
                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
             }
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -645,11 +609,11 @@ private fun SmallBadge(
             Modifier
                 .clip(Radius.pill)
                 .background(color.copy(alpha = 0.12f))
-                .padding(horizontal = Space.x8, vertical = 3.dp),
+                .padding(horizontal = Space.x8, vertical = Space.x4),
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+            style = HomePilotType.caption2.copy(fontWeight = FontWeight.SemiBold),
             color = color,
         )
     }

@@ -5,15 +5,16 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Router
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,10 +26,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import kotlinx.coroutines.launch
+import pl.onegeekypal.homepilot.android.components.EmptyStateSize
+import pl.onegeekypal.homepilot.android.components.EmptyStateView
+import pl.onegeekypal.homepilot.android.components.HPButton
+import pl.onegeekypal.homepilot.android.components.HPButtonVariant
+import pl.onegeekypal.homepilot.android.components.ListRow
+import pl.onegeekypal.homepilot.android.components.SectionHeader
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.discovery.DiscoveredServer
 import pl.onegeekypal.homepilot.discovery.DiscoveryViewModel
@@ -117,68 +126,109 @@ fun DiscoverySheetContent(
         )
     }
 
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.x16, vertical = Space.x16),
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(Space.x16),
         verticalArrangement = Arrangement.spacedBy(Space.x12),
     ) {
-        Text("Connect Home Assistant", style = MaterialTheme.typography.titleLarge)
-        OutlinedTextField(
-            value = manual,
-            onValueChange = { manual = it },
-            label = { Text("Home Assistant URL") },
-            placeholder = { Text("https://home.example:8123") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Button(onClick = {
-            val server = parseManualServer(manual)
-            if (server ==
-                null
-            ) {
-                message = "Enter an HTTP or HTTPS server origin without a path, credentials, query or fragment."
-            } else {
-                message = null
-                select(server)
-            }
-        }) { Text("Continue") }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
-            Button(onClick = discoveryViewModel::startScan, enabled = !discovery.isScanning) { Text("Discover") }
-            if (discovery.isScanning) {
-                CircularProgressIndicator()
-                TextButton(onClick = discoveryViewModel::stopScan) { Text("Stop") }
-            }
+        item {
+            SectionHeader("Connect Home Assistant")
         }
-        discovery.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        auth.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        when (auth.stage) {
-            "validating", "verifying" -> Text("Checking the server and account…")
-            "browser" -> {
-                Text("Complete sign-in in your browser, then return to HomePilot.")
-                TextButton(onClick = { scope.launch { appViewModel.cancelAuthorization() } }) { Text("Cancel sign-in") }
-            }
-            "confirm" ->
-                auth.candidate?.let { candidate ->
-                    Text("Signed in as ${candidate.accountName} on ${candidate.serverName}.")
-                    Text("The existing connection remains active until you confirm.")
-                    Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
-                        Button(
-                            onClick = { scope.launch { appViewModel.confirmAuthorization(candidate.id) } },
-                        ) { Text("Save connection") }
-                        TextButton(onClick = { scope.launch { appViewModel.cancelAuthorization() } }) { Text("Cancel") }
+        item {
+            OutlinedTextField(
+                value = manual,
+                onValueChange = { manual = it },
+                label = { Text("Home Assistant URL") },
+                placeholder = { Text("https://home.example:8123") },
+                shape = Radius.mdShape,
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        item {
+            HPButton(
+                text = "Continue",
+                onClick = {
+                    val server = parseManualServer(manual)
+                    if (server == null) {
+                        message = "Enter an HTTP or HTTPS server origin without a path, credentials, query or fragment."
+                    } else {
+                        message = null
+                        select(server)
+                    }
+                },
+            )
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.x8)) {
+                HPButton(
+                    text = "Discover",
+                    variant = HPButtonVariant.Secondary,
+                    onClick = discoveryViewModel::startScan,
+                    enabled = !discovery.isScanning,
+                )
+                if (discovery.isScanning) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Space.x8),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CircularProgressIndicator()
+                        TextButton(onClick = discoveryViewModel::stopScan) { Text("Stop") }
                     }
                 }
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.x8)) {
+                listOfNotNull(discovery.error, message, auth.error).forEach { error ->
+                    Text(error, style = HomePilotType.footnote, color = HomePilotTheme.colors.attentionText)
+                }
+                when (auth.stage) {
+                    "validating", "verifying" -> Text("Checking the server and account…", style = HomePilotType.body)
+                    "browser" -> {
+                        Text("Complete sign-in in your browser, then return to HomePilot.", style = HomePilotType.body)
+                        TextButton(onClick = { scope.launch { appViewModel.cancelAuthorization() } }) {
+                            Text("Cancel sign-in")
+                        }
+                    }
+                    "confirm" ->
+                        auth.candidate?.let { candidate ->
+                            Text(
+                                "Signed in as ${candidate.accountName} on ${candidate.serverName}.",
+                                style = HomePilotType.headline,
+                            )
+                            Text(
+                                "The existing connection remains active until you confirm.",
+                                style = HomePilotType.body,
+                            )
+                            HPButton(
+                                text = "Save connection",
+                                onClick = { scope.launch { appViewModel.confirmAuthorization(candidate.id) } },
+                            )
+                            TextButton(onClick = { scope.launch { appViewModel.cancelAuthorization() } }) {
+                                Text("Cancel")
+                            }
+                        }
+                }
+            }
         }
         if (discovery.servers.isNotEmpty()) {
-            Text("Discovered servers", style = MaterialTheme.typography.titleMedium)
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.x4)) {
-                items(discovery.servers) { server ->
-                    Column(Modifier.fillMaxWidth().clickable { select(server) }.padding(Space.x8)) {
-                        Text(server.name ?: "Home Assistant")
-                        Text(endpointFor(server), style = MaterialTheme.typography.bodySmall)
-                    }
-                }
+            item { SectionHeader("Discovered servers") }
+            items(discovery.servers, key = { it.id }) { server ->
+                ListRow(
+                    title = server.name ?: "Home Assistant",
+                    subtitle = endpointFor(server),
+                    modifier = Modifier.clickable(role = Role.Button) { select(server) }.padding(horizontal = Space.x8),
+                )
+            }
+        } else if (!discovery.isScanning) {
+            item {
+                EmptyStateView(
+                    icon = Icons.Default.Router,
+                    title = "No servers found",
+                    message = "Try discovery or enter your Home Assistant URL above.",
+                    size = EmptyStateSize.Section,
+                )
             }
         }
     }

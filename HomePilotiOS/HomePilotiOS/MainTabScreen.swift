@@ -148,7 +148,11 @@ struct MainTabScreen: View {
                     NavigationStack {
                         Group {
                             if homeAssistantViewModel.isConfigured {
-                                Text("Messages").font(.largeTitle)
+                                EmptyStateView(
+                                    systemImage: Tab.messages.systemImage,
+                                    title: "Messages",
+                                    message: "Messages aren't available yet."
+                                )
                             } else {
                                 NotConfiguredView()
                             }

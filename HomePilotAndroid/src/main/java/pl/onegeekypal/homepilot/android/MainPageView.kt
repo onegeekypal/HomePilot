@@ -34,9 +34,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.FlowPreview
+import pl.onegeekypal.homepilot.android.components.EmptyStateView
 import pl.onegeekypal.homepilot.android.viewmodel.AndroidSharedViewModels
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.dashboard.DashboardViewModel
@@ -169,7 +172,7 @@ fun MainPageView(
     val avatarButton: @Composable () -> Unit = {
         IconButton(
             onClick = { showProfileSheet = true },
-            modifier = Modifier.testTag("accountToolbarButton"),
+            modifier = Modifier.testTag("accountToolbarButton").semantics { contentDescription = "Profile" },
         ) {
             UserAvatarView(
                 name = currentUser?.name,
@@ -281,11 +284,9 @@ fun MainPageView(
 
 @Composable
 fun RegistriesPlaceholder() {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(text = "Registries")
-    }
+    EmptyStateView(
+        icon = Icons.Default.ViewModule,
+        title = "Registries",
+        message = "Registries coming soon",
+    )
 }

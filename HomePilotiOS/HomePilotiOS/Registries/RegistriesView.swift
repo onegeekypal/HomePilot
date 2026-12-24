@@ -23,7 +23,7 @@ struct RegistriesView: View {
                     Text("Entities").tag(2)
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal)
+                .padding(.horizontal, Theme.Space.x16)
                 .accessibilityIdentifier("registriesPicker")
 
                 Group {
