@@ -2,6 +2,7 @@ package pl.onegeekypal.homepilot.android
 
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.FlowPreview
 import org.junit.Rule
@@ -22,7 +24,7 @@ import pl.onegeekypal.homepilot.store.setCacheAndFiles
  * tab's top bar, and the profile sheet behind the avatar holds them. Matches the iOS
  * DashboardUITests check.
  */
-@OptIn(FlowPreview::class)
+@OptIn(ExperimentalTestApi::class, FlowPreview::class)
 class MainPageConnectionsTest {
     @get:Rule
     val compose = createComposeRule()
@@ -62,8 +64,9 @@ class MainPageConnectionsTest {
         compose.onNodeWithText("Add connection / sign in").performClick()
 
         compose.onNode(hasSetTextAction()).performTextInput("http://home.example:8123")
+        Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Continue").performClick()
-        compose.onNodeWithText("Use an unencrypted connection?").assertExists()
+        compose.waitUntilAtLeastOneExists(hasText("Use an unencrypted connection?"), 5_000)
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithText("Connect Home Assistant").assertExists()
     }
