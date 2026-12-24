@@ -49,7 +49,7 @@ struct AgendaMonthPickerSheet: View {
                     Spacer()
 
                     Text(monthYearTitle)
-                        .font(.title3.weight(.semibold))
+                        .font(.hpHeadline)
 
                     Spacer()
 

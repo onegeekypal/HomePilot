@@ -56,7 +56,7 @@ struct DayTopBannerView: View {
             }
         }
         .padding(.horizontal, Theme.Space.x16)
-        .padding(.vertical, 10)
+        .padding(.vertical, Theme.Space.x8)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

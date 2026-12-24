@@ -9,8 +9,9 @@ import kotlin.math.roundToInt
  *
  * Dark: a deep fill of the hue with a light tint of the same hue for text.
  * Light: a pale fill with a dark shade of the hue for text.
- * Mix amounts were checked against common calendar hues: text ≥ 5.4:1 and secondary text
- * ≥ 4.5:1 on the fill, in both themes.
+ * Every text colour is guaranteed at least 4.5:1 on its fill for any source colour and any
+ * surface: when the tinted ink falls short it is pushed toward black or white until it reads
+ * (DESIGN.md, Agenda). Common calendar hues keep their tinted ink untouched.
  */
 data class AgendaHueColors(
     /** The calendar colour itself, for dots and legend swatches. */
@@ -24,6 +25,8 @@ data class AgendaHueColors(
     val pastSecondaryText: Long,
     /** Event edge: a touch lighter than the fill in dark mode, a touch deeper in light. */
     val rim: Long,
+    /** Text drawn on the bare card (outlined to-dos): the tinted ink, readable on the surface. */
+    val surfaceText: Long,
 )
 
 object AgendaHuePalette {
@@ -42,8 +45,8 @@ object AgendaHuePalette {
         val surface = Rgb.fromArgb(surfaceArgb)
         val fill = surface.mix(base, if (dark) 0.38 else 0.20)
         val pastFill = surface.mix(base, if (dark) 0.22 else 0.10)
-        val ink = if (dark) base.mix(Rgb.WHITE, 0.74) else base.mix(Rgb.BLACK, 0.62)
-        val pastInk = ink.readableMix(pastFill, 0.08)
+        val ink = (if (dark) base.mix(Rgb.WHITE, 0.74) else base.mix(Rgb.BLACK, 0.62)).readableOn(fill)
+        val pastInk = ink.readableOn(pastFill).readableMix(pastFill, 0.08)
         val rim = if (dark) fill.mix(Rgb.WHITE, 0.16) else fill.mix(base, 0.35)
         return AgendaHueColors(
             swatch = base.argb,
@@ -54,6 +57,7 @@ object AgendaHuePalette {
             secondaryText = ink.readableMix(fill, 0.12).argb,
             pastSecondaryText = pastInk.readableMix(pastFill, 0.12).argb,
             rim = rim.argb,
+            surfaceText = ink.readableOn(surface).argb,
         )
     }
 
@@ -80,6 +84,18 @@ object AgendaHuePalette {
         ): Rgb {
             val t = amount.coerceIn(0.0, 1.0)
             return Rgb(r + (other.r - r) * t, g + (other.g - g) * t, b + (other.b - b) * t)
+        }
+
+        /**
+         * This colour, or the least mix toward black or white (whichever contrasts more with
+         * [fill]) that reaches 4.5:1 on it. One of the two always reaches at least 4.58:1.
+         */
+        fun readableOn(fill: Rgb): Rgb {
+            if (contrast(argb, fill.argb) >= MIN_TEXT_CONTRAST) return this
+            val extreme = if (contrast(WHITE.argb, fill.argb) >= contrast(BLACK.argb, fill.argb)) WHITE else BLACK
+            var t = 0.0
+            while (t < 1.0 && contrast(mix(extreme, t).argb, fill.argb) < MIN_TEXT_CONTRAST) t += 0.02
+            return mix(extreme, t)
         }
 
         /** [mix] toward [fill], backing off until text of the result still reaches 4.5:1 on it. */
