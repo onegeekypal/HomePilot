@@ -30,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -86,6 +87,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import pl.onegeekypal.homepilot.android.components.HPButton
+import pl.onegeekypal.homepilot.android.components.HPButtonVariant
+import pl.onegeekypal.homepilot.android.components.SectionHeader
 import pl.onegeekypal.homepilot.dashboard.CardActionStatus
 import pl.onegeekypal.homepilot.dashboard.DashboardRoomButtonUiState
 import pl.onegeekypal.homepilot.dashboard.DashboardRoomCustomisationUiState
@@ -145,16 +149,18 @@ internal fun RoomCards(
     val page by viewModel.pageState.collectAsState()
     var customising by remember { mutableStateOf<String?>(null) }
     val sizes = rooms.map { shownWidgetSize(it.size) }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionTitle("Rooms")
-            Spacer(Modifier.weight(1f))
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x12)) {
+        SectionHeader("Rooms") {
             if (page.isEditing && hiddenRooms.isNotEmpty()) {
                 var menu by remember { mutableStateOf(false) }
                 Box {
-                    FilledTonalButton(onClick = { menu = true }, modifier = Modifier.testTag("showHiddenRooms")) {
-                        Text("Show Rooms")
-                    }
+                    HPButton(
+                        text = "Show Rooms",
+                        onClick = { menu = true },
+                        variant = HPButtonVariant.Secondary,
+                        icon = Icons.Default.Add,
+                        modifier = Modifier.testTag("showHiddenRooms"),
+                    )
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         hiddenRooms.forEach { room ->
                             DropdownMenuItem(
@@ -214,8 +220,8 @@ private fun RoomMenu(
         HorizontalDivider()
         Text(
             "Size",
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            style = HomePilotType.caption,
+            modifier = Modifier.padding(horizontal = Space.x16, vertical = 6.dp),
         )
         roomCardSizes.forEach { size ->
             DropdownMenuItem(
@@ -293,7 +299,7 @@ internal fun RoomCard(
             ).semantics {
                 contentDescription = room.title
                 stateDescription = summary
-            }.padding(if (size == WidgetSize.Small) 12.dp else 14.dp)
+            }.padding(if (size == WidgetSize.Small) Space.x12 else 14.dp)
             .testTag("roomCard_${room.areaId}"),
     ) {
         when (size) {
@@ -307,7 +313,7 @@ internal fun RoomCard(
                     Column(Modifier.weight(1f)) {
                         Text(
                             room.title,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = HomePilotType.label,
                             fontWeight = FontWeight.SemiBold,
                             color = primary,
                             maxLines = 1,
@@ -315,7 +321,7 @@ internal fun RoomCard(
                         )
                         Text(
                             readings ?: summary,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = HomePilotType.footnote,
                             color =
                                 if (readings ==
                                     null
@@ -335,21 +341,20 @@ internal fun RoomCard(
                 Row(
                     Modifier.fillMaxSize(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.x12),
                 ) {
                     RoomIconDisc(room, accent, lightsOn, 40)
                     Column(Modifier.weight(1f)) {
                         Text(
                             room.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = HomePilotType.headline,
                             color = primary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             listOfNotNull(readings, summary).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = HomePilotType.footnote,
                             color = summaryColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -360,7 +365,7 @@ internal fun RoomCard(
             }
 
             else -> {
-                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.x4)) {
                     Row(verticalAlignment = Alignment.Top) {
                         RoomIconDisc(room, accent, lightsOn, 44)
                         Spacer(Modifier.weight(1f))
@@ -368,8 +373,7 @@ internal fun RoomCard(
                             room.temperature?.let {
                                 Text(
                                     "${formatNumber(it)}°",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = HomePilotType.numeric,
                                     color = primary,
                                 )
                             }
@@ -383,7 +387,7 @@ internal fun RoomCard(
                                     )
                                     Text(
                                         " ${it.toInt()}%",
-                                        style = MaterialTheme.typography.labelMedium,
+                                        style = HomePilotType.caption,
                                         color = secondary,
                                     )
                                 }
@@ -393,15 +397,14 @@ internal fun RoomCard(
                     Spacer(Modifier.weight(1f))
                     Text(
                         room.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = HomePilotType.headline,
                         color = primary,
                         maxLines = if (room.buttons.isEmpty()) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         summary,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = HomePilotType.footnote,
                         color = summaryColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -465,7 +468,7 @@ private fun RoomButtons(
     onFilled: Boolean,
     limit: Int,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.x4)) {
         room.buttons.take(limit).forEach { RoomQuickButton(it, room, viewModel, interactive, onFilled) }
     }
 }
@@ -526,7 +529,11 @@ private fun RoomQuickButton(
                 .background(
                     when {
                         active -> tint
-                        onFilled -> room.accent.colors().ink.copy(alpha = 0.08f)
+                        onFilled ->
+                            room.accent
+                                .colors()
+                                .ink
+                                .copy(alpha = 0.08f)
                         else -> tokens.text.copy(alpha = 0.07f)
                     },
                 ),
@@ -706,12 +713,12 @@ private fun RoomCustomiseSheet(
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 32.dp)
                 .testTag("roomCustomiseSheet"),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.x16),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     loaded.title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = HomePilotType.title,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
@@ -733,7 +740,10 @@ private fun RoomCustomiseSheet(
             }
 
             SheetLabel("Colour")
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Space.x8),
+            ) {
                 (listOf<RoomAccent?>(null) + RoomAccent.entries).forEach { option ->
                     val selected = accent == option
                     Box(
@@ -755,7 +765,7 @@ private fun RoomCustomiseSheet(
                                                 2.5.dp,
                                                 MaterialTheme.colorScheme.onSurface,
                                                 CircleShape,
-                                            ).padding(4.dp)
+                                            ).padding(Space.x4)
                                     } else {
                                         Modifier
                                     },
@@ -780,8 +790,8 @@ private fun RoomCustomiseSheet(
 
             SheetLabel("Icon")
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.x8),
+                verticalArrangement = Arrangement.spacedBy(Space.x8),
             ) {
                 (listOf<String?>(null) + roomIconChoices).forEach { choice ->
                     val selected = icon == choice
@@ -817,7 +827,7 @@ private fun RoomCustomiseSheet(
             }
             Text(
                 "Automatic uses the room's first sensor, then its thermostat.",
-                style = MaterialTheme.typography.bodySmall,
+                style = HomePilotType.footnote,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
@@ -882,7 +892,7 @@ private fun RoomCustomiseSheet(
             }
             Text(
                 "Up to four one-tap buttons. Large cards show three, Wide cards four, Small cards none.",
-                style = MaterialTheme.typography.bodySmall,
+                style = HomePilotType.footnote,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
@@ -910,7 +920,7 @@ private fun RoomCustomiseSheet(
 
 @Composable
 private fun SheetLabel(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text, style = HomePilotType.label, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

@@ -22,7 +22,7 @@ struct PageSectionView: View {
             if section.widgets.isEmpty && !isEditing {
                 if let emptyMessage {
                     Text(emptyMessage)
-                        .font(.subheadline)
+                        .font(.hpCallout)
                         .foregroundStyle(Color.hpTextSecondary)
                         .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
                 }
@@ -54,18 +54,11 @@ struct PageSectionView: View {
 
     @ViewBuilder private var header: some View {
         if section.title != nil || (section.bulkAction != nil && !isEditing) {
-            HStack(alignment: .firstTextBaseline) {
-                if let title = section.title {
-                    Text(title).font(Font.hpTitle)
-                }
-                Spacer(minLength: Theme.Space.x8)
+            SectionHeader(section.title ?? "") {
                 if let action = section.bulkAction, !isEditing {
-                    Button(action.label, systemImage: action.turnOn ? "power" : "lightbulb.slash") {
+                    HPButton(action.label, systemImage: action.turnOn ? "power" : "lightbulb.slash", variant: .secondary) {
                         viewModel.runBulkAction(sectionId: section.id)
                     }
-                    .font(.hpLabel)
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
                     .disabled(!viewModel.pageState.isConnected)
                     .accessibilityIdentifier("bulkAction_\(section.id)")
                 }

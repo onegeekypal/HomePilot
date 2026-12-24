@@ -35,7 +35,7 @@ struct DashboardLightColorSheet: View {
                         } else if light.supportsColor {
                             ColorPicker("Color", selection: $color, supportsOpacity: false)
                         }
-                        if live.isOn?.boolValue != true { Text("Apply turns this light on.").font(.subheadline) }
+                        if live.isOn?.boolValue != true { Text("Apply turns this light on.").font(.hpCallout) }
                     }
                     .disabled(!viewModel.pageState.isConnected || live.actionStatus == .pending)
                 } else {

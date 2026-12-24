@@ -2,6 +2,7 @@ package pl.onegeekypal.homepilot.android
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -17,6 +18,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import pl.onegeekypal.homepilot.android.components.HPButton
+import pl.onegeekypal.homepilot.android.components.HPButtonVariant
+import pl.onegeekypal.homepilot.android.components.ListRow
+import pl.onegeekypal.homepilot.android.components.SectionHeader
 import pl.onegeekypal.homepilot.auth.AuthViewModel
 import pl.onegeekypal.homepilot.connection.ConnectionRecord
 
@@ -40,11 +45,10 @@ fun ConnectionsPanel(
     var local by remember { mutableStateOf(true) }
     var approved by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { viewModel.refreshConnections() }
-    val colors = HomePilotTheme.colors
     // Destructive actions are attention red (DESIGN.md), as on iOS.
-    val destructive = ButtonDefaults.textButtonColors(contentColor = colors.attentionText)
+    val destructive = ButtonDefaults.textButtonColors(contentColor = HomePilotTheme.colors.attentionText)
     Column(verticalArrangement = Arrangement.spacedBy(Space.x8)) {
-        Text("CONNECTIONS", style = HomePilotType.caption, color = colors.textSecondary)
+        SectionHeader("Connections")
         if (cacheCleanupPending) {
             Text(
                 "Cached data cleanup pending. Profile or agenda data may remain on this device. Unlock it and retry.",
@@ -71,21 +75,22 @@ fun ConnectionsPanel(
         }
         for (connection in connections) {
             val current = selected == connection.id.value
-            Text(connection.displayName + if (current) " — Current" else "", style = HomePilotType.headline)
-            Text(connection.accountName, style = HomePilotType.footnote, color = colors.textSecondary)
             val status =
                 when {
                     connection.grant == null -> "Sign-in needed"
                     !current -> "Not checked"
                     else -> "Selected connection"
                 }
-            Text(status, style = HomePilotType.footnote, color = colors.textSecondary)
+            ListRow(
+                title = connection.displayName + if (current) " — Current" else "",
+                subtitle = "${connection.accountName} · $status",
+            )
             for (route in connection.routes) {
-                Text(
-                    route.endpoint + if (route.endpoint.startsWith("http://")) " — Unencrypted" else "",
-                    style = HomePilotType.body,
+                ListRow(
+                    title = route.endpoint,
+                    subtitle = "Unencrypted".takeIf { route.endpoint.startsWith("http://") },
                 )
-                Row {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.x4)) {
                     TextButton(enabled = !busy && connection.grant != null, onClick = {
                         requestChange {
                             if (!route.permitsCredentials()) {
@@ -103,7 +108,7 @@ fun ConnectionsPanel(
                     }) { Text("Remove address") }
                 }
             }
-            Row {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.x4)) {
                 TextButton(enabled = !busy, onClick = {
                     editing = connection
                     name = connection.displayName
@@ -113,7 +118,11 @@ fun ConnectionsPanel(
                     address = ""
                     approved = false
                 }) { Text("Add address") }
-                TextButton(enabled = !busy, colors = destructive, onClick = { removing = connection }) { Text("Remove") }
+                TextButton(
+                    enabled = !busy,
+                    colors = destructive,
+                    onClick = { removing = connection },
+                ) { Text("Remove") }
             }
             if (connection.grant != null) {
                 TextButton(enabled = !busy, colors = destructive, onClick = {
@@ -122,7 +131,12 @@ fun ConnectionsPanel(
             }
             HorizontalDivider()
         }
-        TextButton(enabled = !busy, onClick = { requestChange(onAddConnection) }) { Text("Add connection / sign in") }
+        HPButton(
+            text = "Add connection / sign in",
+            variant = HPButtonVariant.Secondary,
+            enabled = !busy,
+            onClick = { requestChange(onAddConnection) },
+        )
     }
     editing?.let { connection ->
         AlertDialog(

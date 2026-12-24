@@ -1,9 +1,9 @@
 package pl.onegeekypal.homepilot.android
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Textsms
 import androidx.compose.material.icons.filled.HideSource
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Textsms
 import androidx.compose.runtime.Composable
 import pl.onegeekypal.homepilot.android.components.EmptyStateView
 

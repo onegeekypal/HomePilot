@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 
 @Composable
@@ -34,10 +36,10 @@ fun CustomDialog(
                     modifier = Modifier.padding(Space.x16),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(title, style = HomePilotType.headline)
-                    Spacer(modifier = Modifier.height(Space.x8))
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(content)
-                    Spacer(modifier = Modifier.height(Space.x16))
+                    Spacer(modifier = Modifier.height(16.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.Center,
@@ -47,7 +49,7 @@ fun CustomDialog(
                                 Text(dismissText)
                             }
                         }
-                        Spacer(modifier = Modifier.width(Space.x8))
+                        Spacer(modifier = Modifier.width(8.dp))
                         if (confirmText != null) {
                             Button(onClick = onConfirm) {
                                 Text(confirmText)

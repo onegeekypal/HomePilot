@@ -263,7 +263,7 @@ struct AgendaListView: View {
                 }
             }
             .padding(.horizontal, Theme.Space.x16)
-            .padding(.top, 10)
+            .padding(.top, Theme.Space.x8)
             .padding(.bottom, 2)
 
             ForEach(visibleOverdue, id: \.id) { todo in
@@ -317,9 +317,9 @@ private struct AgendaListSectionHeader: View {
 
     var body: some View {
         Button(action: onTap) {
-            HStack(alignment: .center, spacing: 10) {
+            HStack(alignment: .center, spacing: Theme.Space.x12) {
                 Text("\(day)")
-                    .font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
+                    .font(.hpNumeric)
                     .foregroundStyle(isToday ? Color.accentColor : Color.hpText)
                     .frame(minWidth: 34, alignment: .trailing)
                 VStack(alignment: .leading, spacing: 0) {
@@ -393,7 +393,7 @@ private struct AgendaListRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title)
-                    .font(.subheadline.weight(.medium))
+                    .font(.hpCallout.weight(.medium))
                     .strikethrough(item.agendaIsCompleted)
                     .foregroundStyle(item.agendaIsCompleted ? Color.hpTextSecondary : Color.hpText)
                 if !item.agendaNotes.isEmpty {
@@ -411,7 +411,7 @@ private struct AgendaListRow: View {
             }
         }
         .padding(.horizontal, Theme.Space.x16)
-        .padding(.vertical, 10)
+        .padding(.vertical, Theme.Space.x8)
         .frame(minHeight: 52)
         .opacity(isPast ? AgendaDesign.pastOpacity + 0.2 : 1)
         .contentShape(Rectangle())

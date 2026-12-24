@@ -65,10 +65,10 @@ struct AgendaTodayButton: View {
         Button(action: action) {
             VStack(spacing: -1) {
                 Text(today.formatted(.dateTime.weekday(.abbreviated)).uppercased())
-                    .font(.system(.caption2, design: .rounded).weight(.bold))
+                    .font(.hpCaption2.weight(.bold))
                     .foregroundStyle(AgendaDesign.nowLine)
                 Text(today.formatted(.dateTime.day()))
-                    .font(.system(.body, design: .rounded).weight(.semibold).monospacedDigit())
+                    .font(.hpBody.weight(.semibold).monospacedDigit())
                     .foregroundStyle(Color.hpText)
             }
             // A calendar-page glyph, not running text: capped so it stays inside the circle.

@@ -38,12 +38,12 @@ class AuthorizationSessionTest {
                     commit = { _, _, _, _, _, _ -> error("No commit") },
                     publish = {},
                 )
-            assertNull(session.begin(server, "https://client.example/metadata", IOS_DEVELOPMENT_CALLBACK, "ios", null))
+            assertNull(session.begin(server, "https://client.example/metadata", DEVELOPMENT_CALLBACK, "ios", null))
             assertNull(
                 session.begin(
                     server,
                     "https://client.example/metadata",
-                    "$IOS_DEVELOPMENT_CALLBACK/other",
+                    "$DEVELOPMENT_CALLBACK/other",
                     "ios-development",
                     null,
                 ),
@@ -53,12 +53,12 @@ class AuthorizationSessionTest {
                     session.begin(
                         server,
                         "https://client.example/metadata",
-                        IOS_DEVELOPMENT_CALLBACK,
+                        DEVELOPMENT_CALLBACK,
                         "ios-development",
                         null,
                     ),
                 )
-            assertEquals(IOS_DEVELOPMENT_CALLBACK, launch.callbackUrl)
+            assertEquals(DEVELOPMENT_CALLBACK, launch.callbackUrl)
             session.cancel()
         }
 

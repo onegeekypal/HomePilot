@@ -30,6 +30,7 @@ private struct ConnectionDetail: View {
     var change: (@escaping () -> Void) -> Void
     var addAddress: (AddressRequest) -> Void
     var signIn: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var editingName = false
     @State private var removing = false
     @State private var signingOut = false
@@ -63,8 +64,11 @@ private struct ConnectionDetail: View {
                                 Label("Unencrypted HTTP", systemImage: "exclamationmark.shield")
                                     .font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
                             }
-                            HStack {
-                                Button(route.permitsCredentials() ? "Use address" : "Review address") {
+                            let actions = dynamicTypeSize.isAccessibilitySize
+                                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.x8))
+                                : AnyLayout(HStackLayout(spacing: Theme.Space.x8))
+                            actions {
+                                HPButton(route.permitsCredentials() ? "Use address" : "Review address", variant: .secondary) {
                                     if route.permitsCredentials() {
                                         let routeId = route.id.value
                                         change { model.selectConnection(id: connectionId, routeId: routeId) }
@@ -72,19 +76,19 @@ private struct ConnectionDetail: View {
                                         addAddress(AddressRequest(connectionId: connectionId, routeId: route.id.value, endpoint: route.endpoint))
                                     }
                                 }.disabled(connection.grant == nil)
-                                Spacer()
-                                Button("Remove", role: .destructive) {
+                                HPButton("Remove", variant: .destructive) {
                                     let routeId = route.id.value
                                     change { model.removeRoute(id: connectionId, routeId: routeId) }
                                 }
-                            }.buttonStyle(.borderless)
+                            }
                         }.padding(.vertical, Theme.Space.x4)
                     }
-                    Button { addAddress(AddressRequest(connectionId: connectionId)) } label: {
-                        Label("Add address", systemImage: "plus")
-                    }.disabled(connection.grant == nil)
+                    HPButton("Add address", systemImage: "plus", variant: .secondary) {
+                        addAddress(AddressRequest(connectionId: connectionId))
+                    }
+                    .disabled(connection.grant == nil)
                 } header: {
-                    Text("Addresses")
+                    SectionHeader("Addresses").textCase(nil)
                 } footer: {
                     Text("Only one address is used at a time. Adding an address shares this account’s existing sign-in.")
                 }
@@ -229,6 +233,10 @@ struct UserProfileSheet: View {
         profileViewModel.personState?.presenceState == "home" ? .hpText : .hpTextSecondary
     }
 
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    }
+
     // ── Body ──────────────────────────────────────────────────────────────────
 
     var body: some View {
@@ -308,7 +316,7 @@ struct UserProfileSheet: View {
                 // ── Agenda settings section ───────────────────────────────
                 AgendaSettingsSection(viewModel: agendaSettingsViewModel)
 
-                Section("Connections") {
+                Section {
                     ForEach(appViewModel.connections, id: \.id.value) { connection in
                         NavigationLink {
                             ConnectionDetail(
@@ -321,22 +329,22 @@ struct UserProfileSheet: View {
                                 signIn: { modal = .discovery }
                             )
                         } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: Theme.Space.x4) {
-                                    Text(connection.displayName).font(.hpBody.weight(.medium))
-                                    Text(connection.accountName + (connection.grant == nil ? " · Sign-in needed" : ""))
-                                        .font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
-                                }
-                                Spacer()
+                            ListRow(
+                                connection.displayName,
+                                subtitle: connection.accountName + (connection.grant == nil ? " · Sign-in needed" : "")
+                            ) {
                                 if appViewModel.selectedConnectionId == connection.id.value {
-                                    Text("Current").font(.hpCaption).foregroundStyle(Color.hpTextSecondary)
+                                    Text("Current").font(.hpCaption)
                                 }
-                            }.padding(.vertical, Theme.Space.x4)
+                            }
                         }
                     }
-                    Button { requestConnectionChange(.reconfigure) } label: {
-                        Label("Add connection", systemImage: "plus")
-                    }.disabled(appViewModel.managingConnection)
+                    HPButton("Add connection", systemImage: "plus", variant: .secondary) {
+                        requestConnectionChange(.reconfigure)
+                    }
+                    .disabled(appViewModel.managingConnection)
+                } header: {
+                    SectionHeader("Connections").textCase(nil)
                 }
                 if appViewModel.cacheCleanupPending || appViewModel.credentialCleanupPending || appViewModel.connectionMessage != nil {
                     Section("Connection notices") {
@@ -376,25 +384,30 @@ struct UserProfileSheet: View {
                 // ── Home Assistant connection section ─────────────────────
                 if homeAssistantViewModel.isConfigured {
                     Section("Home Assistant") {
-                        Label("Integration connected", systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(Color.hpText)
+                        ListRow("Integration connected", systemImage: "checkmark.circle.fill")
 
                         LabeledContent("Status", value: connectionStatus)
 
-                        Button("Reconnect") {
+                        HPButton("Reconnect", variant: .secondary) {
                             homeAssistantViewModel.restartSession()
                         }
 
                     }
                 } else {
                     Section("Home Assistant") {
-                        Label("Not configured", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(Color.hpTextSecondary)
+                        ListRow("Not configured", systemImage: "exclamationmark.triangle.fill", tint: .hpTextSecondary)
 
-                        Button("Set Up Home Assistant") {
+                        HPButton("Set Up Home Assistant") {
                             requestConnectionChange(.reconfigure)
                         }
                     }
+                }
+
+                // ── About section ─────────────────────────────────────────
+                Section("About") {
+                    LabeledContent("Version", value: appVersion)
+                    NavigationLink("Open source licences") { OpenSourceLicencesScreen() }
+                        .accessibilityIdentifier("openSourceLicencesButton")
                 }
             }
             .navigationTitle("Profile")

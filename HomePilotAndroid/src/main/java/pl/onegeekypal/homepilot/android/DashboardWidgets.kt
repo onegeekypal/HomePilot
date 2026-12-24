@@ -71,7 +71,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import pl.onegeekypal.homepilot.dashboard.CardActionStatus
@@ -199,7 +198,7 @@ internal fun shownWidgetSize(size: WidgetSize): WidgetSize =
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun DashboardWidget(
+internal fun WidgetView(
     card: DashboardCard,
     size: WidgetSize,
     viewModel: DashboardViewModel,
@@ -263,7 +262,7 @@ internal fun DashboardWidget(
                 ).semantics(mergeDescendants = false) {
                     contentDescription = card.semanticTitle
                     stateDescription = state
-                }.padding(if (size == WidgetSize.Mini) 10.dp else 12.dp),
+                }.padding(if (size == WidgetSize.Mini) 10.dp else Space.x12),
     ) {
         val icon: @Composable (Int) -> Unit = { diameter ->
             WidgetIconDisc(card, palette, diameter, spec.quickAction, canCommand) { perform(it) }
@@ -332,11 +331,12 @@ internal fun WidgetIconDisc(
             )
         } else {
             Icon(
-                card.widgetIcon(),
+                if (card.actionStatus == CardActionStatus.Failed) Icons.Default.ErrorOutline else card.widgetIcon(),
                 contentDescription = null,
                 tint =
                     when {
                         palette.filled -> palette.onTint
+                        card.actionStatus == CardActionStatus.Failed -> HomePilotTheme.colors.attentionText
                         card.kind == DashboardCardKind.Unavailable -> palette.secondary
                         else -> palette.tint
                     },
@@ -388,7 +388,7 @@ internal fun WidgetRoundButton(
         Icon(icon, contentDescription = null, tint = palette.primary.copy(alpha = if (enabled) 1f else 0.4f))
         if (showLabel) {
             Spacer(Modifier.size(6.dp))
-            Text(label, color = palette.primary, style = MaterialTheme.typography.labelLarge)
+            Text(label, color = palette.primary, style = HomePilotType.label)
         }
     }
 }
@@ -456,7 +456,7 @@ internal fun WidgetLevelBar(
         Text(
             if (value == null) "—" else "${shown.roundToInt()}%",
             modifier = Modifier.align(Alignment.CenterStart).padding(horizontal = 14.dp),
-            style = MaterialTheme.typography.labelLarge,
+            style = HomePilotType.label,
             color = palette.primary.copy(alpha = if (enabled) 1f else 0.55f),
         )
     }
@@ -492,8 +492,7 @@ internal fun WidgetStepper(
             value?.let { "${formatNumber(it)}°" } ?: "—",
             modifier = Modifier.weight(1f),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = if (large) HomePilotType.numeric else HomePilotType.headline,
             color = palette.primary,
         )
         IconButton(onClick = { value?.let { commit(it + step) } }, enabled = enabled && canChange(step)) {

@@ -5,25 +5,16 @@ struct DiscoveryRowView: View {
     let server: shared.DiscoveredServer
 
     var body: some View {
-        HStack(spacing: Theme.Space.x12) {
-            VStack(alignment: .leading, spacing: Theme.Space.x4) {
-                Text(server.name ?? "Unknown Server")
-                    .font(.hpHeadline)
-                Text(server.host)
-                    .font(.hpCallout)
-                    .foregroundStyle(Color.hpTextSecondary)
-                Text("Port \(String(server.port))")
-                    .font(.hpCaption)
-                    .foregroundStyle(Color.hpTextSecondary)
-            }
-            Spacer(minLength: Theme.Space.x12)
-            Label("Connect", systemImage: "chevron.right")
-                .font(.hpLabel)
+        ListRow(
+            server.name ?? "Unknown Server",
+            subtitle: "\(server.host)\nPort \(server.port)"
+        ) {
+            Image(systemName: "chevron.right")
                 .foregroundStyle(.tint)
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, Theme.Space.x8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
+        .padding(.vertical, Theme.Space.x4)
+        .accessibilityHint("Connect to this server")
     }
 }
 

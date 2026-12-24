@@ -4,12 +4,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.FlowPreview
 import org.junit.Rule
@@ -43,6 +45,28 @@ class MainPageConnectionsTest {
         compose.onNodeWithTag("accountToolbarButton").performClick()
         compose.onNodeWithTag("profileSheetList").performScrollToNode(hasText("Connections"))
         compose.onNodeWithText("Connections").assertExists()
+    }
+
+    @Test
+    fun profileSetupKeepsManualHttpConsent() {
+        setCacheAndFiles(InstrumentationRegistry.getInstrumentation().targetContext)
+        compose.setContent { MaterialTheme { MainPageView() } }
+
+        compose.onNodeWithText("Home Assistant not configured").assertExists()
+        compose.onNode(hasText("Messages") and isTab).performClick()
+        compose.onNodeWithText("Messages coming soon").assertExists()
+        compose.onNode(hasText("Registries") and isTab).performClick()
+        compose.onNodeWithText("Registries coming soon").assertExists()
+
+        compose.onNodeWithTag("accountToolbarButton").performClick()
+        compose.onNodeWithTag("profileSheetList").performScrollToNode(hasText("Add connection / sign in"))
+        compose.onNodeWithText("Add connection / sign in").performClick()
+
+        compose.onNode(hasSetTextAction()).performTextInput("http://home.example:8123")
+        compose.onNodeWithText("Continue").performClick()
+        compose.onNodeWithText("Use an unencrypted connection?").assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Connect Home Assistant").assertExists()
     }
 
     // The bottom navigation items; tab names can also appear in a screen's content.

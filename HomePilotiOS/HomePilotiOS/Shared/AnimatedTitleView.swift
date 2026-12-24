@@ -3,7 +3,6 @@
 //  HomePilotiOS
 //
 //  Created by onegeekypal on 31/03/2025.
-//  Copyright © 2025 orgName. All rights reserved.
 //
 
 import SwiftUI

@@ -13,11 +13,6 @@ import pl.onegeekypal.homepilot.dashboard.RoomAccent
 import pl.onegeekypal.homepilot.dashboard.ToneRole
 import pl.onegeekypal.homepilot.dashboard.tone
 
-/**
- * DESIGN.md colour tokens. This file and [MyApplicationTheme] are the only places that hold
- * colour values; screens read [HomePilotTheme.colors] or `MaterialTheme.colorScheme`.
- */
-
 /** One colour role from DESIGN.md: a filled surface, its glyph disc and the text on that fill. */
 @Immutable
 data class RoleColors(
@@ -250,4 +245,3 @@ object HomePilotTheme {
 @Composable
 @ReadOnlyComposable
 internal fun DashboardCard.toneColors(): RoleColors = HomePilotTheme.colors.role(tone().role)
-

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AE4900000000000000000101 /* OpenSourceLicencesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4900000000000000000102 /* OpenSourceLicencesScreen.swift */; };
+		AE4900000000000000000201 /* third-party in Resources */ = {isa = PBXBuildFile; fileRef = AE4900000000000000000202 /* third-party */; };
 		90BAAC4409E0DD6070562D84 /* NewDashboardSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71AEA185B4E2820665366B04 /* NewDashboardSheet.swift */; };
 		BB29BBEEC2DB07B919117041 /* RoomCustomiseSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7375D1B94DB05106F3524CAB /* RoomCustomiseSheet.swift */; };
 		C3F5CF68EE6DF59F934B76E4 /* AddWidgetSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7964EDE576F9525D33FED390 /* AddWidgetSheet.swift */; };
@@ -29,7 +31,6 @@
 		2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* iOSApp.swift */; };
 		55F72DE890E0439AA040D59A /* RegistriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE133482771C4740BF90C93A /* RegistriesView.swift */; };
 		7555FF83242A565900829871 /* AppRootScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7555FF82242A565900829871 /* AppRootScreen.swift */; };
-		9500C8562EA69F03003C0EC6 /* GlassButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9500C8552EA69F03003C0EC6 /* GlassButton.swift */; };
 		952B0CF42CFD079A00251FE5 /* KMPObservableViewModelCore in Frameworks */ = {isa = PBXBuildFile; productRef = 952B0CF32CFD079A00251FE5 /* KMPObservableViewModelCore */; };
 		952B0CF62CFD079A00251FE5 /* KMPObservableViewModelSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 952B0CF52CFD079A00251FE5 /* KMPObservableViewModelSwiftUI */; };
 		9537C0FF2CE14B5C00661C61 /* KMPObservableViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */; };
@@ -122,6 +123,12 @@
 		EC9DD219EDF840FCB0095D99 /* EntityDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */; };
 		UITEST0C000000000000000015 /* AgendaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UITEST0D000000000000000014 /* AgendaUITests.swift */; };
 		UITEST0C000000000000000012 /* DashboardUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UITEST0D000000000000000013 /* DashboardUITests.swift */; };
+		AE3500000000000000000101 /* HPButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3500000000000000000102 /* HPButton.swift */; };
+		AE3500000000000000000201 /* StatusChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3500000000000000000202 /* StatusChip.swift */; };
+		AE3500000000000000000301 /* ScenePill.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3500000000000000000302 /* ScenePill.swift */; };
+		AE3500000000000000000401 /* SectionHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3500000000000000000402 /* SectionHeader.swift */; };
+		AE3500000000000000000501 /* ListRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3500000000000000000502 /* ListRow.swift */; };
+		AE3500000000000000000601 /* AttentionBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3500000000000000000602 /* AttentionBanner.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -148,6 +155,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		AE4900000000000000000102 /* OpenSourceLicencesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSourceLicencesScreen.swift; sourceTree = "<group>"; };
+		AE4900000000000000000202 /* third-party */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "third-party"; path = "../third-party"; sourceTree = SOURCE_ROOT; };
 		71AEA185B4E2820665366B04 /* NewDashboardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewDashboardSheet.swift; sourceTree = "<group>"; };
 		7375D1B94DB05106F3524CAB /* RoomCustomiseSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomCustomiseSheet.swift; sourceTree = "<group>"; };
 		7964EDE576F9525D33FED390 /* AddWidgetSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWidgetSheet.swift; sourceTree = "<group>"; };
@@ -172,7 +181,6 @@
 		7555FF8C242A565B00829871 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		7E99361F3C2E4ED7AA62B756 /* EntityDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntityDetailView.swift; sourceTree = "<group>"; };
 		918FB8658076475686C8096D /* AreaDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaDetailView.swift; sourceTree = "<group>"; };
-		9500C8552EA69F03003C0EC6 /* GlassButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassButton.swift; sourceTree = "<group>"; };
 		9537C0FE2CE14B4E00661C61 /* KMPObservableViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KMPObservableViewModel.swift; sourceTree = "<group>"; };
 		95635DA32E942BAD008C4738 /* GlassSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassSurface.swift; sourceTree = "<group>"; };
 		956F68D1305575CF003A21E7 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
@@ -260,6 +268,12 @@
 		UITEST06000000000000000006 /* HomePilotiOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HomePilotiOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		UITEST0D000000000000000014 /* AgendaUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaUITests.swift; sourceTree = "<group>"; };
 		UITEST0D000000000000000013 /* DashboardUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardUITests.swift; sourceTree = "<group>"; };
+		AE3500000000000000000102 /* HPButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HPButton.swift; sourceTree = "<group>"; };
+		AE3500000000000000000202 /* StatusChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusChip.swift; sourceTree = "<group>"; };
+		AE3500000000000000000302 /* ScenePill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScenePill.swift; sourceTree = "<group>"; };
+		AE3500000000000000000402 /* SectionHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectionHeader.swift; sourceTree = "<group>"; };
+		AE3500000000000000000502 /* ListRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListRow.swift; sourceTree = "<group>"; };
+		AE3500000000000000000602 /* AttentionBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttentionBanner.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -357,6 +371,7 @@
 				955B10BE2CE52C4000DA5097 /* Extensions */,
 				058557BA273AAA24004C7B11 /* Assets.xcassets */,
 				95D1362F2DF9982D00863161 /* Colors.xcassets */,
+				AE4900000000000000000202 /* third-party */,
 				AE3400000000000000000000 /* Theme */,
 				957B6F272D58F6210044B28C /* MainTabScreen.swift */,
 				7555FF82242A565900829871 /* AppRootScreen.swift */,
@@ -407,11 +422,12 @@
 			children = (
 				95B323972EF9F2E9006848AD /* EntitiesCards */,
 				95DE918C2E89968C000442CF /* Containers */,
+				AE3500000000000000000000 /* Components */,
 				95E88B922D95D9D000B52F79 /* FormComponents */,
 				959EF0E02D9AA98000DA089B /* AnimatedTitleView.swift */,
 				AA0011 /* NotConfiguredView.swift */,
-				ACG107000000000000000000 /* Identity */,
 				39A900000000000000000003 /* States */,
+				ACG107000000000000000000 /* Identity */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -424,12 +440,24 @@
 			path = States;
 			sourceTree = "<group>";
 		};
+		AE3500000000000000000000 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				AE3500000000000000000102 /* HPButton.swift */,
+				AE3500000000000000000202 /* StatusChip.swift */,
+				AE3500000000000000000302 /* ScenePill.swift */,
+				AE3500000000000000000402 /* SectionHeader.swift */,
+				AE3500000000000000000502 /* ListRow.swift */,
+				AE3500000000000000000602 /* AttentionBanner.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
 		95E88B922D95D9D000B52F79 /* FormComponents */ = {
 			isa = PBXGroup;
 			children = (
 				95E88B952D95DC9100B52F79 /* FormFocusableField.swift */,
 				95E88B932D95D9E300B52F79 /* FormTextField.swift */,
-				9500C8552EA69F03003C0EC6 /* GlassButton.swift */,
 			);
 			path = FormComponents;
 			sourceTree = "<group>";
@@ -454,6 +482,7 @@
 				AA001B /* ImagePipelineConfig.swift */,
 				ACF103300000000000000000 /* AgendaSettingsSection.swift */,
 				AE4000000000000000000202 /* BackgroundSettingsScreen.swift */,
+				AE4900000000000000000102 /* OpenSourceLicencesScreen.swift */,
 				ACF103400000000000000000 /* UserProfilePreviews.swift */,
 				ACF103500000000000000000 /* UserRoleBadgeView.swift */,
 			);
@@ -598,7 +627,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7555FFA5242A565B00829871 /* Build configuration list for PBXNativeTarget "Home Pilot" */;
 			buildPhases = (
-				7555FFB6242A651A00829871 /* Check Release OAuth Settings */,
+				7555FFB6242A651A00829871 /* Check Release Settings */,
 				7555FFB5242A651A00829871 /* ShellScript */,
 				7555FF77242A565900829871 /* Sources */,
 				7555FF78242A565900829871 /* Frameworks */,
@@ -639,7 +668,7 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 1130;
 				LastUpgradeCheck = 2700;
-				ORGANIZATIONNAME = orgName;
+				ORGANIZATIONNAME = onegeekypal;
 				TargetAttributes = {
 					7555FF7A242A565900829871 = {
 						CreatedOnToolsVersion = 11.3.1;
@@ -682,6 +711,7 @@
 				058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */,
 				957D1AB52E08374F00ECB5B9 /* Home Pilot.icon in Resources */,
 				95D136302DF9982D00863161 /* Colors.xcassets in Resources */,
+				AE4900000000000000000201 /* third-party in Resources */,
 				058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -689,7 +719,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		7555FFB6242A651A00829871 /* Check Release OAuth Settings */ = {
+		7555FFB6242A651A00829871 /* Check Release Settings */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -699,14 +729,14 @@
 			);
 			inputPaths = (
 			);
-			name = "Check Release OAuth Settings";
+			name = "Check Release Settings";
 			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"$CONFIGURATION\" != \"Release\" ]; then\n  exit 0\nfi\nmissing=0\nfor name in HOMEPILOT_OAUTH_CLIENT_ID HOMEPILOT_OAUTH_CALLBACK_BASE HOMEPILOT_OAUTH_DOMAIN; do\n  if [ -z \"$(printenv \"$name\")\" ]; then\n    echo \"error: $name must be set for Release builds. See HomePilotiOS/OAUTH_DEPLOYMENT.md.\"\n    missing=1\n  fi\ndone\nexit $missing\n";
+			shellScript = "# Placeholders are fine for building; an archive needs real values.\nif [ \"$CONFIGURATION\" != \"Release\" ]; then\n  exit 0\nfi\nlevel=warning\nif [ \"$ACTION\" = \"install\" ]; then\n  level=error\nfi\nmissing=0\nfor name in DEVELOPMENT_TEAM HOMEPILOT_RELEASE_BUNDLE_ID HOMEPILOT_OAUTH_CLIENT_ID HOMEPILOT_OAUTH_CALLBACK_BASE HOMEPILOT_OAUTH_DOMAIN; do\n  case \"$(printenv \"$name\")\" in\n    \"\"|com.example.*|oauth.invalid)\n      echo \"$level: $name is not set in HomePilotiOS/Local.xcconfig. See HomePilotiOS/OAUTH_DEPLOYMENT.md.\"\n      missing=1\n      ;;\n  esac\ndone\nif [ \"$level\" = \"error\" ]; then\n  exit $missing\nfi\n";
 		};
 		7555FFB5242A651A00829871 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -739,10 +769,15 @@
 				AA0010 /* NotConfiguredView.swift in Sources */,
 				39A900000000000000000001 /* EmptyStateView.swift in Sources */,
 				95E88B942D95D9E300B52F79 /* FormTextField.swift in Sources */,
+				AE3500000000000000000101 /* HPButton.swift in Sources */,
+				AE3500000000000000000201 /* StatusChip.swift in Sources */,
+				AE3500000000000000000301 /* ScenePill.swift in Sources */,
+				AE3500000000000000000401 /* SectionHeader.swift in Sources */,
+				AE3500000000000000000501 /* ListRow.swift in Sources */,
+				AE3500000000000000000601 /* AttentionBanner.swift in Sources */,
 				957B6F282D58F6240044B28C /* MainTabScreen.swift in Sources */,
 				95635DA42E942BAD008C4738 /* GlassSurface.swift in Sources */,
 				7555FF83242A565900829871 /* AppRootScreen.swift in Sources */,
-				9500C8562EA69F03003C0EC6 /* GlassButton.swift in Sources */,
 				95E88B962D95DC9800B52F79 /* FormFocusableField.swift in Sources */,
 				95DE918E2E8996A9000442CF /* GlassCard.swift in Sources */,
 				95B323992EF9F312006848AD /* GenericEntityCard.swift in Sources */,
@@ -830,6 +865,7 @@
 				ACB103E00000000000000000 /* DashboardCardControlsView.swift in Sources */,
 				ACB103200000000000000000 /* MainTabScreenPreviews.swift in Sources */,
 				ACB103300000000000000000 /* AgendaSettingsSection.swift in Sources */,
+				AE4900000000000000000101 /* OpenSourceLicencesScreen.swift in Sources */,
 				ACB103400000000000000000 /* UserProfilePreviews.swift in Sources */,
 				ACB103500000000000000000 /* UserRoleBadgeView.swift in Sources */,
 				ACB103700000000000000000 /* ProfileAvatarButton.swift in Sources */,
@@ -894,7 +930,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -959,7 +994,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -988,17 +1022,15 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Home Pilot";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
-				CODE_SIGN_ENTITLEMENTS = "$(HOMEPILOT_DEBUG_ENTITLEMENTS)";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_ASSET_PATHS = "\"HomePilotiOS/Preview Content\"";
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 				);
-				INFOPLIST_FILE = "$(HOMEPILOT_DEBUG_INFO_PLIST)";
+				INFOPLIST_FILE = "HomePilotiOS/Info-Debug.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Home Pilot";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
@@ -1034,7 +1066,6 @@
 				CODE_SIGN_ENTITLEMENTS = HomePilotiOS/HomePilotiOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_ASSET_PATHS = "\"HomePilotiOS/Preview Content\"";
-				DEVELOPMENT_TEAM = 4GMR5RQ78Q;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1053,7 +1084,7 @@
 					"-framework",
 					shared,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = pl.onegeekypal.homepilot;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HOMEPILOT_RELEASE_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -1072,7 +1103,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				PRODUCT_BUNDLE_IDENTIFIER = pl.onegeekypal.homepilot.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HOMEPILOT_DEBUG_BUNDLE_ID).uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
@@ -1088,7 +1119,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				PRODUCT_BUNDLE_IDENTIFIER = pl.onegeekypal.homepilot.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HOMEPILOT_RELEASE_BUNDLE_ID).uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;

@@ -140,11 +140,12 @@ private fun DayChip(
 ) {
     val locale = currentLocale()
     val band =
+        // The selected range is a pill: round only at its two ends.
         RoundedCornerShape(
-            topStart = if (bandStart) 14.dp else 0.dp,
-            bottomStart = if (bandStart) 14.dp else 0.dp,
-            topEnd = if (bandEnd) 14.dp else 0.dp,
-            bottomEnd = if (bandEnd) 14.dp else 0.dp,
+            topStartPercent = if (bandStart) 50 else 0,
+            bottomStartPercent = if (bandStart) 50 else 0,
+            topEndPercent = if (bandEnd) 50 else 0,
+            bottomEndPercent = if (bandEnd) 50 else 0,
         )
     val weekend = date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY
     val label =
@@ -153,7 +154,7 @@ private fun DayChip(
     Column(
         modifier =
             modifier
-                .padding(vertical = 4.dp)
+                .padding(vertical = Space.x4)
                 .then(
                     if (inBand) {
                         Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), band)

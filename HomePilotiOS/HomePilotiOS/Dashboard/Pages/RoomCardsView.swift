@@ -19,9 +19,7 @@ struct RoomCardsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.x8 + 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Rooms").font(Font.hpTitle)
-                Spacer(minLength: Theme.Space.x8)
+            SectionHeader("Rooms") {
                 if isEditing && !hiddenRooms.isEmpty {
                     Menu {
                         ForEach(hiddenRooms, id: \.areaId) { room in
@@ -33,8 +31,7 @@ struct RoomCardsView: View {
                         Label("Show Rooms", systemImage: "plus")
                             .font(.hpLabel)
                     }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
+                    .buttonStyle(.hp(.secondary))
                     .accessibilityIdentifier("showHiddenRooms")
                 }
             }
@@ -146,7 +143,7 @@ struct RoomCard: View {
 
     /// Icon, name and one line of readings.
     private var small: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Theme.Space.x12) {
             roomIcon(diameter: 40)
             VStack(alignment: .leading, spacing: 1) {
                 Text(room.title)
@@ -190,11 +187,11 @@ struct RoomCard: View {
         VStack(alignment: .leading, spacing: Theme.Space.x4) {
             HStack(alignment: .top) {
                 roomIcon(diameter: 44)
-                Spacer(minLength: 4)
+                Spacer(minLength: Theme.Space.x4)
                 VStack(alignment: .trailing, spacing: 0) {
                     if let temperature = room.temperature?.doubleValue {
                         Text("\(temperature.formatted(.number.precision(.fractionLength(0...1))))°")
-                            .font(.title3.weight(.semibold).monospacedDigit())
+                            .font(.hpNumeric)
                             .foregroundStyle(primary)
                     }
                     if let humidity = room.humidity?.doubleValue {

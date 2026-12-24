@@ -83,6 +83,77 @@ final class DashboardUITests: XCTestCase {
     }
 
 
+    func testProfileAddConnectionKeepsManualHTTPConsent() {
+        let app = XCUIApplication()
+        app.launchArguments.append("-global-background-ui-test")
+        app.launch()
+
+        openProfile(in: app)
+        let addConnection = app.buttons["Add connection"]
+        scroll(app, to: addConnection)
+        addConnection.tap()
+
+        XCTAssertTrue(app.navigationBars["Discover Servers"].waitForExistence(timeout: 5))
+        let connect = app.buttons["Connect"]
+        XCTAssertFalse(connect.isEnabled)
+        let address = app.textFields.firstMatch
+        address.tap()
+        address.typeText("http://home.example:8123")
+        connect.tap()
+
+        XCTAssertTrue(app.buttons["Allow HTTP for this address"].waitForExistence(timeout: 5))
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.navigationBars["Discover Servers"].exists)
+    }
+
+    func testSampleRegistriesAndMessagesAreReachableFromTabs() {
+        let app = XCUIApplication()
+        app.launchArguments.append("-global-background-ui-test")
+        app.launch()
+
+        let registries = app.tabBars.buttons["Registries"]
+        XCTAssertTrue(registries.waitForExistence(timeout: 5))
+        registries.tap()
+        let livingRoom = app.staticTexts["Living Room"]
+        XCTAssertTrue(livingRoom.waitForExistence(timeout: 5))
+        livingRoom.tap()
+        XCTAssertTrue(app.staticTexts["Hue Bridge"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+
+        app.buttons["Devices"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Thermostat"].waitForExistence(timeout: 5))
+        app.buttons["Entities"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Living Room Light"].waitForExistence(timeout: 5))
+
+        app.tabBars.buttons["Messages"].tap()
+        XCTAssertTrue(app.staticTexts["Messages aren't available yet."].waitForExistence(timeout: 5))
+    }
+
+    func testOpenSourceLicencesOpenFromTheProfile() {
+        let app = XCUIApplication()
+        app.launchArguments.append("-global-background-ui-test")
+        app.launch()
+
+        openProfile(in: app)
+        let link = app.descendants(matching: .any)["openSourceLicencesButton"].firstMatch
+        scroll(app, to: link)
+        link.tap()
+
+        XCTAssertTrue(app.navigationBars["Open source licences"].waitForExistence(timeout: 3))
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("RxSwift")
+        // The bundled licence text, in full, on the component's own page.
+        let row = app.descendants(matching: .any)["licence.rxswift"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 3))
+        row.tap()
+        XCTAssertTrue(app.navigationBars["RxSwift"].waitForExistence(timeout: 3))
+        let text = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Permission is hereby granted"))
+        XCTAssertTrue(text.firstMatch.waitForExistence(timeout: 3))
+    }
+
+
     private func openProfile(in app: XCUIApplication) {
         let accountButton = app.buttons["accountToolbarButton"]
         XCTAssertTrue(accountButton.waitForExistence(timeout: 5))

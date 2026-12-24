@@ -55,6 +55,7 @@ coordinator → raw delegates; cache operations never call back into the reposit
 - `mainTabs/agenda/`: agenda data, preferences, cache, and state.
 - `profile/`: user profile and cached profile data.
 - `background/`: app background style, sky mood from `sun.sun`, weather and season, and its palette (`BackgroundRepository` singleton).
+- `licences/`: reads the bundled third-party notices for Profile → About (`docs/THIRD_PARTY_LICENSES.md`).
 - `store/`: platform storage, cache paths, and secret storage.
 
 ### ViewModels and Swift interop
@@ -75,7 +76,7 @@ New Swift source files require matching `project.pbxproj` entries for build file
 
 ### Theme and design system
 
-`DESIGN.md` (design system section) is the canonical table of tokens, the state palette, type roles, radii and the component inventory. Each platform defines the tokens natively: on Android the Compose theme (`MyApplicationTheme.kt`) with `ThemeColors.kt` (`HomePilotTheme.colors`: role fill/glyph/ink, surfaces, accent) and `ThemeMetrics.kt` (`HomePilotType` roles, `Radius`, `Space`), no Material You dynamic colour; a SwiftUI theme namespace over the asset catalogs on iOS. Screens use tokens, never raw colours. The design plan was approved in HP-32; iOS implements the tokens in `Theme/` and `Colors.xcassets` (HP-34), Android in HP-33. Which colour role a device state has is decided in shared `dashboard/DashboardTone.kt`.
+`DESIGN.md` (design system section) is the canonical table of tokens, the state palette, type roles, radii and the component inventory. Each platform defines the tokens natively: on Android the Compose theme (`MyApplicationTheme.kt`) with `ThemeColors.kt` (`HomePilotTheme.colors`: role fill/glyph/ink, surfaces, accent) and `ThemeMetrics.kt` (`HomePilotType` roles, `Radius`, `Space`), no Material You dynamic colour; a SwiftUI theme namespace over the asset catalogs on iOS. Screens use tokens, never raw colours. The design plan was approved in HP-32; iOS implements the tokens in `Theme/` and `Colors.xcassets` (HP-34), Android in HP-33. Which colour role a device state has is decided in shared `dashboard/DashboardTone.kt`. The Lint & policy job checks raw colours, contrast and iOS parity. Android unit tests check Compose parity using the generated `docs/design-tokens.json`.
 
 ## Build and verification
 

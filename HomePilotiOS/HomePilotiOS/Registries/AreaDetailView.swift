@@ -3,7 +3,6 @@
 //  Home Pilot
 //
 //  Created by GitHub Copilot on 12/01/2026.
-//  Copyright © 2026 orgName. All rights reserved.
 //
 
 import KMPObservableViewModelSwiftUI
@@ -70,14 +69,14 @@ struct AreaDetailView: View {
                                 
                                 Text(device.id)
                                     .font(.hpCaption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(Color.hpTextSecondary)
                             }
                             .padding(.vertical, Theme.Space.x4)
                         }
                     }
                 }
             } header: {
-                Text("Devices (\(devicesInArea.count))")
+                SectionHeader("Devices (\(devicesInArea.count))").textCase(nil)
             }
         }
         .scrollContentBackground(.hidden)

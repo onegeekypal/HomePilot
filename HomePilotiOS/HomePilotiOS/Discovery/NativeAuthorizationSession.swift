@@ -14,8 +14,8 @@ final class NativeAuthorizationSession: NSObject, ObservableObject, ASWebAuthent
             callbackType = .https(host: host, path: callback.path)
         } else {
             #if DEBUG
-            guard callback.absoluteString == "pl.onegeekypal.homepilot.dev://oauth/callback" else { return false }
-            callbackType = .customScheme("pl.onegeekypal.homepilot.dev")
+            guard let scheme = callback.scheme, callback.host == "oauth", callback.path == "/callback" else { return false }
+            callbackType = .customScheme(scheme)
             #else
             return false
             #endif

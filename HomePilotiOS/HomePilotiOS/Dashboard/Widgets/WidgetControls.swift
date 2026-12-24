@@ -296,7 +296,7 @@ struct WidgetDial: View {
                 }
                 .padding(.horizontal, Theme.Space.x16)
             }
-            .padding(5)
+            .padding(Theme.Space.x4)
             .aspectRatio(1, contentMode: .fit)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Target temperature")

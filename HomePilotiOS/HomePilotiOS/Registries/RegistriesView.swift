@@ -3,7 +3,6 @@
 //  Home Pilot
 //
 //  Created by GitHub Copilot on 11/01/2026.
-//  Copyright © 2026 orgName. All rights reserved.
 //
 
 import KMPNativeCoroutinesAsync
@@ -24,7 +23,7 @@ struct RegistriesView: View {
                     Text("Entities").tag(2)
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal)
+                .padding(.horizontal, Theme.Space.x16)
                 .accessibilityIdentifier("registriesPicker")
 
                 Group {

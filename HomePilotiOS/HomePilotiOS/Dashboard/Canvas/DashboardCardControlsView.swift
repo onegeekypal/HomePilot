@@ -169,7 +169,7 @@ struct DashboardCardControlsView: View {
                 Text(title).fixedSize()
                 Image(systemName: icon)
             }
-                .font(.subheadline)
+                .font(.hpCallout)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.md))
         }

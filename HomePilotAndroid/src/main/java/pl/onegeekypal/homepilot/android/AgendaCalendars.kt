@@ -133,7 +133,7 @@ private fun MenuSection(title: String) {
         title,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier.padding(horizontal = Space.x16, vertical = 6.dp),
     )
 }
 
@@ -169,7 +169,7 @@ internal fun AgendaManageCalendarsSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = Modifier.testTag("agendaManageCalendars"),
     ) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = Space.x24)) {
             ListItem(
                 headlineContent = { Text("Calendars", style = MaterialTheme.typography.titleLarge) },
                 trailingContent = { TextButton(onClick = onDismiss) { Text("Done") } },
@@ -214,7 +214,7 @@ private fun SheetSection(title: String) {
         title,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = Space.x16, top = Space.x16, bottom = Space.x4),
     )
 }
 

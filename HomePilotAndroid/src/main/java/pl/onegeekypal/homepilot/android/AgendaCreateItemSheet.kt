@@ -187,10 +187,14 @@ internal fun CreateItemSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Space.x16).padding(bottom = Space.x24),
+            verticalArrangement = Arrangement.spacedBy(Space.x12),
         ) {
-            Text("New item", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 4.dp))
+            Text(
+                "New item",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(bottom = Space.x4),
+            )
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 listOf("Event", "To-do").forEachIndexed { idx, label ->
                     SegmentedButton(
@@ -264,7 +268,7 @@ internal fun CreateItemSheet(
             }
 
             if (selectedTab == 0) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
                     TimeField("Start", startHour, startMinute, { startHour = it.coerceIn(0, 23) }, {
                         startMinute =
                             it.coerceIn(0, 59)

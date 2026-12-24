@@ -3,7 +3,6 @@
 //  Home Pilot
 //
 //  Created by GitHub Copilot on 12/01/2026.
-//  Copyright © 2026 orgName. All rights reserved.
 //
 
 import KMPObservableViewModelSwiftUI
@@ -101,14 +100,14 @@ struct DeviceDetailView: View {
                                 
                                 Text(entity.entityId)
                                     .font(.hpCaption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(Color.hpTextSecondary)
                             }
                             .padding(.vertical, Theme.Space.x4)
                         }
                     }
                 }
             } header: {
-                Text("Entities (\(entitiesForDevice.count))")
+                SectionHeader("Entities (\(entitiesForDevice.count))").textCase(nil)
             }
         }
         .scrollContentBackground(.hidden)

@@ -81,14 +81,14 @@ fun HAProfileView(
                 .padding(horizontal = Space.x16, vertical = Space.x24),
         verticalArrangement = Arrangement.spacedBy(Space.x16),
     ) {
-        Text("Profile", style = HomePilotType.largeTitle)
+        Text("Profile", style = MaterialTheme.typography.headlineMedium)
 
         HorizontalDivider()
 
         // ── Home Assistant section ─────────────────────────────────────────
         Text(
             text = "HOME ASSISTANT",
-            style = HomePilotType.caption,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.secondary,
         )
 
@@ -105,7 +105,7 @@ fun HAProfileView(
                 )
                 Text(
                     text = "Integration connected",
-                    style = HomePilotType.body,
+                    style = MaterialTheme.typography.bodyLarge,
                 )
             }
 
@@ -124,10 +124,10 @@ fun HAProfileView(
             ) {
                 Text(
                     "Status",
-                    style = HomePilotType.body,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(statusText, style = HomePilotType.body)
+                Text(statusText, style = MaterialTheme.typography.bodyMedium)
             }
 
             Spacer(Modifier.height(Space.x4))
@@ -170,7 +170,7 @@ fun HAProfileView(
                 )
                 Text(
                     text = "Not configured",
-                    style = HomePilotType.body,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

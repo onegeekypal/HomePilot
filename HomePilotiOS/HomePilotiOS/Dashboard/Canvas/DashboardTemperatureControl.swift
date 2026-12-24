@@ -18,7 +18,7 @@ struct DashboardTemperatureControl: View {
                     .labelStyle(.iconOnly).frame(width: 44, height: 44)
                     .disabled(value == nil || belowMinimum)
                 Text(value.map { $0.formatted() } ?? "—")
-                    .font(.title2.bold()).monospacedDigit()
+                    .font(.hpNumeric)
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel("\(title), \(value.map { $0.formatted() } ?? "unavailable") \(unit)")
                 Button("Increase \(title)", systemImage: "plus") { change(step) }

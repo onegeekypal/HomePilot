@@ -153,6 +153,7 @@ struct DashboardPagesScreen: View {
             }
             if !page.attention.isEmpty && !page.isEditing {
                 AttentionBanner(issues: page.attention)
+                    .accessibilityIdentifier("attentionBanner")
             }
         }
         .padding(.top, Theme.Space.x8)
@@ -185,18 +186,17 @@ struct DashboardPagesScreen: View {
                 dashboardsList
             }
         } else if page.sections.allSatisfy({ $0.widgets.isEmpty }) && !page.isEditing {
-            ContentUnavailableView {
-                Label("Nothing here yet", systemImage: "square.grid.2x2")
-            } description: {
-                Text(emptyDescription)
-            } actions: {
+            EmptyStateView(
+                systemImage: "square.grid.2x2",
+                title: "Nothing here yet",
+                message: emptyDescription,
+                size: .section
+            ) {
                 if page.route.kind == .custom {
-                    Button("Add Devices") { dashboardViewModel.beginPageEditing() }
-                        .prominentAccentButton()
+                    HPButton("Add Devices") { dashboardViewModel.beginPageEditing() }
                         .accessibilityIdentifier("customDashboardAddDevices")
                 }
             }
-            .frame(maxWidth: .infinity)
         } else {
             ForEach(page.sections, id: \.id) { section in
                 VStack(alignment: .leading, spacing: Theme.Space.x8) {
@@ -215,8 +215,7 @@ struct DashboardPagesScreen: View {
                 Button("Add Section", systemImage: "plus.rectangle.on.rectangle") {
                     dashboardViewModel.addCustomSection(title: "New section")
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
+                .buttonStyle(.hp(.secondary))
                 .accessibilityIdentifier("addCustomSection")
             }
         }
@@ -226,19 +225,20 @@ struct DashboardPagesScreen: View {
     @ViewBuilder private var dashboardsList: some View {
         let dashboards = page.navigation.filter { $0.route.kind == .custom }
         VStack(alignment: .leading, spacing: Theme.Space.x8 + 4) {
-            Text("Dashboards").font(Font.hpTitle)
+            SectionHeader("Dashboards")
             VStack(spacing: 0) {
                 ForEach(Array(dashboards.enumerated()), id: \.element.route) { index, entry in
                     if index > 0 { Divider().padding(.leading, 56) }
                     Button { dashboardViewModel.navigate(route: entry.route) } label: {
-                        HStack(spacing: Theme.Space.x12) {
-                            Image(systemName: entry.icon ?? "rectangle.grid.2x2")
-                                .foregroundStyle(Color.accentColor)
-                                .frame(width: 32, height: 32)
-                                .background(Color.accentColor.opacity(0.12), in: Circle())
-                            Text(entry.title).foregroundStyle(Color.hpText)
-                            Spacer()
-                            Image(systemName: "chevron.right").font(.hpFootnote.weight(.semibold)).foregroundStyle(.tertiary)
+                        ListRow(
+                            entry.title,
+                            systemImage: entry.icon ?? "rectangle.grid.2x2",
+                            showsIconBackground: true
+                        ) {
+                            Image(systemName: "chevron.right")
+                                .font(.hpFootnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                                .accessibilityHidden(true)
                         }
                         .padding(.horizontal, Theme.Space.x16)
                         .frame(minHeight: 52)
@@ -332,15 +332,14 @@ struct DashboardPagesScreen: View {
                     isSaving = false
                 }
             }
-            .prominentAccentButton()
-            .buttonBorderShape(.capsule)
+            .buttonStyle(.hp(.primary))
             .disabled(isSaving)
             .accessibilityIdentifier("pageEditDone")
         }
         .font(.hpLabel)
     }
 
-    private var emptyDescription: String {
+    private var emptyDescription: LocalizedStringKey {
         switch page.route.kind {
         case .room: "Devices you assign to this room in Home Assistant appear here."
         case .category: "Matching devices appear here when Home Assistant reports them."

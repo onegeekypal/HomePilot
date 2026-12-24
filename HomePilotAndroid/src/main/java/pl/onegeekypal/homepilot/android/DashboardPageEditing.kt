@@ -77,9 +77,10 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import pl.onegeekypal.homepilot.android.components.HPButton
+import pl.onegeekypal.homepilot.android.components.HPButtonVariant
 import pl.onegeekypal.homepilot.dashboard.DashboardPageSectionUiState
 import pl.onegeekypal.homepilot.dashboard.DashboardPageUiState
 import pl.onegeekypal.homepilot.dashboard.DashboardRoute
@@ -105,7 +106,7 @@ internal fun EditingBar(
             modifier = Modifier.testTag("pageEditUndo"),
         ) {
             Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = null)
-            Spacer(Modifier.size(4.dp))
+            Spacer(Modifier.size(Space.x4))
             Text("Undo")
         }
         Spacer(Modifier.weight(1f))
@@ -134,12 +135,13 @@ internal fun EditingBar(
         } else {
             Text(
                 "Hold and drag to arrange",
-                style = MaterialTheme.typography.bodySmall,
+                style = HomePilotType.footnote,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Spacer(Modifier.weight(1f))
-        Button(
+        HPButton(
+            text = "Done",
             onClick = {
                 saving = true
                 scope.launch {
@@ -149,7 +151,7 @@ internal fun EditingBar(
             },
             enabled = !saving,
             modifier = Modifier.testTag("pageEditDone"),
-        ) { Text("Done") }
+        )
     }
     rename?.let { current ->
         RenameDialog("Rename Dashboard", current, onDismiss = { rename = null }) { name ->
@@ -314,7 +316,7 @@ internal fun EditableSectionGrid(
                                 )
                         },
                 ) {
-                    DashboardWidget(
+                    WidgetView(
                         card = widget.card,
                         size = sizes[index],
                         viewModel = viewModel,
@@ -369,7 +371,7 @@ internal fun EditableSectionGrid(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.size(6.dp))
-                Text("Add", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+                Text("Add", color = MaterialTheme.colorScheme.primary, style = HomePilotType.headline)
             }
         }
     }
@@ -389,7 +391,10 @@ internal fun EditBadge(
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(28.dp).clip(CircleShape).background(HomePilotTheme.colors.text), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(28.dp).clip(CircleShape).background(HomePilotTheme.colors.text),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(icon, contentDescription = null, tint = HomePilotTheme.colors.card, modifier = Modifier.size(16.dp))
         }
     }
@@ -425,35 +430,35 @@ internal fun AddWidgetSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("addWidgetSheet")) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Space.x16).testTag("addWidgetSheet")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "Add Devices",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = HomePilotType.title,
                     modifier = Modifier.weight(1f),
                 )
-                Button(
+                HPButton(
+                    text = if (selected.isEmpty()) "Add" else "Add ${selected.size}",
                     onClick = {
                         viewModel.addWidgets(section.id, selected.toList())
                         onDismiss()
                     },
                     enabled = selected.isNotEmpty(),
                     modifier = Modifier.testTag("addWidgetsConfirm"),
-                ) { Text(if (selected.isEmpty()) "Add" else "Add ${selected.size}") }
+                )
             }
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 placeholder = { Text("Devices and rooms") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = Space.x8),
             )
             if (groups.isEmpty()) {
                 Text(
                     if (query.isBlank()) "All matching devices are already on this page." else "No matching devices.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 24.dp),
+                    modifier = Modifier.padding(vertical = Space.x24),
                 )
             }
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
@@ -461,9 +466,9 @@ internal fun AddWidgetSheet(
                     item(key = "room:$room") {
                         Text(
                             room,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = HomePilotType.label,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                            modifier = Modifier.padding(top = Space.x12, bottom = Space.x4),
                         )
                     }
                     items(items.sortedBy { it.title }, key = { it.entityId }) { candidate ->
@@ -482,7 +487,7 @@ internal fun AddWidgetSheet(
                                 Text(candidate.title)
                                 Text(
                                     candidate.deviceType,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = HomePilotType.footnote,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
@@ -540,10 +545,10 @@ internal fun NewDashboardSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(16.dp).testTag("newDashboardSheet"),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.fillMaxWidth().padding(Space.x16).testTag("newDashboardSheet"),
+            verticalArrangement = Arrangement.spacedBy(Space.x16),
         ) {
-            Text("New Dashboard", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("New Dashboard", style = HomePilotType.title)
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(50) },
@@ -552,12 +557,12 @@ internal fun NewDashboardSheet(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("newDashboardName"),
             )
-            Text("Icon", style = MaterialTheme.typography.labelLarge)
+            Text("Icon", style = HomePilotType.label)
             LazyVerticalGrid(
                 columns = GridCells.Fixed(6),
                 modifier = Modifier.heightIn(max = 140.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.x8),
+                horizontalArrangement = Arrangement.spacedBy(Space.x8),
             ) {
                 items(dashboardIconKeys) { key ->
                     val chosen = key == icon
@@ -580,7 +585,12 @@ internal fun NewDashboardSheet(
                         Icon(
                             dashboardIcon(key),
                             contentDescription = key,
-                            tint = if (chosen) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+                            tint =
+                                if (chosen) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
                         )
                     }
                 }
@@ -620,10 +630,10 @@ internal fun NewDashboardSheet(
                 } else {
                     "Its devices are copied in; you can rearrange or remove them afterwards."
                 },
-                style = MaterialTheme.typography.bodySmall,
+                style = HomePilotType.footnote,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onDismiss) { Text("Cancel") }
                 Button(
@@ -671,19 +681,25 @@ internal fun LayoutErrorBanner(
             .fillMaxWidth()
             .clip(Radius.lgShape)
             .background(MaterialTheme.colorScheme.errorContainer)
-            .padding(16.dp)
+            .padding(Space.x16)
             .testTag("layoutErrorBanner"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.x8),
     ) {
-        Text(message, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
+        Text(message, color = MaterialTheme.colorScheme.onErrorContainer, style = HomePilotType.callout)
         if (isUnsupportedFile) {
-            Button(onClick = { confirmReset = true }, modifier = Modifier.testTag("layoutErrorReset")) {
-                Text("Reset Page Layouts")
-            }
+            HPButton(
+                text = "Reset Page Layouts",
+                onClick = { confirmReset = true },
+                variant = HPButtonVariant.Destructive,
+                modifier = Modifier.testTag("layoutErrorReset"),
+            )
         } else {
-            TextButton(onClick = { viewModel.dismissError() }, modifier = Modifier.testTag("layoutErrorDismiss")) {
-                Text("Dismiss")
-            }
+            HPButton(
+                text = "Dismiss",
+                onClick = { viewModel.dismissError() },
+                variant = HPButtonVariant.Secondary,
+                modifier = Modifier.testTag("layoutErrorDismiss"),
+            )
         }
     }
     if (confirmReset) {

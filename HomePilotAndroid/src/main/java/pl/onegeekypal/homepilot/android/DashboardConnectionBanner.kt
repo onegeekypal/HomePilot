@@ -44,7 +44,11 @@ internal fun DashboardConnectionBanner(
         ) {
             if (offline) {
                 // Offline is a quiet warning (DESIGN.md): no colour of its own.
-                Icon(Icons.Default.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(
+                    Icons.Default.WarningAmber,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             } else {
                 CircularProgressIndicator(Modifier.width(20.dp), strokeWidth = 2.dp)
             }
@@ -55,12 +59,12 @@ internal fun DashboardConnectionBanner(
                         is ConnectionState.DataLoading -> "Connected — syncing data…"
                         else -> "Offline"
                     },
-                    style = MaterialTheme.typography.titleSmall,
+                    style = HomePilotType.label,
                 )
                 if (offline) {
                     Text(
                         "Showing saved dashboard. Controls unavailable.",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = HomePilotType.footnote,
                         color = MaterialTheme.colorScheme.secondary,
                     )
                 }

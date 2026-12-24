@@ -3,7 +3,6 @@
 //  Home Pilot
 //
 //  Created by GitHub Copilot on 11/01/2026.
-//  Copyright © 2026 orgName. All rights reserved.
 //
 
 @preconcurrency import KMPNativeCoroutinesAsync
@@ -49,7 +48,7 @@ struct DevicesListView: View {
                             message: "Tap the button below to load devices from Home Assistant",
                             errorText: errorMessage
                         ) {
-                            Button("Load Devices") {
+                            HPButton("Load Devices") {
                                 Task {
                                     isLoading = true
                                     errorMessage = nil
@@ -65,7 +64,6 @@ struct DevicesListView: View {
                                     isLoading = false
                                 }
                             }
-                            .prominentAccentButton()
                         }
                     }
                 } else {
@@ -108,7 +106,7 @@ struct DevicesListView: View {
                                     // Use the Identifiable computed `id` (reads underlying ObjC/Swift `id`)
                                     Text(device.id)
                                         .font(.hpCaption2)
-                                        .foregroundStyle(.tertiary)
+                                        .foregroundStyle(Color.hpTextSecondary)
                                 }
                                 .padding(.vertical, Theme.Space.x4)
                             }

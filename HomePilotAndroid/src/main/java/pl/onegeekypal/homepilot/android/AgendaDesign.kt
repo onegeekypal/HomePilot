@@ -1,11 +1,10 @@
 package pl.onegeekypal.homepilot.android
 
 import android.text.format.DateFormat
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
@@ -19,10 +18,16 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Agenda look, matching the iOS redesign in Material terms. */
+/**
+ * Agenda look, matching iOS. Colours, radii and type come from the theme tokens
+ * (`HomePilotTheme`, `Radius`, `HomePilotType`) apart from the calendars' own colours,
+ * which go through [agendaHue].
+ */
 internal object AgendaUi {
-    val cardRadius = 20.dp
-    val eventRadius = 8.dp
+    /** Calendar grids and list day cards: the card radius (lg). */
+    val cardRadius = Radius.lg
+    val eventRadius = Radius.sm
+    val chipRadius = Radius.sm
     val timeColumnWidth = 52.dp
     val hourHeight = 56.dp
 
@@ -42,25 +47,31 @@ internal object AgendaUi {
     /** Room scrolling content leaves under the floating Today and + buttons. */
     val floatingInset = 88.dp
 
-    /** The now line, today's marker: attention red (DESIGN.md "Red"). */
+    /** The now line, the time badge and today's marker: attention red (as iOS, the glyph). */
     val nowLine: Color
-        @Composable get() = HomePilotTheme.colors.attentionText
+        @Composable @ReadOnlyComposable
+        get() = HomePilotTheme.colors.attention.glyph
 
-    /** Overdue to-dos are attention red. */
+    /** Overdue to-dos: attention text red. */
     val overdue: Color
-        @Composable get() = HomePilotTheme.colors.attentionText
+        @Composable @ReadOnlyComposable
+        get() = HomePilotTheme.colors.attentionText
 
-    /** Year heat map, quiet to busy, in the lights amber. */
+    /**
+     * Year heat map, quiet to busy: the primary blue glyph in three strengths, as iOS.
+     * Day numbers stay in the text colour, which keeps 4.5:1 on the busiest step.
+     */
     val heat: List<Color>
-        @Composable get() =
-            HomePilotTheme.colors.lights.glyph.let { amber ->
-                listOf(amber.copy(alpha = 0.22f), amber.copy(alpha = 0.42f), amber.copy(alpha = 0.68f))
-            }
-
-    /** Text on the busiest heat-map shade. */
-    val heatInk: Color
-        @Composable get() = HomePilotTheme.colors.lights.ink
+        @Composable @ReadOnlyComposable
+        get() {
+            val blue = HomePilotTheme.colors.primary.glyph
+            return listOf(blue.copy(alpha = 0.22f), blue.copy(alpha = 0.42f), blue.copy(alpha = 0.68f))
+        }
 }
+
+/** The overdue colour as a hex, so overdue to-dos get a readable fill through [agendaHue]. */
+@Composable
+internal fun agendaOverdueHex(): String = "#%06X".format(AgendaUi.overdue.toArgb() and 0xFFFFFF)
 
 /** The device's locale, read so that a language change recomposes the agenda. */
 @Composable
@@ -69,8 +80,8 @@ internal fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 /** The calendar colour mixed for the current theme (shared with iOS, WCAG-checked). */
 @Composable
 internal fun agendaHue(hex: String): AgendaHueColors {
-    val surface = MaterialTheme.colorScheme.surfaceContainerLow
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val surface = HomePilotTheme.colors.card
+    val dark = HomePilotTheme.colors.isDark
     return remember(hex, surface, dark) {
         AgendaHuePalette.colors(hex, surface.toArgb().toLong() and 0xFFFFFFFFL, dark)
     }

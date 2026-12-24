@@ -3,7 +3,6 @@
 //  Home Pilot
 //
 //  Created by GitHub Copilot on 11/01/2026.
-//  Copyright © 2026 orgName. All rights reserved.
 //
 
 @preconcurrency import KMPNativeCoroutinesAsync
@@ -20,7 +19,6 @@ extension AreaInfo: @retroactive Identifiable {
 }
 
 struct AreasListView: View {
-    @ScaledMetric(relativeTo: .title2) private var rowIconWidth: CGFloat = 40
     @StateViewModel var homeAssistantViewModel: HomeAssistantViewModel
     @State private var isLoading = false
     @State private var errorMessage: String?
@@ -39,7 +37,7 @@ struct AreasListView: View {
                             message: "Tap the button below to load areas from Home Assistant",
                             errorText: errorMessage
                         ) {
-                            Button("Load Areas") {
+                            HPButton("Load Areas") {
                                 Task {
                                     isLoading = true
                                     errorMessage = nil
@@ -55,7 +53,6 @@ struct AreasListView: View {
                                     isLoading = false
                                 }
                             }
-                            .prominentAccentButton()
                         }
                     }
                 } else {
@@ -64,36 +61,13 @@ struct AreasListView: View {
                             NavigationLink {
                                 AreaDetailView(area: area, homeAssistantViewModel: homeAssistantViewModel)
                             } label: {
-                                HStack(spacing: Theme.Space.x12) {
-                                    if let icon = area.icon {
-                                        Image(systemName: mapMaterialDesignToSF(icon))
-                                            .font(.hpTitle)
-                                            .foregroundStyle(.tint)
-                                            .frame(width: rowIconWidth)
-                                    } else {
-                                        Image(systemName: "square.dashed")
-                                            .font(.hpTitle)
-                                            .foregroundStyle(Color.hpTextSecondary)
-                                            .frame(width: rowIconWidth)
-                                    }
-                                    
-                                    VStack(alignment: .leading, spacing: Theme.Space.x4) {
-                                        Text(area.name)
-                                            .font(.hpHeadline)
-                                        
-                                        if !area.aliases.isEmpty {
-                                            Text("Aliases: \(area.aliases.joined(separator: ", "))")
-                                                .font(.hpCaption)
-                                                .foregroundStyle(Color.hpTextSecondary)
-                                        }
-                                        
-                                        // Use the Identifiable `id` computed property (reads underlying `id` value)
-                                        Text(area.id)
-                                            .font(.hpCaption2)
-                                            .foregroundStyle(.tertiary)
-                                    }
-                                }
-                                .padding(.vertical, Theme.Space.x4)
+                                let aliases = area.aliases.isEmpty ? "" : "Aliases: \(area.aliases.joined(separator: ", "))\n"
+                                ListRow(
+                                    area.name,
+                                    subtitle: aliases + area.id,
+                                    systemImage: area.icon.map(mapMaterialDesignToSF) ?? "square.dashed",
+                                    tint: area.icon == nil ? .hpTextSecondary : .accentColor
+                                )
                             }
                         }
                     }

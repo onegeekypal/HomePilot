@@ -226,7 +226,10 @@ private fun MonthLine(
             color = hue.text.agendaColor(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = modifier.background(hue.fill.agendaColor(), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp),
+            modifier =
+                modifier
+                    .background(hue.fill.agendaColor(), RoundedCornerShape(AgendaUi.chipRadius))
+                    .padding(horizontal = Space.x4),
         )
     } else {
         val time =
@@ -298,7 +301,7 @@ private fun MiniMonth(
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = if (isCurrent) AgendaUi.nowLine else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 4.dp),
+            modifier = Modifier.padding(bottom = Space.x4),
         )
         for (week in 0 until 6) {
             Row {
@@ -333,7 +336,6 @@ private fun HeatDay(
     val text =
         when {
             isToday -> MaterialTheme.colorScheme.surface
-            level == 2 -> AgendaUi.heatInk
             isPast -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             else -> MaterialTheme.colorScheme.onSurface
         }

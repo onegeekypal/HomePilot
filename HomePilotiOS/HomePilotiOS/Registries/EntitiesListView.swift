@@ -3,7 +3,6 @@
 //  Home Pilot
 //
 //  Created by GitHub Copilot on 11/01/2026.
-//  Copyright © 2026 orgName. All rights reserved.
 //
 
 @preconcurrency import KMPNativeCoroutinesAsync
@@ -52,7 +51,7 @@ struct EntitiesListView: View {
                             message: "Tap the button below to load entities from Home Assistant",
                             errorText: errorMessage
                         ) {
-                            Button("Load Entities") {
+                            HPButton("Load Entities") {
                                 Task {
                                     isLoading = true
                                     errorMessage = nil
@@ -68,7 +67,6 @@ struct EntitiesListView: View {
                                     isLoading = false
                                 }
                             }
-                            .prominentAccentButton()
                         }
                     }
                 } else {
@@ -124,7 +122,7 @@ struct EntitiesListView: View {
                                     
                                     Text(entity.entityId)
                                         .font(.hpCaption2)
-                                        .foregroundStyle(.tertiary)
+                                        .foregroundStyle(Color.hpTextSecondary)
                                 }
                                 .padding(.vertical, Theme.Space.x4)
                             }
