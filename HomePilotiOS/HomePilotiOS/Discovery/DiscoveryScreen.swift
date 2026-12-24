@@ -19,25 +19,29 @@ struct DiscoveryScreen: View {
     var body: some View {
         NavigationStack {
             Group {
-                if bonjourBrowser.servers.isEmpty && !bonjourBrowser.isScanning {
-                    GeometryReader { geometry in
-                        ScrollView {
-                            EmptyStateView(
-                                systemImage: "network",
-                                title: "No servers found",
-                                message: "Try again, or enter your Home Assistant URL below."
-                            )
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(minHeight: geometry.size.height)
-                            .frame(maxWidth: .infinity)
+                if dynamicTypeSize.isAccessibilitySize && showsEmptyState {
+                    ScrollView {
+                        VStack(spacing: Theme.Space.x24) {
+                            connectionControls
+                            emptyState(message: "Try discovery again or enter your Home Assistant URL above.")
+                                .fixedSize(horizontal: false, vertical: true)
                         }
+                        .padding(.bottom, Theme.Space.x24)
                     }
                 } else {
-                    List(bonjourBrowser.servers, id: \.id) { server in
-                        Button { requestAuthorization(server) } label: { DiscoveryRowView(server: server) }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("discoveredServer_\(server.id)")
-                    }.listStyle(.plain)
+                    Group {
+                        if showsEmptyState {
+                            emptyState(message: "Try again, or enter your Home Assistant URL below.")
+                        } else {
+                            List(bonjourBrowser.servers, id: \.id) { server in
+                                Button { requestAuthorization(server) } label: { DiscoveryRowView(server: server) }
+                                    .buttonStyle(.plain)
+                                    .accessibilityIdentifier("discoveredServer_\(server.id)")
+                            }
+                            .listStyle(.plain)
+                        }
+                    }
+                    .safeAreaInset(edge: .bottom) { connectionControls }
                 }
             }
             .navigationTitle("Discover Servers")
@@ -50,43 +54,6 @@ struct DiscoveryScreen: View {
                 }
             }
             .overlay { if bonjourBrowser.isScanning { ProgressView().allowsHitTesting(false) } }
-            .safeAreaInset(edge: .bottom) {
-                VStack {
-                    if let candidate = appViewModel.authorization.candidate {
-                        VStack(alignment: .leading, spacing: Theme.Space.x8) {
-                            SectionHeader("Confirm account")
-                            Text("\(candidate.accountName) on \(candidate.serverName)")
-                                .font(.hpBody)
-                                .foregroundStyle(Color.hpText)
-                            let actions = dynamicTypeSize.isAccessibilitySize
-                                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.x8))
-                                : AnyLayout(HStackLayout(spacing: Theme.Space.x8))
-                            actions {
-                                HPButton("Cancel", variant: .secondary) { cancelAuthorization() }
-                                HPButton("Use this account") {
-                                    Task {
-                                        if (try? await asyncFunction(for: appViewModel.confirmAuthorization(candidateId: candidate.id))) == true {
-                                            onAuthenticated()
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(Theme.Space.x16)
-                        .cardSurface()
-                        .padding(.horizontal, Theme.Space.x16)
-                    }
-                    if let error = appViewModel.authorization.error {
-                        Text(error).font(.hpFootnote).foregroundStyle(Color.hpAttentionText)
-                    }
-                    if ["validating", "verifying"].contains(appViewModel.authorization.stage) {
-                        ProgressView("Signing in…")
-                        Button("Cancel") { cancelAuthorization() }
-                    }
-                    ManualServerEntryView(url: $manualURL, message: $manualURLMessage, onConnect: connectToManualServer)
-                }
-            }
             .confirmationDialog("Allow insecure HTTP?", isPresented: $showHTTPConsent, titleVisibility: .visible) {
                 Button("Allow HTTP for this address") {
                     if let server = pendingHTTPServer { begin(server, approvedEndpoint: endpoint(server)) }
@@ -104,6 +71,52 @@ struct DiscoveryScreen: View {
                 bonjourBrowser.stop()
                 cancelAuthorization()
             }
+        }
+    }
+
+    private var showsEmptyState: Bool {
+        bonjourBrowser.servers.isEmpty && !bonjourBrowser.isScanning
+    }
+
+    private func emptyState(message: LocalizedStringKey) -> some View {
+        EmptyStateView(systemImage: "network", title: "No servers found", message: message)
+    }
+
+    private var connectionControls: some View {
+        VStack {
+            if let candidate = appViewModel.authorization.candidate {
+                VStack(alignment: .leading, spacing: Theme.Space.x8) {
+                    SectionHeader("Confirm account")
+                    Text("\(candidate.accountName) on \(candidate.serverName)")
+                        .font(.hpBody)
+                        .foregroundStyle(Color.hpText)
+                    let actions = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.x8))
+                        : AnyLayout(HStackLayout(spacing: Theme.Space.x8))
+                    actions {
+                        HPButton("Cancel", variant: .secondary) { cancelAuthorization() }
+                        HPButton("Use this account") {
+                            Task {
+                                if (try? await asyncFunction(for: appViewModel.confirmAuthorization(candidateId: candidate.id))) == true {
+                                    onAuthenticated()
+                                }
+                            }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Theme.Space.x16)
+                .cardSurface()
+                .padding(.horizontal, Theme.Space.x16)
+            }
+            if let error = appViewModel.authorization.error {
+                Text(error).font(.hpFootnote).foregroundStyle(Color.hpAttentionText)
+            }
+            if ["validating", "verifying"].contains(appViewModel.authorization.stage) {
+                ProgressView("Signing in…")
+                Button("Cancel") { cancelAuthorization() }
+            }
+            ManualServerEntryView(url: $manualURL, message: $manualURLMessage, onConnect: connectToManualServer)
         }
     }
 
