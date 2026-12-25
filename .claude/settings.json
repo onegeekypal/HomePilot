@@ -20,16 +20,16 @@
     ],
     "deny": [
       "Read(./local.properties)",
-      "Read(./HomePurseriOS/Local.xcconfig)",
-      "Read(./HomePurseriOS/PersonalTeam.local.xcconfig)",
+      "Read(**/Local.xcconfig)",
+      "Read(**/PersonalTeam.local.xcconfig)",
       "Read(./.netrc)",
       "Read(**/.env)",
       "Edit(./local.properties)",
-      "Edit(./HomePurseriOS/Local.xcconfig)",
-      "Edit(./HomePurseriOS/PersonalTeam.local.xcconfig)",
+      "Edit(**/Local.xcconfig)",
+      "Edit(**/PersonalTeam.local.xcconfig)",
       "Bash(cat local.properties:*)",
-      "Bash(cat HomePurseriOS/Local.xcconfig:*)",
-      "Bash(cat HomePurseriOS/PersonalTeam.local.xcconfig:*)"
+      "Bash(cat *Local.xcconfig*)",
+      "Bash(cat *PersonalTeam.local.xcconfig*)"
     ]
   },
   "hooks": {

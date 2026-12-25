@@ -405,7 +405,7 @@ struct UserProfileSheet: View {
 
                 // ── About section ─────────────────────────────────────────
                 Section("About") {
-                    LabeledContent("HomePurser", value: appVersion)
+                    LabeledContent("Version", value: appVersion)
                     NavigationLink("Open source licences") { OpenSourceLicencesScreen() }
                         .accessibilityIdentifier("openSourceLicencesButton")
                 }
