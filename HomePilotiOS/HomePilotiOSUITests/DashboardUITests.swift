@@ -34,38 +34,37 @@ final class DashboardUITests: XCTestCase {
         backgroundLink.tap()
 
         XCTAssertTrue(app.navigationBars["Background"].waitForExistence(timeout: 3))
-        let plain = app.descendants(matching: .any)["backgroundStyle.plain"]
-        let sky = app.descendants(matching: .any)["backgroundStyle.sky"]
-        XCTAssertTrue(sky.waitForExistence(timeout: 3))
-        XCTAssertTrue(plain.exists)
+        let settings = app.collectionViews.firstMatch
+        let plain = settings.buttons["backgroundStyle.plain"]
+        let sky = settings.buttons["backgroundStyle.sky"]
+        XCTAssertTrue(plain.waitForExistence(timeout: 3))
+        // A previous run may have left Sky light selected.
+        plain.tap()
+        XCTAssertEqual(plain.value as? String, "Selected")
 
         sky.tap()
         XCTAssertEqual(sky.value as? String, "Selected")
-        XCTAssertTrue(app.switches["Time of day"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.switches["Weather"].exists)
-        XCTAssertTrue(app.switches["Season"].exists)
-
-        app.navigationBars["Background"].buttons.firstMatch.tap()
-        app.navigationBars["Profile"].buttons["Done"].tap()
-        // iPad shows the adaptable tabs as a sidebar (or a top bar), not as a TabBar.
-        let tabBarButton = app.tabBars.buttons["Agenda"]
-        let sidebarCell = app.cells["Agenda"]
-        if tabBarButton.exists {
-            tabBarButton.tap()
-        } else if sidebarCell.exists {
-            sidebarCell.tap()
-        } else {
-            app.buttons["Agenda"].firstMatch.tap()
+        for label in ["Time of day", "Weather", "Season"] {
+            scroll(settings, to: settings.switches[label])
         }
+
+        goBack(from: "Background", in: app)
+        app.navigationBars["Profile"].buttons["Done"].tap()
+        selectTab("Agenda", in: app)
+        XCTAssertTrue(app.buttons["agendaDateButton"].waitForExistence(timeout: 5))
 
         openProfile(in: app)
         scroll(app, to: backgroundLink)
         backgroundLink.tap()
-        XCTAssertEqual(app.descendants(matching: .any)["backgroundStyle.sky"].value as? String, "Selected")
+        XCTAssertTrue(sky.waitForExistence(timeout: 3))
+        XCTAssertEqual(sky.value as? String, "Selected")
 
-        // Leave the device on the default for other tests.
-        app.descendants(matching: .any)["backgroundStyle.plain"].tap()
-        XCTAssertFalse(app.switches["Time of day"].exists)
+        plain.tap()
+        XCTAssertEqual(plain.value as? String, "Selected")
+        scroll(settings, to: settings.buttons["backgroundStyle.tilt"])
+        settings.swipeUp()
+        XCTAssertFalse(settings.staticTexts["Sky follows"].exists)
+        XCTAssertFalse(settings.switches["Time of day"].exists)
     }
 
 
@@ -109,21 +108,22 @@ final class DashboardUITests: XCTestCase {
         app.launchArguments.append("-global-background-ui-test")
         app.launch()
 
-        let registries = app.tabBars.buttons["Registries"]
-        XCTAssertTrue(registries.waitForExistence(timeout: 5))
-        registries.tap()
+        selectTab("Registries", in: app)
         let livingRoom = app.staticTexts["Living Room"]
         XCTAssertTrue(livingRoom.waitForExistence(timeout: 5))
         livingRoom.tap()
         XCTAssertTrue(app.staticTexts["Hue Bridge"].waitForExistence(timeout: 5))
-        app.navigationBars.buttons.firstMatch.tap()
+        goBack(from: "Living Room", in: app)
 
-        app.buttons["Devices"].firstMatch.tap()
+        let registryPicker = app.segmentedControls["registriesPicker"]
+        let devices = registryPicker.buttons["Devices"]
+        XCTAssertTrue(devices.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        devices.tap()
         XCTAssertTrue(app.staticTexts["Thermostat"].waitForExistence(timeout: 5))
-        app.buttons["Entities"].firstMatch.tap()
+        registryPicker.buttons["Entities"].tap()
         XCTAssertTrue(app.staticTexts["Living Room Light"].waitForExistence(timeout: 5))
 
-        app.tabBars.buttons["Messages"].tap()
+        selectTab("Messages", in: app)
         XCTAssertTrue(app.staticTexts["Messages aren't available yet."].waitForExistence(timeout: 5))
     }
 
@@ -156,6 +156,29 @@ final class DashboardUITests: XCTestCase {
         let accountButton = app.buttons["accountToolbarButton"]
         XCTAssertTrue(accountButton.waitForExistence(timeout: 5))
         accountButton.tap()
+    }
+
+    private func selectTab(_ title: String, in app: XCUIApplication) {
+        // Adaptive tabs can be sidebar rows or buttons outside a TabBar.
+        let sidebarRow = app.cells[title].firstMatch
+        if sidebarRow.exists && sidebarRow.isHittable {
+            sidebarRow.tap()
+            return
+        }
+
+        let button = app.buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch
+        XCTAssertTrue(button.wait(for: \.isHittable, toEqual: true, timeout: 5), "Tab is unavailable: \(title)")
+        button.tap()
+    }
+
+    private func goBack(from title: String, in app: XCUIApplication) {
+        // iPhone Duo exposes its floating back button outside the navigation bar.
+        let floatingBack = app.buttons["BackButton"].firstMatch
+        if floatingBack.exists && floatingBack.isHittable {
+            floatingBack.tap()
+        } else {
+            app.navigationBars[title].buttons.firstMatch.tap()
+        }
     }
 
 
