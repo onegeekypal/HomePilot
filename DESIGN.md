@@ -7,10 +7,9 @@ This covers HomePilot's design system on Android and iOS: the [design system](#d
 pages, widgets, the detail sheet and in-place editing. Dashboard structure, persistence and
 code ownership are in [`docs/DASHBOARD_ARCHITECTURE.md`](docs/DASHBOARD_ARCHITECTURE.md).
 
-> **Status: design plan approved (HP-32).** The design system section is decided and is what
-> HP-33 to HP-40 build. iOS tokens are in `HomePilotiOS/HomePilotiOS/Theme/` and
-> `Colors.xcassets` (HP-34); Android tokens are in `MyApplicationTheme.kt`, `ThemeColors.kt`
-> and `ThemeMetrics.kt` (HP-33).
+The design system was approved in HP-32. iOS tokens are in `HomePilotiOS/HomePilotiOS/Theme/`
+and `Colors.xcassets` (HP-34). Android tokens are in `MyApplicationTheme.kt`, `ThemeColors.kt`
+and `ThemeMetrics.kt` (HP-33).
 
 ## Design system
 
@@ -275,12 +274,12 @@ the device; current format only, old iOS preset choices are not migrated. A **Ma
 style (quiet textures) was tried and deferred: a texture visible enough to notice lowered
 light-mode contrast below 4.5:1.
 
-### Rollout
+### Agenda
 
-One story and PR each: Android tokens (HP-33) and iOS tokens (HP-34) first, then shared
-components (HP-35), the restyles of Dashboard (HP-37), Agenda (HP-38) and Registries,
-Profile and Connections (HP-39), backgrounds (HP-40), and the parity and contrast check
-(HP-36) last.
+Agenda actions use the shared button where it fits. The view picker, calendar menu,
+dialogs and toolbar actions use platform controls. The five views keep source colours
+and share the same palette calculation for readable event text. Outlined to-dos use ink
+checked against the card surface.
 
 ## Mental model
 
