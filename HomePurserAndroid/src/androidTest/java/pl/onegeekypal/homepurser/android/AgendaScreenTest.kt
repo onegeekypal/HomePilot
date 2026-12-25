@@ -12,6 +12,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -156,6 +158,7 @@ class AgendaScreenTest {
     // ── Device calendars ─────────────────────────────────────────────────────
 
     @Test
+    @OptIn(ExperimentalTestApi::class)
     fun deviceEventAppearsOnceCalendarAccessIsGranted() {
         grant(Manifest.permission.READ_CALENDAR)
         grant(Manifest.permission.WRITE_CALENDAR)
@@ -164,7 +167,8 @@ class AgendaScreenTest {
 
         showAgenda()
         select("List")
-        compose.onNodeWithContentDescription("Team sync, 09:00 – 10:00").assertExists()
+        // The Calendar Provider query runs on Dispatchers.IO, outside Compose's idle tracking.
+        compose.waitUntilExactlyOneExists(hasContentDescription("Team sync, 09:00 – 10:00"), 5_000)
 
         compose.onNodeWithTag("agendaCalendarsMenu").performClick()
         compose.onNodeWithText(calendarName).assertExists()

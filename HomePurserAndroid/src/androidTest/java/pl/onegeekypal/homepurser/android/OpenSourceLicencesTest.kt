@@ -1,5 +1,6 @@
 package pl.onegeekypal.homepurser.android
 
+import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
@@ -10,7 +11,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
-import androidx.test.espresso.Espresso
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -36,8 +38,11 @@ class OpenSourceLicencesTest {
             runCatching { compose.onNodeWithTag("licenceDetail").performScrollToNode(licence) }.isSuccess
         }
 
-        Espresso.pressBack()
-        compose.onNodeWithTag("licenceList").assertExists()
+        // Send Back to the focused sheet window without Espresso picking an activity root.
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        assertTrue("System Back was not dispatched", automation.performGlobalAction(GLOBAL_ACTION_BACK))
+        compose.waitUntilExactlyOneExists(hasTestTag("licenceList"), 5_000)
+        compose.onNodeWithTag("licenceDetail").assertDoesNotExist()
         compose.onNodeWithText("SLF4J API").assertExists()
     }
 }
