@@ -71,7 +71,7 @@ struct AgendaDayDetailPane: View {
                      : "Nothing is planned for this day.")
                     .transaction { $0.animation = nil }
             } actions: {
-                Button("Add Item", systemImage: "plus", action: onAddItem)
+                HPButton("Add Item", systemImage: "plus", variant: .secondary, action: onAddItem)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -96,14 +96,9 @@ struct AgendaEventDetailContent: View {
             detailsCard
             if !item.agendaNotes.isEmpty { notesCard }
             if let todo, !todo.isCompleted {
-                Button {
+                HPButton("Mark Complete", systemImage: "checkmark.circle", expands: true) {
                     onCompleteTodo(todo)
-                } label: {
-                    Label("Mark Complete", systemImage: "checkmark.circle")
-                        .frame(maxWidth: .infinity)
                 }
-                .prominentAccentButton()
-                .controlSize(.large)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

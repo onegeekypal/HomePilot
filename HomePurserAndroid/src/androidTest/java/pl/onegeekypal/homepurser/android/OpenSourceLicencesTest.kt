@@ -27,7 +27,6 @@ class OpenSourceLicencesTest {
 
         compose.waitUntilAtLeastOneExists(hasText("Accompanist Drawable Painter"), 5_000)
         compose.onNodeWithTag("licenceSearch").performTextInput("slf4j")
-        Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Accompanist Drawable Painter").assertDoesNotExist()
         compose.onNodeWithText("SLF4J API").performClick()
 

@@ -12,7 +12,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
-import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.FlowPreview
 import org.junit.Rule
@@ -64,7 +63,6 @@ class MainPageConnectionsTest {
         compose.onNodeWithText("Add connection / sign in").performClick()
 
         compose.onNode(hasSetTextAction()).performTextInput("http://home.example:8123")
-        Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Continue").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Use an unencrypted connection?"), 5_000)
         compose.onNodeWithText("Cancel").performClick()

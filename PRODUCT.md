@@ -56,8 +56,9 @@ uses SwiftUI. Shared Kotlin owns Home Assistant access, state, and persistence.
 ## Brand Commitments
 
 The product name is HomePurser. Blue is the primary colour on both platforms. Colour is
-otherwise reserved for lights, heating and security, where it carries meaning; device kind
-is told by icon and label. The look is **native-first** (each platform keeps its own system
+otherwise reserved for lights, heating and security, where it carries meaning. Device kind
+is shown by icon and label. Agenda keeps its calendar and to-do source colours.
+The look is **native-first** (each platform keeps its own system
 styles, materials and type) on one shared set of neutral surfaces, so Android does not follow
 the wallpaper's dynamic colour. Values are in [`DESIGN.md`](DESIGN.md#design-system). No custom
 typeface and no external visual reference have been confirmed.
