@@ -1,0 +1,18 @@
+//
+//  Debug.xcconfig
+//  HomePurseriOS
+//
+//  Created by onegeekypal on 12/09/2026.
+//
+//  Builds without Associated Domains, so any Apple team can sign it.
+//  Sign-in returns through a custom URL scheme. See OAUTH_DEPLOYMENT.md.
+//
+
+ENABLE_USER_SCRIPT_SANDBOXING = NO
+
+// Bundle IDs are unique across Apple teams, so the placeholder includes yours.
+HOMEPURSER_DEBUG_BUNDLE_ID = com.example.homepurser.$(DEVELOPMENT_TEAM:default=local)
+HOMEPURSER_DEBUG_URL_SCHEME = com.example.homepurser.debug
+
+// Your own team and identifiers, kept out of Git.
+#include? "Local.xcconfig"

@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'HomePilotAndroid/**'
-      - 'HomePilotiOS/**'
+      - 'HomePurserAndroid/**'
+      - 'HomePurseriOS/**'
       - 'shared/**'
       - 'gradle/**'
       - '**/*.gradle.kts'
@@ -47,7 +47,7 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Build Android Debug app
-        run: ./gradlew :HomePilotAndroid:assembleDebug --no-daemon
+        run: ./gradlew :HomePurserAndroid:assembleDebug --no-daemon
 
   ios:
     name: iOS Debug smoke build
@@ -83,8 +83,8 @@ jobs:
       - name: Build unsigned iOS Debug app
         run: |
           xcodebuild -quiet \
-            -project HomePilotiOS/HomePilotiOS.xcodeproj \
-            -scheme "HomePilot Debug" \
+            -project HomePurseriOS/HomePurseriOS.xcodeproj \
+            -scheme "HomePurser Debug" \
             -configuration Debug \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \

@@ -5,7 +5,7 @@ page per category, and any custom dashboards the user makes. Pages are generated
 Home Assistant areas and devices; the user only stores what they changed. Editing happens
 in place, like the iPhone home screen. Visual rules are in [`../DESIGN.md`](../DESIGN.md).
 
-Code lives in `shared/src/commonMain/kotlin/pl/onegeekypal/homepilot/dashboard/`.
+Code lives in `shared/src/commonMain/kotlin/pl/onegeekypal/homepurser/dashboard/`.
 
 ## Pages
 
@@ -191,7 +191,7 @@ for previews, UI tests and screenshots. It never sends commands.
 
 ## Platform UI
 
-| | iOS (`HomePilotiOS/HomePilotiOS/Dashboard/`) | Android (`HomePilotAndroid/.../android/`) |
+| | iOS (`HomePurseriOS/HomePurseriOS/Dashboard/`) | Android (`HomePurserAndroid/.../android/`) |
 | --- | --- | --- |
 | Pages and header | `Pages/DashboardPagesScreen.swift`, `PageHeaderViews.swift`, `RoomCardsView.swift` | `DashboardPages.kt` |
 | Widgets and grid | `Widgets/WidgetGrid.swift` (`WidgetGridPlacement` Layout), `WidgetView.swift`, `WidgetContentViews.swift`, `WidgetControls.swift`, `WidgetCharts.swift` (Swift Charts) | `DashboardWidgets.kt` (`WidgetGrid` Layout), `DashboardWidgetContent.kt` (graphs drawn on Canvas) |

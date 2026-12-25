@@ -1,16 +1,13 @@
-# Unofficial Home Assistant Client
+<h1><img src="branding/HomePurser-banner.svg" alt="HomePurser, an unofficial Home Assistant client. A gloved hand carries a house on a gold tray." width="1100"></h1>
 
-**Early work in progress.**
+> [!IMPORTANT]
+> **Early work in progress.** Try HomePurser by building from source. App Store and Google Play releases are unavailable.
 
-Unofficial Home Assistant Client is a native Android and iOS app for controlling a [Home Assistant](https://www.home-assistant.io/) home. It builds a dashboard from the areas and devices you already have, and puts your calendars and to-do lists next to it.
+HomePurser is a native Android and iOS app for people who run [Home Assistant](https://www.home-assistant.io/). It builds a dashboard from your areas and devices and brings your calendars and to-do lists into the same app.
 
-It is for people who run Home Assistant and want a phone and tablet app that works well before they customise anything.
+[Build from source](#build-from-source) · [Try it without a server](#try-it-without-a-server) · [Configure sign-in](#configure-sign-in)
 
-> **This is an unofficial client.** It is an independent project, not affiliated with or endorsed by the Home Assistant project.
-
-**This is a personal project.** [onegeekypal](https://github.com/onegeekypal) builds it in their spare time, first of all for their own use. You are welcome to use it, fork it and suggest changes, but there is no promise of support, replies or merged contributions. See [Contributing](CONTRIBUTING.md#what-to-expect).
-
-There is no App Store, Google Play or other packaged release yet, so for now you have to [build it yourself](#build-from-source).
+HomePurser is an independent, unofficial client and is not affiliated with or endorsed by the Home Assistant project. It is a personal project maintained in spare time. See [Contributing](CONTRIBUTING.md#what-to-expect) for what to expect from support and contributions.
 
 ## What it does
 
@@ -59,8 +56,8 @@ No Home Assistant token, API key or Firebase file is needed to build.
 ### Get the code
 
 ```bash
-git clone https://github.com/onegeekypal/unofficial-ha-client.git
-cd unofficial-ha-client
+git clone https://github.com/onegeekypal/unofficial-ha-client.git HomePurser
+cd HomePurser
 ```
 
 Tell Gradle where the Android SDK is. Android Studio does this when you open the project. Without it, set `ANDROID_HOME`, or create `local.properties` in the repository root with one line:
@@ -76,25 +73,25 @@ sdk.dir=/path/to/Android/sdk
 Build the debug app, or install it on a connected device or running emulator:
 
 ```bash
-./gradlew :HomePilotAndroid:assembleDebug
+./gradlew :HomePurserAndroid:assembleDebug
 ```
 
 ```bash
-./gradlew :HomePilotAndroid:installDebug
+./gradlew :HomePurserAndroid:installDebug
 ```
 
-In Android Studio, run the `HomePilotAndroid` configuration.
+In Android Studio, run the `HomePurserAndroid` configuration.
 
-The debug build installs as `com.example.homepilot.debug`, beside a release build. The application ID in the repository is a placeholder; [Android OAuth setup](docs/ANDROID_OAUTH_SETUP.md) shows how to set your own.
+The debug build installs as `com.example.homepurser.debug`, beside a release build. The application ID in the repository is a placeholder; [Android OAuth setup](docs/ANDROID_OAUTH_SETUP.md) shows how to set your own.
 
 ### iOS
 
-Open `HomePilotiOS/HomePilotiOS.xcodeproj` in Xcode, choose the **HomePilot Debug** scheme and an iPhone or iPad simulator, and run. Xcode builds the shared Kotlin framework through Gradle first, so the first build takes longer.
+Open `HomePurseriOS/HomePurseriOS.xcodeproj` in Xcode, choose the **HomePurser Debug** scheme and an iPhone or iPad simulator, and run. Xcode builds the shared Kotlin framework through Gradle first, so the first build takes longer.
 
 To check that it compiles from the command line:
 
 ```bash
-xcodebuild -quiet -project HomePilotiOS/HomePilotiOS.xcodeproj -scheme "HomePilot Debug" \
+xcodebuild -quiet -project HomePurseriOS/HomePurseriOS.xcodeproj -scheme "HomePurser Debug" \
   -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   ARCHS=arm64 -derivedDataPath build/ios-derived build CODE_SIGNING_ALLOWED=NO
 ```
@@ -103,19 +100,19 @@ The scheme menu next to the Run button has three entries:
 
 | Scheme | What it does | What it needs |
 | --- | --- | --- |
-| **HomePilot Debug** | Everyday development. Leaves out Associated Domains. | Any Apple account, including a free one |
-| **HomePilot Release** | The full setup for TestFlight and the App Store, with Associated Domains. | A paid Apple Developer membership and a domain you own, to run on a device or archive. The simulator needs neither. |
-| **HomePilot Tests** | Runs the UI tests on a Debug build. | A simulator |
+| **HomePurser Debug** | Everyday development. Leaves out Associated Domains. | Any Apple account, including a free one |
+| **HomePurser Release** | The full setup for TestFlight and the App Store, with Associated Domains. | A paid Apple Developer membership and a domain you own, to run on a device or archive. The simulator needs neither. |
+| **HomePurser Tests** | Runs the UI tests on a Debug build. | A simulator |
 
 #### Running on your own iPhone or iPad
 
-Copy [Local.xcconfig.example](HomePilotiOS/Local.xcconfig.example) to `HomePilotiOS/Local.xcconfig` if you don't already have a local file:
+Copy [Local.xcconfig.example](HomePurseriOS/Local.xcconfig.example) to `HomePurseriOS/Local.xcconfig` if you don't already have a local file:
 
 ```bash
-cp -n HomePilotiOS/Local.xcconfig.example HomePilotiOS/Local.xcconfig
+cp -n HomePurseriOS/Local.xcconfig.example HomePurseriOS/Local.xcconfig
 ```
 
-Uncomment `DEVELOPMENT_TEAM`, replace `YOURTEAMID` with your team ID, and run **HomePilot Debug**. A free Apple account (Personal Team) works because this scheme does not use Associated Domains. The simulator does not need a team. Git ignores `Local.xcconfig`.
+Uncomment `DEVELOPMENT_TEAM`, replace `YOURTEAMID` with your team ID, and run **HomePurser Debug**. A free Apple account (Personal Team) works because this scheme does not use Associated Domains. The simulator does not need a team. Git ignores `Local.xcconfig`.
 
 ### Try it without a server
 
@@ -124,7 +121,7 @@ Debug builds include a sample home with made-up devices. It never connects to Ho
 - **Android:** install the debug build, then run:
 
   ```bash
-  adb shell am start -n com.example.homepilot.debug/pl.onegeekypal.homepilot.android.DashboardPagesPreviewActivity
+  adb shell am start -n com.example.homepurser.debug/pl.onegeekypal.homepurser.android.DashboardPagesPreviewActivity
   ```
 
 - **iOS:** in Xcode, edit the scheme and add `-pages-ui-test` under Run > Arguments Passed On Launch.
@@ -135,9 +132,9 @@ You supply these values yourself. Keep them out of commits.
 
 | Platform | What to supply | Where | Guide |
 | --- | --- | --- | --- |
-| Android | An HTTPS host you own, as `homepilotOAuthCallbackHost` and `homepilotOAuthClientId` | `local.properties`, ignored by Git, or `-P` options | [Android OAuth setup](docs/ANDROID_OAUTH_SETUP.md) |
-| iOS, HomePilot Debug | `HOMEPILOT_OAUTH_CLIENT_ID`, the public HTTPS address of the client page. Set `HOMEPILOT_DEBUG_URL_SCHEME` if the page declares a different scheme from the default. | `HomePilotiOS/Local.xcconfig`, ignored by Git | [Sign-in in Debug](HomePilotiOS/OAUTH_DEPLOYMENT.md#sign-in-in-debug) |
-| iOS, HomePilot Release | `HOMEPILOT_OAUTH_DOMAIN`, `HOMEPILOT_OAUTH_CALLBACK_BASE` and `HOMEPILOT_OAUTH_CLIENT_ID` | `HomePilotiOS/Local.xcconfig`, ignored by Git | [Release](HomePilotiOS/OAUTH_DEPLOYMENT.md#release) |
+| Android | An HTTPS host you own, as `homepurserOAuthCallbackHost` and `homepurserOAuthClientId` | `local.properties`, ignored by Git, or `-P` options | [Android OAuth setup](docs/ANDROID_OAUTH_SETUP.md) |
+| iOS, HomePurser Debug | `HOMEPURSER_OAUTH_CLIENT_ID`, the public HTTPS address of the client page. Set `HOMEPURSER_DEBUG_URL_SCHEME` if the page declares a different scheme from the default. | `HomePurseriOS/Local.xcconfig`, ignored by Git | [Sign-in in Debug](HomePurseriOS/OAUTH_DEPLOYMENT.md#sign-in-in-debug) |
+| iOS, HomePurser Release | `HOMEPURSER_OAUTH_DOMAIN`, `HOMEPURSER_OAUTH_CALLBACK_BASE` and `HOMEPURSER_OAUTH_CLIENT_ID` | `HomePurseriOS/Local.xcconfig`, ignored by Git | [Release](HomePurseriOS/OAUTH_DEPLOYMENT.md#release) |
 
 Until you do, the apps build and open, but sign-in says it isn't set up.
 
@@ -146,8 +143,8 @@ Until you do, the apps build and open, but sign-in says it isn't set up.
 Kotlin Multiplatform holds everything both apps share. Each app has its own native interface.
 
 - `shared/`: Home Assistant REST and WebSocket clients (Ktor), sign-in, storage and ViewModels
-- `HomePilotAndroid/`: Android interface in Jetpack Compose
-- `HomePilotiOS/`: iOS interface in SwiftUI
+- `HomePurserAndroid/`: Android interface in Jetpack Compose
+- `HomePurseriOS/`: iOS interface in SwiftUI
 
 Where to read more:
 

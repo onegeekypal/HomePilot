@@ -1,20 +1,18 @@
 # Licensing
 
-HomePilot is licensed under the [Apache License 2.0](../LICENSE) (SPDX: `Apache-2.0`). Attribution that redistributors must keep is in [NOTICE](../NOTICE).
+HomePurser is licensed under the [Apache License 2.0](../LICENSE) (SPDX: `Apache-2.0`). Attribution that redistributors must keep is in [NOTICE](../NOTICE).
 
 ## Names, logo and app icon
 
-**HomePilot** is the project: the code and this repository. **Home Pilot**, with a space, is the app's display name, such as under its icon on iOS. It also appears in the logo, artwork file names and NOTICE.
+**HomePurser** is the project and app name. The Butler mark is available as an [editable SVG](../branding/HomePurser.svg) and as layered iOS Icon Composer artwork.
 
-The Apache License grants no trademark rights (section 6). The names "HomePilot" and "Home Pilot", the logo (`Home Pilot Horizontal` image set) and the app icon (`Home Pilot.icon`) identify this project. Forks must use their own name and icon.
+The Apache License grants no trademark rights (section 6). The artwork files are licensed under Apache-2.0. Forks must use their own name and icon.
 
-All layers of the app icon, including the bitmap `Home Pilot.icon/Assets/Window.png`, and the "Home Pilot" wordmark are original work by the project owner. The artwork files are licensed under Apache-2.0 like the rest of the repository; that licence does not include the right to use the name, logo or icon as a trademark.
-
-Home Assistant is a trademark of its owner. HomePilot is an independent client and is not affiliated with or endorsed by the Home Assistant project.
+Home Assistant is a trademark of its owner. HomePurser is an independent client and is not affiliated with or endorsed by the Home Assistant project.
 
 ## Project history
 
-HomePilot was developed in a private repository. No version was published or distributed during that time, so there are no earlier versions available under another licence. The project as a whole is licensed under Apache-2.0 from that first public release.
+HomePurser was developed in a private repository. No version was published or distributed during that time, so there are no earlier versions available under another licence. The project as a whole is licensed under Apache-2.0 from that first public release.
 
 Commits from the private period carry a GPL-3.0 `LICENSE` file. Nobody other than the project owner received that code under GPL-3.0. All project code was written by the maintainer or generated with AI coding tools on the maintainer's behalf; there are no third-party contributions.
 

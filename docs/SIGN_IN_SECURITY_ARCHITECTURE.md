@@ -128,14 +128,14 @@ The final cache-cleanup gate passed with JDK 27 and Xcode 27.2 (CI selects 27.1)
 using the environment in the command example below:
 
 ```bash
-./gradlew :shared:ktlintCheck :HomePilotAndroid:ktlintCheck :HomePilotAndroid:lintDebug --continue --no-daemon
-./gradlew :shared:compileKotlinMetadata :HomePilotAndroid:assembleDebug --continue --no-daemon
-xcodebuild -quiet -project HomePilotiOS/HomePilotiOS.xcodeproj \
-  -scheme "HomePilot Debug" -configuration Debug -sdk iphonesimulator \
+./gradlew :shared:ktlintCheck :HomePurserAndroid:ktlintCheck :HomePurserAndroid:lintDebug --continue --no-daemon
+./gradlew :shared:compileKotlinMetadata :HomePurserAndroid:assembleDebug --continue --no-daemon
+xcodebuild -quiet -project HomePurseriOS/HomePurseriOS.xcodeproj \
+  -scheme "HomePurser Debug" -configuration Debug -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' \
-  -derivedDataPath /private/tmp/homepilot-cache-cleanup-validation \
+  -derivedDataPath /private/tmp/homepurser-cache-cleanup-validation \
   ARCHS=arm64 build CODE_SIGNING_ALLOWED=NO
-./gradlew :shared:check :HomePilotAndroid:testDebugUnitTest :shared:iosSimulatorArm64Test --continue --no-daemon
+./gradlew :shared:check :HomePurserAndroid:testDebugUnitTest :shared:iosSimulatorArm64Test --continue --no-daemon
 ```
 
 Production compilation and the Android app's three unit tests passed. After
@@ -143,7 +143,7 @@ test-only visibility/interop fixes, affected checks were rerun without rebuildin
 unchanged applications:
 
 ```bash
-./gradlew :shared:ktlintCheck :HomePilotAndroid:ktlintCheck :HomePilotAndroid:lintDebug --continue --no-daemon
+./gradlew :shared:ktlintCheck :HomePurserAndroid:ktlintCheck :HomePurserAndroid:lintDebug --continue --no-daemon
 ./gradlew :shared:check :shared:iosSimulatorArm64Test --continue --no-daemon
 ```
 
@@ -166,18 +166,18 @@ Android SDK, and a writable temporary Gradle home. Commands:
 
 ```bash
 export JAVA_HOME="$(/usr/libexec/java_home -v 27)"
-export GRADLE_USER_HOME=/private/tmp/homepilot-gradle
+export GRADLE_USER_HOME=/private/tmp/homepurser-gradle
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 
-./gradlew :shared:ktlintCheck :HomePilotAndroid:ktlintCheck :HomePilotAndroid:lintDebug --continue --no-daemon
-./gradlew :shared:compileKotlinMetadata :HomePilotAndroid:assembleDebug --continue --no-daemon
-xcodebuild -quiet -project HomePilotiOS/HomePilotiOS.xcodeproj \
-  -scheme "HomePilot Debug" -configuration Debug -sdk iphonesimulator \
+./gradlew :shared:ktlintCheck :HomePurserAndroid:ktlintCheck :HomePurserAndroid:lintDebug --continue --no-daemon
+./gradlew :shared:compileKotlinMetadata :HomePurserAndroid:assembleDebug --continue --no-daemon
+xcodebuild -quiet -project HomePurseriOS/HomePurseriOS.xcodeproj \
+  -scheme "HomePurser Debug" -configuration Debug -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' \
-  -derivedDataPath /private/tmp/homepilot-signout-refresh-validation \
+  -derivedDataPath /private/tmp/homepurser-signout-refresh-validation \
   ARCHS=arm64 build CODE_SIGNING_ALLOWED=NO
-./gradlew :shared:check :HomePilotAndroid:testDebugUnitTest :shared:iosSimulatorArm64Test --continue --no-daemon
+./gradlew :shared:check :HomePurserAndroid:testDebugUnitTest :shared:iosSimulatorArm64Test --continue --no-daemon
 ```
 
 Lint, Android assembly, and the iOS simulator build passed. The metadata task was
@@ -196,7 +196,7 @@ affected shared checks were repeated:
 Both commands exited 0. XML reports contain 200 shared Android-host tests
 (`shared/build/test-results/testAndroidHostTest/`, 34 XML files), 203 iOS simulator
 tests (`shared/build/test-results/iosSimulatorArm64Test/`, 35 XML files), and
-3 Android app tests (`HomePilotAndroid/build/test-results/testDebugUnitTest/`,
+3 Android app tests (`HomePurserAndroid/build/test-results/testDebugUnitTest/`,
 1 XML file), with zero failures, errors, or skipped cases. The ten sign-out race
 cases and five refresh-flight cases pass on both shared test platforms.
 

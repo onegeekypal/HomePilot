@@ -1,13 +1,13 @@
-# HomePilot design
+# HomePurser design
 
 ## Scope
 
-This covers HomePilot's design system on Android and iOS: the [design system](#design-system)
+This covers HomePurser's design system on Android and iOS: the [design system](#design-system)
 (tokens, colour, type, shape, components, backgrounds), then the Dashboard tab in detail:
 pages, widgets, the detail sheet and in-place editing. Dashboard structure, persistence and
 code ownership are in [`docs/DASHBOARD_ARCHITECTURE.md`](docs/DASHBOARD_ARCHITECTURE.md).
 
-The design system was approved in HP-32. iOS tokens are in `HomePilotiOS/HomePilotiOS/Theme/`
+The design system was approved in HP-32. iOS tokens are in `HomePurseriOS/HomePurseriOS/Theme/`
 and `Colors.xcassets` (HP-34). Android tokens are in `MyApplicationTheme.kt`, `ThemeColors.kt`
 and `ThemeMetrics.kt` (HP-33).
 
@@ -157,7 +157,7 @@ Spacing keeps the dashboard grid (about 84 pt units, 10 pt gaps) and adds a 4-ba
 Shared components use the same names and variants on both platforms (HP-35).
 SwiftUI components live in `Shared/Components/` and `Shared/States/` and use the iOS
 theme. Compose components live in the `android.components` package and use
-`HomePilotTheme.colors`, `HomePilotType`, `Radius`, `Space` and Material theme roles.
+`HomePurserTheme.colors`, `HomePurserType`, `Radius`, `Space` and Material theme roles.
 Buttons, chips and scene pills have a minimum touch target of 44 pt on iOS or 48 dp on
 Android. Labels can grow with the text size.
 
@@ -371,7 +371,7 @@ saved layouts are unchanged by it.
 - **Spacing:** the grid keeps its 84 pt units and 10 pt gaps; inside tiles, cards and sheets
   spacing comes from the 4-based scale.
 - **Platforms:** iOS uses the `Theme/` type roles, `Theme.Space` and `Colors.xcassets`;
-  Android uses `HomePilotType`, `Space`, `Radius` and `HomePilotTheme.colors`. A few
+  Android uses `HomePurserType`, `Space`, `Radius` and `HomePurserTheme.colors`. A few
   tight offsets inside widget tiles (2 to 6 pt) and the large reading sizes stay fixed so
   every size keeps its footprint.
 

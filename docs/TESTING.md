@@ -11,14 +11,14 @@ Gradle provisions its own daemon JDK (25) from `gradle/gradle-daemon-jvm.propert
 | Shared tests: JVM host + iOS simulator | `./gradlew :shared:check` |
 | Shared JVM host tests only (fastest) | `./gradlew :shared:testAndroidHostTest` |
 | Shared iOS simulator tests only | `./gradlew :shared:iosSimulatorArm64Test` |
-| A single test class | `./gradlew :shared:testAndroidHostTest --tests "pl.onegeekypal.homepilot.discovery.DiscoveryViewModelTest"` |
-| Android unit tests | `./gradlew :HomePilotAndroid:testDebugUnitTest` |
-| Kotlin style | `./gradlew :shared:ktlintCheck :HomePilotAndroid:ktlintCheck` (auto-fix: `ktlintFormat`) |
-| Android Lint | `./gradlew :HomePilotAndroid:lintDebug` |
-| iOS compile check | `xcodebuild` command in `HomePilotiOS/CLAUDE.md` |
+| A single test class | `./gradlew :shared:testAndroidHostTest --tests "pl.onegeekypal.homepurser.discovery.DiscoveryViewModelTest"` |
+| Android unit tests | `./gradlew :HomePurserAndroid:testDebugUnitTest` |
+| Kotlin style | `./gradlew :shared:ktlintCheck :HomePurserAndroid:ktlintCheck` (auto-fix: `ktlintFormat`) |
+| Android Lint | `./gradlew :HomePurserAndroid:lintDebug` |
+| iOS compile check | `xcodebuild` command in `HomePurseriOS/CLAUDE.md` |
 
-Android instrumented tests (`HomePilotAndroid/src/androidTest`, needs an emulator:
-`./gradlew :HomePilotAndroid:connectedDebugAndroidTest`) and iOS UI tests (`HomePilotiOS/HomePilotiOSUITests`, run from
+Android instrumented tests (`HomePurserAndroid/src/androidTest`, needs an emulator:
+`./gradlew :HomePurserAndroid:connectedDebugAndroidTest`) and iOS UI tests (`HomePurseriOS/HomePurseriOSUITests`, run from
 Xcode) don't run on pull requests. CI runs them weekly and on request.
 
 ## CI
@@ -27,7 +27,7 @@ Pushes and pull requests to `main` run two checks on GitHub-hosted macOS runners
 
 - **Lint (ktlint + Android + Xcode)** checks iOS raw colours, third-party licences, Kotlin style,
   Android Lint and the Xcode simulator build.
-- **validate-and-test** runs `:shared:check`, `:HomePilotAndroid:testDebugUnitTest` and
+- **validate-and-test** runs `:shared:check`, `:HomePurserAndroid:testDebugUnitTest` and
   `:shared:iosSimulatorArm64Test`.
 
 Both workflows also support manual runs with inputs to choose individual stages. The weekly Tests run

@@ -5,7 +5,7 @@ gradle.projectsEvaluated {
     rootProject.tasks.register("licenceInventory") {
         def output = rootProject.file("build/licence-inventory.json")
         def graphs = [
-            android: rootProject.project(":HomePilotAndroid").configurations.getByName("releaseRuntimeClasspath"),
+            android: rootProject.project(":HomePurserAndroid").configurations.getByName("releaseRuntimeClasspath"),
             // Same libraries as linkReleaseFrameworkIosArm64, plus the stdlib that Kotlin/Native adds itself.
             ios    : rootProject.project(":shared").configurations.getByName("iosArm64CompileKlibraries"),
         ]

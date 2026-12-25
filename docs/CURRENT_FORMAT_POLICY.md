@@ -1,6 +1,6 @@
 # Current-only compatibility policy
 
-HomePilot is unreleased. It does not import previous development credentials,
+HomePurser is unreleased. It does not import previous development credentials,
 dashboard schemas, or account-unscoped preferences. This policy supersedes the
 migration proposals in earlier research and dashboard design notes.
 

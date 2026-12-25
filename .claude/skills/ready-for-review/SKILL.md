@@ -1,11 +1,11 @@
 ---
 name: ready-for-review
-description: Check a Home Pilot PR against its Linear story before marking it ready for review, or reconcile the story after the PR is merged or closed without merging. Use when preparing review handoff, completing a story, or handling an abandoned PR.
+description: Check a HomePurser PR against its Linear story before marking it ready for review, or reconcile the story after the PR is merged or closed without merging. Use when preparing review handoff, completing a story, or handling an abandoned PR.
 ---
 
 # Ready for review
 
-Keep a GitHub PR and its Linear story consistent. Follow the "Project board (Linear)" section of HomePilot's CLAUDE.md: one PR per issue labeled `story`, no sub-issues unless the user asked (work is noted in the story), and multiple stories/PRs allowed per Linear project. An epic may parent multiple stories when the user requests it; do not create epics automatically.
+Keep a GitHub PR and its Linear story consistent. Follow the "Project board (Linear)" section of HomePurser's CLAUDE.md: one PR per issue labeled `story`, no sub-issues unless the user asked (work is noted in the story), and multiple stories/PRs allowed per Linear project. An epic may parent multiple stories when the user requests it; do not create epics automatically.
 
 Use the supplied story key or PR URL to resolve both records. If no target is given, inspect the current branch and its PR. Retrieve the current PR state, then with `get_issue`, `list_issues` (`parentId`) and `list_comments` the story description and acceptance checkboxes, sub-issues, project, and link attachments. Follow pagination. If the target remains ambiguous, ask for the story key or PR URL before changing records.
 

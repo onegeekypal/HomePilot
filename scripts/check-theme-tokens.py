@@ -23,7 +23,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DESIGN = os.path.join(ROOT, "DESIGN.md")
 TOKENS_JSON = os.path.join(ROOT, "docs", "design-tokens.json")
-IOS_COLORS = os.path.join(ROOT, "HomePilotiOS", "HomePilotiOS", "Colors.xcassets")
+IOS_COLORS = os.path.join(ROOT, "HomePurseriOS", "HomePurseriOS", "Colors.xcassets")
 
 MODES = ("light", "dark", "lightHighContrast", "darkHighContrast")
 

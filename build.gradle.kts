@@ -13,7 +13,7 @@ tasks.register("test") {
     description = "Runs all tests (Android + shared KMM tests)"
     dependsOn(":shared:allTests")
     // Also include Android tests if they exist
-    if (project.findProject(":HomePilotAndroid") != null) {
-        dependsOn(":HomePilotAndroid:test")
+    if (project.findProject(":HomePurserAndroid") != null) {
+        dependsOn(":HomePurserAndroid:test")
     }
 }

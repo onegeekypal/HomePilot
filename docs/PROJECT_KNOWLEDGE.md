@@ -1,16 +1,16 @@
-# HomePilot Project Knowledge
+# HomePurser Project Knowledge
 
 ## Purpose
 
-HomePilot is a Kotlin Multiplatform app for controlling and monitoring Home Assistant. Shared Kotlin owns business logic, Home Assistant access, persistence, and observable state. Android uses Jetpack Compose. iOS uses SwiftUI.
+HomePurser is a Kotlin Multiplatform app for controlling and monitoring Home Assistant. Shared Kotlin owns business logic, Home Assistant access, persistence, and observable state. Android uses Jetpack Compose. iOS uses SwiftUI.
 
 ## Modules and startup
 
 | Area | Responsibility | Entry point |
 | --- | --- | --- |
-| `shared/` | Shared domain logic, repositories, ViewModels, models, storage, and DI | `pl.onegeekypal.homepilot.di.initKoin()` |
-| `HomePilotAndroid/` | Android Compose UI and platform services | `MainApplication` then `MainActivity` |
-| `HomePilotiOS/` | SwiftUI UI and Apple-only integrations | `iOSApp` then `AppRootScreen` |
+| `shared/` | Shared domain logic, repositories, ViewModels, models, storage, and DI | `pl.onegeekypal.homepurser.di.initKoin()` |
+| `HomePurserAndroid/` | Android Compose UI and platform services | `MainApplication` then `MainActivity` |
+| `HomePurseriOS/` | SwiftUI UI and Apple-only integrations | `iOSApp` then `AppRootScreen` |
 
 `shared` produces a static framework named `shared` for `iosArm64` and `iosSimulatorArm64`. Android and iOS both start Koin before shared ViewModels are created.
 
@@ -18,7 +18,7 @@ HomePilot is a Kotlin Multiplatform app for controlling and monitoring Home Assi
 
 ### Dependency injection
 
-`shared/src/commonMain/kotlin/pl/onegeekypal/homepilot/di/SharedModule.kt` defines shared Koin services:
+`shared/src/commonMain/kotlin/pl/onegeekypal/homepurser/di/SharedModule.kt` defines shared Koin services:
 
 - Application-lifetime `CoroutineScope`
 - Platform secret store, `ConnectionCredentialStore`, and catalog-backed `RuntimeConnectionStore`
@@ -66,7 +66,7 @@ Shared ViewModels inherit `com.rickclephas.kmp.observableviewmodel.ViewModel`. T
 
 ### Android
 
-`MainActivity` calls `setCacheAndFiles`, applies `MyApplicationTheme`, and renders `MainPageView`. Android Compose screens and dashboard UI are in `HomePilotAndroid/src/main/java/pl/onegeekypal/homepilot/android/`. `AndroidSharedViewModels.kt` bridges shared ViewModels to Compose.
+`MainActivity` calls `setCacheAndFiles`, applies `MyApplicationTheme`, and renders `MainPageView`. Android Compose screens and dashboard UI are in `HomePurserAndroid/src/main/java/pl/onegeekypal/homepurser/android/`. `AndroidSharedViewModels.kt` bridges shared ViewModels to Compose.
 
 ### iOS
 
@@ -76,21 +76,21 @@ New Swift source files require matching `project.pbxproj` entries for build file
 
 ### Theme and design system
 
-`DESIGN.md` (design system section) is the canonical table of tokens, the state palette, type roles, radii and the component inventory. Each platform defines the tokens natively: on Android the Compose theme (`MyApplicationTheme.kt`) with `ThemeColors.kt` (`HomePilotTheme.colors`: role fill/glyph/ink, surfaces, accent) and `ThemeMetrics.kt` (`HomePilotType` roles, `Radius`, `Space`), no Material You dynamic colour; a SwiftUI theme namespace over the asset catalogs on iOS. Screens use tokens. Agenda retains source calendar and to-do colours and computes contrast through the shared `AgendaHuePalette`. The design plan was approved in HP-32; iOS implements the tokens in `Theme/` and `Colors.xcassets` (HP-34), Android in HP-33. Which colour role a device state has is decided in shared `dashboard/DashboardTone.kt`. The Lint & policy job checks raw colours, contrast and iOS parity. Android unit tests check Compose parity using the generated `docs/design-tokens.json`.
+`DESIGN.md` (design system section) is the canonical table of tokens, the state palette, type roles, radii and the component inventory. Each platform defines the tokens natively: on Android the Compose theme (`MyApplicationTheme.kt`) with `ThemeColors.kt` (`HomePurserTheme.colors`: role fill/glyph/ink, surfaces, accent) and `ThemeMetrics.kt` (`HomePurserType` roles, `Radius`, `Space`), no Material You dynamic colour; a SwiftUI theme namespace over the asset catalogs on iOS. Screens use tokens. Agenda retains source calendar and to-do colours and computes contrast through the shared `AgendaHuePalette`. The design plan was approved in HP-32; iOS implements the tokens in `Theme/` and `Colors.xcassets` (HP-34), Android in HP-33. Which colour role a device state has is decided in shared `dashboard/DashboardTone.kt`. The Lint & policy job checks raw colours, contrast and iOS parity. Android unit tests check Compose parity using the generated `docs/design-tokens.json`.
 
 ## Build and verification
 
 - Shared compile: `./gradlew :shared:compileKotlinMetadata`
-- Android debug assemble: `./gradlew :HomePilotAndroid:assembleDebug`
-- iOS build: use the documented `xcodebuild` command in `HomePilotiOS/CLAUDE.md`.
+- Android debug assemble: `./gradlew :HomePurserAndroid:assembleDebug`
+- iOS build: use the documented `xcodebuild` command in `HomePurseriOS/CLAUDE.md`.
 
 Gradle wrapper 9.8.1 runs its daemon on JDK 25, provisioned from `gradle/gradle-daemon-jvm.properties`; any JDK 17+ can launch the wrapper. Android source/target compatibility and `JvmTarget` remain JVM 23. See `docs/TESTING.md` for test commands.
 
 ## Change guide
 
 1. Put shared business logic, models, networking, persistence, and state in `shared/` first.
-2. Keep Android-only code in `HomePilotAndroid/` and iOS-only UI or system APIs in `HomePilotiOS/`.
+2. Keep Android-only code in `HomePurserAndroid/` and iOS-only UI or system APIs in `HomePurseriOS/`.
 3. Preserve Home Assistant connection ownership in `HomeAssistantRepository`; do not create per-screen clients.
 4. Preserve token and credential handling through secret storage.
 5. When shared APIs change, check both Compose and SwiftUI consumers.
-6. Follow root `CLAUDE.md` for shared guardrails and `shared/CLAUDE.md` / `HomePilotiOS/CLAUDE.md` for module rules.
+6. Follow root `CLAUDE.md` for shared guardrails and `shared/CLAUDE.md` / `HomePurseriOS/CLAUDE.md` for module rules.

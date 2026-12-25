@@ -14,7 +14,7 @@ NOTICES = ROOT / "third-party/notices.json"
 TEXTS = ROOT / "third-party/texts"
 REPORT = ROOT / "docs/THIRD_PARTY_LICENSES.md"
 INVENTORY = ROOT / "build/licence-inventory.json"
-XCODE = ROOT / "HomePilotiOS/HomePilotiOS.xcodeproj"
+XCODE = ROOT / "HomePurseriOS/HomePurseriOS.xcodeproj"
 SWIFT_PINS = XCODE / "project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
 
 # Licences reviewed as compatible with distributing the app under Apache-2.0.

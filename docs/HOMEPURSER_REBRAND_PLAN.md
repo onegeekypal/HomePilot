@@ -1,0 +1,19 @@
+# HomePurser rollout (HP-56)
+
+HomePurser uses a fresh app identity. Install it alongside the previous app and sign in again. Its connection records, settings, and caches start empty. The old installation can remain available while the new setup is checked. HomePurser does not transfer credentials, preferences, or user data.
+
+## Local setup
+
+- **Android** uses `pl.onegeekypal.homepurser` for the Kotlin namespace, with public placeholder app ID `com.example.homepurser` and Debug ID `com.example.homepurser.debug`. Set `homepurserApplicationId`, `homepurserOAuthCallbackHost`, and `homepurserOAuthClientId` in your ignored `local.properties` when needed. For a signed build, choose your own application ID and configure Digital Asset Links on a domain you own with that ID and the signing certificate fingerprint. See [Android OAuth setup](ANDROID_OAUTH_SETUP.md).
+- **iOS** uses `com.example.homepurser` as the Release placeholder and `com.example.homepurser.<team-or-local>` as the Debug default. Start from [Local.xcconfig.example](../HomePurseriOS/Local.xcconfig.example) and set the `HOMEPURSER_*` keys privately. The default Debug return is `com.example.homepurser.debug://oauth/callback`. For a signed Release build, provision your bundle ID on your Apple team and configure Associated Domains and the matching association file. See [iOS OAuth deployment](../HomePurseriOS/OAUTH_DEPLOYMENT.md).
+- The Home Assistant API and HTTPS callback path formats stay the same. Update your OAuth client metadata and hosted link associations for the fresh identity. Test Debug and Release sign-in against a test server before enabling a rollout. Keep the prior app's callback registration available if you still use it.
+- Fresh storage includes a new Android secure preferences name, iOS Keychain service and install marker, and avatar cache. The new bundle and application IDs also give the apps separate containers for the connection catalog, dashboard layouts, agenda cache, and preferences.
+
+## After the PR merges
+
+1. Confirm trademark clearance, the merge, and authorization for the receiving slug with the maintainer. Record the active public repository ID, existing PRs and issues, branch and repository rules, required job names, Actions fork approvals, security settings, and Linear integration. Check slug availability with owner access.
+2. Rename the **active public repository** in place to `HomePurser`. Set the description to “HomePurser is an early work-in-progress, unofficial Home Assistant client for Android and iOS.” Suggested topics are `home-assistant`, `android`, `ios`, `kotlin-multiplatform`, `swiftui`, and `jetpack-compose`. Preserve the existing repository ID, history, and protections. The private archive is outside this rollout.
+3. Switch the live `unofficial-ha-client` links and commands in `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, and `.github/ISSUE_TEMPLATE/{config,bug_report}.yml` to the canonical slug. Update only verified remotes. A remote config can be shared by multiple worktrees. Retain Linear's `HP` issue key and verify the link on HP-56 and an existing PR.
+4. Verify the previous web and Git clone/fetch URLs, the canonical advisory and issue links, and CI on the renamed repository. Compare protection rules and required check names with the snapshot. Check external badges, hosted Actions consumers and Pages separately if present. Avoid reusing the former slug because it disables redirects. [GitHub rename behavior](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository)
+
+If the repo rename fails validation, restore the former public slug and metadata, revert the link updates and verify remotes, checks and Linear again. If the fresh app setup fails, leave the prior installation available and roll back hosted callback changes as needed. App publication, production signing and hosted callback changes are separate actions.

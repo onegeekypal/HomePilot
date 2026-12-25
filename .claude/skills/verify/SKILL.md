@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "[full] [extra notes]"
 ---
 
-Run validation for HomePilot. The user asked for this explicitly; don't run anything beyond the selected stages.
+Run validation for HomePurser. The user asked for this explicitly; don't run anything beyond the selected stages.
 
 ## 1. Pick the stages
 
@@ -15,8 +15,8 @@ If `$ARGUMENTS` starts with `full`, select every stage below. Otherwise list the
 | Changed paths | Stages |
 | --- | --- |
 | `shared/**` | ktlint-shared, shared-tests, android-build, ios-build |
-| `HomePilotAndroid/**` | ktlint-android, android-lint, android-tests |
-| `HomePilotiOS/**` | ios-build |
+| `HomePurserAndroid/**` | ktlint-android, android-lint, android-tests |
+| `HomePurseriOS/**` | ios-build |
 | `gradle/**`, `*.gradle.kts`, `gradle.properties` | every Gradle stage |
 | only docs / `.claude/**` / `.github/**` | none: say so and stop |
 
@@ -27,12 +27,12 @@ If `$ARGUMENTS` starts with `full`, select every stage below. Otherwise list the
 | Stage | Command |
 | --- | --- |
 | ktlint-shared | `./gradlew :shared:ktlintCheck` |
-| ktlint-android | `./gradlew :HomePilotAndroid:ktlintCheck` |
-| android-lint | `./gradlew :HomePilotAndroid:lintDebug` |
-| android-build | `./gradlew :HomePilotAndroid:assembleDebug` |
+| ktlint-android | `./gradlew :HomePurserAndroid:ktlintCheck` |
+| android-lint | `./gradlew :HomePurserAndroid:lintDebug` |
+| android-build | `./gradlew :HomePurserAndroid:assembleDebug` |
 | shared-tests | `./gradlew :shared:check` (JVM host tests + iOS simulator tests) |
-| android-tests | `./gradlew :HomePilotAndroid:testDebugUnitTest` |
-| ios-build | the `xcodebuild` command in `HomePilotiOS/CLAUDE.md` |
+| android-tests | `./gradlew :HomePurserAndroid:testDebugUnitTest` |
+| ios-build | the `xcodebuild` command in `HomePurseriOS/CLAUDE.md` |
 
 Combine the selected Gradle stages into one `./gradlew <tasks…> --continue` invocation, ordered lint → build → tests. Run `ios-build` after it, unless the Gradle run already shows a shared compile failure. `full` mode equals CI (`.github/workflows/lint.yml` + `test.yml`).
 
