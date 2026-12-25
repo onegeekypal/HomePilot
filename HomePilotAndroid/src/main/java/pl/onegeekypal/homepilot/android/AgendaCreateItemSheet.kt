@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
@@ -43,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import pl.onegeekypal.homepilot.android.components.HPButton
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -360,7 +360,8 @@ internal fun CreateItemSheet(
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            Button(
+            HPButton(
+                text = if (selectedTab == 0) "Create event" else "Create to-do",
                 onClick = {
                     if (selectedTab ==
                         0
@@ -392,9 +393,7 @@ internal fun CreateItemSheet(
                 },
                 enabled = canSave,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(if (selectedTab == 0) "Create event" else "Create to-do")
-            }
+            )
         }
     }
 }

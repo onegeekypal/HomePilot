@@ -14,12 +14,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.EventNote
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,6 +28,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import pl.onegeekypal.homepilot.android.components.HPButton
+import pl.onegeekypal.homepilot.android.components.HPButtonVariant
 import pl.onegeekypal.homepilot.mainTabs.agenda.AgendaItem
 import pl.onegeekypal.homepilot.mainTabs.agenda.endMinutes
 import pl.onegeekypal.homepilot.mainTabs.agenda.startMinutes
@@ -88,7 +88,7 @@ internal fun AgendaDayDetailPane(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
-                OutlinedButton(onClick = onAddItem) { Text("Add Item") }
+                HPButton(text = "Add Item", variant = HPButtonVariant.Secondary, onClick = onAddItem)
             }
         }
     }
@@ -144,7 +144,7 @@ private fun AgendaEventDetailContent(
             Text(item.description, style = MaterialTheme.typography.bodyMedium)
         }
         if (item is AgendaItem.Todo && !item.isCompleted) {
-            Button(onClick = { onCompleteTodo(item) }) { Text("Mark Complete") }
+            HPButton(text = "Mark Complete", onClick = { onCompleteTodo(item) })
         }
     }
 }

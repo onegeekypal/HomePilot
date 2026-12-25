@@ -7,10 +7,9 @@ This covers HomePilot's design system on Android and iOS: the [design system](#d
 pages, widgets, the detail sheet and in-place editing. Dashboard structure, persistence and
 code ownership are in [`docs/DASHBOARD_ARCHITECTURE.md`](docs/DASHBOARD_ARCHITECTURE.md).
 
-> **Status: design plan approved (HP-32).** The design system section is decided and is what
-> HP-33 to HP-40 build. iOS tokens are in `HomePilotiOS/HomePilotiOS/Theme/` and
-> `Colors.xcassets` (HP-34); Android tokens are in `MyApplicationTheme.kt`, `ThemeColors.kt`
-> and `ThemeMetrics.kt` (HP-33).
+The design system was approved in HP-32. iOS tokens are in `HomePilotiOS/HomePilotiOS/Theme/`
+and `Colors.xcassets` (HP-34). Android tokens are in `MyApplicationTheme.kt`, `ThemeColors.kt`
+and `ThemeMetrics.kt` (HP-33).
 
 ## Design system
 
@@ -142,12 +141,11 @@ to-dos, and the Agenda's now line.
 System fonts with named roles, mapped to each platform's text styles so they follow Dynamic
 Type and font scale: **largeTitle, title, headline, body, callout, label, footnote, caption, caption2** and a
 **numeric** role with tabular figures for readings (thermostat, sensors). iOS keeps its
-text styles; Android defines the full Material 3 type scale (today it sets only one
-style). No custom typeface.
+text styles; Android defines the full Material 3 type scale. No custom typeface.
 
 ### Shape and spacing
 
-Shared radius scale (today's code uses 4 to 22): **sm 8, md 12, lg 18, xl 24**
+Shared radius scale: **sm 8, md 12, lg 18, xl 24**
 and **pill**. Tiles and room cards use lg; sheets use xl; chips and buttons use pill.
 iOS keeps glass materials and Android uses Material 3 containers in the fixed neutrals, both
 on these radii.
@@ -156,7 +154,7 @@ Spacing keeps the dashboard grid (about 84 pt units, 10 pt gaps) and adds a 4-ba
 
 ### Components
 
-The Dashboard uses the same component names and variants on both platforms (HP-35).
+Shared components use the same names and variants on both platforms (HP-35).
 SwiftUI components live in `Shared/Components/` and `Shared/States/` and use the iOS
 theme. Compose components live in the `android.components` package and use
 `HomePilotTheme.colors`, `HomePilotType`, `Radius`, `Space` and Material theme roles.
@@ -182,7 +180,7 @@ Android. Labels can grow with the text size.
 Sheets and menus stay native (`.sheet` and `Menu` on iOS, `ModalBottomSheet` and
 `DropdownMenu` on Android), on the xl radius. Confirmation dialogs keep their system buttons.
 
-Android’s shared form field is planned for the Profile restyle (HP-39).
+Android uses Material's `OutlinedTextField` for form fields.
 
 ### Backgrounds
 
@@ -276,12 +274,12 @@ the device; current format only, old iOS preset choices are not migrated. A **Ma
 style (quiet textures) was tried and deferred: a texture visible enough to notice lowered
 light-mode contrast below 4.5:1.
 
-### Rollout
+### Agenda
 
-One story and PR each: Android tokens (HP-33) and iOS tokens (HP-34) first, then shared
-components (HP-35), the restyles of Dashboard (HP-37), Agenda (HP-38) and Registries,
-Profile and Connections (HP-39), backgrounds (HP-40), and the parity and contrast check
-(HP-36) last.
+Agenda actions use the shared button where it fits. The view picker, calendar menu,
+dialogs and toolbar actions use platform controls. The five views keep source colours
+and share the same palette calculation for readable event text. Outlined to-dos use ink
+checked against the card surface.
 
 ## Mental model
 
